@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.astro/
+.DS_Store
+.env
+.env.*
+.claude/settings.local.json
+.taste-skill/
+shots/
+.idea/

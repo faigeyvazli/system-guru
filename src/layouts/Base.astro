@@ -1,0 +1,118 @@
+---
+import '@/styles/global.css';
+import '@/styles/iso.css';
+import { lessons } from '@/lessons';
+
+interface Props {
+  title: string;
+  description: string;
+}
+const { title, description } = Astro.props;
+const fullTitle = title === 'Postgres Guru' ? title : `${title} · Postgres Guru`;
+const first = lessons[0];
+---
+
+<!doctype html>
+<html lang="en" data-type="software">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#090e18" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="wrap site-header__inner">
+        <a class="brand" href="/" aria-label="Postgres Guru, home">
+          <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true">
+            <path d="M16 3 29 10.5 16 18 3 10.5Z" fill="#5eead4"></path>
+            <path d="M3 10.5 16 18v11L3 21.5Z" fill="#14b8a6"></path>
+            <path d="M29 10.5 16 18v11l13-7.5Z" fill="#0d6e66"></path>
+          </svg>
+          <span class="brand__name">postgres<span>guru</span></span>
+        </a>
+        <nav class="site-nav" aria-label="Main">
+          <a class="link" href="/#how">How it works</a>
+          {first && <a class="btn btn--primary site-nav__cta" href={`/lessons/${first.slug}/`}>Start lesson 1</a>}
+        </nav>
+      </div>
+    </header>
+    <main id="main">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="wrap site-footer__inner">
+        <p>Lessons are checked against the official PostgreSQL documentation and source.</p>
+        <p class="site-footer__links">
+          <a class="link" href="https://www.postgresql.org/docs/current/">PostgreSQL docs</a>
+          <a class="link" href="/#how">How it works</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    height: var(--header-h);
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: saturate(140%) blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  .site-header__inner {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    text-decoration: none;
+  }
+  .brand__mark { width: 24px; height: 24px; transition: transform var(--t-med) var(--ease-out); }
+  .brand:hover .brand__mark { transform: translateY(-2px); }
+  .brand__name { font: 600 0.9375rem/1 var(--font-mono); letter-spacing: -0.01em; }
+  .brand__name span { color: var(--teal); }
+  .site-nav { display: flex; align-items: center; gap: 24px; font-size: 0.9375rem; }
+  .site-nav .link { display: inline-flex; align-items: center; min-height: 44px; }
+  .site-nav__cta { min-height: 38px; padding: 0 14px; }
+
+  @media (max-width: 520px) {
+    .site-nav > .link { display: none; }
+  }
+
+  .site-footer {
+    margin-top: 96px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+  .site-footer__inner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 16px;
+    padding-block: 32px;
+  }
+  .site-footer__links { display: flex; gap: 24px; }
+  .site-footer__links .link { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink-2); }
+</style>

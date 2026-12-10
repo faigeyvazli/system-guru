@@ -1,0 +1,153 @@
+---
+import Base from '@/layouts/Base.astro';
+import HeroStage from '@/components/HeroStage.astro';
+import Icon from '@/components/Icon.astro';
+import { heroScene } from '@/components/hero-scene';
+import { lessons } from '@/lessons';
+
+const first = lessons[0];
+---
+
+<Base
+  title="Postgres Guru"
+  description="Advanced PostgreSQL internals for working engineers, taught with animated isometric diagrams of pages, tuples, indexes and WAL."
+>
+  <section class="hero">
+    <div class="wrap hero__grid">
+      <div class="hero__copy">
+        <p class="kicker">Advanced PostgreSQL</p>
+        <h1>PostgreSQL internals, built up one block at a time</h1>
+        <p class="lede">
+          Animated lessons for engineers who already write SQL every day. Each one puts a heap page, an index or the WAL
+          on an isometric stage and steps through what the server writes for your query.
+        </p>
+        <div class="hero__actions">
+          {first ? (
+            <a class="btn btn--primary" href={`/lessons/${first.slug}/`}>Start lesson 1 <Icon name="arrow-right" /></a>
+          ) : (
+            <a class="btn btn--primary" href="#how">See how a lesson works <Icon name="arrow-right" /></a>
+          )}
+        </div>
+        {!first && <p class="hero__note">The first lessons are being planned.</p>}
+      </div>
+      <div class="hero__visual">
+        <HeroStage scene={heroScene} />
+      </div>
+    </div>
+  </section>
+
+  <section class="how" id="how">
+    <div class="wrap">
+      <h2>How a lesson is built</h2>
+      <ol class="how__grid">
+        <li>
+          <span class="how__num">01</span>
+          <h3>The stage</h3>
+          <p>An isometric drawing of the real structure: a heap page and its line pointers, B-tree levels, WAL segments. Every step is a snapshot of what is on disk.</p>
+        </li>
+        <li>
+          <span class="how__num">02</span>
+          <h3>The inspector</h3>
+          <p>The same state as rows, the way <code>pageinspect</code> or a system column would print it, so you can check the drawing against a real server.</p>
+        </li>
+        <li>
+          <span class="how__num">03</span>
+          <h3>The statement</h3>
+          <p>Each step is one SQL statement you can paste into psql. Step with the arrow keys, or let it play.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  {lessons.length > 0 && (
+    <section class="lessons" id="lessons">
+      <div class="wrap">
+        <h2>Lessons</h2>
+        <ul class="lessons__list">
+          {lessons.map((l, i) => (
+            <li>
+              <a class="lessons__item" href={`/lessons/${l.slug}/`}>
+                <span class="lessons__num">{String(i + 1).padStart(2, '0')}</span>
+                <span class="lessons__title">{l.title}</span>
+                <span class="lessons__min">{l.minutes} min</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+</Base>
+
+<style>
+  .hero {
+    min-height: calc(100svh - var(--header-h));
+    display: grid;
+    align-items: center;
+    padding-block: 48px;
+    background:
+      radial-gradient(ellipse 50% 60% at 75% 50%, rgba(94, 234, 212, 0.08), transparent 70%),
+      radial-gradient(circle at 1px 1px, rgba(148, 163, 184, 0.09) 1px, transparent 0) 0 0 / 24px 24px;
+    border-bottom: 1px solid var(--line);
+  }
+  .hero__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: 56px;
+    align-items: center;
+  }
+  .hero__copy { display: grid; gap: 22px; }
+  .hero__copy h1 { max-width: 14ch; }
+  .hero__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; }
+  .hero__note { font: 500 var(--step--1)/1.4 var(--font-mono); color: var(--muted); }
+
+  .how { padding-block: 112px 40px; }
+  .how__grid {
+    list-style: none;
+    margin: 40px 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0;
+    border-top: 1px solid var(--line);
+  }
+  .how__grid li {
+    display: grid;
+    gap: 10px;
+    align-content: start;
+    padding: 28px 32px 8px 0;
+  }
+  .how__grid li + li { padding-left: 32px; border-left: 1px solid var(--line); }
+  .how__num { font: 500 0.75rem/1 var(--font-mono); color: var(--teal); }
+  .how__grid p { color: var(--ink-2); }
+
+  .lessons { padding-block: 80px 0; }
+  .lessons__list { list-style: none; margin: 32px 0 0; padding: 0; border-top: 1px solid var(--line); }
+  .lessons__item {
+    display: grid;
+    grid-template-columns: 3ch 1fr auto;
+    gap: 16px;
+    align-items: center;
+    min-height: 56px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+    text-decoration: none;
+    transition: color var(--t-med), padding var(--t-med) var(--ease-out);
+  }
+  .lessons__item:hover { color: var(--teal); padding-left: 8px; }
+  .lessons__num, .lessons__min { font: 500 0.8125rem/1 var(--font-mono); color: var(--muted); }
+  .lessons__title { font-size: var(--step-1); font-weight: 500; }
+
+  @media (max-width: 1023px) {
+    .hero { min-height: 0; }
+    .hero__grid { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+    .hero__copy h1 { max-width: 18ch; }
+  }
+  @media (max-width: 760px) {
+    .how { padding-top: 72px; }
+    .how__grid { grid-template-columns: minmax(0, 1fr); }
+    .how__grid li, .how__grid li + li { padding: 24px 0 8px; border-left: 0; }
+    .how__grid li + li { border-top: 1px solid var(--line); }
+    .hero__actions .btn { flex: 1 1 100%; }
+  }
+</style>

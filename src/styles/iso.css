@@ -1,0 +1,108 @@
+/* Isometric stage. Block colours are three shades per kind: top (lit), left, right (shade). */
+
+.iso { width: 100%; height: auto; overflow: visible; }
+
+.iso-slab-top { fill: #101a2e; stroke: #22314d; stroke-width: 1; }
+.iso-slab-left { fill: #0b1322; }
+.iso-slab-right { fill: #070d18; }
+
+.iso-tile {
+  fill: rgba(148, 163, 184, 0.035);
+  stroke: rgba(148, 163, 184, 0.16);
+  stroke-width: 1;
+  stroke-dasharray: 3 4;
+}
+.iso-slot { font: 500 10px var(--font-mono); fill: #5d6b83; }
+.iso-floor-label { font: 500 10px var(--font-mono); fill: #6b7a93; letter-spacing: 0.08em; text-transform: uppercase; }
+
+.iso-block {
+  --top: #5eead4;
+  --left: #14b8a6;
+  --right: #0d6e66;
+  --edge: rgba(6, 10, 18, 0.55);
+  --label: var(--ink);
+}
+.iso-face {
+  stroke: var(--edge);
+  stroke-width: 1;
+  stroke-linejoin: round;
+  transition: fill 480ms var(--ease-out), stroke 480ms var(--ease-out), opacity 480ms var(--ease-out);
+}
+.iso-face--top { fill: var(--top); }
+.iso-face--left { fill: var(--left); }
+.iso-face--right { fill: var(--right); }
+.iso-body { transform-box: fill-box; }
+
+.iso-label {
+  font: 600 12px var(--font-mono);
+  fill: var(--label);
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+/* Flat label printed on a top face: dark ink on the lit colour. */
+.iso-label--flat {
+  font: 700 14px var(--font-mono);
+  fill: var(--on-top, #042f2a);
+  stroke: none;
+}
+.iso-label:not(.iso-label--flat) { dominant-baseline: auto; }
+
+.iso-block[data-kind='new'] { --top: #fcd34d; --left: #f59e0b; --right: #a8590b; --on-top: #422006; }
+.iso-block[data-kind='expiring'] { --top: #5eead4; --left: #14b8a6; --right: #0d6e66; }
+.iso-block[data-kind='expiring'] .iso-face--top { stroke: var(--amber); stroke-width: 2; stroke-dasharray: 5 4; }
+.iso-block[data-kind='dead'] { --top: #3a4660; --left: #2a3349; --right: #1b2234; --label: var(--rose); --on-top: #fda4af; }
+.iso-block[data-kind='dead'] .iso-face--top { stroke: var(--rose); stroke-width: 1.5; stroke-dasharray: 4 4; }
+.iso-block[data-kind='redirect'] { --top: #7dd3fc; --left: #38bdf8; --right: #0369a1; --label: var(--sky); --on-top: #082f49; }
+.iso-block[data-kind='txn'] { --top: #bae6fd; --left: #38bdf8; --right: #0b5c8c; --label: var(--sky); }
+.iso-block[data-kind='snapshot'] { --top: #e2e8f0; --left: #94a3b8; --right: #475569; }
+.iso-block[data-kind='index'] { --top: #fda4af; --left: #fb7185; --right: #9f1239; }
+.iso-block[data-kind='neutral'] { --top: #64748b; --left: #475569; --right: #334155; }
+
+/* Focus ring: a pulsing outline just outside the top face. */
+.iso-ring { fill: none; stroke: var(--top); stroke-width: 1.5; opacity: 0; }
+.iso-block.is-focus .iso-ring { animation: iso-ring 2.6s var(--ease-out) infinite; }
+@keyframes iso-ring {
+  0% { opacity: 0.95; stroke-width: 2.5; }
+  70%, 100% { opacity: 0.15; stroke-width: 1; }
+}
+
+/* Links between blocks */
+.iso-link { fill: none; stroke-width: 2; stroke-linecap: round; }
+.iso-link--ctid { stroke: var(--amber); }
+.iso-link--points { stroke: var(--sky); }
+.iso-link--sees {
+  stroke: var(--sky);
+  stroke-dasharray: 2 7;
+  animation: iso-flow 1.1s linear infinite;
+}
+@keyframes iso-flow { to { stroke-dashoffset: -18; } }
+.iso-arrowhead--ctid { fill: var(--amber); }
+.iso-arrowhead--sees,
+.iso-arrowhead--points { fill: var(--sky); }
+
+@media (prefers-reduced-motion: reduce) {
+  .iso-block.is-focus .iso-ring { animation: none; opacity: 0.8; stroke-width: 2; }
+  .iso-link--sees { animation: none; }
+}
+
+/* Legend swatch: a tiny cube drawn with CSS so it matches the stage. */
+.swatch {
+  --top: #5eead4;
+  --side: #0d6e66;
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, var(--top) 0 55%, var(--side) 55% 100%);
+  flex: none;
+}
+.swatch[data-kind='new'] { --top: #fcd34d; --side: #a8590b; }
+.swatch[data-kind='expiring'] { outline: 1.5px dashed var(--amber); outline-offset: 1px; }
+.swatch[data-kind='dead'] { --top: #3a4660; --side: #1b2234; outline: 1.5px dashed var(--rose); outline-offset: 1px; }
+.swatch[data-kind='redirect'] { --top: #7dd3fc; --side: #0369a1; height: 6px; }
+.swatch[data-kind='txn'] { --top: #bae6fd; --side: #0b5c8c; }
+.swatch[data-kind='snapshot'] { --top: #e2e8f0; --side: #475569; }

@@ -1,0 +1,200 @@
+import { highlightSql } from '../sql';
+import { IsoStage } from './stage';
+import type { Scene, TupleRow } from './types';
+
+/**
+ * Wires a [data-player] element to an IsoStage.
+ *
+ * Optional hooks inside the root (all found by data attribute):
+ *   data-stage            <svg> the stage draws into (required)
+ *   data-scene            <script type="application/json"> with the Scene (required)
+ *   data-step-index       "Step 3 of 8"
+ *   data-step-title       step heading
+ *   data-step-body        step HTML
+ *   data-step-sql         <code> for the step's SQL
+ *   data-step-sql-wrap    hidden when a step has no SQL
+ *   data-prev / data-next buttons
+ *   data-play             play/pause toggle (aria-pressed)
+ *   data-progress         element whose scaleX shows autoplay progress
+ *   data-goto="n"         buttons that jump to step n (0-based)
+ *   data-tuples           <tbody> for the tuple inspector
+ *
+ * Root options: data-autoplay, data-loop, data-interval (ms), data-hash (sync #step-n).
+ */
+
+const STATE_LABEL: Record<TupleRow['state'], string> = {
+  live: 'visible',
+  new: 'uncommitted',
+  expiring: 'being replaced',
+  dead: 'dead',
+  redirect: 'redirect',
+  unused: 'unused',
+};
+
+export function mountPlayer(root: HTMLElement) {
+  if (root.dataset.mounted) return;
+  root.dataset.mounted = 'true';
+  const $ = <T extends Element>(sel: string) => root.querySelector<T>(sel);
+  const svg = $<SVGSVGElement>('[data-stage]');
+  const data = $<HTMLScriptElement>('[data-scene]');
+  if (!svg || !data) return;
+
+  const scene: Scene = JSON.parse(data.textContent ?? '{}');
+  const stage = new IsoStage(svg, scene);
+  const total = scene.steps.length;
+  const loop = root.hasAttribute('data-loop');
+  const useHash = root.hasAttribute('data-hash');
+  const interval = Number(root.dataset.interval ?? 7000);
+
+  const ui = {
+    index: $<HTMLElement>('[data-step-index]'),
+    title: $<HTMLElement>('[data-step-title]'),
+    body: $<HTMLElement>('[data-step-body]'),
+    sql: $<HTMLElement>('[data-step-sql]'),
+    sqlWrap: $<HTMLElement>('[data-step-sql-wrap]'),
+    prev: $<HTMLButtonElement>('[data-prev]'),
+    next: $<HTMLButtonElement>('[data-next]'),
+    play: $<HTMLButtonElement>('[data-play]'),
+    progress: $<HTMLElement>('[data-progress]'),
+    tuples: $<HTMLTableSectionElement>('[data-tuples]'),
+    gotos: [...root.querySelectorAll<HTMLButtonElement>('[data-goto]')],
+    narrative: $<HTMLElement>('[data-narrative]'),
+  };
+
+  let current = -1;
+  let timer: Animation | null = null;
+  let playing = false;
+
+  function renderTuples(i: number) {
+    if (!ui.tuples) return;
+    const rows = scene.steps[i].tuples ?? [];
+    const before = new Map((scene.steps[current]?.tuples ?? []).map((r) => [r.ctid, JSON.stringify(r)]));
+    ui.tuples.replaceChildren(
+      ...rows.map((r) => {
+        const tr = document.createElement('tr');
+        tr.dataset.state = r.state;
+        if (current !== -1 && before.get(r.ctid) !== JSON.stringify(r)) tr.classList.add('is-changed');
+        for (const v of [r.ctid, r.xmin, r.xmax, r.data]) {
+          const td = document.createElement('td');
+          td.textContent = v;
+          tr.append(td);
+        }
+        const td = document.createElement('td');
+        const pill = document.createElement('span');
+        pill.className = 'state-pill';
+        pill.textContent = STATE_LABEL[r.state];
+        td.append(pill);
+        tr.append(td);
+        return tr;
+      }),
+    );
+  }
+
+  function show(i: number, opts: { instant?: boolean; fromHash?: boolean } = {}) {
+    i = Math.max(0, Math.min(total - 1, i));
+    if (i === current) return;
+    const step = scene.steps[i];
+    stage.go(i, { instant: opts.instant });
+    renderTuples(i);
+    current = i;
+
+    if (ui.index) ui.index.textContent = `Step ${i + 1} of ${total}`;
+    if (ui.title) ui.title.textContent = step.title;
+    if (ui.body) ui.body.innerHTML = step.body;
+    if (ui.sql) ui.sql.innerHTML = step.sql ? highlightSql(step.sql) : '';
+    if (ui.sqlWrap) ui.sqlWrap.hidden = !step.sql;
+    if (ui.prev) ui.prev.disabled = i === 0 && !loop;
+    if (ui.next) ui.next.disabled = i === total - 1 && !loop;
+    ui.gotos.forEach((b) => {
+      const on = Number(b.dataset.goto) === i;
+      b.classList.toggle('is-current', on);
+      if (on) b.setAttribute('aria-current', 'step');
+      else b.removeAttribute('aria-current');
+      b.classList.toggle('is-done', Number(b.dataset.goto) < i);
+    });
+    if (ui.narrative && !opts.instant) {
+      ui.narrative.animate(
+        [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }],
+        { duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 320, easing: 'ease-out' },
+      );
+    }
+    if (useHash && !opts.fromHash) history.replaceState(null, '', `#step-${i + 1}`);
+    if (playing) restartTimer();
+  }
+
+  const step = (delta: number) => {
+    const n = current + delta;
+    if (loop) show((n + total) % total);
+    else show(n);
+  };
+
+  function restartTimer() {
+    timer?.cancel();
+    // Without a visible progress bar, animate a detached element: same timing, no DOM cost.
+    const bar = ui.progress ?? document.createElement('div');
+    timer = bar.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], {
+      duration: interval,
+      easing: 'linear',
+    });
+    timer.onfinish = () => {
+      if (!playing) return;
+      if (!loop && current === total - 1) return setPlaying(false);
+      step(1);
+    };
+  }
+
+  function setPlaying(on: boolean) {
+    playing = on;
+    ui.play?.setAttribute('aria-pressed', String(on));
+    ui.play?.setAttribute('aria-label', on ? 'Pause walkthrough' : 'Play walkthrough');
+    root.classList.toggle('is-playing', on);
+    if (on) restartTimer();
+    else {
+      timer?.cancel();
+      timer = null;
+    }
+  }
+
+  ui.prev?.addEventListener('click', () => { setPlaying(false); step(-1); });
+  ui.next?.addEventListener('click', () => { setPlaying(false); step(1); });
+  ui.play?.addEventListener('click', () => {
+    if (!playing && !loop && current === total - 1) show(0);
+    setPlaying(!playing);
+  });
+  ui.gotos.forEach((b) => b.addEventListener('click', () => { setPlaying(false); show(Number(b.dataset.goto)); }));
+
+  if (useHash) {
+    document.addEventListener('keydown', (e) => {
+      const t = e.target as HTMLElement | null;
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.key === 'ArrowRight') { setPlaying(false); step(1); }
+      else if (e.key === 'ArrowLeft') { setPlaying(false); step(-1); }
+    });
+    window.addEventListener('hashchange', () => {
+      const m = location.hash.match(/^#step-(\d+)$/);
+      if (m) show(Number(m[1]) - 1, { fromHash: true });
+    });
+  }
+
+  const fromHash = useHash ? location.hash.match(/^#step-(\d+)$/) : null;
+  show(fromHash ? Number(fromHash[1]) - 1 : 0, { instant: true, fromHash: true });
+  root.classList.add('is-ready');
+
+  // Autoplay only while the player is on screen, and never under reduced motion.
+  if (root.hasAttribute('data-autoplay') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const io = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting && !root.hasAttribute('data-user-paused')) setPlaying(true);
+      else if (!entry.isIntersecting) setPlaying(false);
+    });
+    io.observe(root);
+    ui.play?.addEventListener('click', () => {
+      if (playing) root.removeAttribute('data-user-paused');
+      else root.setAttribute('data-user-paused', '');
+    });
+  }
+}
+
+export function mountAllPlayers() {
+  document.querySelectorAll<HTMLElement>('[data-player]').forEach(mountPlayer);
+}
