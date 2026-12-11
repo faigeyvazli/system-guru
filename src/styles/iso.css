@@ -57,7 +57,13 @@
 .iso-block[data-kind='dead'] { --top: #3a4660; --left: #2a3349; --right: #1b2234; --label: var(--rose); --on-top: #fda4af; }
 .iso-block[data-kind='dead'] .iso-face--top { stroke: var(--rose); stroke-width: 1.5; stroke-dasharray: 4 4; }
 .iso-block[data-kind='redirect'] { --top: #7dd3fc; --left: #38bdf8; --right: #0369a1; --label: var(--sky); --on-top: #082f49; }
-.iso-block[data-kind='txn'] { --top: #bae6fd; --left: #38bdf8; --right: #0b5c8c; --label: var(--sky); }
+.iso-block[data-kind='frozen'] { --top: #f8fafc; --left: #bfdbfe; --right: #60a5fa; --on-top: #1e3a8a; }
+.iso-block[data-kind='pointer'] { --top: #cbd5e1; --left: #94a3b8; --right: #64748b; --on-top: #0f172a; }
+.iso-block[data-kind='header'] { --top: #64748b; --left: #475569; --right: #334155; --on-top: #f1f5f9; }
+.iso-block[data-kind='chunk'] { --top: #bef264; --left: #84cc16; --right: #4d7c0f; --on-top: #1a2e05; }
+.iso-block[data-kind='future'] { --top: #3d3115; --left: #2e2410; --right: #211a0b; --on-top: var(--amber); }
+.iso-block[data-kind='future'] .iso-face--top { stroke: rgba(251, 191, 36, 0.45); stroke-dasharray: 3 3; }
+.iso-block[data-kind='txn'] { --top: #bae6fd; --left: #38bdf8; --right: #0b5c8c; --label: var(--sky); --on-top: #082f49; }
 .iso-block[data-kind='snapshot'] { --top: #e2e8f0; --left: #94a3b8; --right: #475569; }
 .iso-block[data-kind='index'] { --top: #fda4af; --left: #fb7185; --right: #9f1239; }
 .iso-block[data-kind='neutral'] { --top: #64748b; --left: #475569; --right: #334155; }
@@ -106,3 +112,9 @@
 .swatch[data-kind='redirect'] { --top: #7dd3fc; --side: #0369a1; height: 6px; }
 .swatch[data-kind='txn'] { --top: #bae6fd; --side: #0b5c8c; }
 .swatch[data-kind='snapshot'] { --top: #e2e8f0; --side: #475569; }
+.swatch[data-kind='frozen'] { --top: #f8fafc; --side: #60a5fa; }
+.swatch[data-kind='pointer'] { --top: #cbd5e1; --side: #64748b; height: 6px; }
+.swatch[data-kind='header'] { --top: #64748b; --side: #334155; }
+.swatch[data-kind='chunk'] { --top: #bef264; --side: #4d7c0f; }
+.swatch[data-kind='future'] { --top: #3d3115; --side: #211a0b; outline: 1.5px dashed rgba(251, 191, 36, 0.6); outline-offset: 1px; height: 6px; }
+.swatch[data-kind='neutral'] { --top: #64748b; --side: #334155; }

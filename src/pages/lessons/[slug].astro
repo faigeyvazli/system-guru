@@ -3,6 +3,7 @@ import Base from '@/layouts/Base.astro';
 import LessonPlayer from '@/components/LessonPlayer.astro';
 import Icon from '@/components/Icon.astro';
 import { lessons } from '@/lessons';
+import { moduleById } from '@/lessons/modules';
 import type { Lesson } from '@/lessons/types';
 
 export function getStaticPaths() {
@@ -15,6 +16,7 @@ interface Props {
 const { lesson } = Astro.props;
 const pos = lessons.findIndex((l) => l.slug === lesson.slug);
 const nextUp = lessons[pos + 1];
+const mod = moduleById.get(lesson.module);
 ---
 
 <Base title={lesson.title} description={lesson.summary}>
@@ -22,6 +24,8 @@ const nextUp = lessons[pos + 1];
     <div class="wrap">
       <nav class="crumbs" aria-label="Breadcrumb">
         <a class="link" href="/#lessons">Lessons</a>
+        <span aria-hidden="true">/</span>
+        <span>Module {mod?.number} · {mod?.title}</span>
         <span aria-hidden="true">/</span>
         <span>Lesson {pos + 1}</span>
       </nav>

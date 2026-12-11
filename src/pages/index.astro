@@ -4,8 +4,13 @@ import HeroStage from '@/components/HeroStage.astro';
 import Icon from '@/components/Icon.astro';
 import { heroScene } from '@/components/hero-scene';
 import { lessons } from '@/lessons';
+import { modules } from '@/lessons/modules';
 
 const first = lessons[0];
+// Only modules with a published lesson are shown; lesson numbers run across the whole course.
+const groups = modules
+  .map((m) => ({ ...m, items: lessons.map((l, i) => ({ l, n: i + 1 })).filter(({ l }) => l.module === m.id) }))
+  .filter((g) => g.items.length > 0);
 ---
 
 <Base
@@ -63,17 +68,29 @@ const first = lessons[0];
     <section class="lessons" id="lessons">
       <div class="wrap">
         <h2>Lessons</h2>
-        <ul class="lessons__list">
-          {lessons.map((l, i) => (
-            <li>
-              <a class="lessons__item" href={`/lessons/${l.slug}/`}>
-                <span class="lessons__num">{String(i + 1).padStart(2, '0')}</span>
-                <span class="lessons__title">{l.title}</span>
-                <span class="lessons__min">{l.minutes} min</span>
-              </a>
-            </li>
-          ))}
-        </ul>
+        {groups.map((g) => (
+          <div class="module">
+            <div class="module__head">
+              <p class="module__num">Module {g.number}</p>
+              <h3>{g.title}</h3>
+              <p class="module__blurb">{g.blurb}</p>
+            </div>
+            <ul class="lessons__list">
+              {g.items.map(({ l, n }) => (
+                <li>
+                  <a class="lessons__item" href={`/lessons/${l.slug}/`}>
+                    <span class="lessons__num">{String(n).padStart(2, '0')}</span>
+                    <span class="lessons__text">
+                      <span class="lessons__title">{l.title}</span>
+                      <span class="lessons__summary">{l.summary}</span>
+                    </span>
+                    <span class="lessons__min">{l.minutes} min</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
       </div>
     </section>
   )}
@@ -122,21 +139,35 @@ const first = lessons[0];
   .how__grid p { color: var(--ink-2); }
 
   .lessons { padding-block: 80px 0; }
-  .lessons__list { list-style: none; margin: 32px 0 0; padding: 0; border-top: 1px solid var(--line); }
+  .module {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: 24px 48px;
+    margin-top: 40px;
+    padding-top: 28px;
+    border-top: 1px solid var(--line);
+  }
+  .module__head { display: grid; gap: 8px; align-content: start; }
+  .module__num { font: 500 0.75rem/1 var(--font-mono); color: var(--teal); letter-spacing: 0.05em; text-transform: uppercase; }
+  .module__blurb { color: var(--muted); font-size: 0.9375rem; }
+  .lessons__list { list-style: none; margin: 0; padding: 0; }
   .lessons__item {
     display: grid;
     grid-template-columns: 3ch 1fr auto;
     gap: 16px;
-    align-items: center;
+    align-items: baseline;
     min-height: 56px;
-    padding: 10px 0;
+    padding: 14px 0;
     border-bottom: 1px solid var(--line);
     text-decoration: none;
     transition: color var(--t-med), padding var(--t-med) var(--ease-out);
   }
   .lessons__item:hover { color: var(--teal); padding-left: 8px; }
   .lessons__num, .lessons__min { font: 500 0.8125rem/1 var(--font-mono); color: var(--muted); }
+  .lessons__text { display: grid; gap: 4px; }
   .lessons__title { font-size: var(--step-1); font-weight: 500; }
+  .lessons__summary { font-size: 0.9375rem; color: var(--muted); }
+  .lessons__list li:first-child .lessons__item { padding-top: 0; }
 
   @media (max-width: 1023px) {
     .hero { min-height: 0; }
@@ -144,6 +175,7 @@ const first = lessons[0];
     .hero__copy h1 { max-width: 18ch; }
   }
   @media (max-width: 760px) {
+    .module { grid-template-columns: minmax(0, 1fr); }
     .how { padding-top: 72px; }
     .how__grid { grid-template-columns: minmax(0, 1fr); }
     .how__grid li, .how__grid li + li { padding: 24px 0 8px; border-left: 0; }

@@ -1,0 +1,61 @@
+# Curriculum
+
+Agreed 2026-12-11. Advanced topics, plain language. Titles are a plain question or statement first,
+the technical term second. Only published lessons appear on the site; this file is the plan.
+
+Status: `live` = published in `src/lessons/`, blank = not written yet.
+
+## Module 01 — How data sits on disk
+
+| # | Title | Term | Slug | Status |
+|---|---|---|---|---|
+| 1 | What a table really is | heap pages, line pointers, ctid | `table-pages` | live |
+| 2 | Why UPDATE writes a new row | MVCC, xmin / xmax | `update-writes-new-row` | live |
+| 3 | Who cleans up old rows | VACUUM, HOT, bloat | `vacuum-cleans-up` | live |
+| 4 | The 4-billion counter | xid wraparound, freezing | `xid-wraparound` | live |
+| 5 | Where big values go | TOAST | `toast` | live |
+
+## Module 02 — Indexes from the inside
+
+| # | Title | Term |
+|---|---|---|
+| 6 | How an index finds a row in 3 hops | B-tree levels and pages |
+| 7 | Why random UUIDs make indexes slow | page splits, fill factor |
+| 8 | Answering from the index alone | index-only scans, visibility map |
+| 9 | Searching inside JSON and arrays | GIN |
+| 10 | A tiny index for a huge log table | BRIN |
+
+## Module 03 — How the planner decides
+
+| # | Title | Term |
+|---|---|---|
+| 11 | How PostgreSQL guesses row counts | statistics, histograms |
+| 12 | Three ways to join two tables | nested loop, hash, merge |
+| 13 | Reading EXPLAIN ANALYZE line by line | EXPLAIN (ANALYZE, BUFFERS) |
+| 14 | When the guess is wrong | correlated columns, extended statistics |
+
+## Module 04 — Memory and safety
+
+| # | Title | Term |
+|---|---|---|
+| 15 | PostgreSQL's own page cache | shared buffers, dirty pages |
+| 16 | Write the diary first | WAL |
+| 17 | Surviving a crash | checkpoints, recovery |
+| 18 | A copy that follows along | streaming replication |
+
+## Module 05 — When sessions collide
+
+| # | Title | Term |
+|---|---|---|
+| 19 | Row locks live inside the row | row-level locks, xmax |
+| 20 | Why one ALTER TABLE froze everything | lock queue |
+| 21 | What each isolation level really promises | isolation levels |
+| 22 | Deadlocks, step by step | deadlock detection |
+
+## Module 06 — Growing big
+
+| # | Title | Term |
+|---|---|---|
+| 23 | Splitting a table by date | partitioning, pruning |
+| 24 | Several workers, one query | parallel query |
+| 25 | Why 1,000 connections hurt | processes, pooling |

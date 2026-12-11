@@ -1,5 +1,6 @@
 ---
 import Icon from './Icon.astro';
+import { legendFor, STATE_LABEL } from '@/lib/iso/labels';
 import { sceneJson, sceneViewBox } from '@/lib/iso/stage';
 import { highlightSql } from '@/lib/sql';
 import type { Lesson } from '@/lessons/types';
@@ -12,17 +13,8 @@ const { scene } = lesson;
 const first = scene.steps[0];
 const total = scene.steps.length;
 
-const legend = [
-  { kind: 'live', label: 'visible' },
-  { kind: 'new', label: 'uncommitted' },
-  { kind: 'expiring', label: 'being replaced' },
-  { kind: 'dead', label: 'dead' },
-  { kind: 'redirect', label: 'redirect' },
-  { kind: 'txn', label: 'session' },
-];
-const stateLabel: Record<string, string> = {
-  live: 'visible', new: 'uncommitted', expiring: 'being replaced', dead: 'dead', redirect: 'redirect', unused: 'unused',
-};
+const legend = legendFor(scene);
+const inspector = scene.inspector;
 ---
 
 <section class="player" data-player data-hash aria-label="Lesson walkthrough">
@@ -33,31 +25,36 @@ const stateLabel: Record<string, string> = {
       <ul class="legend" aria-label="Legend">
         {legend.map((l) => <li><span class="swatch" data-kind={l.kind} />{l.label}</li>)}
       </ul>
-      <svg class="stage" data-stage viewBox={sceneViewBox(scene)} role="img" aria-label="Isometric drawing of the heap page at the current step. The tuple inspector below lists the same tuples as text."></svg>
+      <svg class="stage" data-stage viewBox={sceneViewBox(scene)} role="img" aria-label="Isometric drawing of the current step. The table below lists the same state as text."></svg>
       <noscript><p class="stage-noscript">The animated stage needs JavaScript. The step text and SQL below still work.</p></noscript>
     </div>
 
-    <div class="inspector">
-      <div class="inspector__head">
-        <h3>Tuple inspector</h3>
-        <span class="inspector__hint">what <code>SELECT ctid, xmin, xmax</code> would show</span>
-      </div>
-      <div class="inspector__scroll" tabindex="0" role="region" aria-label="Tuple inspector table">
-        <table>
-          <thead>
-            <tr><th scope="col">ctid</th><th scope="col">xmin</th><th scope="col">xmax</th><th scope="col">data</th><th scope="col">state</th></tr>
-          </thead>
-          <tbody data-tuples>
-            {(first.tuples ?? []).map((r) => (
-              <tr data-state={r.state}>
-                <td>{r.ctid}</td><td>{r.xmin}</td><td>{r.xmax}</td><td>{r.data}</td>
-                <td><span class="state-pill">{stateLabel[r.state]}</span></td>
+    {inspector && (
+      <div class="inspector">
+        <div class="inspector__head">
+          <h3>{inspector.title}</h3>
+          {inspector.hint && <span class="inspector__hint" set:html={inspector.hint} />}
+        </div>
+        <div class="inspector__scroll" tabindex="0" role="region" aria-label={inspector.title}>
+          <table>
+            <thead>
+              <tr>
+                {inspector.columns.map((c) => <th scope="col">{c}</th>)}
+                <th scope="col">state</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody data-rows>
+              {(first.rows ?? []).map((r) => (
+                <tr data-state={r.state}>
+                  {r.cells.map((c) => <td>{c}</td>)}
+                  <td><span class="state-pill">{r.label ?? STATE_LABEL[r.state]}</span></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
-    </div>
+    )}
   </div>
 
   <div class="player__text">
@@ -163,7 +160,7 @@ const stateLabel: Record<string, string> = {
   }
   .inspector__head h3 { font: 600 0.8125rem/1.4 var(--font-mono); letter-spacing: 0.02em; text-transform: uppercase; color: var(--ink-2); }
   .inspector__hint { font-size: 0.8125rem; color: var(--muted); }
-  .inspector__hint code { font-size: 0.75rem; }
+  .inspector__hint :global(code) { font-size: 0.75rem; }
   .inspector__scroll { overflow-x: auto; }
   table { width: 100%; border-collapse: collapse; font: 400 0.8125rem/1.4 var(--font-mono); }
   th {
@@ -201,6 +198,10 @@ const stateLabel: Record<string, string> = {
   :global(tr[data-state='expiring'] .state-pill) { color: var(--amber); border-style: dashed; }
   :global(tr[data-state='dead'] .state-pill) { color: var(--rose); border-color: color-mix(in srgb, var(--rose) 40%, transparent); }
   :global(tr[data-state='redirect'] .state-pill) { color: var(--sky); border-color: color-mix(in srgb, var(--sky) 40%, transparent); }
+  :global(tr[data-state='frozen'] .state-pill) { color: #dbeafe; border-color: rgba(219, 234, 254, 0.45); }
+  :global(tr[data-state='chunk'] .state-pill) { color: var(--lime); border-color: color-mix(in srgb, var(--lime) 40%, transparent); }
+  :global(tr[data-state='warning'] .state-pill) { color: var(--amber); border-color: var(--amber); background: rgba(251, 191, 36, 0.1); }
+  :global(.inspector tr[data-state='warning'] td) { color: var(--amber); }
 
   .player__text { display: grid; gap: 20px; min-width: 0; }
   .narrative { display: grid; gap: 14px; min-height: 340px; align-content: start; }

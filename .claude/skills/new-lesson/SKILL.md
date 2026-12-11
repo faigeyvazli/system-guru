@@ -9,6 +9,8 @@ A lesson is one data file. The renderer, player and page already exist; you writ
 
 ## 1. Pick the slug
 
+Take the title and module from `docs/curriculum.md`.
+
 Short, kebab-case, names the topic (`mvcc-tuple-versions`, `btree-page-splits`). Lessons are listed in
 the order of the `lessons` array in `src/lessons/index.ts`; ask the user where it goes if that is unclear.
 
@@ -36,26 +38,18 @@ the order of the `lessons` array in `src/lessons/index.ts`; ask the user where i
 Start from this template (`src/lessons/<slug>.ts`):
 
 ```ts
-import type { Block, TupleRow } from '@/lib/iso/types';
+import { pillar, row, tup } from './helpers';
 import type { Lesson } from './types';
 
-// One stable id per physical thing; a row of slots never hides one block behind another.
-const slot = (n: number) => ({ x: n - 1 + 0.14, y: 0.14 });
-const tup = (id: string, n: number, kind: Block['kind'], label: string, focus = false): Block => ({
-  id, ...slot(n), kind, label, focus,
-});
-// Actors stand behind the floor (negative y) as tall pillars with an upright label.
-const session = (id: string, x: number, label: string, focus = false): Block => ({
-  id, x, y: -1.7, w: 0.56, d: 0.56, h: 1.4, kind: 'txn', label, focus,
-});
-const row = (ctid: string, xmin: string, xmax: string, data: string, state: TupleRow['state']): TupleRow => ({
-  ctid, xmin, xmax, data, state,
-});
+// tup(id, tile, kind, label, { focus, x0, y0 }) puts a block on a tile; keep one id per physical thing.
+// pillar(id, x, y, label, { kind, h, focus }) is an actor standing behind the floor (negative y).
+// row(cells, state, pillLabel?) is one inspector row; cells follow scene.inspector.columns.
 
 export const lesson: Lesson = {
   slug: 'example-slug',
-  title: 'Names the mechanism in a few words',
-  summary: 'One sentence: what the reader will watch happen.',
+  module: 'disk', // an id from src/lessons/modules.ts
+  title: 'A plain question or statement',
+  summary: 'One sentence: what the reader will watch happen, then the technical term.',
   minutes: 10,
   versions: 'PostgreSQL 14 to 18',
   prerequisites: ['...'],
@@ -63,13 +57,15 @@ export const lesson: Lesson = {
     cols: 8,
     rows: 1,
     floorLabel: 'table · page 0',
+    legend: [{ kind: 'live', label: 'visible' }], // optional; defaults to every kind used
+    inspector: { title: 'Row versions', hint: 'from <code>...</code>', columns: ['ctid', 'xmin', 'xmax', 'data'] },
     steps: [
       {
         title: 'Starting state',
         body: `<p>...</p>`,
         sql: `SELECT ctid, xmin, xmax, * FROM t;`,
-        blocks: [tup('t1', 1, 'live', '100')],
-        tuples: [row('(0,1)', '740', '0', 'id=1 v=100', 'live')],
+        blocks: [tup('t1', 1, 'live', '100'), pillar('txA', 2.2, -1.7, 'A · 741')],
+        rows: [row(['(0,1)', '740', '0', 'id=1 v=100'], 'live')],
       },
       // ...one object per step, each a full snapshot of the stage
     ],
@@ -85,14 +81,15 @@ Per step:
 - `body`: 1–2 `<p>`; 60–110 words total; `<code>` for identifiers, `<em>` for the one new term.
 - `sql`: what a reader would run in psql for this state; `--` comments for results.
 - `blocks`: the full stage state (not a delta).
-- `tuples`: inspector rows for the same state (`state` drives the pill colour).
+- `rows`: inspector rows for the same state (`state` drives the pill colour, the optional third argument its text).
 
 6 to 10 steps. The first step shows the starting state; the last shows the consequence the reader
 should remember. Write 3–5 `takeaways` and 2–4 `further` links.
 
 ## 5. Register and check
 
-1. Import the lesson in `src/lessons/index.ts` and add it to `lessons` in reading order.
+1. Import the lesson in `src/lessons/index.ts`, add it to `lessons` in reading order, and set its Status to
+   `live` in `docs/curriculum.md`.
 2. `npm run check` — zero errors.
 3. `npm run dev`, open `/lessons/<slug>/`, step through every step at 1440×900 and 375×812:
    nothing overlaps, every label is readable, no horizontal scroll, arrow keys and play/pause work.

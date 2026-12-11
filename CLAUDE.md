@@ -22,12 +22,14 @@ npm run check    # astro check (types + .astro diagnostics) — run before calli
 
 ```
 src/
-  lib/iso/types.ts      Scene / Step / Block / Link / TupleRow — the lesson data model
+  lib/iso/types.ts      Scene / Floor / Step / Block / Link / InspectorRow — the lesson data model
   lib/iso/stage.ts      IsoStage: SVG isometric renderer, diffs steps by block id, WAAPI tweens
   lib/iso/player.ts     Wires a [data-player] element: step text, SQL, inspector, prev/next/play, hash, keys
   lib/sql.ts            Tiny SQL highlighter (build time and browser)
-  lessons/types.ts      Lesson type
-  lessons/index.ts      Lesson registry, in reading order (empty until the curriculum is planned)
+  lessons/types.ts      Lesson and Module types
+  lessons/modules.ts    The six modules; the home page shows a module once it has a lesson
+  lessons/helpers.ts    slot / tup / pillar / row helpers for lesson files
+  lessons/index.ts      Lesson registry, in reading order
   lessons/<slug>.ts     One file per lesson (data only)
   components/           LessonPlayer (full lesson UI), HeroStage + hero-scene.ts (looping home visual), Icon
   pages/index.astro     Home: hero, how a lesson works, lesson list (shown once lessons exist)
@@ -48,22 +50,37 @@ src/
   important directly behind a block on that diagonal. A single row of slots never occludes.
 - `Link` kinds: `ctid` (amber, a tuple chain), `points` (sky, pointer/redirect), `sees` (sky, dashed and
   flowing, which version a snapshot sees).
-- `kind` sets colour; the palette lives in `src/styles/iso.css`. Add a new kind there and to the
-  `BlockKind` union, and to the legend in `LessonPlayer.astro` if it appears in a lesson.
+- `kind` sets colour; the palette lives in `src/styles/iso.css` and default legend words in
+  `src/lib/iso/labels.ts`. A new kind needs the `BlockKind` union, three shades plus a `.swatch` in `iso.css`,
+  and a word in `KIND_LABEL`. A lesson can override the legend with `scene.legend`.
+- A scene can have several floors (`scene.floors`, e.g. a heap page and its TOAST table). Keep floors apart
+  in y by at least 2 so blocks on the front floor do not cover the back one.
+- The table under the stage is per lesson: `scene.inspector.columns` plus `rows` on each step
+  (`cells` in column order and a `state` for the pill).
+- Shared lesson helpers (`slot`, `tup`, `pillar`, `row`) live in `src/lessons/helpers.ts`.
 
 ## Writing lessons
 
-There are no lessons and no curriculum yet; both will be planned first. When a lesson is written:
+The curriculum (6 modules, 25 lessons) is planned in `docs/curriculum.md`. Update its Status column when a
+lesson goes live. Use the project skill `/new-lesson` (`.claude/skills/new-lesson/SKILL.md`), which holds a
+template.
 
+**Advanced topics, plain language.** The reader writes SQL every day but has never looked inside PostgreSQL.
 
-Use the project skill `/new-lesson` (`.claude/skills/new-lesson/SKILL.md`), which holds a template. In short:
-
-- Content must be technically exact. Check every claim against the PostgreSQL docs or source
-  (`src/backend/access/heap/README.HOT` etc.) and list the sources in `further`.
+- Titles: a plain question or statement first ("Why UPDATE writes a new row"), the technical term second
+  (in the summary or the first step).
+- Define every term the first time it appears, in the same sentence. At most one new term per step.
+- Short sentences, everyday words, active voice. Say "PostgreSQL writes", not "a write is performed".
+- Analogies only when they are accurate ("the WAL is a diary written before the work").
+- Concrete numbers over adjectives: "8 KB", "about 2 KB", "200 million", not "large" or "many".
+- Content must be technically exact. Check every claim against the PostgreSQL docs or source. Note that
+  /docs/current/ is the newest major version; check version-specific pages for the range you claim
+  (`src/backend/access/heap/README.HOT` etc.) and list the sources in `further`. When a number depends on
+  the version or on settings, say so or leave it out.
 - State the PostgreSQL versions it was checked against (`versions`).
-- 6 to 10 steps. Each step: a title that names the thing, 1–2 short paragraphs (`<p>`, `<code>`, `<em>` only),
-  one SQL snippet a reader can paste into psql, and the inspector rows for that state.
-- Plain, specific copy. No hype words ("powerful", "seamless", "unlock", "dive into"), no exclamation marks.
+- 6 to 10 steps. Each step: a title that names the thing, 1–2 short paragraphs (`<p>`, `<code>`, `<em>` only,
+  60–110 words), one SQL snippet a reader can paste into psql, and the inspector rows for that state.
+- No hype words ("powerful", "seamless", "unlock", "dive into", "under the hood"), no exclamation marks.
 
 ## Design rules
 

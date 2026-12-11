@@ -1,6 +1,7 @@
 import { highlightSql } from '../sql';
+import { STATE_LABEL } from './labels';
 import { IsoStage } from './stage';
-import type { Scene, TupleRow } from './types';
+import type { InspectorRow, Scene } from './types';
 
 /**
  * Wires a [data-player] element to an IsoStage.
@@ -17,19 +18,10 @@ import type { Scene, TupleRow } from './types';
  *   data-play             play/pause toggle (aria-pressed)
  *   data-progress         element whose scaleX shows autoplay progress
  *   data-goto="n"         buttons that jump to step n (0-based)
- *   data-tuples           <tbody> for the tuple inspector
+ *   data-rows             <tbody> for the inspector table
  *
  * Root options: data-autoplay, data-loop, data-interval (ms), data-hash (sync #step-n).
  */
-
-const STATE_LABEL: Record<TupleRow['state'], string> = {
-  live: 'visible',
-  new: 'uncommitted',
-  expiring: 'being replaced',
-  dead: 'dead',
-  redirect: 'redirect',
-  unused: 'unused',
-};
 
 export function mountPlayer(root: HTMLElement) {
   if (root.dataset.mounted) return;
@@ -56,7 +48,7 @@ export function mountPlayer(root: HTMLElement) {
     next: $<HTMLButtonElement>('[data-next]'),
     play: $<HTMLButtonElement>('[data-play]'),
     progress: $<HTMLElement>('[data-progress]'),
-    tuples: $<HTMLTableSectionElement>('[data-tuples]'),
+    rows: $<HTMLTableSectionElement>('[data-rows]'),
     gotos: [...root.querySelectorAll<HTMLButtonElement>('[data-goto]')],
     narrative: $<HTMLElement>('[data-narrative]'),
   };
@@ -65,16 +57,18 @@ export function mountPlayer(root: HTMLElement) {
   let timer: Animation | null = null;
   let playing = false;
 
-  function renderTuples(i: number) {
-    if (!ui.tuples) return;
-    const rows = scene.steps[i].tuples ?? [];
-    const before = new Map((scene.steps[current]?.tuples ?? []).map((r) => [r.ctid, JSON.stringify(r)]));
-    ui.tuples.replaceChildren(
+  const rowKey = (r: InspectorRow) => r.cells[0] ?? '';
+
+  function renderRows(i: number) {
+    if (!ui.rows) return;
+    const rows = scene.steps[i].rows ?? [];
+    const before = new Map((scene.steps[current]?.rows ?? []).map((r) => [rowKey(r), JSON.stringify(r)]));
+    ui.rows.replaceChildren(
       ...rows.map((r) => {
         const tr = document.createElement('tr');
         tr.dataset.state = r.state;
-        if (current !== -1 && before.get(r.ctid) !== JSON.stringify(r)) tr.classList.add('is-changed');
-        for (const v of [r.ctid, r.xmin, r.xmax, r.data]) {
+        if (current !== -1 && before.get(rowKey(r)) !== JSON.stringify(r)) tr.classList.add('is-changed');
+        for (const v of r.cells) {
           const td = document.createElement('td');
           td.textContent = v;
           tr.append(td);
@@ -82,7 +76,7 @@ export function mountPlayer(root: HTMLElement) {
         const td = document.createElement('td');
         const pill = document.createElement('span');
         pill.className = 'state-pill';
-        pill.textContent = STATE_LABEL[r.state];
+        pill.textContent = r.label ?? STATE_LABEL[r.state];
         td.append(pill);
         tr.append(td);
         return tr;
@@ -95,7 +89,7 @@ export function mountPlayer(root: HTMLElement) {
     if (i === current) return;
     const step = scene.steps[i];
     stage.go(i, { instant: opts.instant });
-    renderTuples(i);
+    renderRows(i);
     current = i;
 
     if (ui.index) ui.index.textContent = `Step ${i + 1} of ${total}`;

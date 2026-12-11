@@ -1,22 +1,26 @@
 /**
  * Data model for isometric lesson scenes.
  *
- * A scene is a fixed floor (cols × rows tiles) plus an ordered list of steps.
+ * A scene is one or more fixed floors plus an ordered list of steps.
  * Each step is a complete snapshot of what is on the stage. The stage diffs
  * consecutive steps by `id`: new ids drop in, missing ids sink out, ids that
  * moved glide, ids that changed `kind` recolour. Lessons never animate by hand.
  */
 
-/** Visual role of a block. Colours live in src/styles/iso.css. */
+/** Visual role of a block. Colours live in src/styles/iso.css, default legend words in ./labels.ts. */
 export type BlockKind =
-  | 'live' // committed, visible tuple
-  | 'new' // written by an in-progress transaction
-  | 'expiring' // xmax set by an in-progress transaction
+  | 'live' // a committed, visible row version
+  | 'new' // written by a transaction that has not committed
+  | 'expiring' // still visible, but an open transaction has replaced or deleted it
   | 'dead' // no snapshot can see it any more
-  | 'redirect' // HOT-chain redirect line pointer (flat)
-  | 'txn' // a transaction / session pillar
-  | 'snapshot' // a read-only snapshot pillar
-  | 'index' // index entry
+  | 'frozen' // marked visible to everyone, its xmin no longer compared
+  | 'redirect' // HOT-chain redirect line pointer (draw flat)
+  | 'pointer' // a line pointer in the page's pointer array (draw flat)
+  | 'header' // a page header
+  | 'chunk' // a TOAST chunk
+  | 'future' // a marker for "in the future" (draw flat)
+  | 'txn' // a transaction / session
+  | 'snapshot' // a read-only snapshot
   | 'neutral';
 
 export interface Block {
@@ -25,12 +29,15 @@ export interface Block {
   x: number;
   y: number;
   z?: number;
-  /** Footprint and height in grid units. Defaults: 0.72 × 0.72 × 0.6. */
+  /** Footprint and height in grid units. Defaults: 0.72 × 0.72 × 0.6 (flat kinds 0.08). */
   w?: number;
   d?: number;
   h?: number;
   kind: BlockKind;
-  /** Short upright label drawn above the block (keep under ~8 chars). */
+  /**
+   * Short label. Blocks under 1 unit tall print it flat on the top face (keep it ≤ 4 chars);
+   * taller blocks get it upright above them.
+   */
   label?: string;
   /** Pulse an outline to draw the eye. */
   focus?: boolean;
@@ -46,13 +53,15 @@ export interface Link {
   kind: LinkKind;
 }
 
-/** One row of the tuple inspector table under the stage. */
-export interface TupleRow {
-  ctid: string;
-  xmin: string;
-  xmax: string;
-  data: string;
-  state: 'live' | 'new' | 'expiring' | 'dead' | 'redirect' | 'unused';
+export type RowState =
+  | 'live' | 'new' | 'expiring' | 'dead' | 'frozen' | 'redirect' | 'unused' | 'chunk' | 'neutral' | 'warning';
+
+/** One row of the inspector table under the stage. `cells` follow `Scene.inspector.columns`. */
+export interface InspectorRow {
+  cells: string[];
+  state: RowState;
+  /** Text in the state pill. Defaults to the word for `state` in ./labels.ts. */
+  label?: string;
 }
 
 export interface Step {
@@ -63,14 +72,36 @@ export interface Step {
   sql?: string;
   blocks: Block[];
   links?: Link[];
-  tuples?: TupleRow[];
+  rows?: InspectorRow[];
+}
+
+/** A slab with a grid of tiles. Tiles are numbered 1..cols*rows, row by row, when `numbers` is on. */
+export interface Floor {
+  x: number;
+  y: number;
+  cols: number;
+  rows: number;
+  /** Written on the floor plane along its front edge. */
+  label?: string;
+  /** Print tile numbers. Default true. */
+  numbers?: boolean;
 }
 
 export interface Scene {
-  /** Floor size in tiles. Tiles are numbered 1..cols*rows, row by row. */
-  cols: number;
-  rows: number;
-  /** Label written on the floor plane, e.g. "heap page 0". */
+  /** Shorthand for a single floor at the origin. Ignored when `floors` is set. */
+  cols?: number;
+  rows?: number;
   floorLabel?: string;
+  floors?: Floor[];
+  /** Legend entries. Default: every kind used in the scene, with its default word. */
+  legend?: { kind: BlockKind; label: string }[];
+  /** The table under the stage. Omit for scenes without one (the home page loop). */
+  inspector?: {
+    title: string;
+    /** Short note on where the numbers come from, e.g. "from heap_page_items()". HTML allowed. */
+    hint?: string;
+    /** Column headers, not counting the state pill column that is always last. */
+    columns: string[];
+  };
   steps: Step[];
 }

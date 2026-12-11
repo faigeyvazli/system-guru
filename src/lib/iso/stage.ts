@@ -1,4 +1,4 @@
-import type { Block, Link, Scene } from './types';
+import type { Block, Floor, Link, Scene } from './types';
 
 /**
  * IsoStage renders a Scene into an <svg> and animates between steps.
@@ -37,7 +37,7 @@ interface Solid {
 }
 
 function solid(b: Block): Solid {
-  const flat = b.kind === 'redirect';
+  const flat = b.kind === 'redirect' || b.kind === 'pointer' || b.kind === 'future';
   return {
     id: b.id,
     x: b.x,
@@ -74,9 +74,14 @@ const translate = (s: Solid, dy = 0) => {
   return `translate(${p.x.toFixed(1)}px, ${(p.y + dy).toFixed(1)}px)`;
 };
 
-/** Fixed viewBox covering the floor and every block of every step, so nothing reframes. Pure: safe at build time. */
+/** The scene's floors: explicit `floors`, or one floor from the `cols` / `rows` shorthand. */
+export function floorsOf(scene: Scene): Floor[] {
+  if (scene.floors?.length) return scene.floors;
+  return [{ x: 0, y: 0, cols: scene.cols ?? 1, rows: scene.rows ?? 1, label: scene.floorLabel }];
+}
+
+/** Fixed viewBox covering the floors and every block of every step, so nothing reframes. Pure: safe at build time. */
 export function sceneViewBox(scene: Scene) {
-  const { cols, rows } = scene;
   let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
   const take = (x: number, y: number, z: number) => {
     const p = project(x, y, z);
@@ -86,10 +91,15 @@ export function sceneViewBox(scene: Scene) {
   const box = (x: number, y: number, z: number, w: number, d: number, h: number) => {
     for (const dx of [0, w]) for (const dy of [0, d]) for (const dz of [0, h]) take(x + dx, y + dy, z + dz);
   };
-  box(-0.3, -0.3, -0.35, cols + 0.6, rows + 0.6, 0.35);
+  for (const f of floorsOf(scene)) box(f.x - 0.3, f.y - 0.3, -0.35, f.cols + 0.6, f.rows + 0.6, 0.35);
   for (const step of scene.steps) for (const b of step.blocks) {
     const s = solid(b);
     box(s.x, s.y, s.z, s.w, s.d, s.h);
+    // Upright labels sit to the right of a tall block's top corner (≈ 7.5px per mono character).
+    if (s.h >= 1 && s.label) {
+      const corner = project(s.x + s.w, s.y, s.z + s.h);
+      maxX = Math.max(maxX, corner.x + 6 + s.label.length * 7.5);
+    }
   }
   const pad = 20;
   const labelRoom = 34;
@@ -160,35 +170,40 @@ export class IsoStage {
 
   private uid = Math.random().toString(36).slice(2, 8);
 
-  /** The page slab, its tile grid and slot numbers written on the floor plane. */
+  /** Every floor: a slab, its tile grid, tile numbers and a label written on the floor plane. */
   private floor() {
-    const { cols, rows, floorLabel } = this.scene;
     const g = el('g', { class: 'iso-floor', 'aria-hidden': 'true' });
-    const x0 = -0.3, y0 = -0.3, w = cols + 0.6, d = rows + 0.6, h = 0.35, z0 = -h;
-    const origin = project(x0, y0, z0);
-    const slab = el('g', { transform: `translate(${origin.x} ${origin.y})` });
-    slab.append(
-      el('polygon', { class: 'iso-slab-right', points: pts([[w, 0, 0], [w, d, 0], [w, d, h], [w, 0, h]]) }),
-      el('polygon', { class: 'iso-slab-left', points: pts([[0, d, 0], [w, d, 0], [w, d, h], [0, d, h]]) }),
-      el('polygon', { class: 'iso-slab-top', points: pts([[0, 0, h], [w, 0, h], [w, d, h], [0, d, h]]) }),
-    );
-    g.append(slab);
+    const plane = (x: number, y: number) => {
+      const p = project(x, y, 0);
+      return `matrix(0.8 0.4 -0.8 0.4 ${p.x.toFixed(1)} ${p.y.toFixed(1)})`;
+    };
+    for (const f of floorsOf(this.scene)) {
+      const w = f.cols + 0.6, d = f.rows + 0.6, h = 0.35;
+      const origin = project(f.x - 0.3, f.y - 0.3, -h);
+      const slab = el('g', { transform: `translate(${origin.x} ${origin.y})` });
+      slab.append(
+        el('polygon', { class: 'iso-slab-right', points: pts([[w, 0, 0], [w, d, 0], [w, d, h], [w, 0, h]]) }),
+        el('polygon', { class: 'iso-slab-left', points: pts([[0, d, 0], [w, d, 0], [w, d, h], [0, d, h]]) }),
+        el('polygon', { class: 'iso-slab-top', points: pts([[0, 0, h], [w, 0, h], [w, d, h], [0, d, h]]) }),
+      );
+      g.append(slab);
 
-    let n = 1;
-    for (let y = 0; y < rows; y++) {
-      for (let x = 0; x < cols; x++) {
-        g.append(el('polygon', { class: 'iso-tile', points: pts([[x + 0.06, y + 0.06, 0], [x + 0.94, y + 0.06, 0], [x + 0.94, y + 0.94, 0], [x + 0.06, y + 0.94, 0]]) }));
-        const p = project(x + 0.08, y + 0.97, 0);
-        const t = el('text', { class: 'iso-slot', transform: `matrix(0.8 0.4 -0.8 0.4 ${p.x.toFixed(1)} ${p.y.toFixed(1)})` });
-        t.textContent = String(n++);
+      let n = 1;
+      for (let j = 0; j < f.rows; j++) {
+        for (let i = 0; i < f.cols; i++) {
+          const x = f.x + i, y = f.y + j;
+          g.append(el('polygon', { class: 'iso-tile', points: pts([[x + 0.06, y + 0.06, 0], [x + 0.94, y + 0.06, 0], [x + 0.94, y + 0.94, 0], [x + 0.06, y + 0.94, 0]]) }));
+          if (f.numbers === false) continue;
+          const t = el('text', { class: 'iso-slot', transform: plane(x + 0.08, y + 0.97) });
+          t.textContent = String(n++);
+          g.append(t);
+        }
+      }
+      if (f.label) {
+        const t = el('text', { class: 'iso-floor-label', transform: plane(f.x, f.y + f.rows + 0.27) });
+        t.textContent = f.label;
         g.append(t);
       }
-    }
-    if (floorLabel) {
-      const p = project(0, rows + 0.27, 0);
-      const t = el('text', { class: 'iso-floor-label', transform: `matrix(0.8 0.4 -0.8 0.4 ${p.x.toFixed(1)} ${p.y.toFixed(1)})` });
-      t.textContent = floorLabel;
-      g.append(t);
     }
     return g;
   }
@@ -220,13 +235,17 @@ export class IsoStage {
     const flat = h < 1;
     node.label.classList.toggle('iso-label--flat', flat);
     if (flat) {
+      node.label.setAttribute('text-anchor', 'middle');
       node.label.setAttribute('x', '0');
       node.label.setAttribute('y', '0');
       node.label.setAttribute('transform', `matrix(0.8 0.4 -0.8 0.4 ${c.x.toFixed(1)} ${c.y.toFixed(1)})`);
     } else {
+      // Beside the top-right corner, so arrows leaving the pillar's top never run through the text.
+      const corner = project(w, 0, h);
       node.label.removeAttribute('transform');
-      node.label.setAttribute('x', c.x.toFixed(1));
-      node.label.setAttribute('y', (c.y - 12).toFixed(1));
+      node.label.setAttribute('text-anchor', 'start');
+      node.label.setAttribute('x', (corner.x + 6).toFixed(1));
+      node.label.setAttribute('y', (corner.y - 4).toFixed(1));
     }
     node.label.textContent = s.label ?? '';
     node.g.dataset.kind = s.kind;
