@@ -10,6 +10,8 @@ interface Props {
 const { title, description } = Astro.props;
 const fullTitle = title === 'Postgres Guru' ? title : `${title} · Postgres Guru`;
 const first = lessons[0];
+// Reading order for the "Continue lesson N" buttons (see the script below).
+const order = lessons.map((l, i) => ({ slug: l.slug, n: i + 1 }));
 ---
 
 <!doctype html>
@@ -45,10 +47,15 @@ const first = lessons[0];
         </a>
         <nav class="site-nav" aria-label="Main">
           <a class="link" href="/#how">How it works</a>
-          {first && <a class="btn btn--primary site-nav__cta" href={`/lessons/${first.slug}/`}>Start lesson 1</a>}
+          {first && (
+            <a class="btn btn--primary site-nav__cta" href={`/lessons/${first.slug}/`} data-continue>
+              <span data-continue-label>Start lesson 1</span>
+            </a>
+          )}
         </nav>
       </div>
     </header>
+    <script type="application/json" id="lesson-order" set:html={JSON.stringify(order)} />
     <main id="main">
       <slot />
     </main>
@@ -63,6 +70,30 @@ const first = lessons[0];
     </footer>
   </body>
 </html>
+
+<script>
+  import { watchProgress } from '@/lib/progress';
+
+  // Buttons marked data-continue point at the lesson to pick up: the unfinished lesson opened most
+  // recently, else the first unfinished one. With no saved progress, or every lesson done, they keep
+  // their server-rendered link and label.
+  const order: { slug: string; n: number }[] = JSON.parse(document.getElementById('lesson-order')?.textContent ?? '[]');
+  const buttons = [...document.querySelectorAll<HTMLAnchorElement>('[data-continue]')].map((a) => {
+    const label = a.querySelector<HTMLElement>('[data-continue-label]') ?? a;
+    return { a, label, href: a.getAttribute('href') ?? '/', text: label.textContent ?? '' };
+  });
+  if (buttons.length && order.length) {
+    watchProgress((store) => {
+      const open = order.filter((l) => !store[l.slug]?.done);
+      const started = open.filter((l) => store[l.slug]).sort((a, b) => store[b.slug].at - store[a.slug].at);
+      const target = Object.keys(store).length > 0 ? (started[0] ?? open[0]) : undefined;
+      for (const b of buttons) {
+        b.a.href = target ? `/lessons/${target.slug}/` : b.href;
+        b.label.textContent = target ? `Continue lesson ${target.n}` : b.text;
+      }
+    });
+  }
+</script>
 
 <style>
   .site-header {

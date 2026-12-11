@@ -35,6 +35,10 @@ const mod = moduleById.get(lesson.module);
         <div><dt>Time</dt><dd>{lesson.minutes} min</dd></div>
         <div><dt>Checked on</dt><dd>{lesson.versions}</dd></div>
         <div><dt>You should know</dt><dd>{lesson.prerequisites.join(' · ')}</dd></div>
+        <div class="meta__done" data-lesson-done={lesson.slug} hidden>
+          <dt>Progress</dt>
+          <dd><Icon name="check" class="meta__check" /> Completed</dd>
+        </div>
       </dl>
     </div>
   </header>
@@ -69,6 +73,14 @@ const mod = moduleById.get(lesson.module);
   </section>
 </Base>
 
+<script>
+  import { watchProgress } from '@/lib/progress';
+
+  // "Completed" appears once the last step has been shown, now or on an earlier visit.
+  const badge = document.querySelector<HTMLElement>('[data-lesson-done]');
+  if (badge) watchProgress((store) => (badge.hidden = !store[badge.dataset.lessonDone ?? '']?.done));
+</script>
+
 <style>
   .lesson-head { padding-block: 48px 40px; }
   .lesson-head .wrap { display: grid; gap: 18px; }
@@ -85,6 +97,9 @@ const mod = moduleById.get(lesson.module);
   }
   .meta dt { font: 500 0.75rem/1.4 var(--font-mono); text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
   .meta dd { margin: 4px 0 0; font-size: 0.9375rem; color: var(--ink); }
+  .meta__done[hidden] { display: none; }
+  .meta__done dd { display: inline-flex; align-items: center; gap: 6px; color: var(--teal); }
+  .meta :global(.meta__check) { width: 16px; height: 16px; }
 
   .lesson-body { padding-bottom: 24px; }
 

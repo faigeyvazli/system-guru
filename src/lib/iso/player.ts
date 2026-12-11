@@ -1,3 +1,4 @@
+import { lessonProgress, saveStep } from '../progress';
 import { highlightSql } from '../sql';
 import { STATE_LABEL } from './labels';
 import { IsoStage } from './stage';
@@ -20,7 +21,8 @@ import type { InspectorRow, Scene } from './types';
  *   data-goto="n"         buttons that jump to step n (0-based)
  *   data-rows             <tbody> for the inspector table
  *
- * Root options: data-autoplay, data-loop, data-interval (ms), data-hash (sync #step-n).
+ * Root options: data-autoplay, data-loop, data-interval (ms), data-hash (sync #step-n),
+ * data-lesson="slug" (save the step in localStorage and resume there; see ../progress).
  */
 
 export function mountPlayer(root: HTMLElement) {
@@ -37,6 +39,7 @@ export function mountPlayer(root: HTMLElement) {
   const loop = root.hasAttribute('data-loop');
   const useHash = root.hasAttribute('data-hash');
   const interval = Number(root.dataset.interval ?? 7000);
+  const slug = root.dataset.lesson;
 
   const ui = {
     index: $<HTMLElement>('[data-step-index]'),
@@ -91,6 +94,7 @@ export function mountPlayer(root: HTMLElement) {
     stage.go(i, { instant: opts.instant });
     renderRows(i);
     current = i;
+    if (slug) saveStep(slug, i, total);
 
     if (ui.index) ui.index.textContent = `Step ${i + 1} of ${total}`;
     if (ui.title) ui.title.textContent = step.title;
@@ -171,8 +175,11 @@ export function mountPlayer(root: HTMLElement) {
     });
   }
 
+  // Start at #step-n if the URL has one, else where the reader left an unfinished lesson, else at step 1.
   const fromHash = useHash ? location.hash.match(/^#step-(\d+)$/) : null;
-  show(fromHash ? Number(fromHash[1]) - 1 : 0, { instant: true, fromHash: true });
+  const saved = slug ? lessonProgress(slug) : undefined;
+  const start = fromHash ? Number(fromHash[1]) - 1 : saved && !saved.done ? saved.step : 0;
+  show(start, { instant: true, fromHash: true });
   root.classList.add('is-ready');
 
   // Autoplay only while the player is on screen, and never under reduced motion.

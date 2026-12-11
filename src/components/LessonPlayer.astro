@@ -17,7 +17,7 @@ const legend = legendFor(scene);
 const inspector = scene.inspector;
 ---
 
-<section class="player" data-player data-hash aria-label="Lesson walkthrough">
+<section class="player" data-player data-hash data-lesson={lesson.slug} aria-label="Lesson walkthrough">
   <script type="application/json" data-scene is:inline set:html={sceneJson(scene)} />
 
   <div class="player__visual">

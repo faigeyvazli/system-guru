@@ -1,7 +1,7 @@
 ---
 /** Minimal stroke icon set (Lucide-style geometry, 24px grid). */
 interface Props {
-  name: 'prev' | 'next' | 'play' | 'pause' | 'arrow-right' | 'external';
+  name: 'prev' | 'next' | 'play' | 'pause' | 'arrow-right' | 'external' | 'check';
   class?: string;
 }
 const { name, class: cls } = Astro.props;
@@ -12,6 +12,7 @@ const paths: Record<Props['name'], string> = {
   pause: 'M8 5v14M16 5v14',
   'arrow-right': 'M5 12h14M13 6l6 6-6 6',
   external: 'M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5',
+  check: 'M20 6 9 17l-5-5',
 };
 ---
 
