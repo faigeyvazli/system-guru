@@ -17,13 +17,13 @@ Status: `live` = published in `src/lessons/`, blank = not written yet.
 
 ## Module 02 — Indexes from the inside
 
-| # | Title | Term |
-|---|---|---|
-| 6 | How an index finds a row in 3 hops | B-tree levels and pages |
-| 7 | Why random UUIDs make indexes slow | page splits, fill factor |
-| 8 | Answering from the index alone | index-only scans, visibility map |
-| 9 | Searching inside JSON and arrays | GIN |
-| 10 | A tiny index for a huge log table | BRIN |
+| # | Title | Term | Slug | Status |
+|---|---|---|---|---|
+| 6 | How an index finds a row in 3 hops | B-tree levels and pages | `btree-levels` | live |
+| 7 | Why random UUIDs make indexes slow | page splits, fill factor | `uuid-page-splits` | live |
+| 8 | Answering from the index alone | index-only scans, visibility map | `index-only-scans` | live |
+| 9 | Searching inside JSON and arrays | GIN | `gin-index` | live |
+| 10 | A tiny index for a huge log table | BRIN | `brin-index` | live |
 
 ## Module 03 — How the planner decides
 

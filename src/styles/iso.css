@@ -65,7 +65,7 @@
 .iso-block[data-kind='future'] .iso-face--top { stroke: rgba(251, 191, 36, 0.45); stroke-dasharray: 3 3; }
 .iso-block[data-kind='txn'] { --top: #bae6fd; --left: #38bdf8; --right: #0b5c8c; --label: var(--sky); --on-top: #082f49; }
 .iso-block[data-kind='snapshot'] { --top: #e2e8f0; --left: #94a3b8; --right: #475569; }
-.iso-block[data-kind='index'] { --top: #fda4af; --left: #fb7185; --right: #9f1239; }
+.iso-block[data-kind='key'] { --top: #fdba74; --left: #f97316; --right: #9a3412; --on-top: #431407; }
 .iso-block[data-kind='neutral'] { --top: #64748b; --left: #475569; --right: #334155; }
 
 /* Focus ring: a pulsing outline just outside the top face. */
@@ -116,5 +116,6 @@
 .swatch[data-kind='pointer'] { --top: #cbd5e1; --side: #64748b; height: 6px; }
 .swatch[data-kind='header'] { --top: #64748b; --side: #334155; }
 .swatch[data-kind='chunk'] { --top: #bef264; --side: #4d7c0f; }
+.swatch[data-kind='key'] { --top: #fdba74; --side: #9a3412; }
 .swatch[data-kind='future'] { --top: #3d3115; --side: #211a0b; outline: 1.5px dashed rgba(251, 191, 36, 0.6); outline-offset: 1px; height: 6px; }
 .swatch[data-kind='neutral'] { --top: #64748b; --side: #334155; }

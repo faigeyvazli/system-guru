@@ -112,6 +112,8 @@ const inspector = scene.inspector;
     position: sticky;
     top: calc(var(--header-h) + 24px);
     display: grid;
+    /* minmax(0, …): a wide inspector table scrolls inside its box instead of widening the stage */
+    grid-template-columns: minmax(0, 1fr);
     gap: 16px;
   }
 
@@ -200,6 +202,7 @@ const inspector = scene.inspector;
   :global(tr[data-state='redirect'] .state-pill) { color: var(--sky); border-color: color-mix(in srgb, var(--sky) 40%, transparent); }
   :global(tr[data-state='frozen'] .state-pill) { color: #dbeafe; border-color: rgba(219, 234, 254, 0.45); }
   :global(tr[data-state='chunk'] .state-pill) { color: var(--lime); border-color: color-mix(in srgb, var(--lime) 40%, transparent); }
+  :global(tr[data-state='key'] .state-pill) { color: var(--orange); border-color: color-mix(in srgb, var(--orange) 40%, transparent); }
   :global(tr[data-state='warning'] .state-pill) { color: var(--amber); border-color: var(--amber); background: rgba(251, 191, 36, 0.1); }
   :global(.inspector tr[data-state='warning'] td) { color: var(--amber); }
 

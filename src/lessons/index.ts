@@ -4,9 +4,17 @@ import { lesson as updateWritesNewRow } from './update-writes-new-row';
 import { lesson as vacuumCleansUp } from './vacuum-cleans-up';
 import { lesson as xidWraparound } from './xid-wraparound';
 import { lesson as toast } from './toast';
+import { lesson as btreeLevels } from './btree-levels';
+import { lesson as uuidPageSplits } from './uuid-page-splits';
+import { lesson as indexOnlyScans } from './index-only-scans';
+import { lesson as ginIndex } from './gin-index';
+import { lesson as brinIndex } from './brin-index';
 
 /**
  * Every published lesson, in reading order. The plan lives in docs/curriculum.md.
  * Add a lesson: create src/lessons/<slug>.ts (see the new-lesson skill), import it here.
  */
-export const lessons: Lesson[] = [tablePages, updateWritesNewRow, vacuumCleansUp, xidWraparound, toast];
+export const lessons: Lesson[] = [
+  tablePages, updateWritesNewRow, vacuumCleansUp, xidWraparound, toast,
+  btreeLevels, uuidPageSplits, indexOnlyScans, ginIndex, brinIndex,
+];

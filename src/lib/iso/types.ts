@@ -18,6 +18,7 @@ export type BlockKind =
   | 'pointer' // a line pointer in the page's pointer array (draw flat)
   | 'header' // a page header
   | 'chunk' // a TOAST chunk
+  | 'key' // an index entry or index page
   | 'future' // a marker for "in the future" (draw flat)
   | 'txn' // a transaction / session
   | 'snapshot' // a read-only snapshot
@@ -54,7 +55,7 @@ export interface Link {
 }
 
 export type RowState =
-  | 'live' | 'new' | 'expiring' | 'dead' | 'frozen' | 'redirect' | 'unused' | 'chunk' | 'neutral' | 'warning';
+  | 'live' | 'new' | 'expiring' | 'dead' | 'frozen' | 'redirect' | 'unused' | 'chunk' | 'key' | 'neutral' | 'warning';
 
 /** One row of the inspector table under the stage. `cells` follow `Scene.inspector.columns`. */
 export interface InspectorRow {

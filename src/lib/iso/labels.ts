@@ -11,6 +11,7 @@ export const KIND_LABEL: Record<BlockKind, string> = {
   pointer: 'line pointer',
   header: 'page header',
   chunk: 'TOAST chunk',
+  key: 'index entry',
   future: 'the future',
   txn: 'session',
   snapshot: 'snapshot',
@@ -27,6 +28,7 @@ export const STATE_LABEL: Record<RowState, string> = {
   redirect: 'redirect',
   unused: 'unused',
   chunk: 'chunk',
+  key: 'index',
   neutral: '—',
   warning: 'at risk',
 };
