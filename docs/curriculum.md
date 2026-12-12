@@ -27,12 +27,12 @@ Status: `live` = published in `src/lessons/`, blank = not written yet.
 
 ## Module 03 — How the planner decides
 
-| # | Title | Term |
-|---|---|---|
-| 11 | How PostgreSQL guesses row counts | statistics, histograms |
-| 12 | Three ways to join two tables | nested loop, hash, merge |
-| 13 | Reading EXPLAIN ANALYZE line by line | EXPLAIN (ANALYZE, BUFFERS) |
-| 14 | When the guess is wrong | correlated columns, extended statistics |
+| # | Title | Term | Slug | Status |
+|---|---|---|---|---|
+| 11 | How PostgreSQL guesses row counts | statistics, histograms | `row-estimates` | live |
+| 12 | Three ways to join two tables | nested loop, hash, merge | `join-strategies` | live |
+| 13 | Reading EXPLAIN ANALYZE line by line | EXPLAIN (ANALYZE, BUFFERS) | `explain-analyze` | live |
+| 14 | When the guess is wrong | correlated columns, extended statistics | `extended-statistics` | live |
 
 ## Module 04 — Memory and safety
 

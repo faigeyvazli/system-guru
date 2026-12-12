@@ -9,6 +9,10 @@ import { lesson as uuidPageSplits } from './uuid-page-splits';
 import { lesson as indexOnlyScans } from './index-only-scans';
 import { lesson as ginIndex } from './gin-index';
 import { lesson as brinIndex } from './brin-index';
+import { lesson as rowEstimates } from './row-estimates';
+import { lesson as joinStrategies } from './join-strategies';
+import { lesson as explainAnalyze } from './explain-analyze';
+import { lesson as extendedStatistics } from './extended-statistics';
 
 /**
  * Every published lesson, in reading order. The plan lives in docs/curriculum.md.
@@ -17,4 +21,5 @@ import { lesson as brinIndex } from './brin-index';
 export const lessons: Lesson[] = [
   tablePages, updateWritesNewRow, vacuumCleansUp, xidWraparound, toast,
   btreeLevels, uuidPageSplits, indexOnlyScans, ginIndex, brinIndex,
+  rowEstimates, joinStrategies, explainAnalyze, extendedStatistics,
 ];
