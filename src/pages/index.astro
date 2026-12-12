@@ -183,7 +183,7 @@ const groups = modules
   }
   .how__grid li + li { padding-left: 32px; border-left: 1px solid var(--line); }
   .how__num { font: 500 0.75rem/1 var(--font-mono); color: var(--teal); }
-  .how__grid p { color: var(--ink-2); }
+  .how__grid p { color: var(--ink-2); max-width: 60ch; }
 
   .lessons { padding-block: 80px 0; }
   .module {
@@ -213,7 +213,7 @@ const groups = modules
   .lessons__num, .lessons__min { font: 500 0.8125rem/1 var(--font-mono); color: var(--muted); }
   .lessons__text { display: grid; gap: 4px; }
   .lessons__title { font-size: var(--step-1); font-weight: 500; }
-  .lessons__summary { font-size: 0.9375rem; color: var(--muted); }
+  .lessons__summary { font-size: 0.9375rem; color: var(--muted); max-width: 80ch; }
   .lessons__list li:first-child .lessons__item { padding-top: 0; }
 
   /* Progress (set by the script above from localStorage). */

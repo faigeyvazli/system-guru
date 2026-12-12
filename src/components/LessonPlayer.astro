@@ -104,7 +104,8 @@ const inspector = scene.inspector;
 <style>
   .player {
     display: grid;
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    /* The stage takes whatever the text column leaves; the text stays at a readable width. */
+    grid-template-columns: minmax(0, 1fr) clamp(360px, 30vw, 520px);
     gap: 40px;
     align-items: start;
   }
@@ -127,7 +128,11 @@ const inspector = scene.inspector;
       var(--bg-raise);
     padding: 56px 24px 24px;
   }
-  .stage { width: 100%; height: auto; }
+  .stage { display: block; width: 100%; height: auto; }
+  /* Two columns: the drawing grows with the column but stays short enough for the sticky stage to fit. */
+  @media (min-width: 1024px) {
+    .stage { max-height: max(320px, calc(100vh - var(--header-h) - 320px)); }
+  }
   .stage-noscript { color: var(--muted); font-size: 0.875rem; }
 
   .legend {

@@ -38,7 +38,6 @@
 
   --r-1: 3px;
   --r-2: 6px;
-  --wrap: 1240px;
   --gutter: clamp(16px, 4vw, 40px);
   --header-h: 60px;
 
@@ -101,8 +100,6 @@ code {
 
 .wrap {
   width: 100%;
-  max-width: var(--wrap);
-  margin-inline: auto;
   padding-inline: var(--gutter);
 }
 
