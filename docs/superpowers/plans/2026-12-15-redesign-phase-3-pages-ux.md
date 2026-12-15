@@ -20,7 +20,7 @@ Dialogs (search, course drawer) are native `<dialog>` opened with `showModal()`,
 **Spec:** `docs/superpowers/specs/2026-12-15-redesign-design.md`, Phase 3.
 
 **Decisions taken where the spec is open** (each one is the simpler choice and fits the spec):
-- The search index is a static endpoint, `/search.json`, fetched the first time the dialog opens. It is about 25 KB, so it is not inlined into every page.
+- The search index is a static endpoint, `/search.json`, fetched the first time the dialog opens. It is about 31 KB (11 KB gzipped), so it is not inlined into every page.
 - Search uses the ARIA combobox pattern: the input has `role="combobox"` and the results are a `role="listbox"` with `aria-activedescendant`.
 - The course drawer is a `<dialog>` styled as a left panel. A backdrop click closes it.
 - The lesson page keeps the one-sentence summary under the title. It defines the lesson's term, and on mobile it costs about 3 lines.

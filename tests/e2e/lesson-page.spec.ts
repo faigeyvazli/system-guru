@@ -50,6 +50,28 @@ test('previous and next lessons are linked at the end', async ({ page }) => {
   );
 });
 
+test('the first lesson links only forward, the last only back', async ({ page }) => {
+  await page.goto('/lessons/table-pages/');
+  let nav = page.getByRole('navigation', { name: 'More lessons' });
+  await expect(nav.getByRole('link', { name: /Next/ })).toHaveCount(1);
+  await expect(nav.getByRole('link', { name: /Previous/ })).toHaveCount(0);
+  await page.goto('/lessons/monitoring/');
+  nav = page.getByRole('navigation', { name: 'More lessons' });
+  await expect(nav.getByRole('link', { name: /Previous/ })).toHaveCount(1);
+  await expect(nav.getByRole('link', { name: /Next/ })).toHaveCount(0);
+});
+
+test('desktop: the step list folds and opens again as the window crosses 1024px', async ({ page }, info) => {
+  test.skip(info.project.name.startsWith('mobile'));
+  await page.goto(lesson);
+  const fold = page.locator('details.steps-fold');
+  await expect(fold).toHaveAttribute('open', '');
+  await page.setViewportSize({ width: 375, height: 812 });
+  await expect(fold).not.toHaveAttribute('open', '');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(fold).toHaveAttribute('open', '');
+});
+
 test('desktop: the step list is open', async ({ page }, info) => {
   test.skip(info.project.name.startsWith('mobile'));
   await page.goto(lesson);

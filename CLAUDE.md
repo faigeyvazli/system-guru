@@ -41,7 +41,7 @@ While it is the `*.example` placeholder, pages get no canonical link.
 src/
   lib/iso/types.ts      Scene / Floor / Step / Block / Link / InspectorRow — the lesson data model
   lib/iso/stage.ts      IsoStage: SVG isometric renderer, diffs steps by block id, WAAPI tweens; flat label sizing
-  lib/iso/player.ts     Wires a [data-player] element: step text, SQL, inspector, prev/next/play, copy SQL, hash, keys
+  lib/iso/player.ts     Wires a [data-player] element: step text, SQL, inspector, prev/next/play, hash, keys
                         (ignores arrow keys while a <dialog> is open; syncs the step-list <details> at 1024px)
   lib/iso/labels.ts     Default legend words per block kind (KIND_LABEL)
   lib/sql.ts            Tiny SQL highlighter (build time and browser)
@@ -61,10 +61,10 @@ src/
   components/ui/        Icon, PlayButton, ThemeToggle (header button, aria-pressed = dark),
                         SearchDialog (⌘K / Ctrl K combobox; mounted once in Base)
   components/home/      HeroStage + hero-scene.ts (the looping home visual), ContinueCard, ModuleGrid
-  components/lesson/    LessonPlayer (stage + step text), Inspector, SqlBlock (with Copy SQL), StepList,
+  components/lesson/    LessonPlayer (stage + step text), Inspector, SqlBlock (SQL panel; its own script copies), StepList,
                         LessonHeader (crumbs, Course button, meta, prerequisites), CourseDrawer, LessonEnd (pager)
   components/course/    LessonRow, JumpBar (sticky module bar), StatusFilter (chips + empty state),
-                        CourseOutline (modules and lessons, shared by the lessons page and the drawer)
+                        CourseOutline (compact modules and lessons; used by the course drawer only)
   styles/               tokens.css, base.css, iso.css
   pages/index.astro     Home: hero, continue card, module grid, how a lesson works
   pages/lessons/index.astro   Lessons page: jump bar, status filter, every module and lesson with saved progress
@@ -92,6 +92,12 @@ tests/
   disclosure whose entries link to a lesson when their text equals its title); the player; the end (what to keep,
   sources, previous / next pager). Below 1024px the step list folds into a `<details>` and the prev / play / next
   controls stay pinned to the bottom of the screen; focus scrolls clear of that bar.
+- **Lesson on mobile, visual vs DOM order:** below 1024px the screen reads stage, step text, inspector, step list,
+  controls. The DOM keeps the desktop grouping (`.player__visual`: stage, inspector; `.player__text`: step text
+  and SQL, controls, step list), because the desktop layout is two columns of exactly those groups. Below 1024px
+  both groups become `display: contents` and CSS `order` interleaves them, with the controls last so
+  `position: sticky; bottom: 0` keeps them on screen while the player is. Tab order follows the DOM, not the
+  screen; keep each group's own order sensible when adding to it.
 - **Header:** steps down to stay on one line: at ≤ 900px no "How it works" and search becomes an icon; at ≤ 640px
   no Lessons link and no wordmark.
 - **Search:** ⌘K / Ctrl K or the header button opens the dialog on every page, including 404.
@@ -179,8 +185,8 @@ Project-specific:
 - Autoplay only while on screen, never under `prefers-reduced-motion`, always with a pause control.
 - Dialogs use native `<dialog>` with `showModal()`: Esc closes, focus returns to the opener; the player ignores
   arrow keys while one is open. Dialogs slide or fade only when the reader has not asked for reduced motion.
-- Progress marks in the DOM go through `mountProgressMarks` (`data-progress-item`, `data-progress-label`,
-  `data-module-done`). Do not write progress text from a page script.
+- Row and module progress marks go through `mountProgressMarks` (`data-progress-item`, `data-progress-label`,
+  `data-module-done`); pages may summarise progress (counts, bars, the continue card) from `watchProgress`.
 - Controls are at least 44px in both directions (the Copy SQL button has a 44px hit area).
 - Verify UI changes in the browser at 1440 and 375 wide before calling them done.
 

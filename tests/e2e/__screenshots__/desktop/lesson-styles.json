@@ -8728,7 +8728,7 @@
   ]
  },
  {
-  "path": "body>main>dialog>div>div>p",
+  "path": "body>main>dialog>div>div>h2",
   "color": "rgb(94, 234, 212)",
   "background-color": "rgba(0, 0, 0, 0)",
   "background-image": "none",

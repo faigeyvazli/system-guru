@@ -41,9 +41,23 @@ describe('searchLessons', () => {
   });
 
   it('says which step matched', () => {
-    const r = searchLessons(index, index[0].steps[1].toLowerCase()).find((x) => x.entry.n === 1);
-    expect(r).toMatchObject({ field: expect.stringMatching(/title|step/) });
-    if (r?.field === 'step') expect(r.step).toBe(index[0].steps[1]);
+    // "unfrozen" is only in one step title of xid-wraparound, in no lesson title, summary or module title.
+    expect(searchLessons(index, 'unfrozen')).toEqual([
+      {
+        entry: expect.objectContaining({ slug: 'xid-wraparound' }),
+        field: 'step',
+        step: 'Each table tracks its oldest unfrozen row',
+      },
+    ]);
+  });
+
+  it('matches summaries and module titles', () => {
+    // "vacuum" is in the summary of vacuum-cleans-up but not in its title.
+    expect(searchLessons(index, 'vacuum').find((r) => r.entry.slug === 'vacuum-cleans-up')?.field).toBe('summary');
+    // "safety" is only in the module title "Memory and safety".
+    const safety = searchLessons(index, 'safety');
+    expect(safety.length).toBeGreaterThan(0);
+    expect(safety.every((r) => r.field === 'module' && r.entry.module.title === 'Memory and safety')).toBe(true);
   });
 
   it('returns nothing for a word no lesson uses', () => {

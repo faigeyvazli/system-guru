@@ -62,9 +62,27 @@ test('the current link stays in view inside the bar without moving the page', as
   expect(await page.evaluate(() => window.scrollY)).toBe(y);
 });
 
-test('the jump bar scrolls inside itself, never the page', async ({ page }) => {
+test('the jump bar scrolls inside itself, never the page', async ({ page }, info) => {
+  test.skip(!info.project.name.startsWith('mobile'), 'all nine links fit at 1440');
   await page.goto('/lessons/');
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+  const list = page.getByRole('navigation', { name: 'Modules' }).getByRole('list');
+  const { scrollWidth, clientWidth } = await list.evaluate((l) => ({
+    scrollWidth: l.scrollWidth,
+    clientWidth: l.clientWidth,
+  }));
+  expect(scrollWidth).toBeGreaterThan(clientWidth);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
     await page.evaluate(() => window.innerWidth),
   );
+});
+
+test('jump links to modules the filter hid are aria-disabled', async ({ page }) => {
+  await seedProgress(page, seeded);
+  await page.goto('/lessons/');
+  await page.getByRole('group', { name: 'Show lessons' }).getByRole('button', { name: /Done/ }).click();
+  const bar = page.getByRole('navigation', { name: 'Modules' });
+  await expect(bar.getByRole('link', { name: /^Module 01 / })).not.toHaveAttribute('aria-disabled', 'true');
+  for (const n of ['02', '05', '09']) {
+    await expect(bar.getByRole('link', { name: new RegExp(`^Module ${n} `) })).toHaveAttribute('aria-disabled', 'true');
+  }
 });

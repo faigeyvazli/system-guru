@@ -18,6 +18,29 @@ test('the Course button opens the outline with this lesson marked; Esc returns f
   await expect(button).toBeFocused();
 });
 
+test('the drawer is titled by an h2, so the outline h3s nest under it', async ({ page }) => {
+  await page.goto(lesson);
+  await page.getByRole('button', { name: 'Course', exact: true }).click();
+  const drawer = page.getByRole('dialog', { name: 'Course' });
+  await expect(drawer.getByRole('heading', { level: 2, name: 'Course' })).toBeVisible();
+  await expect(drawer.getByRole('heading', { level: 3 })).toHaveCount(9);
+});
+
+test('dialogs do not animate under reduced motion', async ({ page }) => {
+  // The config runs every project with reducedMotion: 'reduce'. The dialog's own open animation is checked;
+  // the input's focus ring still gets the global 0.01 ms transition.
+  await page.goto(lesson);
+  await page.getByRole('button', { name: 'Course', exact: true }).click();
+  const drawer = page.getByRole('dialog', { name: 'Course' });
+  await expect(drawer).toBeVisible();
+  expect(await drawer.evaluate((d) => d.getAnimations().length)).toBe(0);
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Search lessons' }).click();
+  const search = page.getByRole('dialog', { name: 'Search lessons' });
+  await expect(search).toBeVisible();
+  expect(await search.evaluate((d) => d.getAnimations().length)).toBe(0);
+});
+
 test('clicking the backdrop closes it', async ({ page }) => {
   await page.goto(lesson);
   await page.getByRole('button', { name: 'Course', exact: true }).click();
