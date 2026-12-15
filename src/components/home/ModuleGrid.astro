@@ -1,0 +1,156 @@
+---
+/** The nine modules, each linking to its section on the lessons page, with a progress bar from saved progress. */
+import { courseGroups } from '@/lib/course';
+import { lessons } from '@/lessons';
+import { modules } from '@/lessons/modules';
+
+const groups = courseGroups(lessons, modules);
+---
+
+<section class="wrap modules" aria-labelledby="modules-title">
+  <h2 id="modules-title">The course</h2>
+  <ul class="modules__grid" aria-label="Modules">
+    {
+      groups.map((g) => (
+        <li class="mcard">
+          <a class="mcard__link" href={`/lessons/#module-${g.number}`}>
+            <span class="mcard__num">Module {g.number}</span>
+            <span class="mcard__title">{g.title}</span>
+            <span class="mcard__blurb">{g.blurb}</span>
+            <span class="mcard__foot">
+              <span class="mcard__count" data-mcard-count={JSON.stringify(g.items.map((i) => i.lesson.slug))}>
+                {g.items.length} lessons
+              </span>
+              <span
+                class="mcard__bar"
+                role="progressbar"
+                aria-label={`Module ${g.number} progress`}
+                aria-valuemin="0"
+                aria-valuemax="100"
+                aria-valuenow="0"
+              >
+                <span />
+              </span>
+            </span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<script>
+  import { moduleProgress } from '@/lib/course';
+  import { watchProgress } from '@/lib/progress';
+
+  const cards = [...document.querySelectorAll<HTMLElement>('[data-mcard-count]')];
+  watchProgress((store) => {
+    for (const c of cards) {
+      const slugs: string[] = JSON.parse(c.dataset.mcardCount ?? '[]');
+      const m = moduleProgress(slugs, store);
+      c.textContent = m.done || m.started ? `${m.done} of ${m.total} done` : `${m.total} lessons`;
+      const bar = c.parentElement?.querySelector<HTMLElement>('[role="progressbar"]');
+      if (bar) {
+        const pct = Math.round(m.fraction * 100);
+        bar.setAttribute('aria-valuenow', String(pct));
+        bar.style.setProperty('--pct', `${pct}%`);
+      }
+    }
+  });
+</script>
+
+<style>
+  .modules {
+    padding-block: var(--space-11) 0;
+  }
+  .modules__grid {
+    list-style: none;
+    margin: var(--space-8) 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+  .mcard {
+    display: grid;
+  }
+  .mcard__link {
+    display: grid;
+    grid-template-rows: auto auto 1fr auto;
+    gap: var(--space-2);
+    height: 100%;
+    padding: var(--space-6);
+    border: 1px solid var(--line);
+    border-radius: var(--r-2);
+    background: var(--bg-raise);
+    color: var(--text);
+    text-decoration: none;
+    transition:
+      transform var(--t-fast) var(--ease-out),
+      background-color var(--t-med) var(--ease-out),
+      border-color var(--t-med) var(--ease-out);
+  }
+  .mcard__link:hover {
+    border-color: var(--line-strong);
+    background: var(--surface);
+    transform: translateY(-1px);
+  }
+  .mcard__link:active {
+    transform: translateY(1px);
+  }
+  .mcard__num,
+  .mcard__count {
+    font: 500 var(--step--1)/1.4 var(--font-mono);
+  }
+  .mcard__num {
+    color: var(--accent);
+  }
+  .mcard__count {
+    color: var(--text-muted);
+  }
+  .mcard__title {
+    font-size: var(--step-1);
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .mcard__blurb {
+    color: var(--text-2);
+    font-size: 0.9375rem;
+  }
+  .mcard__foot {
+    align-self: end;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin-top: var(--space-2);
+  }
+  .mcard__bar {
+    flex: none;
+    width: 64px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--line);
+    overflow: hidden;
+  }
+  .mcard__bar > span {
+    display: block;
+    width: var(--pct, 0%);
+    height: 100%;
+    background: var(--accent);
+  }
+
+  @media (max-width: 1023px) {
+    .modules__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 640px) {
+    .modules {
+      padding-top: var(--space-10);
+    }
+    .modules__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

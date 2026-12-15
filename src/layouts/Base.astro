@@ -20,8 +20,8 @@ const { title, description, noindex = false } = Astro.props;
 const realSite = Astro.site !== undefined && !Astro.site.hostname.endsWith('.example');
 const canonical = realSite && !noindex ? new URL(Astro.url.pathname, Astro.site) : undefined;
 const fullTitle = title === 'Postgres Guru' ? title : `${title} · Postgres Guru`;
-// Reading order for the "Continue lesson N" buttons (see the script below).
-const order = lessons.map((l, i) => ({ slug: l.slug, n: i + 1 }));
+// Reading order for the "Continue lesson N" buttons (see the script below) and the home page's continue card.
+const order = lessons.map((l, i) => ({ slug: l.slug, n: i + 1, title: l.title, total: l.scene.steps.length }));
 ---
 
 <!doctype html>

@@ -1,12 +1,13 @@
 ---
 import Base from '@/layouts/Base.astro';
+import ContinueCard from '@/components/home/ContinueCard.astro';
 import HeroStage from '@/components/home/HeroStage.astro';
+import ModuleGrid from '@/components/home/ModuleGrid.astro';
 import Icon from '@/components/ui/Icon.astro';
 import { heroScene } from '@/components/home/hero-scene';
 import { lessons } from '@/lessons';
 
 const first = lessons[0];
-const moduleCount = new Set(lessons.map((l) => l.module)).size;
 ---
 
 <Base
@@ -43,6 +44,9 @@ const moduleCount = new Set(lessons.map((l) => l.module)).size;
     </div>
   </section>
 
+  <ContinueCard />
+  <ModuleGrid />
+
   <section class="how" id="how">
     <div class="wrap">
       <h2>How a lesson is built</h2>
@@ -69,15 +73,6 @@ const moduleCount = new Set(lessons.map((l) => l.module)).size;
           <p>Each step is one SQL statement you can paste into psql. Step with the arrow keys, or let it play.</p>
         </li>
       </ol>
-      {
-        lessons.length > 0 && (
-          <p class="how__more">
-            <a class="link how__link" href="/lessons/">
-              All {lessons.length} lessons in {moduleCount} modules <Icon name="arrow-right" />
-            </a>
-          </p>
-        )
-      }
     </div>
   </section>
 </Base>
@@ -147,25 +142,6 @@ const moduleCount = new Set(lessons.map((l) => l.module)).size;
   .how__grid p {
     color: var(--text-2);
     max-width: 60ch;
-  }
-
-  .how__more {
-    margin-top: var(--space-7);
-  }
-  .how__link {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
-    min-height: 44px;
-    font-weight: 500;
-  }
-  .how__link :global(svg) {
-    width: 16px;
-    height: 16px;
-    transition: transform var(--t-med) var(--ease-out);
-  }
-  .how__link:hover :global(svg) {
-    transform: translateX(3px);
   }
 
   @media (max-width: 1023px) {

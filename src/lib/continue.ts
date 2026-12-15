@@ -4,6 +4,10 @@ export interface OrderEntry {
   slug: string;
   /** 1-based lesson number across the course. */
   n: number;
+  /** Shown by the home page's continue card; ignored by pickContinue. */
+  title?: string;
+  /** Number of steps in the lesson. */
+  total?: number;
 }
 
 /**
