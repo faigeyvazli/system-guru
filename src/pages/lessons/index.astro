@@ -3,11 +3,10 @@ import Base from '@/layouts/Base.astro';
 import LessonRow from '@/components/course/LessonRow.astro';
 import { lessons } from '@/lessons';
 import { modules } from '@/lessons/modules';
+import { courseGroups } from '@/lib/course';
 
 // Only modules with a published lesson are shown; lesson numbers run across the whole course.
-const groups = modules
-  .map((m) => ({ ...m, items: lessons.map((l, i) => ({ l, n: i + 1 })).filter(({ l }) => l.module === m.id) }))
-  .filter((g) => g.items.length > 0);
+const groups = courseGroups(lessons, modules);
 const minutes = lessons.reduce((sum, l) => sum + l.minutes, 0);
 // Rounded to the nearest half hour.
 const hours = Math.round(minutes / 30) / 2;
@@ -36,14 +35,18 @@ const hours = Math.round(minutes / 30) / 2;
             <div class="module__head">
               <p class="module__num">
                 Module {g.number}
-                <span class="module__done" data-module-done={JSON.stringify(g.items.map(({ l }) => l.slug))} hidden />
+                <span
+                  class="module__done"
+                  data-module-done={JSON.stringify(g.items.map(({ lesson }) => lesson.slug))}
+                  hidden
+                />
               </p>
               <h2>{g.title}</h2>
               <p class="module__blurb">{g.blurb}</p>
             </div>
             <ul class="lessons__list">
-              {g.items.map(({ l, n }) => (
-                <LessonRow lesson={l} n={n} />
+              {g.items.map(({ lesson, n }) => (
+                <LessonRow lesson={lesson} n={n} />
               ))}
             </ul>
           </div>
@@ -59,33 +62,13 @@ const hours = Math.round(minutes / 30) / 2;
 
 <script>
   import { clearProgress, watchProgress } from '@/lib/progress';
+  import { mountProgressMarks } from '@/lib/progress-ui';
 
-  // Marks finished lessons with a check, shows the step reached in started ones, and counts per module.
-  const items = [...document.querySelectorAll<HTMLElement>('[data-progress-item]')];
-  const modules = [...document.querySelectorAll<HTMLElement>('[data-module-done]')];
+  mountProgressMarks();
+
+  // The reset button shows only when something is saved.
   const resetWrap = document.querySelector<HTMLElement>('[data-progress-reset-wrap]');
-
-  if (items.length) {
-    watchProgress((store) => {
-      for (const item of items) {
-        const p = store[item.dataset.progressItem ?? ''];
-        const label = item.querySelector<HTMLElement>('[data-progress-label]');
-        const status = p?.done ? 'done' : p ? 'started' : '';
-        if (status) item.dataset.status = status;
-        else delete item.dataset.status;
-        if (label) {
-          label.textContent = p?.done ? 'Done' : p ? `Step ${p.step + 1} of ${p.total}` : (label.dataset.default ?? '');
-        }
-      }
-      for (const m of modules) {
-        const slugs: string[] = JSON.parse(m.dataset.moduleDone ?? '[]');
-        const done = slugs.filter((s) => store[s]?.done).length;
-        m.hidden = done === 0;
-        m.textContent = `· ${done} of ${slugs.length} done`;
-      }
-      if (resetWrap) resetWrap.hidden = Object.keys(store).length === 0;
-    });
-  }
+  if (resetWrap) watchProgress((store) => (resetWrap.hidden = Object.keys(store).length === 0));
 
   document.querySelector('[data-progress-reset]')?.addEventListener('click', () => {
     if (confirm('Clear the saved progress for every lesson? This cannot be undone.')) clearProgress();
