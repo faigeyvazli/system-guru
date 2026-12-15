@@ -1,5 +1,6 @@
 ---
 import { Font } from 'astro:assets';
+import { THEME_COLOR, themeBootScript } from '@/lib/theme';
 import '@/styles/tokens.css';
 import '@/styles/base.css';
 import '@/styles/iso.css';
@@ -32,7 +33,9 @@ const order = lessons.map((l, i) => ({ slug: l.slug, n: i + 1 }));
     {noindex && <meta name="robots" content="noindex" />}
     {canonical && <link rel="canonical" href={canonical} />}
     <link rel="sitemap" href="/sitemap-index.xml" />
-    <meta name="theme-color" content="#090e18" />
+    <meta name="theme-color" content={THEME_COLOR.light} media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content={THEME_COLOR.dark} media="(prefers-color-scheme: dark)" />
+    <script is:inline set:html={themeBootScript} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
