@@ -1,5 +1,6 @@
 ---
 import Base from '@/layouts/Base.astro';
+import CourseDrawer from '@/components/lesson/CourseDrawer.astro';
 import LessonEnd from '@/components/lesson/LessonEnd.astro';
 import LessonHeader from '@/components/lesson/LessonHeader.astro';
 import LessonPlayer from '@/components/lesson/LessonPlayer.astro';
@@ -24,6 +25,7 @@ const pos = lessons.findIndex((l) => l.slug === lesson.slug);
     <LessonPlayer lesson={lesson} />
   </div>
   <LessonEnd lesson={lesson} nextUp={lessons[pos + 1]} />
+  <CourseDrawer current={lesson.slug} />
 </Base>
 
 <style>

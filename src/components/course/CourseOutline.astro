@@ -1,0 +1,123 @@
+---
+/** Every module and lesson, compact, for the course drawer. Progress marks come from mountProgressMarks. */
+import Icon from '@/components/ui/Icon.astro';
+import { courseGroups } from '@/lib/course';
+import { lessons } from '@/lessons';
+import { modules } from '@/lessons/modules';
+
+interface Props {
+  current?: string;
+}
+const { current } = Astro.props;
+const groups = courseGroups(lessons, modules);
+---
+
+<div class="outline">
+  {
+    groups.map((g) => (
+      <section class="outline__module" aria-labelledby={`outline-${g.number}`}>
+        <h3 id={`outline-${g.number}`} class="outline__head">
+          <span>Module {g.number}</span> {g.title}
+          <span class="outline__done" data-module-done={JSON.stringify(g.items.map((i) => i.lesson.slug))} hidden />
+        </h3>
+        <ul>
+          {g.items.map(({ lesson, n }) => (
+            <li>
+              <a
+                class="outline__item"
+                href={`/lessons/${lesson.slug}/`}
+                aria-current={lesson.slug === current ? 'page' : undefined}
+                data-progress-item={lesson.slug}
+              >
+                <span class="outline__n">{String(n).padStart(2, '0')}</span>
+                <Icon name="check" class="outline__check" />
+                <span class="outline__title">{lesson.title}</span>
+                <span class="outline__label" data-progress-label data-default="" />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
+  }
+</div>
+
+<style>
+  .outline {
+    display: grid;
+    gap: var(--space-6);
+  }
+  .outline__head {
+    margin: 0 0 var(--space-2);
+    padding-inline: var(--space-3);
+    font: 500 var(--step--1) / 1.4 var(--font-mono);
+    color: var(--text-muted);
+  }
+  .outline__head span:first-child {
+    color: var(--text-2);
+  }
+  .outline__done {
+    margin-left: 0.6ch;
+  }
+  .outline__done[hidden] {
+    display: none;
+  }
+  .outline ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .outline__item {
+    display: grid;
+    grid-template-columns: 3ch 1fr auto;
+    gap: var(--space-3);
+    align-items: baseline;
+    min-height: 44px;
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--r-1);
+    color: var(--text);
+    text-decoration: none;
+    transition: background-color var(--t-med) var(--ease-out);
+  }
+  .outline__item:hover {
+    background: var(--surface-2);
+  }
+  .outline__item:active {
+    background: var(--line);
+  }
+  .outline__item[aria-current='page'] {
+    background: var(--surface-2);
+    box-shadow: inset 2px 0 0 var(--accent);
+  }
+  .outline__item[aria-current='page'] .outline__title {
+    font-weight: 600;
+  }
+  .outline__n,
+  .outline__label {
+    font: 500 var(--step--1) / 1.4 var(--font-mono);
+    color: var(--text-muted);
+  }
+  .outline__label {
+    white-space: nowrap;
+  }
+  /* The number and the check share the first column. */
+  .outline__item :global(.outline__check) {
+    display: none;
+    width: 16px;
+    height: 16px;
+    color: var(--accent);
+    vertical-align: -3px;
+  }
+  .outline__item[data-status='done'] .outline__n {
+    display: none;
+  }
+  .outline__item[data-status='done'] :global(.outline__check) {
+    display: inline-block;
+  }
+  .outline__item[data-status='done'] .outline__label {
+    color: var(--accent);
+  }
+  .outline__item[data-status='started'] .outline__label {
+    color: var(--warn);
+  }
+</style>

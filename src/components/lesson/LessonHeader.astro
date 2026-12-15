@@ -1,5 +1,6 @@
 ---
 import Icon from '@/components/ui/Icon.astro';
+import { lessons } from '@/lessons';
 import type { Lesson, Module } from '@/lessons/types';
 
 interface Props {
@@ -9,28 +10,55 @@ interface Props {
   mod?: Module;
 }
 const { lesson, n, mod } = Astro.props;
+// Prerequisites that name a published lesson link to it.
+const byTitle = new Map(lessons.map((l) => [l.title, l]));
 ---
 
 <header class="lesson-head">
   <div class="wrap">
-    <nav class="crumbs" aria-label="Breadcrumb">
-      <a class="link" href="/lessons/">Lessons</a>
-      <span aria-hidden="true">/</span>
-      <span>Module {mod?.number} · {mod?.title}</span>
-      <span aria-hidden="true">/</span>
-      <span>Lesson {n}</span>
-    </nav>
+    <div class="crumbs-row">
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <a class="link" href="/lessons/">Lessons</a>
+        <span aria-hidden="true">/</span>
+        <span>Module {mod?.number}</span>
+        <span aria-hidden="true">/</span>
+        <span>Lesson {n}</span>
+      </nav>
+      <button class="btn btn--ghost crumbs__course" type="button" data-drawer-open><Icon name="list" /> Course</button>
+    </div>
     <h1>{lesson.title}</h1>
     <p class="lede">{lesson.summary}</p>
-    <dl class="meta">
-      <div><dt>Time</dt><dd>{lesson.minutes} min</dd></div>
-      <div><dt>Checked on</dt><dd>{lesson.versions}</dd></div>
-      <div><dt>You should know</dt><dd>{lesson.prerequisites.join(' · ')}</dd></div>
-      <div class="meta__done" data-lesson-done={lesson.slug} hidden>
-        <dt>Progress</dt>
-        <dd><Icon name="check" class="meta__check" /> Completed</dd>
-      </div>
-    </dl>
+    <p class="meta-line">
+      {lesson.minutes} min · {lesson.versions}<span class="meta-line__done" data-lesson-done={lesson.slug} hidden
+        >{' · '}<Icon name="check" class="meta-line__check" /> Completed</span
+      >
+    </p>
+    {
+      lesson.prerequisites.length > 0 && (
+        <details class="prereq">
+          <summary>
+            You should know <span class="prereq__count">{lesson.prerequisites.length}</span>
+            <Icon name="chevron-down" class="prereq__chev" />
+          </summary>
+          <ul>
+            {lesson.prerequisites.map((p) => {
+              const target = byTitle.get(p);
+              return (
+                <li>
+                  {target ? (
+                    <a class="link" href={`/lessons/${target.slug}/`}>
+                      {p}
+                    </a>
+                  ) : (
+                    p
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </details>
+      )
+    }
   </div>
 </header>
 
@@ -54,13 +82,26 @@ const { lesson, n, mod } = Astro.props;
     font-size: var(--step-3);
     max-width: 24ch;
   }
+
+  /* Row 1: breadcrumbs, and the Course button at the end. Wraps below the crumbs when narrow. */
+  .crumbs-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-4);
+  }
   .crumbs {
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-1) var(--space-3);
     align-items: center;
-    font: 500 0.8125rem/1.4 var(--font-mono);
+    min-width: 0;
+    font: 500 var(--step--1) / 1.4 var(--font-mono);
     color: var(--text-muted);
+  }
+  .crumbs span {
+    white-space: nowrap;
   }
   .crumbs .link {
     display: inline-flex;
@@ -68,36 +109,91 @@ const { lesson, n, mod } = Astro.props;
     min-height: 44px;
     color: var(--text-2);
   }
-  .meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-3) var(--space-8);
-    margin: var(--space-2) 0 0;
-    padding-top: var(--space-4);
-    border-top: 1px solid var(--line);
+  .crumbs-row .crumbs__course {
+    flex: none;
   }
-  .meta dt {
-    font: 500 0.75rem/1.4 var(--font-mono);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
+
+  .meta-line {
+    font: 500 var(--step--1) / 1.5 var(--font-mono);
     color: var(--text-muted);
   }
-  .meta dd {
-    margin: var(--space-1) 0 0;
-    font-size: 0.9375rem;
-    color: var(--text);
+  .meta-line__done {
+    color: var(--accent);
+    white-space: nowrap;
   }
-  .meta__done[hidden] {
+  .meta-line__done[hidden] {
     display: none;
   }
-  .meta__done dd {
+  .meta-line :global(.meta-line__check) {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    vertical-align: -2px;
+  }
+
+  /* Prerequisites: closed by default; the ones that are lessons link to them. */
+  .prereq {
+    border-top: 1px solid var(--line);
+    padding-top: var(--space-2);
+  }
+  .prereq summary {
     display: inline-flex;
     align-items: center;
     gap: var(--space-2);
-    color: var(--accent);
+    min-height: 44px;
+    padding-inline: var(--space-2);
+    margin-inline: calc(-1 * var(--space-2));
+    border-radius: var(--r-1);
+    font: 500 var(--step--1) / 1.4 var(--font-mono);
+    color: var(--text-2);
+    cursor: pointer;
+    list-style: none;
+    transition: background-color var(--t-med) var(--ease-out);
   }
-  .meta :global(.meta__check) {
+  .prereq summary::-webkit-details-marker {
+    display: none;
+  }
+  .prereq summary:hover {
+    background: var(--surface-2);
+    color: var(--text);
+  }
+  .prereq summary:active {
+    background: var(--line);
+  }
+  .prereq__count {
+    display: inline-grid;
+    place-items: center;
+    min-width: 2.2ch;
+    padding: 0 var(--space-1);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-1);
+    color: var(--text);
+  }
+  .prereq summary :global(.prereq__chev) {
     width: 16px;
     height: 16px;
+    transition: rotate var(--t-med) var(--ease-out);
+  }
+  .prereq[open] summary :global(.prereq__chev) {
+    rotate: 180deg;
+  }
+  .prereq ul {
+    display: grid;
+    gap: var(--space-1);
+    margin: var(--space-2) 0 0;
+    padding-left: var(--space-5);
+    color: var(--text-2);
+  }
+  .prereq li {
+    padding-block: var(--space-1);
+  }
+  /* In a list of plain names the links need their underline at rest. */
+  .prereq .link {
+    background-size: 100% 1px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .prereq summary :global(.prereq__chev) {
+      transition: none;
+    }
   }
 </style>
