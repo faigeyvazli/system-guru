@@ -39,7 +39,6 @@ const groups = courseGroups(lessons, modules);
             role="option"
             id={`search-opt-m${i}`}
             aria-selected="false"
-            data-href={`/lessons/#module-${g.number}`}
             href={`/lessons/#module-${g.number}`}
             tabindex="-1"
           >
@@ -51,8 +50,9 @@ const groups = courseGroups(lessons, modules);
       ))
     }
   </ul>
-  <p class="search__empty" data-search-empty hidden>
-    No lesson matches “<span data-search-q></span>”. <a class="link" href="/lessons/">All lessons</a>
+  <p class="search__empty" data-search-note hidden>
+    <span data-search-msg></span>{' '}
+    <a class="link" href="/lessons/" data-search-all>All lessons</a>
   </p>
 </dialog>
 
@@ -62,77 +62,130 @@ const groups = courseGroups(lessons, modules);
   const dialog = document.querySelector<HTMLDialogElement>('[data-search]');
   const input = dialog?.querySelector<HTMLInputElement>('[data-search-input]');
   const list = dialog?.querySelector<HTMLUListElement>('[data-search-results]');
-  const empty = dialog?.querySelector<HTMLElement>('[data-search-empty]');
-  if (dialog && input && list && empty) {
-    const moduleOptions = list.innerHTML;
+  const note = dialog?.querySelector<HTMLElement>('[data-search-note]');
+  const msg = note?.querySelector<HTMLElement>('[data-search-msg]');
+  const all = note?.querySelector<HTMLElement>('[data-search-all]');
+  if (dialog && input && list && note && msg && all) {
+    // The module list for an empty query is rendered at build time, so it works before the index arrives.
+    const moduleItems = [...list.children];
     let index: SearchEntry[] | null = null;
+    // One request at a time; a failed one is forgotten so the next open (or hover on the button) retries.
+    let loading: Promise<void> | null = null;
     let opener: HTMLElement | null = null;
     let active = -1;
 
-    const options = () => [...list.querySelectorAll<HTMLElement>('[role="option"]')];
-    const setActive = (i: number) => {
+    const options = () => [...list.querySelectorAll<HTMLAnchorElement>('[role="option"]')];
+    const setActive = (i: number, scroll = true) => {
       const opts = options();
       active = opts.length ? (i + opts.length) % opts.length : -1;
       opts.forEach((o, j) => o.setAttribute('aria-selected', String(j === active)));
       const cur = opts[active];
       if (cur) {
         input.setAttribute('aria-activedescendant', cur.id);
-        cur.scrollIntoView({ block: 'nearest' });
+        if (scroll) cur.scrollIntoView({ block: 'nearest' });
       } else input.removeAttribute('aria-activedescendant');
     };
-    const esc = (s: string) =>
-      s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+    // Built with the DOM, not innerHTML: index text is always text.
+    const row = ({ entry, field, step }: ReturnType<typeof searchLessons>[number], i: number) => {
+      const li = document.createElement('li');
+      li.setAttribute('role', 'none');
+      const a = document.createElement('a');
+      a.setAttribute('role', 'option');
+      a.id = `search-opt-${i}`;
+      a.setAttribute('aria-selected', 'false');
+      a.setAttribute('href', `/lessons/${entry.slug}/`);
+      a.tabIndex = -1;
+      const meta = field === 'step' && step ? `Step: ${step}` : `Module ${entry.module.number} · ${entry.module.title}`;
+      for (const [cls, text] of [
+        ['search__num', String(entry.n).padStart(2, '0')],
+        ['search__title', entry.title],
+        ['search__meta', meta],
+      ]) {
+        const span = document.createElement('span');
+        span.className = cls;
+        span.textContent = text;
+        a.append(span);
+      }
+      li.append(a);
+      return li;
+    };
     const render = () => {
       const q = input.value;
-      if (!q.trim()) {
-        list.innerHTML = moduleOptions;
-        empty.hidden = true;
-        list.hidden = false;
-        return setActive(0);
+      let text = '';
+      let link = true;
+      if (!q.trim()) list.replaceChildren(...moduleItems);
+      else if (index) {
+        const results = searchLessons(index, q);
+        list.replaceChildren(...results.map(row));
+        if (!results.length) text = `No lesson matches “${q}”.`;
+      } else {
+        list.replaceChildren();
+        text = loading ? 'Loading…' : 'Search is unavailable.';
+        link = !loading;
       }
-      const results = index ? searchLessons(index, q) : [];
-      list.innerHTML = results
-        .map(
-          ({ entry, field, step }, i) =>
-            `<li role="none"><a role="option" id="search-opt-${i}" aria-selected="false" data-href="/lessons/${entry.slug}/" ` +
-            `href="/lessons/${entry.slug}/" tabindex="-1"><span class="search__num">${String(entry.n).padStart(2, '0')}</span>` +
-            `<span class="search__title">${esc(entry.title)}</span>` +
-            `<span class="search__meta">${field === 'step' && step ? `Step: ${esc(step)}` : `Module ${entry.module.number} · ${esc(entry.module.title)}`}</span></a></li>`,
-        )
-        .join('');
-      list.hidden = results.length === 0;
-      empty.hidden = results.length > 0;
-      empty.querySelector('[data-search-q]')!.textContent = q;
+      list.hidden = list.children.length === 0;
+      input.setAttribute('aria-expanded', String(!list.hidden));
+      note.hidden = !text;
+      msg.textContent = text;
+      all.hidden = !link;
       setActive(0);
     };
-    const open = async (from: HTMLElement | null) => {
+    const load = () => {
+      if (index || loading) return;
+      loading = fetch('/search.json')
+        .then((res) => {
+          if (!res.ok) throw new Error(`search.json: ${res.status}`);
+          return res.json();
+        })
+        .then((data: unknown) => {
+          if (!Array.isArray(data)) throw new Error('search.json: not a list');
+          index = data as SearchEntry[];
+        })
+        .catch(() => {})
+        .finally(() => {
+          loading = null;
+          if (dialog.open && input.value.trim()) render();
+        });
+    };
+    const open = (from: HTMLElement | null) => {
       opener = from;
+      load();
       input.value = '';
       render();
       dialog.showModal();
       input.focus();
-      if (!index) {
-        try {
-          index = await (await fetch('/search.json')).json();
-        } catch {
-          index = [];
-        }
-        if (input.value) render();
-      }
+    };
+    // A module of the lessons page that its status filter hid has nowhere to scroll to: press the filter's own
+    // "All" chip first, so the filter keeps owning its state and the browser's own scroll to the hash works.
+    const reveal = (a: HTMLAnchorElement) => {
+      if (a.pathname !== location.pathname || !a.hash) return;
+      const target = document.getElementById(decodeURIComponent(a.hash.slice(1)));
+      if (target?.closest('[hidden]')) document.querySelector<HTMLElement>('[data-filter-value="all"]')?.click();
     };
 
     document.addEventListener('click', (e) => {
       const b = (e.target as Element).closest<HTMLElement>('[data-search-open]');
       if (b) open(b);
     });
+    // Fetch the index as soon as the reader heads for a search button.
+    const prefetch = (e: Event) => {
+      if ((e.target as Element).closest?.('[data-search-open]')) load();
+    };
+    document.addEventListener('pointerover', prefetch);
+    document.addEventListener('focusin', prefetch);
     document.addEventListener('keydown', (e) => {
-      if (e.key.toLowerCase() === 'k' && (e.metaKey || e.ctrlKey) && !dialog.open) {
-        // Leave ⌘K alone while the reader types in another field (same guard as the player's keys).
-        const t = e.target as HTMLElement | null;
-        if (t && t !== input && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      if (e.key?.toLowerCase() !== 'k' || !(e.metaKey || e.ctrlKey)) return;
+      // Already open: keep the browser's own Ctrl K (address bar search) out and the reader in the field.
+      if (dialog.open) {
         e.preventDefault();
-        open(document.activeElement instanceof HTMLElement ? document.activeElement : null);
+        input.focus();
+        return;
       }
+      // Leave ⌘K alone while the reader types in another field (same guard as the player's keys).
+      const t = e.target as HTMLElement | null;
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      e.preventDefault();
+      open(document.activeElement instanceof HTMLElement ? document.activeElement : null);
     });
     input.addEventListener('input', render);
     input.addEventListener('keydown', (e) => {
@@ -140,18 +193,34 @@ const groups = courseGroups(lessons, modules);
       else if (e.key === 'ArrowUp') (e.preventDefault(), setActive(active - 1));
       else if (e.key === 'Enter') {
         e.preventDefault();
-        const href = options()[active]?.dataset.href;
-        if (href) location.href = href;
+        const a = options()[active];
+        if (!a) return;
+        // Close first: a pick on the same page (a module on /lessons/) only changes the hash.
+        reveal(a);
+        dialog.close();
+        location.href = a.href;
       }
     });
+    // The links navigate by themselves, so ⌘/Ctrl/Shift-click and middle-click open a new tab as usual.
+    // A plain click also closes the dialog, for the same-page case.
     list.addEventListener('click', (e) => {
-      const li = (e.target as Element).closest<HTMLElement>('[role="option"]');
-      if (li?.dataset.href) location.href = li.dataset.href;
+      const a = (e.target as Element).closest<HTMLAnchorElement>('[role="option"]');
+      if (!a || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      reveal(a);
+      dialog.close();
+    });
+    // One selected row: the pointer selects what it is over, and the arrows carry on from there.
+    list.addEventListener('pointermove', (e) => {
+      const a = (e.target as Element).closest<HTMLAnchorElement>('[role="option"]');
+      const i = a ? options().indexOf(a) : -1;
+      if (i >= 0 && i !== active) setActive(i, false);
     });
     dialog.addEventListener('click', (e) => {
       if (e.target === dialog) dialog.close();
     });
-    dialog.addEventListener('close', () => opener?.focus());
+    // preventScroll: the close event fires after a same-page pick has scrolled to its module, and focusing the
+    // sticky header button would otherwise scroll the page away from it.
+    dialog.addEventListener('close', () => opener?.focus({ preventScroll: true }));
   }
 </script>
 
@@ -226,11 +295,9 @@ const groups = courseGroups(lessons, modules);
     color: var(--text);
     text-decoration: none;
   }
-  .search__results :global(a[role='option'][aria-selected='true']),
-  .search__results :global(a[role='option']:hover) {
-    background: var(--surface-2);
-  }
+  /* No :hover rule: pointermove selects the row under the pointer, so only one row ever looks selected. */
   .search__results :global(a[role='option'][aria-selected='true']) {
+    background: var(--surface-2);
     box-shadow: inset 2px 0 0 var(--accent);
   }
   .search__results :global(.search__num) {
