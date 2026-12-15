@@ -9,9 +9,11 @@ export async function settle(page: Page) {
   await page.waitForLoadState('networkidle');
   await page.evaluate(() => document.fonts.ready.then(() => {}));
   // Not document.fonts.check(): it is false when a weight the page never uses was never fetched.
+  // Astro's fonts API names each family `<name>-<hash>` (e.g. "IBM Plex Sans-262d359eb3d95387"). The anchored
+  // pattern also rejects `<name>-<hash> fallback: Arial`, should optimizedFallbacks be turned on.
   const loaded = await page.evaluate(() =>
-    ['IBM Plex Sans', 'JetBrains Mono'].every((family) =>
-      [...document.fonts].some((f) => f.family.replace(/"/g, '') === family && f.status === 'loaded'),
+    [/^IBM Plex Sans-[0-9a-f]+$/, /^JetBrains Mono-[0-9a-f]+$/].every((family) =>
+      [...document.fonts].some((f) => family.test(f.family.replace(/"/g, '')) && f.status === 'loaded'),
     ),
   );
   expect(loaded, 'fonts not loaded (network?)').toBe(true);

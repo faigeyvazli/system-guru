@@ -1,7 +1,7 @@
 /*
  * Design tokens. Components use only these names (and the stage variables in iso.css).
  * Phase 1 keeps today's dark values; Phase 2 adds [data-theme='light'].
- * Fonts: --font-sans and --font-mono move to Astro's fonts API in Task 10.
+ * Fonts: --font-sans and --font-mono are defined by Astro's fonts API (the `fonts` array in astro.config.mjs).
  * A colour used with alpha also has an --x-rgb channel token, written as rgb(var(--x-rgb) / 0.1),
  * so its computed value stays rgba(r, g, b, a). Keep the pair in step.
  */
@@ -61,8 +61,4 @@
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --t-fast: 140ms;
   --t-med: 240ms;
-
-  /* Until Task 10 moves fonts to Astro's fonts API */
-  --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
 }
