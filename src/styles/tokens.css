@@ -1,46 +1,45 @@
 /*
  * Design tokens. Components use only these names (and the stage variables in iso.css).
- * Phase 1 keeps today's dark values; Phase 2 adds [data-theme='light'].
- * Fonts: --font-sans and --font-mono are defined by Astro's fonts API (the `fonts` array in astro.config.mjs).
- * A colour used with alpha also has an --x-rgb channel token, written as rgb(var(--x-rgb) / 0.1),
- * so its computed value stays rgba(r, g, b, a). Keep the pair in step.
+ * Every colour is light-dark(<light>, <dark>): with no saved choice the OS decides; a saved choice sets
+ * html[data-theme], which pins color-scheme (src/lib/theme.ts). Palettes approved 2026-12-15;
+ * tests/unit/palette.test.ts enforces the contrast rules, so run `npm test` after changing a colour.
+ * Colours with alpha: color-mix(in srgb, var(--token) N%, transparent).
+ * Fonts: --font-sans and --font-mono come from Astro's fonts API (astro.config.mjs).
  */
 :root {
-  color-scheme: dark;
+  color-scheme: light dark;
 
   /* Surfaces, back to front */
-  --bg: #090e18;
-  --bg-raise: #0d1422;
-  --surface: #111a2b;
-  --surface-2: #162136;
-  --code-bg: #070b14;
-  --line: #1d2940;
-  --line-strong: #2a3a58;
-  /* Dot grid and glow behind stages */
-  --grid-dot-rgb: 148 163 184;
+  --bg: light-dark(#f7f6f2, #0b0f14);
+  --bg-raise: light-dark(#fbfaf7, #0f141a);
+  --surface: light-dark(#ffffff, #131a21);
+  --surface-2: light-dark(#efede7, #19212a);
+  --code-bg: light-dark(#f2f0ea, #080b0f);
+  --line: light-dark(#e3dfd6, #212a34);
+  /* Borders of controls (buttons, inputs): 3:1 on --bg and --surface */
+  --line-strong: light-dark(#8f8a7e, #5f6b7a);
+  /* Dot grid behind stages */
+  --grid-dot: light-dark(#78705f, #94a3b8);
 
   /* Text */
-  --text: #e8eef7;
-  --text-2: #b9c4d4;
-  --text-muted: #8d9ab0;
+  --text: light-dark(#191e25, #e8ecf1);
+  --text-2: light-dark(#3b4450, #bac3ce);
+  --text-muted: light-dark(#5a6470, #8d98a6);
 
   /* Accent: links, primary button, current step */
-  --accent: #5eead4;
-  --accent-rgb: 94 234 212;
-  --accent-hover: #8ff3e3;
-  --accent-ink: #042f2a;
+  --accent: light-dark(#0f766e, #5eead4);
+  --accent-hover: light-dark(#115e59, #8ff3e3);
+  --accent-ink: light-dark(#ffffff, #042f2a);
 
   /* Signals (row states, links on the stage, SQL tokens) */
-  --warn: #fbbf24;
-  --warn-rgb: 251 191 36;
-  --danger: #fb7185;
-  --info: #7dd3fc;
-  --chunk: #bef264;
-  --key: #fdba74;
-  --frozen: #dbeafe;
-  --frozen-rgb: 219 234 254;
-  --tok-str: #a7f3d0;
-  --tok-com: #64748b;
+  --warn: light-dark(#a35208, #fbbf24);
+  --danger: light-dark(#be123c, #fb7185);
+  --info: light-dark(#0369a1, #7dd3fc);
+  --chunk: light-dark(#3f6212, #bef264);
+  --key: light-dark(#9a3412, #fdba74);
+  --frozen: light-dark(#1e40af, #dbeafe);
+  --tok-str: light-dark(#047857, #a7f3d0);
+  --tok-com: light-dark(#5f6873, #7b8796);
 
   /* Type scale */
   --step--1: 0.8125rem;
@@ -60,4 +59,11 @@
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --t-fast: 140ms;
   --t-med: 240ms;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
 }

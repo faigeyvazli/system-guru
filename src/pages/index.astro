@@ -89,8 +89,9 @@ const moduleCount = new Set(lessons.map((l) => l.module)).size;
     align-items: center;
     padding-block: 48px;
     background:
-      radial-gradient(ellipse 50% 60% at 75% 50%, rgb(var(--accent-rgb) / 0.08), transparent 70%),
-      radial-gradient(circle at 1px 1px, rgb(var(--grid-dot-rgb) / 0.09) 1px, transparent 0) 0 0 / 24px 24px;
+      radial-gradient(ellipse 50% 60% at 75% 50%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 70%),
+      radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--grid-dot) 9%, transparent) 1px, transparent 0) 0 0 /
+        24px 24px;
     border-bottom: 1px solid var(--line);
   }
   .hero__grid {

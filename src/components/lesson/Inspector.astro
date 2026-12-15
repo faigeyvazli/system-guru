@@ -103,7 +103,7 @@ const { inspector, rows } = Astro.props;
   }
   @keyframes row-flash {
     from {
-      background: rgb(var(--accent-rgb) / 0.14);
+      background: color-mix(in srgb, var(--accent) 14%, transparent);
     }
     to {
       background: transparent;
@@ -139,7 +139,7 @@ const { inspector, rows } = Astro.props;
   }
   :global(tr[data-state='frozen'] .state-pill) {
     color: var(--frozen);
-    border-color: rgb(var(--frozen-rgb) / 0.45);
+    border-color: color-mix(in srgb, var(--frozen) 45%, transparent);
   }
   :global(tr[data-state='chunk'] .state-pill) {
     color: var(--chunk);
@@ -152,7 +152,7 @@ const { inspector, rows } = Astro.props;
   :global(tr[data-state='warning'] .state-pill) {
     color: var(--warn);
     border-color: var(--warn);
-    background: rgb(var(--warn-rgb) / 0.1);
+    background: color-mix(in srgb, var(--warn) 10%, transparent);
   }
   :global(.inspector tr[data-state='warning'] td) {
     color: var(--warn);

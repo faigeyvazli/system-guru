@@ -23,6 +23,12 @@ export default defineConfig({
       use: { viewport: { width: 375, height: 812 }, hasTouch: true, colorScheme: 'dark' },
       testIgnore: /stage\.spec\.ts/,
     },
+    { name: 'desktop-light', use: { viewport: { width: 1440, height: 900 }, colorScheme: 'light' } },
+    {
+      name: 'mobile-light',
+      use: { viewport: { width: 375, height: 812 }, hasTouch: true, colorScheme: 'light' },
+      testIgnore: /stage\.spec\.ts/,
+    },
   ],
   webServer: {
     command: 'npm run build && npx astro preview --port 4322 --ignore-lock',

@@ -101,8 +101,9 @@ const legend = legendFor(scene);
     border: 1px solid var(--line);
     border-radius: var(--r-2);
     background:
-      radial-gradient(ellipse 70% 60% at 50% 55%, rgb(var(--accent-rgb) / 0.07), transparent 70%),
-      radial-gradient(circle at 1px 1px, rgb(var(--grid-dot-rgb) / 0.12) 1px, transparent 0) 0 0 / 22px 22px,
+      radial-gradient(ellipse 70% 60% at 50% 55%, color-mix(in srgb, var(--accent) 7%, transparent), transparent 70%),
+      radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--grid-dot) 12%, transparent) 1px, transparent 0) 0 0 /
+        22px 22px,
       var(--bg-raise);
     padding: 56px 24px 24px;
   }

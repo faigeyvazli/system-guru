@@ -243,7 +243,7 @@
   stroke-dasharray: 4 4;
 }
 .iso-block[data-kind='future'] .iso-face--top {
-  stroke: rgb(var(--warn-rgb) / 0.45);
+  stroke: color-mix(in srgb, var(--warn) 45%, transparent);
   stroke-dasharray: 3 3;
 }
 
@@ -349,7 +349,7 @@
   outline-offset: 1px;
 }
 .swatch[data-kind='future'] {
-  outline: 1.5px dashed rgb(var(--warn-rgb) / 0.6);
+  outline: 1.5px dashed color-mix(in srgb, var(--warn) 60%, transparent);
   outline-offset: 1px;
   height: 6px;
 }
