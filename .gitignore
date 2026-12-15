@@ -8,3 +8,5 @@ dist/
 .taste-skill/
 shots/
 .idea/
+test-results/
+playwright-report/
