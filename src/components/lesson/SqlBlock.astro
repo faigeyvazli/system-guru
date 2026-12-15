@@ -23,7 +23,7 @@ const { sql } = Astro.props;
     display: none;
   }
   .sql__bar {
-    padding: 8px 14px;
+    padding: var(--space-2) var(--space-4);
     border-bottom: 1px solid var(--line);
     font: 500 0.6875rem/1 var(--font-mono);
     letter-spacing: 0.08em;
@@ -32,7 +32,7 @@ const { sql } = Astro.props;
   }
   .sql pre {
     margin: 0;
-    padding: 14px;
+    padding: var(--space-4);
     overflow-x: auto;
   }
   .sql code {

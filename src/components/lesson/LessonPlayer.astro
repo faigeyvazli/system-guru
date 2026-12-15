@@ -84,7 +84,7 @@ const legend = legendFor(scene);
     display: grid;
     /* The stage takes whatever the text column leaves; the text stays at a readable width. */
     grid-template-columns: minmax(0, 1fr) clamp(360px, 30vw, 520px);
-    gap: 40px;
+    gap: var(--space-8);
     align-items: start;
   }
   .player__visual {
@@ -93,7 +93,7 @@ const legend = legendFor(scene);
     display: grid;
     /* minmax(0, …): a wide inspector table scrolls inside its box instead of widening the stage */
     grid-template-columns: minmax(0, 1fr);
-    gap: 16px;
+    gap: var(--space-4);
   }
 
   .stage-card {
@@ -105,7 +105,7 @@ const legend = legendFor(scene);
       radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--grid-dot) 12%, transparent) 1px, transparent 0) 0 0 /
         22px 22px,
       var(--bg-raise);
-    padding: 56px 24px 24px;
+    padding: var(--space-10) var(--space-6) var(--space-6);
   }
   .stage {
     display: block;
@@ -130,7 +130,7 @@ const legend = legendFor(scene);
     right: 20px;
     display: flex;
     flex-wrap: wrap;
-    gap: 6px 16px;
+    gap: var(--space-2) var(--space-4);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -140,17 +140,17 @@ const legend = legendFor(scene);
   .legend li {
     display: inline-flex;
     align-items: center;
-    gap: 7px;
+    gap: var(--space-2);
   }
 
   .player__text {
     display: grid;
-    gap: 20px;
+    gap: var(--space-5);
     min-width: 0;
   }
   .narrative {
     display: grid;
-    gap: 14px;
+    gap: var(--space-4);
     min-height: 340px;
     align-content: start;
   }
@@ -166,7 +166,7 @@ const legend = legendFor(scene);
   }
   .step-body {
     display: grid;
-    gap: 12px;
+    gap: var(--space-3);
     color: var(--text-2);
   }
   :global(.step-body em) {
@@ -179,7 +179,7 @@ const legend = legendFor(scene);
     display: grid;
     grid-template-columns: auto auto 1fr;
     grid-template-rows: auto auto;
-    gap: 10px;
+    gap: var(--space-3);
     align-items: center;
   }
   .controls__next {
@@ -208,11 +208,11 @@ const legend = legendFor(scene);
   .kbd-hint {
     font-size: 0.8125rem;
     color: var(--text-muted);
-    margin-top: -8px;
+    margin-top: calc(-1 * var(--space-2));
   }
   kbd {
     font: 500 0.75rem/1 var(--font-mono);
-    padding: 2px 6px;
+    padding: 2px var(--space-2);
     border: 1px solid var(--line-strong);
     border-bottom-width: 2px;
     border-radius: var(--r-1);
@@ -223,7 +223,7 @@ const legend = legendFor(scene);
     /* One column: stage, words, controls, then the inspector and the step list. */
     .player {
       grid-template-columns: minmax(0, 1fr);
-      gap: 20px;
+      gap: var(--space-5);
     }
     .player__visual,
     .player__text {
@@ -251,12 +251,12 @@ const legend = legendFor(scene);
   }
   @media (max-width: 520px) {
     .stage-card {
-      padding: 64px 8px 12px;
+      padding: var(--space-10) var(--space-2) var(--space-3);
     }
     .legend {
       left: 14px;
       right: 14px;
-      gap: 4px 12px;
+      gap: var(--space-1) var(--space-3);
     }
   }
 </style>

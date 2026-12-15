@@ -55,6 +55,19 @@
   --gutter: clamp(16px, 4vw, 40px);
   --header-h: 60px;
 
+  /* Spacing: a 4/8 scale. Use these for padding, margin, gap and offsets. */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 32px;
+  --space-8: 40px;
+  --space-9: 48px;
+  --space-10: 64px;
+  --space-11: 96px;
+
   /* Motion */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --t-fast: 140ms;

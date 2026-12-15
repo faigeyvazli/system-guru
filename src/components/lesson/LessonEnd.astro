@@ -46,24 +46,24 @@ const { lesson, nextUp } = Astro.props;
 
 <style>
   .takeaways {
-    padding-top: 96px;
+    padding-top: var(--space-11);
   }
   .takeaways ol {
     counter-reset: k;
     list-style: none;
-    margin: 28px 0 0;
+    margin: var(--space-7) 0 0;
     padding: 0;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0 40px;
+    gap: 0 var(--space-8);
     border-top: 1px solid var(--line);
   }
   .takeaways li {
     counter-increment: k;
     display: grid;
     grid-template-columns: 3ch 1fr;
-    gap: 12px;
-    padding: 18px 0;
+    gap: var(--space-3);
+    padding: var(--space-4) 0;
     border-bottom: 1px solid var(--line);
     color: var(--text-2);
   }
@@ -76,8 +76,8 @@ const { lesson, nextUp } = Astro.props;
   .further {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 40px;
-    padding-top: 80px;
+    gap: var(--space-8);
+    padding-top: var(--space-10);
     align-items: start;
   }
   .further__title {
@@ -85,13 +85,13 @@ const { lesson, nextUp } = Astro.props;
   }
   .further ul {
     list-style: none;
-    margin: 16px 0 0;
+    margin: var(--space-4) 0 0;
     padding: 0;
   }
   .further li .link {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--space-2);
     min-height: 44px;
     color: var(--text-2);
   }
@@ -102,9 +102,9 @@ const { lesson, nextUp } = Astro.props;
   }
   .next {
     display: grid;
-    gap: 12px;
+    gap: var(--space-3);
     justify-items: start;
-    padding: 24px;
+    padding: var(--space-6);
     border: 1px solid var(--line);
     border-radius: var(--r-2);
     background: var(--bg-raise);
@@ -120,7 +120,7 @@ const { lesson, nextUp } = Astro.props;
       grid-template-columns: minmax(0, 1fr);
     }
     .takeaways {
-      padding-top: 64px;
+      padding-top: var(--space-10);
     }
   }
 </style>

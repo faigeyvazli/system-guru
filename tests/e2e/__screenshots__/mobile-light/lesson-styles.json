@@ -27,7 +27,7 @@
    0,
    0,
    375,
-   3427
+   3431
   ]
  },
  {
@@ -58,7 +58,7 @@
    16,
    -100,
    144,
-   46
+   50
   ],
   "text": "Skip to content"
  },
@@ -368,9 +368,9 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   149,
+   145,
    8,
-   210,
+   214,
    44
   ]
  },
@@ -463,7 +463,7 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   149,
+   145,
    8,
    44,
    44
@@ -494,7 +494,7 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   149,
+   145,
    8,
    44,
    44
@@ -587,7 +587,7 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   162,
+   158,
    21,
    18,
    18
@@ -618,7 +618,7 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   165,
+   161,
    23,
    14,
    14
@@ -649,7 +649,7 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   127,
+   123,
    58,
    88,
    25
@@ -681,9 +681,9 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   205,
+   201,
    11,
-   154,
+   158,
    38
   ]
  },
@@ -712,7 +712,7 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   220,
+   218,
    22,
    124,
    15
@@ -747,7 +747,7 @@
    0,
    60,
    375,
-   3101
+   3105
   ]
  },
  {
@@ -778,7 +778,7 @@
    0,
    60,
    375,
-   567
+   582
   ]
  },
  {
@@ -809,7 +809,7 @@
    0,
    108,
    375,
-   479
+   494
   ]
  },
  {
@@ -840,7 +840,7 @@
    16,
    108,
    343,
-   66
+   88
   ]
  },
  {
@@ -900,7 +900,7 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   81,
+   83,
    121,
    8,
    18
@@ -932,8 +932,8 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   98,
-   121,
+   16,
+   156,
    257,
    18
   ],
@@ -964,7 +964,7 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   16,
+   285,
    156,
    8,
    18
@@ -996,8 +996,8 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   34,
-   156,
+   16,
+   178,
    62,
    18
   ],
@@ -1029,7 +1029,7 @@
   "visibility": "visible",
   "rect": [
    16,
-   192,
+   212,
    343,
    63
   ],
@@ -1061,7 +1061,7 @@
   "visibility": "visible",
   "rect": [
    16,
-   273,
+   291,
    343,
    144
   ],
@@ -1093,9 +1093,9 @@
   "visibility": "visible",
   "rect": [
    16,
-   443,
+   459,
    343,
-   145
+   143
   ]
  },
  {
@@ -1124,7 +1124,7 @@
   "visibility": "visible",
   "rect": [
    16,
-   462,
+   476,
    47,
    45
   ]
@@ -1155,7 +1155,7 @@
   "visibility": "visible",
   "rect": [
    16,
-   462,
+   476,
    47,
    17
   ],
@@ -1187,7 +1187,7 @@
   "visibility": "visible",
   "rect": [
    16,
-   483,
+   497,
    47,
    24
   ],
@@ -1219,7 +1219,7 @@
   "visibility": "visible",
   "rect": [
    103,
-   462,
+   476,
    138,
    45
   ]
@@ -1250,7 +1250,7 @@
   "visibility": "visible",
   "rect": [
    103,
-   462,
+   476,
    138,
    17
   ],
@@ -1282,7 +1282,7 @@
   "visibility": "visible",
   "rect": [
    103,
-   483,
+   497,
    138,
    24
   ],
@@ -1314,7 +1314,7 @@
   "visibility": "visible",
   "rect": [
    16,
-   519,
+   533,
    343,
    69
   ]
@@ -1345,7 +1345,7 @@
   "visibility": "visible",
   "rect": [
    16,
-   519,
+   533,
    343,
    17
   ],
@@ -1377,7 +1377,7 @@
   "visibility": "visible",
   "rect": [
    16,
-   539,
+   554,
    343,
    48
   ],
@@ -1566,9 +1566,9 @@
   "visibility": "visible",
   "rect": [
    0,
-   627,
+   642,
    375,
-   1427
+   1445
   ]
  },
  {
@@ -1597,9 +1597,9 @@
   "visibility": "visible",
   "rect": [
    16,
-   627,
+   642,
    343,
-   1403
+   1421
   ]
  },
  {
@@ -1659,7 +1659,7 @@
   "visibility": "visible",
   "rect": [
    16,
-   627,
+   642,
    343,
    303
   ]
@@ -1690,7 +1690,7 @@
   "visibility": "visible",
   "rect": [
    31,
-   644,
+   659,
    313,
    58
   ]
@@ -1721,8 +1721,8 @@
   "visibility": "visible",
   "rect": [
    31,
-   644,
-   69,
+   659,
+   70,
    17
   ],
   "text": "visible"
@@ -1753,7 +1753,7 @@
   "visibility": "visible",
   "rect": [
    31,
-   647,
+   661,
    12,
    12
   ]
@@ -1783,9 +1783,9 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   112,
-   644,
-   141,
+   113,
+   659,
+   142,
    17
   ],
   "text": "not committed yet"
@@ -1815,8 +1815,8 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   112,
-   647,
+   113,
+   661,
    12,
    12
   ]
@@ -1847,8 +1847,8 @@
   "visibility": "visible",
   "rect": [
    31,
-   665,
-   120,
+   679,
+   121,
    17
   ],
   "text": "being replaced"
@@ -1879,7 +1879,7 @@
   "visibility": "visible",
   "rect": [
    31,
-   668,
+   682,
    12,
    12
   ]
@@ -1909,9 +1909,9 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   163,
-   665,
-   48,
+   164,
+   679,
+   49,
    17
   ],
   "text": "dead"
@@ -1941,8 +1941,8 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   163,
-   668,
+   164,
+   682,
    12,
    12
   ]
@@ -1973,8 +1973,8 @@
   "visibility": "visible",
   "rect": [
    31,
-   686,
-   127,
+   700,
+   128,
    17
   ],
   "text": "writing session"
@@ -2005,7 +2005,7 @@
   "visibility": "visible",
   "rect": [
    31,
-   688,
+   703,
    12,
    12
   ]
@@ -2035,9 +2035,9 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   170,
-   686,
-   127,
+   171,
+   700,
+   128,
    17
   ],
   "text": "reading session"
@@ -2067,8 +2067,8 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   170,
-   688,
+   171,
+   703,
    12,
    12
   ]
@@ -2099,7 +2099,7 @@
   "visibility": "visible",
   "rect": [
    25,
-   692,
+   707,
    325,
    225
   ]
@@ -2347,7 +2347,7 @@
   "visibility": "visible",
   "rect": [
    41,
-   761,
+   775,
    265,
    141
   ]
@@ -2378,7 +2378,7 @@
   "visibility": "visible",
   "rect": [
    41,
-   761,
+   775,
    265,
    141
   ]
@@ -2409,7 +2409,7 @@
   "visibility": "visible",
   "rect": [
    264,
-   872,
+   887,
    41,
    29
   ]
@@ -2440,7 +2440,7 @@
   "visibility": "visible",
   "rect": [
    41,
-   782,
+   796,
    223,
    120
   ]
@@ -2471,7 +2471,7 @@
   "visibility": "visible",
   "rect": [
    41,
-   761,
+   775,
    265,
    132
   ]
@@ -2502,7 +2502,7 @@
   "visibility": "visible",
   "rect": [
    60,
-   770,
+   784,
    46,
    23
   ]
@@ -2533,7 +2533,7 @@
   "visibility": "visible",
   "rect": [
    58,
-   779,
+   793,
    12,
    6
   ],
@@ -2565,7 +2565,7 @@
   "visibility": "visible",
   "rect": [
    86,
-   783,
+   797,
    46,
    23
   ]
@@ -2596,7 +2596,7 @@
   "visibility": "visible",
   "rect": [
    84,
-   792,
+   806,
    12,
    6
   ],
@@ -2628,7 +2628,7 @@
   "visibility": "visible",
   "rect": [
    112,
-   796,
+   810,
    46,
    23
   ]
@@ -2659,7 +2659,7 @@
   "visibility": "visible",
   "rect": [
    110,
-   805,
+   819,
    12,
    6
   ],
@@ -2691,7 +2691,7 @@
   "visibility": "visible",
   "rect": [
    137,
-   809,
+   823,
    46,
    23
   ]
@@ -2722,7 +2722,7 @@
   "visibility": "visible",
   "rect": [
    135,
-   818,
+   832,
    12,
    6
   ],
@@ -2754,7 +2754,7 @@
   "visibility": "visible",
   "rect": [
    163,
-   822,
+   836,
    46,
    23
   ]
@@ -2785,7 +2785,7 @@
   "visibility": "visible",
   "rect": [
    161,
-   831,
+   845,
    12,
    6
   ],
@@ -2817,7 +2817,7 @@
   "visibility": "visible",
   "rect": [
    189,
-   835,
+   849,
    46,
    23
   ]
@@ -2848,7 +2848,7 @@
   "visibility": "visible",
   "rect": [
    187,
-   844,
+   858,
    12,
    6
   ],
@@ -2880,7 +2880,7 @@
   "visibility": "visible",
   "rect": [
    215,
-   848,
+   862,
    46,
    23
   ]
@@ -2911,7 +2911,7 @@
   "visibility": "visible",
   "rect": [
    213,
-   857,
+   871,
    12,
    6
   ],
@@ -2943,7 +2943,7 @@
   "visibility": "visible",
   "rect": [
    241,
-   861,
+   875,
    46,
    23
   ]
@@ -2974,7 +2974,7 @@
   "visibility": "visible",
   "rect": [
    239,
-   870,
+   884,
    12,
    6
   ],
@@ -3006,7 +3006,7 @@
   "visibility": "visible",
   "rect": [
    48,
-   782,
+   796,
    83,
    41
   ],
@@ -3038,7 +3038,7 @@
   "visibility": "visible",
   "rect": [
    60,
-   756,
+   770,
    98,
    61
   ]
@@ -3069,7 +3069,7 @@
   "visibility": "visible",
   "rect": [
    60,
-   756,
+   770,
    46,
    35
   ]
@@ -3100,7 +3100,7 @@
   "visibility": "visible",
   "rect": [
    60,
-   756,
+   770,
    46,
    35
   ]
@@ -3131,7 +3131,7 @@
   "visibility": "visible",
   "rect": [
    83,
-   767,
+   781,
    19,
    24
   ]
@@ -3162,7 +3162,7 @@
   "visibility": "visible",
   "rect": [
    64,
-   767,
+   781,
    19,
    24
   ]
@@ -3193,7 +3193,7 @@
   "visibility": "visible",
   "rect": [
    64,
-   758,
+   772,
    37,
    19
   ]
@@ -3224,7 +3224,7 @@
   "visibility": "visible",
   "rect": [
    60,
-   756,
+   770,
    46,
    23
   ]
@@ -3255,7 +3255,7 @@
   "visibility": "visible",
   "rect": [
    69,
-   760,
+   774,
    28,
    14
   ],
@@ -3287,7 +3287,7 @@
   "visibility": "visible",
   "rect": [
    86,
-   769,
+   783,
    46,
    35
   ]
@@ -3318,7 +3318,7 @@
   "visibility": "visible",
   "rect": [
    86,
-   769,
+   783,
    46,
    35
   ]
@@ -3349,7 +3349,7 @@
   "visibility": "visible",
   "rect": [
    108,
-   780,
+   794,
    19,
    24
   ]
@@ -3380,7 +3380,7 @@
   "visibility": "visible",
   "rect": [
    90,
-   780,
+   794,
    19,
    24
   ]
@@ -3411,7 +3411,7 @@
   "visibility": "visible",
   "rect": [
    90,
-   771,
+   785,
    37,
    19
   ]
@@ -3442,7 +3442,7 @@
   "visibility": "visible",
   "rect": [
    86,
-   769,
+   783,
    46,
    23
   ]
@@ -3473,7 +3473,7 @@
   "visibility": "visible",
   "rect": [
    95,
-   773,
+   787,
    28,
    14
   ],
@@ -3505,7 +3505,7 @@
   "visibility": "visible",
   "rect": [
    112,
-   782,
+   796,
    46,
    35
   ]
@@ -3536,7 +3536,7 @@
   "visibility": "visible",
   "rect": [
    112,
-   782,
+   796,
    46,
    35
   ]
@@ -3567,7 +3567,7 @@
   "visibility": "visible",
   "rect": [
    134,
-   793,
+   807,
    19,
    24
   ]
@@ -3598,7 +3598,7 @@
   "visibility": "visible",
   "rect": [
    116,
-   793,
+   807,
    19,
    24
   ]
@@ -3629,7 +3629,7 @@
   "visibility": "visible",
   "rect": [
    116,
-   784,
+   798,
    37,
    19
   ]
@@ -3660,7 +3660,7 @@
   "visibility": "visible",
   "rect": [
    112,
-   782,
+   796,
    46,
    23
   ]
@@ -3691,7 +3691,7 @@
   "visibility": "visible",
   "rect": [
    123,
-   787,
+   802,
    23,
    11
   ],
@@ -3723,7 +3723,7 @@
   "visibility": "visible",
   "rect": [
    83,
-   769,
+   783,
    0,
    0
   ]
@@ -3754,9 +3754,9 @@
   "visibility": "visible",
   "rect": [
    16,
-   1432,
+   1458,
    343,
-   226
+   232
   ]
  },
  {
@@ -3785,9 +3785,9 @@
   "visibility": "visible",
   "rect": [
    17,
-   1433,
+   1459,
    341,
-   68
+   72
   ]
  },
  {
@@ -3815,8 +3815,8 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   35,
-   1447,
+   33,
+   1475,
    97,
    18
   ],
@@ -3847,8 +3847,8 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   35,
-   1469,
+   33,
+   1497,
    270,
    21
   ],
@@ -3879,8 +3879,8 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   67,
-   1469,
+   65,
+   1497,
    198,
    20
   ],
@@ -3912,9 +3912,9 @@
   "visibility": "visible",
   "rect": [
    17,
-   1501,
+   1531,
    341,
-   156
+   158
   ]
  },
  {
@@ -3943,9 +3943,9 @@
   "visibility": "visible",
   "rect": [
    17,
-   1501,
+   1531,
    415,
-   156
+   158
   ]
  },
  {
@@ -3974,9 +3974,9 @@
   "visibility": "visible",
   "rect": [
    17,
-   1501,
+   1531,
    415,
-   37
+   39
   ]
  },
  {
@@ -4005,9 +4005,9 @@
   "visibility": "visible",
   "rect": [
    17,
-   1501,
+   1531,
    415,
-   37
+   39
   ]
  },
  {
@@ -4036,9 +4036,9 @@
   "visibility": "visible",
   "rect": [
    17,
-   1501,
+   1531,
    63,
-   37
+   39
   ],
   "text": "ctid"
  },
@@ -4068,9 +4068,9 @@
   "visibility": "visible",
   "rect": [
    80,
-   1501,
+   1531,
    55,
-   37
+   39
   ],
   "text": "xmin"
  },
@@ -4100,9 +4100,9 @@
   "visibility": "visible",
   "rect": [
    135,
-   1501,
+   1531,
    55,
-   37
+   39
   ],
   "text": "xmax"
  },
@@ -4132,9 +4132,9 @@
   "visibility": "visible",
   "rect": [
    190,
-   1501,
+   1531,
    149,
-   37
+   39
   ],
   "text": "data"
  },
@@ -4164,9 +4164,9 @@
   "visibility": "visible",
   "rect": [
    339,
-   1501,
+   1531,
    92,
-   37
+   39
   ],
   "text": "state"
  },
@@ -4196,7 +4196,7 @@
   "visibility": "visible",
   "rect": [
    17,
-   1538,
+   1570,
    415,
    119
   ]
@@ -4227,7 +4227,7 @@
   "visibility": "visible",
   "rect": [
    17,
-   1538,
+   1570,
    415,
    40
   ]
@@ -4258,7 +4258,7 @@
   "visibility": "visible",
   "rect": [
    17,
-   1538,
+   1570,
    63,
    40
   ],
@@ -4290,7 +4290,7 @@
   "visibility": "visible",
   "rect": [
    80,
-   1538,
+   1570,
    55,
    40
   ],
@@ -4322,7 +4322,7 @@
   "visibility": "visible",
   "rect": [
    135,
-   1538,
+   1570,
    55,
    40
   ],
@@ -4354,7 +4354,7 @@
   "visibility": "visible",
   "rect": [
    190,
-   1538,
+   1570,
    149,
    40
   ],
@@ -4386,7 +4386,7 @@
   "visibility": "visible",
   "rect": [
    339,
-   1538,
+   1570,
    92,
    40
   ]
@@ -4417,7 +4417,7 @@
   "visibility": "visible",
   "rect": [
    351,
-   1546,
+   1578,
    68,
    23
   ],
@@ -4449,7 +4449,7 @@
   "visibility": "visible",
   "rect": [
    17,
-   1577,
+   1610,
    415,
    40
   ]
@@ -4480,7 +4480,7 @@
   "visibility": "visible",
   "rect": [
    17,
-   1577,
+   1610,
    63,
    40
   ],
@@ -4512,7 +4512,7 @@
   "visibility": "visible",
   "rect": [
    80,
-   1577,
+   1610,
    55,
    40
   ],
@@ -4544,7 +4544,7 @@
   "visibility": "visible",
   "rect": [
    135,
-   1577,
+   1610,
    55,
    40
   ],
@@ -4576,7 +4576,7 @@
   "visibility": "visible",
   "rect": [
    190,
-   1577,
+   1610,
    149,
    40
   ],
@@ -4608,7 +4608,7 @@
   "visibility": "visible",
   "rect": [
    339,
-   1577,
+   1610,
    92,
    40
   ]
@@ -4639,7 +4639,7 @@
   "visibility": "visible",
   "rect": [
    351,
-   1586,
+   1618,
    68,
    23
   ],
@@ -4671,7 +4671,7 @@
   "visibility": "visible",
   "rect": [
    17,
-   1617,
+   1649,
    415,
    39
   ]
@@ -4702,7 +4702,7 @@
   "visibility": "visible",
   "rect": [
    17,
-   1617,
+   1649,
    63,
    39
   ],
@@ -4734,7 +4734,7 @@
   "visibility": "visible",
   "rect": [
    80,
-   1617,
+   1649,
    55,
    39
   ],
@@ -4766,7 +4766,7 @@
   "visibility": "visible",
   "rect": [
    135,
-   1617,
+   1649,
    55,
    39
   ],
@@ -4798,7 +4798,7 @@
   "visibility": "visible",
   "rect": [
    190,
-   1617,
+   1649,
    149,
    39
   ],
@@ -4830,7 +4830,7 @@
   "visibility": "visible",
   "rect": [
    339,
-   1617,
+   1649,
    92,
    39
   ]
@@ -4861,7 +4861,7 @@
   "visibility": "visible",
   "rect": [
    351,
-   1626,
+   1658,
    68,
    23
   ],
@@ -4924,9 +4924,9 @@
   "visibility": "visible",
   "rect": [
    16,
-   951,
+   965,
    343,
-   385
+   395
   ]
  },
  {
@@ -4955,7 +4955,7 @@
   "visibility": "visible",
   "rect": [
    16,
-   951,
+   965,
    343,
    18
   ],
@@ -4987,7 +4987,7 @@
   "visibility": "visible",
   "rect": [
    16,
-   983,
+   999,
    343,
    25
   ],
@@ -5019,7 +5019,7 @@
   "visibility": "visible",
   "rect": [
    16,
-   1022,
+   1040,
    343,
    217
   ]
@@ -5050,7 +5050,7 @@
   "visibility": "visible",
   "rect": [
    16,
-   1022,
+   1040,
    343,
    128
   ],
@@ -5082,7 +5082,7 @@
   "visibility": "visible",
   "rect": [
    230,
-   1024,
+   1042,
    85,
    20
   ],
@@ -5114,7 +5114,7 @@
   "visibility": "visible",
   "rect": [
    215,
-   1049,
+   1067,
    45,
    23
   ],
@@ -5146,7 +5146,7 @@
   "visibility": "visible",
   "rect": [
    286,
-   1074,
+   1093,
    45,
    23
   ],
@@ -5178,7 +5178,7 @@
   "visibility": "visible",
   "rect": [
    16,
-   1162,
+   1180,
    343,
    77
   ],
@@ -5210,9 +5210,9 @@
   "visibility": "visible",
   "rect": [
    16,
-   1252,
+   1273,
    343,
-   84
+   88
   ]
  },
  {
@@ -5241,7 +5241,7 @@
   "visibility": "visible",
   "rect": [
    17,
-   1253,
+   1274,
    341,
    28
   ]
@@ -5271,8 +5271,8 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   31,
-   1259,
+   33,
+   1280,
    30,
    14
   ],
@@ -5304,9 +5304,9 @@
   "visibility": "visible",
   "rect": [
    17,
-   1281,
+   1302,
    341,
-   54
+   58
   ]
  },
  {
@@ -5334,8 +5334,8 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   31,
-   1299,
+   33,
+   1322,
    320,
    17
   ],
@@ -5366,8 +5366,8 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   31,
-   1299,
+   33,
+   1322,
    47,
    17
   ],
@@ -5398,8 +5398,8 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   242,
-   1299,
+   244,
+   1322,
    31,
    17
   ],
@@ -5431,9 +5431,9 @@
   "visibility": "visible",
   "rect": [
    16,
-   1356,
+   1380,
    343,
-   56
+   58
   ]
  },
  {
@@ -5462,7 +5462,7 @@
   "visibility": "visible",
   "rect": [
    16,
-   1356,
+   1380,
    44,
    44
   ]
@@ -5493,7 +5493,7 @@
   "visibility": "visible",
   "rect": [
    29,
-   1369,
+   1393,
    18,
    18
   ]
@@ -5524,7 +5524,7 @@
   "visibility": "visible",
   "rect": [
    36,
-   1373,
+   1398,
    5,
    9
   ]
@@ -5554,8 +5554,8 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   70,
-   1356,
+   72,
+   1380,
    44,
    44
   ]
@@ -5585,8 +5585,8 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   83,
-   1369,
+   85,
+   1393,
    18,
    18
   ]
@@ -5616,8 +5616,8 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   88,
-   1372,
+   90,
+   1397,
    9,
    11
   ]
@@ -5709,9 +5709,9 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   124,
-   1356,
-   235,
+   128,
+   1380,
+   231,
    44
   ],
   "text": "Next step "
@@ -5741,8 +5741,8 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   271,
-   1370,
+   273,
+   1394,
    16,
    16
   ]
@@ -5772,8 +5772,8 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   274,
-   1374,
+   276,
+   1398,
    9,
    8
   ]
@@ -5804,7 +5804,7 @@
   "visibility": "visible",
   "rect": [
    16,
-   1410,
+   1436,
    343,
    2
   ]
@@ -5835,7 +5835,7 @@
   "visibility": "visible",
   "rect": [
    16,
-   1410,
+   1436,
    0,
    2
   ]
@@ -5962,7 +5962,7 @@
   "visibility": "visible",
   "rect": [
    16,
-   1678,
+   1710,
    343,
    353
   ]
@@ -5993,7 +5993,7 @@
   "visibility": "visible",
   "rect": [
    16,
-   1679,
+   1711,
    343,
    44
   ]
@@ -6024,7 +6024,7 @@
   "visibility": "visible",
   "rect": [
    16,
-   1679,
+   1711,
    343,
    44
   ]
@@ -6055,8 +6055,8 @@
   "visibility": "visible",
   "rect": [
    20,
-   1690,
-   24,
+   1722,
+   22,
    20
   ],
   "text": "01"
@@ -6087,7 +6087,7 @@
   "visibility": "visible",
   "rect": [
    58,
-   1690,
+   1722,
    179,
    20
   ],
@@ -6119,7 +6119,7 @@
   "visibility": "visible",
   "rect": [
    16,
-   1723,
+   1755,
    343,
    44
   ]
@@ -6150,7 +6150,7 @@
   "visibility": "visible",
   "rect": [
    16,
-   1723,
+   1755,
    343,
    44
   ]
@@ -6181,7 +6181,7 @@
   "visibility": "visible",
   "rect": [
    20,
-   1738,
+   1770,
    14,
    12
   ],
@@ -6212,8 +6212,8 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   48,
-   1734,
+   50,
+   1766,
    221,
    20
   ],
@@ -6245,7 +6245,7 @@
   "visibility": "visible",
   "rect": [
    16,
-   1767,
+   1799,
    343,
    44
   ]
@@ -6276,7 +6276,7 @@
   "visibility": "visible",
   "rect": [
    16,
-   1767,
+   1799,
    343,
    44
   ]
@@ -6307,7 +6307,7 @@
   "visibility": "visible",
   "rect": [
    20,
-   1782,
+   1814,
    14,
    12
   ],
@@ -6338,8 +6338,8 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   48,
-   1778,
+   50,
+   1810,
    240,
    20
   ],
@@ -6371,7 +6371,7 @@
   "visibility": "visible",
   "rect": [
    16,
-   1811,
+   1843,
    343,
    44
   ]
@@ -6402,7 +6402,7 @@
   "visibility": "visible",
   "rect": [
    16,
-   1811,
+   1843,
    343,
    44
   ]
@@ -6433,7 +6433,7 @@
   "visibility": "visible",
   "rect": [
    20,
-   1826,
+   1858,
    14,
    12
   ],
@@ -6464,8 +6464,8 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   48,
-   1822,
+   50,
+   1854,
    182,
    20
   ],
@@ -6497,7 +6497,7 @@
   "visibility": "visible",
   "rect": [
    16,
-   1855,
+   1887,
    343,
    44
   ]
@@ -6528,7 +6528,7 @@
   "visibility": "visible",
   "rect": [
    16,
-   1855,
+   1887,
    343,
    44
   ]
@@ -6559,7 +6559,7 @@
   "visibility": "visible",
   "rect": [
    20,
-   1870,
+   1902,
    14,
    12
   ],
@@ -6590,8 +6590,8 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   48,
-   1866,
+   50,
+   1898,
    161,
    20
   ],
@@ -6623,7 +6623,7 @@
   "visibility": "visible",
   "rect": [
    16,
-   1899,
+   1931,
    343,
    44
   ]
@@ -6654,7 +6654,7 @@
   "visibility": "visible",
   "rect": [
    16,
-   1899,
+   1931,
    343,
    44
   ]
@@ -6685,7 +6685,7 @@
   "visibility": "visible",
   "rect": [
    20,
-   1914,
+   1946,
    14,
    12
   ],
@@ -6716,8 +6716,8 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   48,
-   1910,
+   50,
+   1942,
    177,
    20
   ],
@@ -6749,7 +6749,7 @@
   "visibility": "visible",
   "rect": [
    16,
-   1943,
+   1975,
    343,
    44
   ]
@@ -6780,7 +6780,7 @@
   "visibility": "visible",
   "rect": [
    16,
-   1943,
+   1975,
    343,
    44
   ]
@@ -6811,7 +6811,7 @@
   "visibility": "visible",
   "rect": [
    20,
-   1958,
+   1990,
    14,
    12
   ],
@@ -6842,8 +6842,8 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   48,
-   1954,
+   50,
+   1986,
    232,
    20
   ],
@@ -6875,7 +6875,7 @@
   "visibility": "visible",
   "rect": [
    16,
-   1987,
+   2019,
    343,
    44
   ]
@@ -6906,7 +6906,7 @@
   "visibility": "visible",
   "rect": [
    16,
-   1987,
+   2019,
    343,
    44
   ]
@@ -6937,7 +6937,7 @@
   "visibility": "visible",
   "rect": [
    20,
-   2002,
+   2034,
    14,
    12
   ],
@@ -6968,8 +6968,8 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   48,
-   1998,
+   50,
+   2030,
    223,
    20
   ],
@@ -7001,9 +7001,9 @@
   "visibility": "visible",
   "rect": [
    0,
-   2055,
+   2087,
    375,
-   605
+   593
   ]
  },
  {
@@ -7032,7 +7032,7 @@
   "visibility": "visible",
   "rect": [
    16,
-   2119,
+   2151,
    343,
    31
   ],
@@ -7064,9 +7064,9 @@
   "visibility": "visible",
   "rect": [
    16,
-   2178,
+   2214,
    343,
-   482
+   466
   ]
  },
  {
@@ -7095,9 +7095,9 @@
   "visibility": "visible",
   "rect": [
    16,
-   2179,
+   2215,
    343,
-   114
+   110
   ],
   "text": "An UPDATE is a delete plus an insert: the old version gets an xmax, the new one an xmin and a new ctid."
  },
@@ -7127,9 +7127,9 @@
   "visibility": "visible",
   "rect": [
    16,
-   2293,
+   2325,
    343,
-   139
+   135
   ],
   "text": "Which version you see depends on your snapshot, worked out from xmin, xmax and the commit log. Reading takes no row locks."
  },
@@ -7159,9 +7159,9 @@
   "visibility": "visible",
   "rect": [
    16,
-   2432,
+   2460,
    343,
-   114
+   110
   ],
   "text": "COMMIT and ROLLBACK are recorded in the WAL and in pg_xact. The row versions on the page are not rewritten."
  },
@@ -7191,9 +7191,9 @@
   "visibility": "visible",
   "rect": [
    16,
-   2546,
+   2570,
    343,
-   114
+   110
   ],
   "text": "UPDATE, DELETE and ROLLBACK all leave dead versions on the page until something removes them."
  },
@@ -7223,9 +7223,9 @@
   "visibility": "visible",
   "rect": [
    0,
-   2660,
+   2680,
    375,
-   502
+   486
   ]
  },
  {
@@ -7254,7 +7254,7 @@
   "visibility": "visible",
   "rect": [
    16,
-   2740,
+   2744,
    343,
    217
   ]
@@ -7285,7 +7285,7 @@
   "visibility": "visible",
   "rect": [
    16,
-   2740,
+   2744,
    343,
    25
   ],
@@ -7317,7 +7317,7 @@
   "visibility": "visible",
   "rect": [
    16,
-   2780,
+   2784,
    343,
    176
   ]
@@ -7348,7 +7348,7 @@
   "visibility": "visible",
   "rect": [
    16,
-   2780,
+   2784,
    343,
    44
   ]
@@ -7379,8 +7379,8 @@
   "visibility": "visible",
   "rect": [
    16,
-   2780,
-   222,
+   2784,
+   224,
    44
   ],
   "text": "Concurrency control (MVCC) "
@@ -7410,8 +7410,8 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   224,
-   2795,
+   226,
+   2799,
    14,
    14
   ]
@@ -7441,8 +7441,8 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   226,
-   2798,
+   228,
+   2802,
    9,
    9
   ]
@@ -7473,7 +7473,7 @@
   "visibility": "visible",
   "rect": [
    16,
-   2824,
+   2828,
    343,
    44
   ]
@@ -7504,8 +7504,8 @@
   "visibility": "visible",
   "rect": [
    16,
-   2824,
-   218,
+   2828,
+   220,
    44
   ],
   "text": "Transactions and identifiers "
@@ -7535,8 +7535,8 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   220,
-   2839,
+   222,
+   2843,
    14,
    14
   ]
@@ -7566,8 +7566,8 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   223,
-   2842,
+   225,
+   2846,
    9,
    9
   ]
@@ -7598,7 +7598,7 @@
   "visibility": "visible",
   "rect": [
    16,
-   2868,
+   2872,
    343,
    44
   ]
@@ -7629,8 +7629,8 @@
   "visibility": "visible",
   "rect": [
    16,
-   2868,
-   270,
+   2872,
+   272,
    44
   ],
   "text": "System columns (xmin, xmax, ctid) "
@@ -7660,8 +7660,8 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   272,
-   2883,
+   274,
+   2887,
    14,
    14
   ]
@@ -7691,8 +7691,8 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   274,
-   2886,
+   276,
+   2890,
    9,
    9
   ]
@@ -7723,7 +7723,7 @@
   "visibility": "visible",
   "rect": [
    16,
-   2912,
+   2916,
    343,
    44
   ]
@@ -7754,8 +7754,8 @@
   "visibility": "visible",
   "rect": [
    16,
-   2912,
-   302,
+   2916,
+   304,
    44
   ],
   "text": "Database page layout: the tuple header "
@@ -7785,8 +7785,8 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   304,
-   2927,
+   306,
+   2931,
    14,
    14
   ]
@@ -7816,8 +7816,8 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   306,
-   2930,
+   308,
+   2934,
    9,
    9
   ]
@@ -7848,7 +7848,7 @@
   "visibility": "visible",
   "rect": [
    16,
-   2996,
+   3000,
    343,
    165
   ]
@@ -7879,7 +7879,7 @@
   "visibility": "visible",
   "rect": [
    41,
-   3021,
+   3025,
    92,
    18
   ],
@@ -7911,7 +7911,7 @@
   "visibility": "visible",
   "rect": [
    41,
-   3051,
+   3056,
    197,
    29
   ],
@@ -7943,8 +7943,8 @@
   "visibility": "visible",
   "rect": [
    41,
-   3092,
-   147,
+   3096,
+   143,
    44
   ],
   "text": "Open lesson "
@@ -7974,8 +7974,8 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   153,
-   3106,
+   151,
+   3110,
    16,
    16
   ]
@@ -8005,8 +8005,8 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   157,
-   3110,
+   155,
+   3114,
    9,
    8
   ]
@@ -8037,7 +8037,7 @@
   "visibility": "visible",
   "rect": [
    0,
-   3257,
+   3261,
    375,
    170
   ]
@@ -8068,7 +8068,7 @@
   "visibility": "visible",
   "rect": [
    0,
-   3258,
+   3262,
    375,
    169
   ]
@@ -8099,7 +8099,7 @@
   "visibility": "visible",
   "rect": [
    16,
-   3290,
+   3294,
    343,
    45
   ],
@@ -8131,7 +8131,7 @@
   "visibility": "visible",
   "rect": [
    16,
-   3351,
+   3355,
    286,
    44
   ]
@@ -8162,7 +8162,7 @@
   "visibility": "visible",
   "rect": [
    16,
-   3351,
+   3355,
    51,
    44
   ],
@@ -8194,7 +8194,7 @@
   "visibility": "visible",
   "rect": [
    91,
-   3351,
+   3355,
    106,
    44
   ],
@@ -8226,7 +8226,7 @@
   "visibility": "visible",
   "rect": [
    220,
-   3351,
+   3355,
    81,
    44
   ],

@@ -37,7 +37,7 @@ const { scene, interval = 3400 } = Astro.props;
 <style>
   .hero-stage {
     display: grid;
-    gap: 12px;
+    gap: var(--space-3);
   }
   .hero-stage__svg {
     width: 100%;
@@ -46,9 +46,9 @@ const { scene, interval = 3400 } = Astro.props;
   .hero-stage__bar {
     display: grid;
     grid-template-columns: auto 1fr;
-    gap: 10px 14px;
+    gap: var(--space-3) var(--space-4);
     align-items: center;
-    padding: 12px 14px;
+    padding: var(--space-3) var(--space-4);
     border: 1px solid var(--line);
     border-radius: var(--r-2);
     background: color-mix(in srgb, var(--bg-raise) 85%, transparent);

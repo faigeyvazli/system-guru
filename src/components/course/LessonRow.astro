@@ -31,10 +31,10 @@ const { lesson: l, n } = Astro.props;
   .lessons__item {
     display: grid;
     grid-template-columns: 3ch 1fr auto;
-    gap: 16px;
+    gap: var(--space-4);
     align-items: baseline;
     min-height: 56px;
-    padding: 14px 0;
+    padding: var(--space-4) 0;
     border-bottom: 1px solid var(--line);
     text-decoration: none;
     transition:
@@ -43,7 +43,7 @@ const { lesson: l, n } = Astro.props;
   }
   .lessons__item:hover {
     color: var(--accent);
-    padding-left: 8px;
+    padding-left: var(--space-2);
   }
   .lessons__num,
   .lessons__min {
@@ -52,7 +52,7 @@ const { lesson: l, n } = Astro.props;
   }
   .lessons__text {
     display: grid;
-    gap: 4px;
+    gap: var(--space-1);
   }
   .lessons__title {
     font-size: var(--step-1);

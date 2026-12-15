@@ -35,10 +35,10 @@ const { steps } = Astro.props;
   .steps__btn {
     display: flex;
     align-items: center;
-    gap: 14px;
+    gap: var(--space-4);
     width: 100%;
     min-height: 44px;
-    padding: 8px 4px;
+    padding: var(--space-2) var(--space-1);
     border: 0;
     border-bottom: 1px solid var(--line);
     background: none;
@@ -52,7 +52,7 @@ const { steps } = Astro.props;
   }
   .steps__btn:hover {
     color: var(--text);
-    padding-left: 10px;
+    padding-left: var(--space-3);
   }
   .steps__num {
     font: 500 0.75rem/1 var(--font-mono);
@@ -72,7 +72,7 @@ const { steps } = Astro.props;
   .steps__btn.is-current .steps__num {
     color: var(--accent-ink);
     background: var(--accent);
-    padding: 4px 5px;
+    padding: var(--space-1);
     border-radius: var(--r-1);
   }
 </style>

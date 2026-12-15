@@ -46,12 +46,12 @@ const first = lessons[0];
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
+    gap: var(--space-4);
   }
   .brand {
     display: inline-flex;
     align-items: center;
-    gap: 10px;
+    gap: var(--space-3);
     min-height: 44px;
     text-decoration: none;
   }
@@ -84,7 +84,7 @@ const first = lessons[0];
   .site-nav {
     display: flex;
     align-items: center;
-    gap: 24px;
+    gap: var(--space-6);
     font-size: 0.9375rem;
   }
   .site-nav .link {
@@ -98,7 +98,7 @@ const first = lessons[0];
   .site-nav__cta {
     white-space: nowrap;
     min-height: 38px;
-    padding: 0 14px;
+    padding: 0 var(--space-4);
   }
 
   /* Narrow screens keep the mark, the theme toggle and the CTA on one line. The wordmark hides;
@@ -112,7 +112,7 @@ const first = lessons[0];
       min-width: 44px;
     }
     .site-nav {
-      gap: 12px;
+      gap: var(--space-3);
     }
   }
 </style>

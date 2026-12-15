@@ -87,7 +87,7 @@ const moduleCount = new Set(lessons.map((l) => l.module)).size;
     min-height: calc(100svh - var(--header-h));
     display: grid;
     align-items: center;
-    padding-block: 48px;
+    padding-block: var(--space-9);
     background:
       radial-gradient(ellipse 50% 60% at 75% 50%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 70%),
       radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--grid-dot) 9%, transparent) 1px, transparent 0) 0 0 /
@@ -97,12 +97,12 @@ const moduleCount = new Set(lessons.map((l) => l.module)).size;
   .hero__grid {
     display: grid;
     grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-    gap: 56px;
+    gap: var(--space-10);
     align-items: center;
   }
   .hero__copy {
     display: grid;
-    gap: 22px;
+    gap: var(--space-6);
   }
   .hero__copy h1 {
     max-width: 14ch;
@@ -110,8 +110,8 @@ const moduleCount = new Set(lessons.map((l) => l.module)).size;
   .hero__actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 12px;
-    margin-top: 6px;
+    gap: var(--space-3);
+    margin-top: var(--space-2);
   }
   .hero__note {
     font: 500 var(--step--1)/1.4 var(--font-mono);
@@ -119,11 +119,11 @@ const moduleCount = new Set(lessons.map((l) => l.module)).size;
   }
 
   .how {
-    padding-block: 112px 40px;
+    padding-block: var(--space-11) var(--space-8);
   }
   .how__grid {
     list-style: none;
-    margin: 40px 0 0;
+    margin: var(--space-8) 0 0;
     padding: 0;
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -132,12 +132,12 @@ const moduleCount = new Set(lessons.map((l) => l.module)).size;
   }
   .how__grid li {
     display: grid;
-    gap: 10px;
+    gap: var(--space-3);
     align-content: start;
-    padding: 28px 32px 8px 0;
+    padding: var(--space-7) var(--space-7) var(--space-2) 0;
   }
   .how__grid li + li {
-    padding-left: 32px;
+    padding-left: var(--space-7);
     border-left: 1px solid var(--line);
   }
   .how__num {
@@ -150,12 +150,12 @@ const moduleCount = new Set(lessons.map((l) => l.module)).size;
   }
 
   .how__more {
-    margin-top: 32px;
+    margin-top: var(--space-7);
   }
   .how__link {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--space-2);
     min-height: 44px;
     font-weight: 500;
   }
@@ -174,7 +174,7 @@ const moduleCount = new Set(lessons.map((l) => l.module)).size;
     }
     .hero__grid {
       grid-template-columns: minmax(0, 1fr);
-      gap: 40px;
+      gap: var(--space-8);
     }
     .hero__copy h1 {
       max-width: 18ch;
@@ -182,14 +182,14 @@ const moduleCount = new Set(lessons.map((l) => l.module)).size;
   }
   @media (max-width: 760px) {
     .how {
-      padding-top: 72px;
+      padding-top: var(--space-10);
     }
     .how__grid {
       grid-template-columns: minmax(0, 1fr);
     }
     .how__grid li,
     .how__grid li + li {
-      padding: 24px 0 8px;
+      padding: var(--space-6) 0 var(--space-2);
       border-left: 0;
     }
     .how__grid li + li {

@@ -94,31 +94,31 @@ const hours = Math.round(minutes / 30) / 2;
 
 <style>
   .lessons-head {
-    padding-block: 48px 8px;
+    padding-block: var(--space-9) var(--space-2);
   }
   .lessons-head .wrap {
     display: grid;
-    gap: 18px;
+    gap: var(--space-4);
   }
   .lessons-head h1 {
     font-size: var(--step-3);
   }
 
   .lessons {
-    padding-block: 16px 0;
+    padding-block: var(--space-4) 0;
   }
   .module {
     display: grid;
     grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
-    gap: 24px 48px;
-    margin-top: 40px;
-    padding-top: 28px;
+    gap: var(--space-6) var(--space-9);
+    margin-top: var(--space-8);
+    padding-top: var(--space-7);
     border-top: 1px solid var(--line);
     scroll-margin-top: calc(var(--header-h) + 16px);
   }
   .module__head {
     display: grid;
-    gap: 8px;
+    gap: var(--space-2);
     align-content: start;
   }
   .module__head h2 {
@@ -150,8 +150,8 @@ const hours = Math.round(minutes / 30) / 2;
     flex-wrap: wrap;
     align-items: center;
     justify-content: flex-end;
-    gap: 4px 16px;
-    margin-top: 32px;
+    gap: var(--space-1) var(--space-4);
+    margin-top: var(--space-7);
     font-size: 0.875rem;
     color: var(--text-muted);
   }
@@ -160,7 +160,7 @@ const hours = Math.round(minutes / 30) / 2;
   }
   .reset-btn {
     min-height: 44px;
-    padding: 0 4px;
+    padding: 0 var(--space-1);
     border: 0;
     background: none;
     color: var(--text-2);

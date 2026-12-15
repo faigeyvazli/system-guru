@@ -44,11 +44,11 @@ const { lesson, n, mod } = Astro.props;
 
 <style>
   .lesson-head {
-    padding-block: 48px 40px;
+    padding-block: var(--space-9) var(--space-8);
   }
   .lesson-head .wrap {
     display: grid;
-    gap: 18px;
+    gap: var(--space-4);
   }
   .lesson-head h1 {
     font-size: var(--step-3);
@@ -57,7 +57,7 @@ const { lesson, n, mod } = Astro.props;
   .crumbs {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px 10px;
+    gap: var(--space-1) var(--space-3);
     align-items: center;
     font: 500 0.8125rem/1.4 var(--font-mono);
     color: var(--text-muted);
@@ -71,9 +71,9 @@ const { lesson, n, mod } = Astro.props;
   .meta {
     display: flex;
     flex-wrap: wrap;
-    gap: 12px 40px;
-    margin: 8px 0 0;
-    padding-top: 18px;
+    gap: var(--space-3) var(--space-8);
+    margin: var(--space-2) 0 0;
+    padding-top: var(--space-4);
     border-top: 1px solid var(--line);
   }
   .meta dt {
@@ -83,7 +83,7 @@ const { lesson, n, mod } = Astro.props;
     color: var(--text-muted);
   }
   .meta dd {
-    margin: 4px 0 0;
+    margin: var(--space-1) 0 0;
     font-size: 0.9375rem;
     color: var(--text);
   }
@@ -93,7 +93,7 @@ const { lesson, n, mod } = Astro.props;
   .meta__done dd {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--space-2);
     color: var(--accent);
   }
   .meta :global(.meta__check) {
