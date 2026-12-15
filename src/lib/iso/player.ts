@@ -179,6 +179,7 @@ export function mountPlayer(root: HTMLElement) {
     document.addEventListener('keydown', (e) => {
       const t = e.target as HTMLElement | null;
       if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      if (document.querySelector('dialog[open]')) return;
       if (e.altKey || e.ctrlKey || e.metaKey) return;
       if (e.key === 'ArrowRight') {
         setPlaying(false);

@@ -1,0 +1,259 @@
+---
+/**
+ * Site search. Mounted once in Base.astro. Any [data-search-open] button opens it; so does ⌘K / Ctrl K.
+ * Combobox pattern: the input owns a listbox of options; arrows move aria-activedescendant; Enter opens.
+ */
+import Icon from './Icon.astro';
+import { courseGroups } from '@/lib/course';
+import { lessons } from '@/lessons';
+import { modules } from '@/lessons/modules';
+
+const groups = courseGroups(lessons, modules);
+---
+
+<dialog class="search" aria-label="Search lessons" data-search>
+  <form method="dialog" class="search__bar">
+    <Icon name="search" class="search__icon" />
+    <input
+      class="search__input"
+      type="search"
+      role="combobox"
+      aria-label="Search lessons"
+      aria-expanded="true"
+      aria-controls="search-results"
+      aria-autocomplete="list"
+      autocomplete="off"
+      spellcheck="false"
+      placeholder="vacuum, B-tree, WAL…"
+      data-search-input
+    />
+    <button class="icon-btn search__close" value="close" aria-label="Close search">
+      <Icon name="x" />
+    </button>
+  </form>
+  <ul class="search__results" id="search-results" role="listbox" aria-label="Results" data-search-results>
+    {
+      groups.map((g, i) => (
+        <li role="none">
+          <a
+            role="option"
+            id={`search-opt-m${i}`}
+            aria-selected="false"
+            data-href={`/lessons/#module-${g.number}`}
+            href={`/lessons/#module-${g.number}`}
+            tabindex="-1"
+          >
+            <span class="search__num">Module {g.number}</span>
+            <span class="search__title">{g.title}</span>
+            <span class="search__meta">{g.items.length} lessons</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+  <p class="search__empty" data-search-empty hidden>
+    No lesson matches “<span data-search-q></span>”. <a class="link" href="/lessons/">All lessons</a>
+  </p>
+</dialog>
+
+<script>
+  import { searchLessons, type SearchEntry } from '@/lib/search';
+
+  const dialog = document.querySelector<HTMLDialogElement>('[data-search]');
+  const input = dialog?.querySelector<HTMLInputElement>('[data-search-input]');
+  const list = dialog?.querySelector<HTMLUListElement>('[data-search-results]');
+  const empty = dialog?.querySelector<HTMLElement>('[data-search-empty]');
+  if (dialog && input && list && empty) {
+    const moduleOptions = list.innerHTML;
+    let index: SearchEntry[] | null = null;
+    let opener: HTMLElement | null = null;
+    let active = -1;
+
+    const options = () => [...list.querySelectorAll<HTMLElement>('[role="option"]')];
+    const setActive = (i: number) => {
+      const opts = options();
+      active = opts.length ? (i + opts.length) % opts.length : -1;
+      opts.forEach((o, j) => o.setAttribute('aria-selected', String(j === active)));
+      const cur = opts[active];
+      if (cur) {
+        input.setAttribute('aria-activedescendant', cur.id);
+        cur.scrollIntoView({ block: 'nearest' });
+      } else input.removeAttribute('aria-activedescendant');
+    };
+    const esc = (s: string) =>
+      s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+    const render = () => {
+      const q = input.value;
+      if (!q.trim()) {
+        list.innerHTML = moduleOptions;
+        empty.hidden = true;
+        list.hidden = false;
+        return setActive(0);
+      }
+      const results = index ? searchLessons(index, q) : [];
+      list.innerHTML = results
+        .map(
+          ({ entry, field, step }, i) =>
+            `<li role="none"><a role="option" id="search-opt-${i}" aria-selected="false" data-href="/lessons/${entry.slug}/" ` +
+            `href="/lessons/${entry.slug}/" tabindex="-1"><span class="search__num">${String(entry.n).padStart(2, '0')}</span>` +
+            `<span class="search__title">${esc(entry.title)}</span>` +
+            `<span class="search__meta">${field === 'step' && step ? `Step: ${esc(step)}` : `Module ${entry.module.number} · ${esc(entry.module.title)}`}</span></a></li>`,
+        )
+        .join('');
+      list.hidden = results.length === 0;
+      empty.hidden = results.length > 0;
+      empty.querySelector('[data-search-q]')!.textContent = q;
+      setActive(0);
+    };
+    const open = async (from: HTMLElement | null) => {
+      opener = from;
+      input.value = '';
+      render();
+      dialog.showModal();
+      input.focus();
+      if (!index) {
+        try {
+          index = await (await fetch('/search.json')).json();
+        } catch {
+          index = [];
+        }
+        if (input.value) render();
+      }
+    };
+
+    document.addEventListener('click', (e) => {
+      const b = (e.target as Element).closest<HTMLElement>('[data-search-open]');
+      if (b) open(b);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key.toLowerCase() === 'k' && (e.metaKey || e.ctrlKey) && !dialog.open) {
+        // Leave ⌘K alone while the reader types in another field (same guard as the player's keys).
+        const t = e.target as HTMLElement | null;
+        if (t && t !== input && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+        e.preventDefault();
+        open(document.activeElement instanceof HTMLElement ? document.activeElement : null);
+      }
+    });
+    input.addEventListener('input', render);
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown') (e.preventDefault(), setActive(active + 1));
+      else if (e.key === 'ArrowUp') (e.preventDefault(), setActive(active - 1));
+      else if (e.key === 'Enter') {
+        e.preventDefault();
+        const href = options()[active]?.dataset.href;
+        if (href) location.href = href;
+      }
+    });
+    list.addEventListener('click', (e) => {
+      const li = (e.target as Element).closest<HTMLElement>('[role="option"]');
+      if (li?.dataset.href) location.href = li.dataset.href;
+    });
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog) dialog.close();
+    });
+    dialog.addEventListener('close', () => opener?.focus());
+  }
+</script>
+
+<style>
+  .search {
+    width: min(640px, calc(100vw - 2 * var(--gutter)));
+    max-height: min(560px, calc(100dvh - 2 * var(--space-9)));
+    margin: var(--space-11) auto auto;
+    padding: 0;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-2);
+    background: var(--surface);
+    color: var(--text);
+  }
+  .search[open] {
+    display: flex;
+    flex-direction: column;
+  }
+  .search::backdrop {
+    background: color-mix(in srgb, var(--bg) 70%, transparent);
+  }
+  .search__bar {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+    border-bottom: 1px solid var(--line);
+  }
+  .search__bar :global(.search__icon) {
+    width: 18px;
+    height: 18px;
+    color: var(--text-muted);
+    flex: none;
+  }
+  .search__input {
+    flex: 1;
+    min-width: 0;
+    min-height: 44px;
+    border: 0;
+    background: none;
+    color: var(--text);
+    font: 400 var(--step-1) / 1.4 var(--font-sans);
+  }
+  .search__input:focus {
+    outline: none;
+  }
+  /* One close control: Chrome's own clear button is small and blue. Esc still clears the field. */
+  .search__input::-webkit-search-cancel-button {
+    appearance: none;
+  }
+  .search__input::placeholder {
+    color: var(--text-muted);
+  }
+  .search__results {
+    list-style: none;
+    margin: 0;
+    padding: var(--space-2);
+    overflow-y: auto;
+  }
+  .search__results :global(a[role='option']) {
+    display: grid;
+    grid-template-columns: 5ch 1fr;
+    gap: 2px var(--space-3);
+    align-items: baseline;
+    min-height: 44px;
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--r-1);
+    color: var(--text);
+    text-decoration: none;
+  }
+  .search__results :global(a[role='option'][aria-selected='true']),
+  .search__results :global(a[role='option']:hover) {
+    background: var(--surface-2);
+  }
+  .search__results :global(a[role='option'][aria-selected='true']) {
+    box-shadow: inset 2px 0 0 var(--accent);
+  }
+  .search__results :global(.search__num) {
+    grid-row: span 2;
+    font: 500 var(--step--1) / 1.4 var(--font-mono);
+    color: var(--text-muted);
+  }
+  .search__results :global(.search__title) {
+    font-weight: 500;
+  }
+  .search__results :global(.search__meta) {
+    font-size: var(--step--1);
+    color: var(--text-muted);
+  }
+  .search__empty {
+    padding: var(--space-6) var(--space-4);
+    color: var(--text-2);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .search[open] {
+      animation: search-in var(--t-med) var(--ease-out);
+    }
+    @keyframes search-in {
+      from {
+        opacity: 0;
+        translate: 0 -8px;
+      }
+    }
+  }
+</style>

@@ -12,7 +12,12 @@ import Icon from '@/components/ui/Icon.astro';
     <p class="kicker">404</p>
     <h1>This page is not here</h1>
     <p class="lede">The address may be old or mistyped. Every lesson is listed on the lessons page.</p>
-    <p><a class="btn btn--primary" href="/lessons/">All lessons <Icon name="arrow-right" /></a></p>
+    <p class="notfound__actions">
+      <a class="btn btn--primary" href="/lessons/">All lessons <Icon name="arrow-right" /></a>
+      <button class="btn btn--ghost" type="button" data-search-open aria-label="Search lessons"
+        ><Icon name="search" /> Search</button
+      >
+    </p>
   </section>
 </Base>
 
@@ -22,6 +27,11 @@ import Icon from '@/components/ui/Icon.astro';
     gap: var(--space-4);
     justify-items: start;
     padding-block: var(--space-11) var(--space-9);
+  }
+  .notfound__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
   }
   .notfound h1 {
     font-size: var(--step-3);
