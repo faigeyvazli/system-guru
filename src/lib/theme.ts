@@ -7,36 +7,51 @@ export const THEME_KEY = 'postgres-guru:theme';
 /** Page background per theme, for `<meta name="theme-color">`. Keep in step with --bg in tokens.css. */
 export const THEME_COLOR: Record<Theme, string> = { light: '#f7f6f2', dark: '#0b0f14' };
 
-interface ReadableStorage {
-  getItem(key: string): string | null;
-}
-interface WritableStorage extends ReadableStorage {
+interface WritableStorage {
   setItem(key: string, value: string): void;
 }
 interface ThemeDocument {
-  documentElement: { dataset: DOMStringMap | Record<string, string> };
-  querySelectorAll(selector: string): ArrayLike<{ content: string }>;
+  documentElement: { dataset: DOMStringMap | Record<string, string | undefined> };
+  querySelectorAll(selector: string): ArrayLike<{ content: string; media?: string }>;
 }
 
-export function readSavedTheme(storage: ReadableStorage): Theme | null {
-  try {
-    const v = storage.getItem(THEME_KEY);
-    return v === 'light' || v === 'dark' ? v : null;
-  } catch {
-    return null;
-  }
-}
+export const isTheme = (v: unknown): v is Theme => v === 'light' || v === 'dark';
 
 export const effectiveTheme = (saved: Theme | null, prefersLight: boolean): Theme =>
   saved ?? (prefersLight ? 'light' : 'dark');
 
-export function setTheme(theme: Theme, doc: ThemeDocument = document, storage: WritableStorage = localStorage) {
-  doc.documentElement.dataset.theme = theme;
-  for (const meta of Array.from(doc.querySelectorAll('meta[name="theme-color"]'))) meta.content = THEME_COLOR[theme];
+/**
+ * The theme on screen. After the boot script has run, `html[data-theme]` holds any saved choice, so
+ * this never reads storage (which may be blocked).
+ */
+export const currentTheme = (dataset: { theme?: string }, prefersLight: boolean): Theme =>
+  effectiveTheme(isTheme(dataset.theme) ? dataset.theme : null, prefersLight);
+
+/**
+ * Show a theme without saving it (a choice made in another tab). `null` unpins the page so the OS
+ * decides again, and puts each theme-color meta back to the colour its media query names.
+ */
+export function applyTheme(theme: Theme | null, doc: ThemeDocument = document) {
+  const { dataset } = doc.documentElement;
+  // Theme switches snap: transitions are for database changes. base.css turns them off while this is set.
+  dataset.themeSwitching = '';
+  const raf = globalThis.requestAnimationFrame;
+  if (typeof raf === 'function') raf(() => raf(() => delete dataset.themeSwitching));
+  else delete dataset.themeSwitching;
+
+  if (theme) dataset.theme = theme;
+  else delete dataset.theme;
+  for (const meta of Array.from(doc.querySelectorAll('meta[name="theme-color"]')))
+    meta.content = THEME_COLOR[theme ?? (meta.media?.includes('light') ? 'light' : 'dark')];
+}
+
+/** Show a theme and save it. Storage is touched only inside the try: blocked or full storage just doesn't save. */
+export function setTheme(theme: Theme, doc: ThemeDocument = document, storage?: WritableStorage) {
+  applyTheme(theme, doc);
   try {
-    storage.setItem(THEME_KEY, theme);
+    (storage ?? localStorage).setItem(THEME_KEY, theme);
   } catch {
-    // Storage blocked: the choice lasts for this page only.
+    // Storage blocked or full: the choice lasts for this page only.
   }
 }
 

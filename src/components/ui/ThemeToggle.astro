@@ -25,16 +25,24 @@ import Icon from './Icon.astro';
 </span>
 
 <script>
-  import { effectiveTheme, readSavedTheme, setTheme } from '@/lib/theme';
+  import { applyTheme, currentTheme, isTheme, setTheme, THEME_KEY } from '@/lib/theme';
 
+  // Reads <html data-theme> (set by the boot script or a click), never localStorage: storage may be blocked.
   const button = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+  const root = document.documentElement;
   const prefersLight = matchMedia('(prefers-color-scheme: light)');
-  const current = () => effectiveTheme(readSavedTheme(localStorage), prefersLight.matches);
+  const current = () => currentTheme(root.dataset, prefersLight.matches);
   const show = () => button?.setAttribute('aria-pressed', String(current() === 'dark'));
   show();
   prefersLight.addEventListener('change', show);
   button?.addEventListener('click', () => {
     setTheme(current() === 'dark' ? 'light' : 'dark');
+    show();
+  });
+  // A choice made in another tab. `key` is null when that tab cleared storage.
+  addEventListener('storage', (e) => {
+    if (e.key !== THEME_KEY && e.key !== null) return;
+    applyTheme(isTheme(e.newValue) ? e.newValue : null);
     show();
   });
 </script>

@@ -48,3 +48,45 @@ test('the toggle is a 44px target with a visible tooltip on focus', async ({ pag
   await toggle(page).focus();
   await expect(page.getByRole('tooltip')).toHaveText('Dark theme');
 });
+
+const blockers = {
+  'the localStorage getter throws': () => {
+    Object.defineProperty(window, 'localStorage', {
+      configurable: true,
+      get() {
+        throw new DOMException('The operation is insecure.', 'SecurityError');
+      },
+    });
+  },
+  'setItem throws': () => {
+    Storage.prototype.setItem = () => {
+      throw new DOMException('The quota has been exceeded.', 'QuotaExceededError');
+    };
+  },
+};
+for (const [name, block] of Object.entries(blockers)) {
+  test(`the toggle flips both ways when ${name}`, async ({ page }, info) => {
+    await page.addInitScript(block);
+    await page.goto('/');
+    const startsDark = !info.project.name.endsWith('-light');
+    const other = startsDark ? 'light' : 'dark';
+    await expect(toggle(page)).toHaveAttribute('aria-pressed', String(startsDark));
+    await toggle(page).click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', other);
+    await expect(toggle(page)).toHaveAttribute('aria-pressed', String(!startsDark));
+    await toggle(page).click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', startsDark ? 'dark' : 'light');
+    await expect(toggle(page)).toHaveAttribute('aria-pressed', String(startsDark));
+  });
+}
+
+test('a choice made in another tab applies here', async ({ page, context }, info) => {
+  await page.goto('/');
+  const startsDark = !info.project.name.endsWith('-light');
+  const other = startsDark ? 'light' : 'dark';
+  const second = await context.newPage();
+  await second.goto('/lessons/');
+  await toggle(second).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', other);
+  await expect(toggle(page)).toHaveAttribute('aria-pressed', String(!startsDark));
+});

@@ -240,3 +240,10 @@ code {
     scroll-behavior: auto !important;
   }
 }
+
+/* A theme switch snaps, for one frame pair (src/lib/theme.ts): motion here means a database change. */
+:root[data-theme-switching] *,
+:root[data-theme-switching] *::before,
+:root[data-theme-switching] *::after {
+  transition: none !important;
+}
