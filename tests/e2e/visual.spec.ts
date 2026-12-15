@@ -1,22 +1,10 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import { settle } from './helpers';
 
 /**
  * Screenshot baseline taken before the Phase 1 restructure. Phase 1 must not change these pages.
  * Phases 2 and 3 change the look on purpose and refresh the baseline with --update-snapshots.
  */
-
-async function settle(page: Page) {
-  await page.evaluate(() => document.fonts.ready.then(() => {}));
-  // Not document.fonts.check(): it is false when a weight the page never uses was never fetched.
-  const loaded = await page.evaluate(() =>
-    ['IBM Plex Sans', 'JetBrains Mono'].every((family) =>
-      [...document.fonts].some((f) => f.family.replace(/"/g, '') === family && f.status === 'loaded'),
-    ),
-  );
-  expect(loaded, 'fonts not loaded (network?)').toBe(true);
-  // Let the swap from the fallback font finish painting before the shot.
-  await page.evaluate(() => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))));
-}
 
 const pages = [
   { name: 'home', path: '/' },

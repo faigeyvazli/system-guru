@@ -35,7 +35,7 @@ tests/
   unit/continue.test.ts          new
   unit/stage-label.test.ts       new
   unit/lessons.test.ts           new (lesson-data checker)
-  e2e/visual.spec.ts             new (screenshot baseline)
+  e2e/visual.spec.ts, styles.spec.ts, helpers.ts   new (screenshot and computed-style baselines)
   e2e/a11y.spec.ts               new (axe + keyboard)
 src/
   styles/tokens.css              new: semantic variables
@@ -69,7 +69,7 @@ CLAUDE.md, .claude/skills/new-lesson/SKILL.md   paths and commands updated
 ### Task 1: Branch, Playwright, and the screenshot baseline
 
 **Files:**
-- Create: `playwright.config.ts`, `tests/e2e/visual.spec.ts`
+- Create: `playwright.config.ts`, `tests/e2e/visual.spec.ts`, `tests/e2e/styles.spec.ts`, `tests/e2e/helpers.ts`
 - Modify: `package.json`, `.gitignore`
 
 - [ ] **Step 1: Create the branch**
@@ -107,8 +107,6 @@ export default defineConfig({
     browserName: 'chromium',
     // No autoplay and zero-length stage tweens: screenshots are deterministic.
     reducedMotion: 'reduce',
-    // Stable text rendering: no hinting or LCD anti-aliasing that varies between runs.
-    launchOptions: { args: ['--font-render-hinting=none', '--disable-lcd-text', '--disable-gpu', '--disable-font-subpixel-positioning'] },
   },
   projects: [
     { name: 'desktop', use: { viewport: { width: 1440, height: 900 } } },
@@ -123,19 +121,20 @@ export default defineConfig({
 });
 ```
 
-- [ ] **Step 4: Write `tests/e2e/visual.spec.ts`**
+- [ ] **Step 4: Write the helper and the two specs**
 
-The stage list was found by scanning every step of every lesson for the smallest set that draws all 14 block kinds and all 3 link kinds.
+`tests/e2e/helpers.ts` waits for fonts and layout (a bare `document.fonts.ready` can resolve before a face is requested, which made text wrap differently between runs):
 
 ```ts
-import { expect, test, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 
 /**
- * Screenshot baseline taken before the Phase 1 restructure. Phase 1 must not change these pages.
- * Phases 2 and 3 change the look on purpose and refresh the baseline with --update-snapshots.
+ * Wait until web fonts have loaded and the layout has settled, and fail loudly when they did not load.
+ * `document.fonts.ready` can resolve before the browser has even requested a face, so wait for the
+ * network to go idle first, then for the fonts, then for two frames.
  */
-
-async function settle(page: Page) {
+export async function settle(page: Page) {
+  await page.waitForLoadState('networkidle');
   await page.evaluate(() => document.fonts.ready.then(() => {}));
   // Not document.fonts.check(): it is false when a weight the page never uses was never fetched.
   const loaded = await page.evaluate(() =>
@@ -144,9 +143,20 @@ async function settle(page: Page) {
     ),
   );
   expect(loaded, 'fonts not loaded (network?)').toBe(true);
-  // Let the swap from the fallback font finish painting before the shot.
   await page.evaluate(() => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))));
 }
+```
+
+`tests/e2e/visual.spec.ts` holds the screenshots. The stage list was found by scanning every step of every lesson for the smallest set that draws all 14 block kinds and all 3 link kinds.
+
+```ts
+import { expect, test } from '@playwright/test';
+import { settle } from './helpers';
+
+/**
+ * Screenshot baseline taken before the Phase 1 restructure. Phase 1 must not change these pages.
+ * Phases 2 and 3 change the look on purpose and refresh the baseline with --update-snapshots.
+ */
 
 const pages = [
   { name: 'home', path: '/' },
@@ -193,6 +203,56 @@ for (const s of stages) {
 }
 ```
 
+`tests/e2e/styles.spec.ts` snapshots computed styles and rounded boxes as JSON, so a colour or font change outside the stage cannot hide in the loose full-page pixel budget:
+
+```ts
+import { expect, test } from '@playwright/test';
+import { settle } from './helpers';
+
+/**
+ * An exact, rendering-independent check that a refactor kept every colour, font and box.
+ * Screenshots tolerate text anti-aliasing noise; this does not: it records computed styles and
+ * rounded boxes for every element under <body> and compares the JSON exactly.
+ * Task 10 (self-hosted fonts) is expected to change only font-family strings, and possibly boxes if the
+ * font metrics differ; that task re-records this snapshot and says why.
+ */
+const pages = [
+  { name: 'home', path: '/' },
+  { name: 'lessons', path: '/lessons/' },
+  { name: 'lesson', path: '/lessons/update-writes-new-row/' },
+];
+
+for (const p of pages) {
+  test(`styles are the same: ${p.name}`, async ({ page }) => {
+    await page.goto(p.path);
+    await settle(page);
+
+    const data = await page.evaluate(() => {
+      const props = [
+        'color', 'background-color', 'background-image',
+        'border-top-color', 'border-right-color', 'border-bottom-color', 'border-left-color',
+        'border-top-width', 'outline-color', 'box-shadow', 'opacity', 'fill', 'stroke',
+        'font-family', 'font-size', 'font-weight', 'line-height', 'letter-spacing',
+      ];
+      const out: Record<string, unknown>[] = [];
+      const walk = (el: Element, path: string) => {
+        const cs = getComputedStyle(el);
+        const r = el.getBoundingClientRect();
+        const entry: Record<string, unknown> = { path };
+        for (const prop of props) entry[prop] = cs.getPropertyValue(prop);
+        entry.rect = [Math.round(r.x), Math.round(r.y + scrollY), Math.round(r.width), Math.round(r.height)];
+        out.push(entry);
+        [...el.children].forEach((child, i) => walk(child, `${path}>${child.tagName.toLowerCase()}[${i}]`));
+      };
+      walk(document.body, 'body');
+      return out;
+    });
+
+    expect(JSON.stringify(data, null, 1)).toMatchSnapshot(`${p.name}-styles.json`);
+  });
+}
+```
+
 - [ ] **Step 5: Add the script and ignore Playwright output**
 
 In `package.json` `scripts`, add:
@@ -211,15 +271,15 @@ playwright-report/
 - [ ] **Step 6: Record the baseline**
 
 ```bash
-npx playwright test tests/e2e/visual.spec.ts --update-snapshots
+npx playwright test --update-snapshots
 ```
 
-Expected: 11 passed, 5 skipped (the 5 stage shots skip on mobile); 11 PNGs: 8 under `tests/e2e/__screenshots__/desktop/` and 3 under `.../mobile/`. Open `tests/e2e/__screenshots__/mobile/lesson.png` and check it shows the lesson title, stage and "Step 1 of 8".
+Expected: 17 passed, 5 skipped (the 5 stage shots skip on mobile); under `tests/e2e/__screenshots__/` the desktop folder gets 8 PNGs and 3 style JSON files, the mobile folder 3 PNGs and 3 style JSON files. Open `tests/e2e/__screenshots__/mobile/lesson.png` and check it shows the lesson title, stage and "Step 1 of 8".
 
 - [ ] **Step 7: Run once more without updating**
 
-Run: `npx playwright test tests/e2e/visual.spec.ts`
-Expected: 11 passed, 5 skipped (the baseline is stable). Run it a few times; it must not flake.
+Run: `npx playwright test`
+Expected: 17 passed, 5 skipped (the baseline is stable). Run it a few times; it must not flake.
 
 - [ ] **Step 8: Commit**
 
@@ -229,6 +289,8 @@ git commit -m "Add Playwright with a screenshot baseline of home, lessons and a 
 ```
 
 ---
+
+> From here on, every task's "screenshots pass" means the whole `npx playwright test` run: both `visual.spec.ts` and `styles.spec.ts` must pass.
 
 ### Task 2: Vitest and characterization tests for the SQL highlighter
 
@@ -362,10 +424,10 @@ In `package.json` `scripts`, add:
 npm run format
 npm run check
 npm test
-npx playwright test tests/e2e/visual.spec.ts
+npx playwright test
 ```
 
-Expected: `astro check` 0 errors; 4 unit tests pass; 6 screenshots pass. If a screenshot fails, Prettier changed whitespace between inline elements in an `.astro` file: open the diff image in `test-results/`, find the element, and wrap the affected inline run in `<!-- prettier-ignore -->` above it, then re-run.
+Expected: `astro check` 0 errors; 4 unit tests pass; the Playwright suite passes (screenshots and styles). If a screenshot fails, Prettier changed whitespace between inline elements in an `.astro` file: open the diff image in `test-results/`, find the element, and wrap the affected inline run in `<!-- prettier-ignore -->` above it, then re-run.
 
 - [ ] **Step 6: Commit**
 
@@ -589,10 +651,10 @@ Replace the whole client `<script>` block (from `<script>` with `import { watchP
 ```bash
 npm run check
 npm run test
-npx playwright test tests/e2e/visual.spec.ts
+npx playwright test
 ```
 
-Expected: 0 errors; all unit tests pass; 6 screenshots pass. Then in the dev server (http://localhost:4321) open a lesson, step once, go home: the header button reads "Continue lesson N".
+Expected: 0 errors; all unit tests pass; the Playwright suite passes (screenshots and styles). Then in the dev server (http://localhost:4321) open a lesson, step once, go home: the header button reads "Continue lesson N".
 
 - [ ] **Step 7: Commit**
 
@@ -722,10 +784,10 @@ Open http://localhost:4321/lessons/gist-exclusion/#step-1 at 1440 wide. Expected
 
 ```bash
 npm run check
-npx playwright test tests/e2e/visual.spec.ts
+npx playwright test
 ```
 
-Expected: 0 errors; 6 screenshots pass (baseline pages use ≤ 3-character labels).
+Expected: 0 errors; the Playwright suite passes (screenshots and styles) (baseline pages use ≤ 3-character labels).
 
 - [ ] **Step 8: Commit**
 
@@ -995,10 +1057,10 @@ Expected: `clean`. (The command skips the `theme-color` meta and the three brand
 ```bash
 npm run check
 npm test
-npx playwright test tests/e2e/visual.spec.ts
+npx playwright test
 ```
 
-Expected: 0 errors, unit tests pass, 6 screenshots pass.
+Expected: 0 errors, unit tests pass, the Playwright suite passes (screenshots and styles).
 
 - [ ] **Step 8: Commit**
 
@@ -1225,10 +1287,10 @@ Notes for the reviewer: the old `snapshot` and `neutral` kinds had no `--on-top`
 
 ```bash
 npm run check
-npx playwright test tests/e2e/visual.spec.ts
+npx playwright test
 ```
 
-Expected: 0 errors; 6 screenshots pass. Then at http://localhost:4321 open `vacuum-cleans-up`, `toast`, `xid-wraparound` and `gist-exclusion` and step through: every kind keeps its colour, legend swatches match the blocks.
+Expected: 0 errors; the Playwright suite passes (screenshots and styles). Then at http://localhost:4321 open `vacuum-cleans-up`, `toast`, `xid-wraparound` and `gist-exclusion` and step through: every kind keeps its colour, legend swatches match the blocks.
 
 - [ ] **Step 4: Commit**
 
@@ -1300,10 +1362,10 @@ Delete the `--font-sans: …` and `--font-mono: …` lines added in Task 8 Step 
 npm run check
 npm run build
 grep -c "fonts.googleapis" dist/index.html || true
-npx playwright test tests/e2e/visual.spec.ts
+npx playwright test
 ```
 
-Expected: 0 errors; build succeeds; `0` Google references; screenshots pass. If only text anti-aliasing differs (Fontsource and Google can ship different builds of the same font), open the diff images in test-results/ and confirm glyph shapes, sizes and positions are the same. Then re-record with `--update-snapshots` and say so in the commit message. Never re-record for a colour or layout difference. In the browser's network panel on http://localhost:4321 the font files come from the site itself.
+Expected: 0 errors; build succeeds; `0` Google references; screenshots pass. If only text anti-aliasing differs (Fontsource and Google can ship different builds of the same font), open the diff images in test-results/ and confirm glyph shapes, sizes and positions are the same. Then re-record with `--update-snapshots` and say so in the commit message. Never re-record for a colour or layout difference. The style JSON (`*-styles.json`) may be re-recorded here for font-family and font-metric (box size) changes only; open the diff and confirm every other property is unchanged. In the browser's network panel on http://localhost:4321 the font files come from the site itself.
 
 - [ ] **Step 5: Commit**
 
@@ -1364,10 +1426,10 @@ In `src/components/home/HeroStage.astro` and `src/components/lesson/LessonPlayer
 
 ```bash
 npm run check
-npx playwright test tests/e2e/visual.spec.ts
+npx playwright test
 ```
 
-Expected: 0 errors, 0 unused-import hints; 6 screenshots pass.
+Expected: 0 errors, 0 unused-import hints; the Playwright suite passes (screenshots and styles).
 
 - [ ] **Step 6: Commit**
 
@@ -1449,10 +1511,10 @@ The `<head>` stays as left by Task 10. The `<script>` from Task 5 stays. The `<s
 
 ```bash
 npm run check
-npx playwright test tests/e2e/visual.spec.ts
+npx playwright test
 ```
 
-Expected: 0 errors; 6 screenshots pass. At 375 wide the "Lessons" and "How it works" links are still hidden and the Continue button still shows.
+Expected: 0 errors; the Playwright suite passes (screenshots and styles). At 375 wide the "Lessons" and "How it works" links are still hidden and the Continue button still shows.
 
 - [ ] **Step 5: Commit**
 
@@ -1678,10 +1740,10 @@ const pos = lessons.findIndex((l) => l.slug === lesson.slug);
 ```bash
 npm run check
 npm test
-npx playwright test tests/e2e/visual.spec.ts
+npx playwright test
 ```
 
-Expected: 0 errors; unit tests pass; 6 screenshots pass. In the browser at 1440 and 375: step with the arrow keys and the step list; the inspector rows flash on change; the SQL block hides on a step without SQL (`xid-wraparound` has some); "Completed" appears after the last step.
+Expected: 0 errors; unit tests pass; the Playwright suite passes (screenshots and styles). In the browser at 1440 and 375: step with the arrow keys and the step list; the inspector rows flash on change; the SQL block hides on a step without SQL (`xid-wraparound` has some); "Completed" appears after the last step.
 
 - [ ] **Step 9: Commit**
 
@@ -1740,10 +1802,10 @@ Replace the `{g.items.map(({ l, n }) => ( <li> … </li> ))}` block with `{g.ite
 
 ```bash
 npm run check
-npx playwright test tests/e2e/visual.spec.ts
+npx playwright test
 ```
 
-Expected: 0 errors; 6 screenshots pass. In the browser with some saved progress: done lessons show a check, started ones "Step N of M" in amber, module counts update; "Reset progress" still asks first.
+Expected: 0 errors; the Playwright suite passes (screenshots and styles). In the browser with some saved progress: done lessons show a check, started ones "Step N of M" in amber, module counts update; "Reset progress" still asks first.
 
 - [ ] **Step 4: Commit**
 
@@ -1811,10 +1873,10 @@ npm run check
 npm run build
 ls dist/sitemap-index.xml dist/404.html
 grep -o '<link rel="canonical"[^>]*>' dist/lessons/wal/index.html
-npx playwright test tests/e2e/visual.spec.ts
+npx playwright test
 ```
 
-Expected: both files exist; canonical is `https://postgres-guru.example/lessons/wal/`; 6 screenshots pass. Open http://localhost:4321/nope at 1440 and 375: the 404 page shows with header and footer, no horizontal scroll.
+Expected: both files exist; canonical is `https://postgres-guru.example/lessons/wal/`; the Playwright suite passes (screenshots and styles). Open http://localhost:4321/nope at 1440 and 375: the 404 page shows with header and footer, no horizontal scroll.
 
 - [ ] **Step 5: Commit**
 
@@ -1948,7 +2010,7 @@ For each hit: point component paths at the new folders, `global.css` at `tokens.
 npm run verify
 ```
 
-Expected: `astro check` 0 errors; Prettier clean; all unit tests pass; Playwright: 6 screenshots + 14 a11y/keyboard tests pass.
+Expected: `astro check` 0 errors; Prettier clean; all unit tests pass; Playwright: the visual and style baselines + 14 a11y/keyboard tests pass.
 
 Then in the in-app browser at 1440 and 375 wide, on http://localhost:4321: home (hero loop paused under reduced motion, play button works), lessons page (progress marks, reset), `update-writes-new-row` (step, play, inspector), `gist-exclusion` (labels fit), `toast` (two floors), `/nope` (404). No horizontal page scroll at 375.
 

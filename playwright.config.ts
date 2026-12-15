@@ -15,8 +15,6 @@ export default defineConfig({
     browserName: 'chromium',
     // No autoplay and zero-length stage tweens: screenshots are deterministic.
     reducedMotion: 'reduce',
-    // Stable text rendering: no hinting or LCD anti-aliasing that varies between runs.
-    launchOptions: { args: ['--font-render-hinting=none', '--disable-lcd-text', '--disable-gpu', '--disable-font-subpixel-positioning'] },
   },
   projects: [
     { name: 'desktop', use: { viewport: { width: 1440, height: 900 } } },
