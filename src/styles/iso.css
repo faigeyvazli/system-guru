@@ -257,7 +257,8 @@
   pointer-events: none;
 }
 
-/* Flat label printed on a top face: dark ink on the lit colour. Size is set inline by stage.ts to fit. */
+/* Flat label printed on a top face: dark ink on the lit colour. Size is set inline by stage.ts to fit;
+   14px matches FLAT_LABEL_MAX in src/lib/iso/stage.ts (keep the two in step). */
 .iso-label--flat {
   font: 700 14px var(--font-mono);
   fill: var(--on-top);

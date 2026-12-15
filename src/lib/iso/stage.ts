@@ -57,6 +57,7 @@ const depth = (s: Solid) => s.x + s.w / 2 + (s.y + s.d / 2) + s.z * 0.6;
 
 /** Local SVG units per grid unit along a flat label's baseline (the x axis under the label's matrix). */
 const FLAT_UNIT = 40;
+/** Largest flat-label size (px). Keep in step with `font: 700 14px` on `.iso-label--flat` in src/styles/iso.css. */
 export const FLAT_LABEL_MAX = 14;
 /** Smallest size a lesson may rely on; tests/unit/lessons.test.ts enforces it for every flat label. */
 export const FLAT_LABEL_MIN = 10;

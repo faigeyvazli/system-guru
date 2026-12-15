@@ -39,4 +39,11 @@ test('the play control has a name and a pressed state', async ({ page }) => {
   const play = page.locator('.player [data-play]');
   await expect(play).toHaveAttribute('aria-label', 'Play walkthrough');
   await expect(play).toHaveAttribute('aria-pressed', 'false');
+  // Under reduced motion the player may not advance; only the toggle's attributes matter here.
+  await play.click();
+  await expect(play).toHaveAttribute('aria-pressed', 'true');
+  await expect(play).toHaveAttribute('aria-label', 'Pause walkthrough');
+  await play.click();
+  await expect(play).toHaveAttribute('aria-pressed', 'false');
+  await expect(play).toHaveAttribute('aria-label', 'Play walkthrough');
 });
