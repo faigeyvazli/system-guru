@@ -21,7 +21,7 @@ const archive = (count: number, opts: { replay?: number; skip?: number[]; focus?
     return tup(`w${n}`, n, kind, h, { y0: ARCH_Y, focus: opts.focus?.includes(n) });
   });
 /** Flat marker in the middle of the 10–12 segment: 10:14 lies inside it. */
-const target = (): Block => ({ ...tup('target', 5, 'future', 'stop', { y0: ARCH_Y }), x: 4.4, y: ARCH_Y + 0.9, w: 0.5, d: 0.3 });
+const target = (): Block => ({ ...tup('target', 5, 'future', 'stop', { y0: ARCH_Y }), x: 4.32, y: ARCH_Y + 0.9, w: 0.66, d: 0.3 });
 const server = (label: string, focus = false): Block => pillar('srv', 5.2, -1.6, label, { h: 1.3, focus });
 const replay = (ns: number[]): Link[] => ns.map((n) => ({ id: `rp${n}`, from: `w${n}`, to: 'srv', kind: 'sees' }));
 
