@@ -3,7 +3,8 @@ import { settle } from './helpers';
 
 /**
  * Screenshot baseline taken before the Phase 1 restructure. Phase 1 must not change these pages.
- * Phases 2 and 3 change the look on purpose and refresh the baseline with --update-snapshots.
+ * Phases 2 and 3 and content edits (lesson text, new lessons or modules) change them on purpose: see
+ * "Visual regression tests" in CLAUDE.md for re-recording only the affected snapshots.
  */
 const pages = [
   { name: 'home', path: '/' },

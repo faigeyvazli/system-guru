@@ -97,4 +97,10 @@ should remember. Write 3–5 `takeaways` and 2–4 `further` links.
    inspector cells, label fit, curriculum/registry match).
 3. `npm run dev`, open `/lessons/<slug>/`, step through every step at 1440×900 and 375×812:
    nothing overlaps, every label is readable, no horizontal scroll, arrow keys and play/pause work.
-4. Report what you checked and which facts you could not verify.
+4. `npm run verify`. A new lesson changes the `lessons` snapshot (titles and summaries) and the `home`
+   snapshot (lesson and module counts), so those tests are expected to fail. Review the diff, re-record
+   only those two with `npx playwright test -g "same: (home|lessons)$" --update-snapshots`, run
+   `npm run verify` again, and name both snapshots in the commit message. Any other diff is a bug: fix it,
+   never re-record it. Editing an existing lesson can also change `lesson` and the `stage` snapshots
+   (see "Visual regression tests" in `CLAUDE.md`).
+5. Report what you checked and which facts you could not verify.

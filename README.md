@@ -5,11 +5,15 @@ actually writes — heap pages, tuple versions, index pages, WAL — with the SQ
 
 ```bash
 npm install
-npm run dev     # http://localhost:4321
-npm run build   # static site in dist/
+npx playwright install chromium   # once, for the end-to-end tests
+npm run dev       # http://localhost:4321
+npm run build     # static site in dist/
+npm test          # unit tests (Vitest)
+npm run verify    # types, Prettier, unit and end-to-end tests (Playwright)
 ```
 
-- Lessons: none yet; the curriculum is still to be planned. Each lesson is one file in `src/lessons/`, served at `/lessons/<slug>/`
+- Lessons: every module and lesson, in reading order, is on the lessons page (`/lessons/`); the plan is in
+  `docs/curriculum.md`. Each lesson is one file in `src/lessons/`, served at `/lessons/<slug>/`
 - Add a lesson: see `.claude/skills/new-lesson/SKILL.md` (or run `/new-lesson` in Claude Code)
 - Project conventions for Claude Code: `CLAUDE.md`
 

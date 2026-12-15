@@ -10,7 +10,7 @@ the SQL for each step.
 - No CSS framework. Semantic tokens (`--bg`, `--text`, `--accent`, type scale, radius, motion) live in
   `src/styles/tokens.css`; reset, elements, utilities, buttons and links in `src/styles/base.css`; stage
   colours as `--stage-*` and `--kind-<kind>-top|left|right|on` variables in `src/styles/iso.css`.
-- A colour with alpha uses a channel variable: `rgb(var(--accent-rgb) / 0.2)`, never a raw hex.
+- A colour with alpha uses a channel variable (`rgb(var(--x-rgb) / a)`) or `color-mix()` on a token; never raw hex.
 - Fonts: IBM Plex Sans (text) + JetBrains Mono (code, labels, numbers), self-hosted through Astro's fonts API
   in `astro.config.mjs`. Astro defines `--font-sans` and `--font-mono`.
 
@@ -25,6 +25,9 @@ npm run test:e2e  # Playwright: screenshots, computed styles, stage, accessibili
 npm run format    # Prettier, writes files
 npm run verify    # check + Prettier check + unit + end-to-end; must pass before calling work done
 ```
+
+A fresh clone needs Playwright's browser once, before `npm run test:e2e` or `npm run verify`:
+`npx playwright install chromium`.
 
 ## Layout
 
@@ -136,7 +139,12 @@ Project-specific:
 
 - `npm run test:e2e` compares full-page screenshots and exact computed-style JSON against
   `tests/e2e/__screenshots__/`.
-- A diff means the change is visible. When the change is intended (Phases 2 and 3 of the redesign), review
-  the diff and re-record with `npx playwright test --update-snapshots`. Name what changed in the commit.
+- A diff means the change is visible. An intended change is redesign work or a content edit: lesson text,
+  a new lesson, a new module. The `lessons` baseline holds every lesson title and summary, `home` holds the
+  lesson and module counts, `lesson` and the first stage hold `update-writes-new-row`, and the stage
+  snapshots also read `gist-exclusion`, `checkpoints`, `table-pages` and `vacuum-cleans-up`.
+- For an intended change, review the diff first, then re-record only the affected snapshots by test title,
+  e.g. `npx playwright test -g "same: (home|lessons)$" --update-snapshots` or
+  `npx playwright test -g "same: checkpoints" --update-snapshots`. Name what changed in the commit.
 - Never re-record to make an unintended diff go away.
 - Baselines are macOS + Playwright Chromium. Another OS renders different pixels and needs its own.
