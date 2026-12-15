@@ -17,7 +17,7 @@ export default defineConfig({
     { name: 'mobile', use: { viewport: { width: 375, height: 812 }, hasTouch: true } },
   ],
   webServer: {
-    command: 'npm run build && npx astro preview --port 4322',
+    command: 'npm run build && npx astro preview --port 4322 --ignore-lock',
     url: 'http://localhost:4322',
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,
