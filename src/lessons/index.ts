@@ -17,6 +17,10 @@ import { lesson as sharedBuffers } from './shared-buffers';
 import { lesson as wal } from './wal';
 import { lesson as checkpoints } from './checkpoints';
 import { lesson as streamingReplication } from './streaming-replication';
+import { lesson as rowLocks } from './row-locks';
+import { lesson as lockQueue } from './lock-queue';
+import { lesson as isolationLevels } from './isolation-levels';
+import { lesson as deadlocks } from './deadlocks';
 
 /**
  * Every published lesson, in reading order. The plan lives in docs/curriculum.md.
@@ -27,4 +31,5 @@ export const lessons: Lesson[] = [
   btreeLevels, uuidPageSplits, indexOnlyScans, ginIndex, brinIndex,
   rowEstimates, joinStrategies, explainAnalyze, extendedStatistics,
   sharedBuffers, wal, checkpoints, streamingReplication,
+  rowLocks, lockQueue, isolationLevels, deadlocks,
 ];

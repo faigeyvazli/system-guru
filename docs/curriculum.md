@@ -45,12 +45,12 @@ Status: `live` = published in `src/lessons/`, blank = not written yet.
 
 ## Module 05 — When sessions collide
 
-| # | Title | Term |
-|---|---|---|
-| 19 | Row locks live inside the row | row-level locks, xmax |
-| 20 | Why one ALTER TABLE froze everything | lock queue |
-| 21 | What each isolation level really promises | isolation levels |
-| 22 | Deadlocks, step by step | deadlock detection |
+| # | Title | Term | Slug | Status |
+|---|---|---|---|---|
+| 19 | Row locks live inside the row | row-level locks, xmax | `row-locks` | live |
+| 20 | Why one ALTER TABLE froze everything | lock queue | `lock-queue` | live |
+| 21 | What each isolation level really promises | isolation levels | `isolation-levels` | live |
+| 22 | Deadlocks, step by step | deadlock detection | `deadlocks` | live |
 
 ## Module 06 — Growing big
 
