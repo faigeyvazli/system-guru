@@ -1,0 +1,146 @@
+---
+/** All · In progress · Done · Not started, with counts. Filters [data-progress-item] rows by their status. */
+---
+
+<div class="filter" role="group" aria-label="Show lessons" data-filter>
+  <button type="button" class="chip" data-filter-value="all" aria-pressed="true"
+    >All <span data-count="all"></span></button
+  >
+  <button type="button" class="chip" data-filter-value="started" aria-pressed="false"
+    >In progress <span data-count="started"></span></button
+  >
+  <button type="button" class="chip" data-filter-value="done" aria-pressed="false"
+    >Done <span data-count="done"></span></button
+  >
+  <button type="button" class="chip" data-filter-value="new" aria-pressed="false"
+    >Not started <span data-count="new"></span></button
+  >
+</div>
+<p class="filter__empty" data-filter-empty hidden>
+  No lessons here yet. <button type="button" class="filter__all" data-filter-reset>Show all</button>
+</p>
+
+<script>
+  import { lessonStatus, statusCounts } from '@/lib/course';
+  import { watchProgress, type ProgressStore } from '@/lib/progress';
+
+  type Value = 'all' | 'started' | 'done' | 'new';
+  const root = document.querySelector<HTMLElement>('[data-filter]');
+  const empty = document.querySelector<HTMLElement>('[data-filter-empty]');
+  const rows = [...document.querySelectorAll<HTMLElement>('[data-progress-item]')];
+  const modules = [...document.querySelectorAll<HTMLElement>('[data-module]')];
+  let value: Value = 'all';
+  let store: ProgressStore = {};
+
+  const apply = () => {
+    const counts = statusCounts(
+      rows.map((r) => r.dataset.progressItem ?? ''),
+      store,
+    );
+    root?.querySelectorAll<HTMLElement>('[data-count]').forEach((c) => {
+      c.textContent = String(counts[c.dataset.count as Value]);
+    });
+    root?.querySelectorAll<HTMLElement>('[data-filter-value]').forEach((b) => {
+      b.setAttribute('aria-pressed', String(b.dataset.filterValue === value));
+    });
+    for (const r of rows) {
+      const li = r.closest('li');
+      if (li) li.hidden = value !== 'all' && lessonStatus(store[r.dataset.progressItem ?? '']) !== value;
+    }
+    for (const m of modules) m.hidden = ![...m.querySelectorAll('li')].some((li) => !li.hidden);
+    if (empty) empty.hidden = value === 'all' || counts[value] > 0;
+  };
+
+  root?.addEventListener('click', (e) => {
+    const b = (e.target as Element).closest<HTMLElement>('[data-filter-value]');
+    if (b) {
+      value = (b.dataset.filterValue ?? 'all') as Value;
+      apply();
+    }
+  });
+  document.querySelector('[data-filter-reset]')?.addEventListener('click', () => {
+    value = 'all';
+    apply();
+    // The button just hid itself; keep keyboard focus on the chips rather than dropping it to the page.
+    root?.querySelector<HTMLElement>('[data-filter-value="all"]')?.focus();
+  });
+  watchProgress((s) => {
+    store = s;
+    apply();
+  });
+</script>
+
+<style>
+  .filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  .chip {
+    min-height: 44px;
+    padding: 0 var(--space-4);
+    border: 1px solid var(--line-strong);
+    border-radius: 99px;
+    background: var(--bg-raise);
+    color: var(--text-2);
+    font: 500 0.875rem var(--font-sans);
+    cursor: pointer;
+    transition:
+      color var(--t-fast),
+      border-color var(--t-fast),
+      background-color var(--t-fast);
+  }
+  .chip span {
+    font-family: var(--font-mono);
+    color: var(--text-muted);
+  }
+  .chip:hover {
+    border-color: var(--text-muted);
+    color: var(--text);
+  }
+  .chip:active {
+    transform: translateY(1px);
+  }
+  .chip[aria-pressed='true'] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+  }
+  .chip[aria-pressed='true'] span {
+    color: currentColor;
+  }
+
+  .filter__empty {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-4);
+    margin-top: var(--space-7);
+    color: var(--text-muted);
+  }
+  .filter__empty[hidden] {
+    display: none;
+  }
+  .filter__all {
+    min-height: 44px;
+    padding: 0 var(--space-1);
+    border: 0;
+    background: none;
+    color: var(--text-2);
+    font: inherit;
+    text-decoration: underline;
+    text-decoration-color: var(--line-strong);
+    text-underline-offset: 4px;
+    cursor: pointer;
+    transition:
+      color var(--t-med),
+      text-decoration-color var(--t-med);
+  }
+  .filter__all:hover {
+    color: var(--accent);
+    text-decoration-color: var(--accent);
+  }
+  .filter__all:active {
+    transform: translateY(1px);
+  }
+</style>

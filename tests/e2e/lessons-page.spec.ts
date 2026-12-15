@@ -1,0 +1,70 @@
+import { expect, test } from '@playwright/test';
+import { seedProgress } from './fixtures';
+
+const seeded = {
+  'table-pages': { step: 7, total: 8, done: true },
+  'update-writes-new-row': { step: 2, total: 8 },
+};
+
+test('filter chips show counts and filter the list', async ({ page }) => {
+  await seedProgress(page, seeded);
+  await page.goto('/lessons/');
+  const chips = page.getByRole('group', { name: 'Show lessons' });
+  await expect(chips.getByRole('button', { name: /All 47/ })).toHaveAttribute('aria-pressed', 'true');
+  await expect(chips.getByRole('button', { name: /In progress 1/ })).toBeVisible();
+  await expect(chips.getByRole('button', { name: /Done 1/ })).toBeVisible();
+  await expect(chips.getByRole('button', { name: /Not started 45/ })).toBeVisible();
+
+  await chips.getByRole('button', { name: /Done/ }).click();
+  await expect(page.locator('[data-progress-item]:visible')).toHaveCount(1);
+  await expect(page.locator('#module-02')).toBeHidden();
+  await expect(page.locator('#module-01')).toBeVisible();
+});
+
+test('a filter with no lessons says so and offers Show all', async ({ page }) => {
+  await page.goto('/lessons/');
+  await page
+    .getByRole('group', { name: 'Show lessons' })
+    .getByRole('button', { name: /Done 0/ })
+    .click();
+  await expect(page.getByText('No lessons here yet.')).toBeVisible();
+  await page.getByRole('button', { name: 'Show all' }).click();
+  await expect(page.locator('[data-progress-item]:visible')).toHaveCount(47);
+  // The button disappears, so focus goes back to the chips instead of the page start.
+  await expect(page.getByRole('button', { name: /All 47/ })).toBeFocused();
+  await expect(page.getByRole('button', { name: /All 47/ })).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('the jump bar links every module and marks the one in view', async ({ page }) => {
+  await page.goto('/lessons/');
+  const bar = page.getByRole('navigation', { name: 'Modules' });
+  await expect(bar.getByRole('link')).toHaveCount(9);
+  await bar.getByRole('link', { name: '05' }).click();
+  await expect(page).toHaveURL(/#module-05$/);
+  await expect(bar.getByRole('link', { name: '05' })).toHaveAttribute('aria-current', 'location');
+});
+
+test('the current link stays in view inside the bar without moving the page', async ({ page }) => {
+  await page.goto('/lessons/');
+  const y = await page.evaluate(() => {
+    const top = document.getElementById('module-08')!.getBoundingClientRect().top;
+    window.scrollTo(0, Math.round(top + window.scrollY - 200));
+    return window.scrollY;
+  });
+  const link = page.getByRole('navigation', { name: 'Modules' }).getByRole('link', { name: '08' });
+  await expect(link).toHaveAttribute('aria-current', 'location');
+  const inBar = await link.evaluate((a) => {
+    const list = a.closest('ol')!.getBoundingClientRect();
+    const r = a.getBoundingClientRect();
+    return r.left >= list.left - 1 && r.right <= list.right + 1;
+  });
+  expect(inBar).toBe(true);
+  expect(await page.evaluate(() => window.scrollY)).toBe(y);
+});
+
+test('the jump bar scrolls inside itself, never the page', async ({ page }) => {
+  await page.goto('/lessons/');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+    await page.evaluate(() => window.innerWidth),
+  );
+});

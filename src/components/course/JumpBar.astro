@@ -1,0 +1,128 @@
+---
+/** Sticky row of module numbers under the site header. Marks the module in view; dims modules the filter hid. */
+import type { CourseGroup } from '@/lib/course';
+interface Props {
+  groups: CourseGroup[];
+}
+const { groups } = Astro.props;
+---
+
+<nav class="jump" aria-label="Modules" data-jump>
+  <ol class="jump__list" data-jump-list>
+    {
+      groups.map((g) => (
+        <li>
+          <a class="jump__link" href={`#module-${g.number}`} title={g.title} data-jump-to={`module-${g.number}`}>
+            {g.number}
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+</nav>
+
+<script>
+  const list = document.querySelector<HTMLElement>('[data-jump-list]');
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-jump-to]')];
+  const pairs = links
+    .map((a) => ({ a, s: document.getElementById(a.dataset.jumpTo ?? '') }))
+    .filter((p): p is { a: HTMLAnchorElement; s: HTMLElement } => p.s !== null);
+
+  // Scroll the bar's own list, never the page: scrollIntoView can move the document too.
+  const keepInView = (a: HTMLElement) => {
+    if (!list) return;
+    const l = list.getBoundingClientRect();
+    const r = a.getBoundingClientRect();
+    if (r.left < l.left || r.right > l.right) {
+      list.scrollTo({ left: list.scrollLeft + r.left - l.left - (l.width - r.width) / 2 });
+    }
+  };
+
+  let current = '';
+  // The current module is the last shown one whose top has passed 40% of the viewport (the first one before that).
+  const update = () => {
+    const line = window.innerHeight * 0.4;
+    const shown = pairs.filter((p) => !p.s.hidden);
+    let on = shown[0];
+    for (const p of shown) if (p.s.getBoundingClientRect().top <= line) on = p;
+    for (const p of pairs) {
+      if (p.s.hidden) p.a.setAttribute('aria-disabled', 'true');
+      else p.a.removeAttribute('aria-disabled');
+      if (p === on) p.a.setAttribute('aria-current', 'location');
+      else p.a.removeAttribute('aria-current');
+    }
+    if (on && on.a.dataset.jumpTo !== current) {
+      current = on.a.dataset.jumpTo ?? '';
+      keepInView(on.a);
+    }
+  };
+
+  let frame = 0;
+  const schedule = () => {
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(update);
+  };
+  window.addEventListener('scroll', schedule, { passive: true });
+  window.addEventListener('resize', schedule);
+  // The status filter hides modules, which changes the height of the list.
+  const container = pairs[0]?.s.parentElement;
+  if (container) new ResizeObserver(schedule).observe(container);
+  // A module the filter hid has nowhere to scroll to.
+  for (const { a } of pairs) {
+    a.addEventListener('click', (e) => {
+      if (a.getAttribute('aria-disabled') === 'true') e.preventDefault();
+    });
+  }
+  update();
+</script>
+
+<style>
+  .jump {
+    position: sticky;
+    top: var(--header-h);
+    z-index: 40;
+    background: color-mix(in srgb, var(--bg) 92%, transparent);
+    /* Same treatment as the site header above it, so text scrolling under both reads the same. */
+    backdrop-filter: saturate(140%) blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  .jump__list {
+    display: flex;
+    gap: var(--space-1);
+    margin: 0;
+    padding: var(--space-2) var(--gutter);
+    list-style: none;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .jump__link {
+    display: inline-grid;
+    place-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: var(--r-1);
+    color: var(--text-muted);
+    font: 500 0.875rem/1 var(--font-mono);
+    text-decoration: none;
+    transition:
+      color var(--t-fast),
+      background-color var(--t-fast);
+  }
+  .jump__link:hover {
+    color: var(--text);
+    background: var(--surface-2);
+  }
+  .jump__link:active {
+    transform: translateY(1px);
+  }
+  .jump__link[aria-current] {
+    color: var(--accent-ink);
+    background: var(--accent);
+  }
+  .jump__link[aria-disabled='true'] {
+    color: color-mix(in srgb, var(--text-muted) 55%, transparent);
+    background: none;
+    text-decoration: line-through;
+    cursor: default;
+  }
+</style>

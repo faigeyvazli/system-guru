@@ -63,7 +63,7 @@ const { lesson: l, n } = Astro.props;
     color: var(--text-muted);
     max-width: 80ch;
   }
-  li:first-child .lessons__item {
+  li:nth-child(1 of :not([hidden])) .lessons__item {
     padding-top: 0;
   }
 

@@ -1,6 +1,8 @@
 ---
 import Base from '@/layouts/Base.astro';
+import JumpBar from '@/components/course/JumpBar.astro';
 import LessonRow from '@/components/course/LessonRow.astro';
+import StatusFilter from '@/components/course/StatusFilter.astro';
 import { lessons } from '@/lessons';
 import { modules } from '@/lessons/modules';
 import { courseGroups } from '@/lib/course';
@@ -27,11 +29,14 @@ const hours = Math.round(minutes / 30) / 2;
     </div>
   </header>
 
+  <JumpBar groups={groups} />
+
   <section class="lessons" aria-label="All lessons">
     <div class="wrap">
+      <StatusFilter />
       {
         groups.map((g) => (
-          <div class="module" id={`module-${g.number}`}>
+          <div class="module" id={`module-${g.number}`} data-module>
             <div class="module__head">
               <p class="module__num">
                 Module {g.number}
@@ -97,7 +102,12 @@ const hours = Math.round(minutes / 30) / 2;
     margin-top: var(--space-8);
     padding-top: var(--space-7);
     border-top: 1px solid var(--line);
-    scroll-margin-top: calc(var(--header-h) + 16px);
+    /* html's scroll-padding-top already clears the header; this clears the jump bar (61px) under it. */
+    scroll-margin-top: var(--space-10);
+  }
+  .lessons__list :global(li[hidden]),
+  .module[hidden] {
+    display: none;
   }
   .module__head {
     display: grid;
