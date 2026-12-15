@@ -12,7 +12,13 @@ const { groups } = Astro.props;
     {
       groups.map((g) => (
         <li>
-          <a class="jump__link" href={`#module-${g.number}`} title={g.title} data-jump-to={`module-${g.number}`}>
+          <a
+            class="jump__link"
+            href={`#module-${g.number}`}
+            title={g.title}
+            aria-label={`Module ${g.number} ${g.title}`}
+            data-jump-to={`module-${g.number}`}
+          >
             {g.number}
           </a>
         </li>
