@@ -69,7 +69,7 @@ import Icon from './Icon.astro';
     transition: opacity var(--t-fast);
   }
   .theme-toggle:hover .theme-toggle__tip,
-  .theme-toggle:focus-within .theme-toggle__tip {
+  .theme-toggle:has(:focus-visible) .theme-toggle__tip {
     opacity: 1;
   }
 </style>
