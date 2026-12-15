@@ -1445,7 +1445,7 @@
   "fill": "rgb(251, 191, 36)",
   "stroke": "none",
   "font-family": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
-  "font-size": "14px",
+  "font-size": "11px",
   "font-weight": "700",
   "line-height": "normal",
   "letter-spacing": "normal",
@@ -1453,10 +1453,10 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   455,
-   794,
-   59,
-   29
+   461,
+   798,
+   46,
+   23
   ],
   "text": "REDO"
  },
@@ -1881,7 +1881,7 @@
   "fill": "rgb(30, 58, 138)",
   "stroke": "none",
   "font-family": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
-  "font-size": "14px",
+  "font-size": "11px",
   "font-weight": "700",
   "line-height": "normal",
   "letter-spacing": "normal",
@@ -1889,10 +1889,10 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   546,
-   818,
-   59,
-   29
+   552,
+   821,
+   46,
+   23
   ],
   "text": "CKPT"
  },

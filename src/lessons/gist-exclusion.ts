@@ -12,18 +12,20 @@ import type { Lesson } from './types';
 const ROOT = { x0: 2, y0: 0 };
 const LEAF_A = { x0: 0, y0: 3 };
 const LEAF_B = { x0: 4, y0: 3 };
+/** Index entries are a little wider than a default tuple (0.86, centred on the tile) so "14-20" fits on top. */
+const wide = (b: Block): Block => ({ ...b, x: b.x - 0.07, w: 0.86 });
 
 const root = (focus: string[] = [], dim: string[] = []): Block[] => [
-  tup('r1', 1, dim.includes('r1') ? 'neutral' : 'header', '1-8', { ...ROOT, focus: focus.includes('r1') }),
-  tup('r2', 2, dim.includes('r2') ? 'neutral' : 'header', '9-20', { ...ROOT, focus: focus.includes('r2') }),
+  wide(tup('r1', 1, dim.includes('r1') ? 'neutral' : 'header', '1-8', { ...ROOT, focus: focus.includes('r1') })),
+  wide(tup('r2', 2, dim.includes('r2') ? 'neutral' : 'header', '9-20', { ...ROOT, focus: focus.includes('r2') })),
 ];
 const leaves = (focus: string[] = [], dim: string[] = []): Block[] => [
-  tup('a1', 1, dim.includes('a1') ? 'neutral' : 'key', '1-3', { ...LEAF_A, focus: focus.includes('a1') }),
-  tup('a2', 2, dim.includes('a2') ? 'neutral' : 'key', '4-6', { ...LEAF_A, focus: focus.includes('a2') }),
-  tup('b1', 1, dim.includes('b1') ? 'neutral' : 'key', '9-12', { ...LEAF_B, focus: focus.includes('b1') }),
-  tup('b2', 2, dim.includes('b2') ? 'neutral' : 'key', '14-20', { ...LEAF_B, focus: focus.includes('b2') }),
+  wide(tup('a1', 1, dim.includes('a1') ? 'neutral' : 'key', '1-3', { ...LEAF_A, focus: focus.includes('a1') })),
+  wide(tup('a2', 2, dim.includes('a2') ? 'neutral' : 'key', '4-6', { ...LEAF_A, focus: focus.includes('a2') })),
+  wide(tup('b1', 1, dim.includes('b1') ? 'neutral' : 'key', '9-12', { ...LEAF_B, focus: focus.includes('b1') })),
+  wide(tup('b2', 2, dim.includes('b2') ? 'neutral' : 'key', '14-20', { ...LEAF_B, focus: focus.includes('b2') })),
 ];
-const candidate = (kind: Block['kind'], label = '5-7'): Block => tup('cand', 3, kind, label, { ...LEAF_A, focus: true });
+const candidate = (kind: Block['kind'], label = '5-7'): Block => wide(tup('cand', 3, kind, label, { ...LEAF_A, focus: true }));
 const down = (from: string, to: string): Link => ({ id: `${from}-${to}`, from, to, kind: 'points' });
 
 const fact = (what: string, detail: string, state: InspectorRow['state'] = 'neutral', label = 'note') => row([what, detail], state, label);

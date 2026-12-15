@@ -23,7 +23,7 @@ export function project(x: number, y: number, z = 0) {
   return { x: (x - y) * (TW / 2), y: (x + y) * (TH / 2) - z * ZH };
 }
 
-interface Solid {
+export interface Solid {
   id: string;
   x: number;
   y: number;
@@ -36,7 +36,8 @@ interface Solid {
   focus: boolean;
 }
 
-function solid(b: Block): Solid {
+/** A block with every size filled in (defaults 0.72 × 0.72 × 0.6, flat kinds 0.08 tall). */
+export function solid(b: Block): Solid {
   const flat = b.kind === 'redirect' || b.kind === 'pointer' || b.kind === 'future';
   return {
     id: b.id,
@@ -53,6 +54,19 @@ function solid(b: Block): Solid {
 }
 
 const depth = (s: Solid) => s.x + s.w / 2 + (s.y + s.d / 2) + s.z * 0.6;
+
+/** Local SVG units per grid unit along a flat label's baseline (the x axis under the label's matrix). */
+const FLAT_UNIT = 40;
+export const FLAT_LABEL_MAX = 14;
+/** Smallest size a lesson may rely on; tests/unit/lessons.test.ts enforces it for every flat label. */
+export const FLAT_LABEL_MIN = 10;
+
+/** Font size (px) that fits `chars` mono characters (0.6 em each) on a top face `w` units wide, with 8% margin. */
+export function flatLabelSize(w: number, chars: number) {
+  if (chars === 0) return FLAT_LABEL_MAX;
+  const fit = (w * FLAT_UNIT * 0.92) / (chars * 0.6);
+  return Math.min(FLAT_LABEL_MAX, Math.round(fit * 10) / 10);
+}
 
 function pts(list: [number, number, number][]) {
   return list
@@ -309,6 +323,8 @@ export class IsoStage {
     const c = project(w / 2, d / 2, h);
     const flat = h < 1;
     node.label.classList.toggle('iso-label--flat', flat);
+    // Inline size beats the 14px in iso.css; cleared for upright labels.
+    node.label.style.fontSize = flat ? `${flatLabelSize(w, (s.label ?? '').length)}px` : '';
     if (flat) {
       node.label.setAttribute('text-anchor', 'middle');
       node.label.setAttribute('x', '0');

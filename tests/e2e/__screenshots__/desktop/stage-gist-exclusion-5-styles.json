@@ -272,10 +272,10 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   180,
-   653,
-   607,
-   358
+   181,
+   655,
+   605,
+   357
   ]
  },
  {
@@ -304,8 +304,8 @@
   "visibility": "visible",
   "rect": [
    510,
-   653,
-   277,
+   655,
+   276,
    160
   ]
  },
@@ -334,9 +334,9 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   682,
-   739,
-   106,
+   681,
+   740,
+   105,
    74
   ]
  },
@@ -366,9 +366,9 @@
   "visibility": "visible",
   "rect": [
    510,
-   706,
-   172,
-   108
+   707,
+   171,
+   107
   ]
  },
  {
@@ -397,9 +397,9 @@
   "visibility": "visible",
   "rect": [
    510,
-   653,
-   277,
-   139
+   655,
+   276,
+   138
   ]
  },
  {
@@ -428,7 +428,7 @@
   "visibility": "visible",
   "rect": [
    558,
-   677,
+   678,
    116,
    58
   ]
@@ -458,8 +458,8 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   624,
-   710,
+   623,
+   711,
    116,
    58
   ]
@@ -490,9 +490,9 @@
   "visibility": "visible",
   "rect": [
    527,
-   706,
+   708,
    179,
-   90
+   89
   ],
   "text": "GiST root page"
  },
@@ -521,9 +521,9 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   180,
-   686,
-   343,
+   181,
+   688,
+   342,
    193
   ]
  },
@@ -553,8 +553,8 @@
   "visibility": "visible",
   "rect": [
    418,
-   805,
-   106,
+   806,
+   105,
    74
   ]
  },
@@ -583,10 +583,10 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   180,
-   739,
-   238,
-   141
+   181,
+   740,
+   237,
+   140
   ]
  },
  {
@@ -614,10 +614,10 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   180,
-   686,
-   343,
-   172
+   181,
+   688,
+   342,
+   171
   ]
  },
  {
@@ -645,8 +645,8 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   228,
-   710,
+   229,
+   711,
    116,
    58
   ]
@@ -677,7 +677,7 @@
   "visibility": "visible",
   "rect": [
    294,
-   743,
+   744,
    116,
    58
   ]
@@ -708,7 +708,7 @@
   "visibility": "visible",
   "rect": [
    360,
-   776,
+   777,
    116,
    58
   ]
@@ -738,10 +738,10 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   197,
-   739,
+   198,
+   740,
    123,
-   62
+   61
   ],
   "text": "leaf page"
  },
@@ -770,9 +770,9 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   444,
-   818,
-   343,
+   445,
+   819,
+   342,
    193
   ]
  },
@@ -801,9 +801,9 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   682,
+   681,
    937,
-   106,
+   105,
    74
   ]
  },
@@ -832,10 +832,10 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   444,
-   871,
-   238,
-   141
+   445,
+   872,
+   237,
+   140
   ]
  },
  {
@@ -863,10 +863,10 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   444,
-   818,
-   343,
-   172
+   445,
+   819,
+   342,
+   171
   ]
  },
  {
@@ -895,7 +895,7 @@
   "visibility": "visible",
   "rect": [
    492,
-   842,
+   843,
    116,
    58
   ]
@@ -926,7 +926,7 @@
   "visibility": "visible",
   "rect": [
    558,
-   875,
+   876,
    116,
    58
   ]
@@ -956,7 +956,7 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   624,
+   623,
    908,
    116,
    58
@@ -988,9 +988,9 @@
   "visibility": "visible",
   "rect": [
    461,
-   871,
+   872,
    123,
-   62
+   61
   ],
   "text": "leaf page"
  },
@@ -1019,10 +1019,10 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   228,
-   640,
-   513,
-   288
+   224,
+   639,
+   520,
+   292
   ]
  },
  {
@@ -1050,10 +1050,10 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   558,
-   640,
-   116,
-   90
+   553,
+   639,
+   125,
+   94
   ]
  },
  {
@@ -1081,10 +1081,10 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   558,
-   640,
-   116,
-   90
+   553,
+   639,
+   125,
+   94
   ]
  },
  {
@@ -1112,8 +1112,8 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   616,
-   669,
+   620,
+   673,
    47,
    61
   ]
@@ -1143,10 +1143,10 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   569,
-   669,
-   47,
-   61
+   564,
+   668,
+   57,
+   65
   ]
  },
  {
@@ -1174,10 +1174,10 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   569,
-   645,
-   95,
-   47
+   564,
+   644,
+   104,
+   52
   ]
  },
  {
@@ -1205,10 +1205,10 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   558,
-   640,
-   116,
-   58
+   553,
+   639,
+   125,
+   62
   ]
  },
  {
@@ -1237,7 +1237,7 @@
   "visibility": "visible",
   "rect": [
    580,
-   651,
+   652,
    72,
    36
   ],
@@ -1268,10 +1268,10 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   624,
-   673,
-   116,
-   90
+   619,
+   672,
+   125,
+   94
   ]
  },
  {
@@ -1299,10 +1299,10 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   624,
-   673,
-   116,
-   90
+   619,
+   672,
+   125,
+   94
   ]
  },
  {
@@ -1330,8 +1330,8 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   682,
-   702,
+   686,
+   706,
    47,
    61
   ]
@@ -1361,10 +1361,10 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   635,
-   702,
-   47,
-   61
+   630,
+   701,
+   57,
+   65
   ]
  },
  {
@@ -1392,10 +1392,10 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   635,
-   678,
-   95,
-   47
+   630,
+   677,
+   104,
+   52
   ]
  },
  {
@@ -1423,10 +1423,10 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   624,
-   673,
-   116,
-   58
+   619,
+   672,
+   125,
+   62
   ]
  },
  {
@@ -1446,7 +1446,7 @@
   "fill": "rgb(4, 47, 42)",
   "stroke": "none",
   "font-family": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
-  "font-size": "14px",
+  "font-size": "13.2px",
   "font-weight": "700",
   "line-height": "normal",
   "letter-spacing": "normal",
@@ -1454,10 +1454,10 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   639,
-   680,
-   86,
-   43
+   641,
+   683,
+   81,
+   40
   ],
   "text": "9-20"
  },
@@ -1486,10 +1486,10 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   228,
-   673,
-   116,
-   90
+   224,
+   672,
+   125,
+   94
   ]
  },
  {
@@ -1517,10 +1517,10 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   228,
-   673,
-   116,
-   90
+   224,
+   672,
+   125,
+   94
   ]
  },
  {
@@ -1548,8 +1548,8 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   286,
-   702,
+   291,
+   706,
    47,
    61
   ]
@@ -1579,10 +1579,10 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   238,
-   702,
-   47,
-   61
+   235,
+   701,
+   57,
+   65
   ]
  },
  {
@@ -1610,10 +1610,10 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   238,
-   678,
-   95,
-   47
+   235,
+   677,
+   104,
+   52
   ]
  },
  {
@@ -1641,10 +1641,10 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   228,
-   673,
-   116,
-   58
+   224,
+   672,
+   125,
+   62
   ]
  },
  {
@@ -1672,8 +1672,8 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   250,
-   684,
+   251,
+   685,
    72,
    36
   ],
@@ -1704,10 +1704,10 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   294,
-   706,
-   116,
-   90
+   290,
+   705,
+   125,
+   94
   ]
  },
  {
@@ -1735,10 +1735,10 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   294,
-   706,
-   116,
-   90
+   290,
+   705,
+   125,
+   94
   ]
  },
  {
@@ -1766,8 +1766,8 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   352,
-   735,
+   357,
+   738,
    47,
    61
   ]
@@ -1797,10 +1797,10 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   304,
-   735,
-   47,
-   61
+   301,
+   734,
+   57,
+   65
   ]
  },
  {
@@ -1828,10 +1828,10 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   304,
-   711,
-   95,
-   47
+   301,
+   710,
+   104,
+   52
   ]
  },
  {
@@ -1859,10 +1859,10 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   294,
-   706,
-   116,
-   58
+   290,
+   705,
+   125,
+   62
   ]
  },
  {
@@ -1890,8 +1890,8 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   316,
-   717,
+   317,
+   718,
    72,
    36
   ],
@@ -1922,10 +1922,10 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   360,
-   739,
-   116,
-   90
+   356,
+   738,
+   125,
+   94
   ]
  },
  {
@@ -1953,10 +1953,10 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   360,
-   739,
-   116,
-   90
+   356,
+   738,
+   125,
+   94
   ]
  },
  {
@@ -1984,8 +1984,8 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   418,
-   768,
+   423,
+   771,
    47,
    61
   ]
@@ -2015,10 +2015,10 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   371,
-   768,
-   47,
-   61
+   366,
+   767,
+   57,
+   65
   ]
  },
  {
@@ -2046,10 +2046,10 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   371,
-   744,
-   95,
-   47
+   366,
+   743,
+   104,
+   52
   ]
  },
  {
@@ -2077,10 +2077,10 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   360,
-   739,
-   116,
-   58
+   356,
+   738,
+   125,
+   62
   ]
  },
  {
@@ -2109,7 +2109,7 @@
   "visibility": "visible",
   "rect": [
    382,
-   750,
+   751,
    72,
    36
   ],
@@ -2140,10 +2140,10 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   492,
-   805,
-   116,
-   90
+   487,
+   803,
+   125,
+   94
   ]
  },
  {
@@ -2171,10 +2171,10 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   492,
-   805,
-   116,
-   90
+   487,
+   803,
+   125,
+   94
   ]
  },
  {
@@ -2202,8 +2202,8 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   550,
-   834,
+   554,
+   837,
    47,
    61
   ]
@@ -2233,10 +2233,10 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   503,
-   834,
-   47,
-   61
+   498,
+   832,
+   57,
+   65
   ]
  },
  {
@@ -2264,10 +2264,10 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   503,
-   810,
-   95,
-   47
+   498,
+   809,
+   104,
+   52
   ]
  },
  {
@@ -2295,10 +2295,10 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   492,
-   805,
-   116,
-   58
+   487,
+   803,
+   125,
+   62
   ]
  },
  {
@@ -2318,7 +2318,7 @@
   "fill": "rgb(4, 47, 42)",
   "stroke": "none",
   "font-family": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
-  "font-size": "14px",
+  "font-size": "13.2px",
   "font-weight": "700",
   "line-height": "normal",
   "letter-spacing": "normal",
@@ -2326,10 +2326,10 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   507,
-   812,
-   86,
-   43
+   509,
+   814,
+   81,
+   40
   ],
   "text": "9-12"
  },
@@ -2358,10 +2358,10 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   558,
-   838,
-   116,
-   90
+   553,
+   836,
+   125,
+   94
   ]
  },
  {
@@ -2389,10 +2389,10 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   558,
-   838,
-   116,
-   90
+   553,
+   836,
+   125,
+   94
   ]
  },
  {
@@ -2420,8 +2420,8 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   616,
-   867,
+   620,
+   870,
    47,
    61
   ]
@@ -2451,10 +2451,10 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   569,
-   867,
-   47,
-   61
+   564,
+   865,
+   57,
+   65
   ]
  },
  {
@@ -2482,10 +2482,10 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   569,
-   843,
-   95,
-   47
+   564,
+   842,
+   104,
+   52
   ]
  },
  {
@@ -2513,10 +2513,10 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   558,
-   838,
-   116,
-   58
+   553,
+   836,
+   125,
+   62
   ]
  },
  {
@@ -2536,7 +2536,7 @@
   "fill": "rgb(4, 47, 42)",
   "stroke": "none",
   "font-family": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
-  "font-size": "14px",
+  "font-size": "10.5px",
   "font-weight": "700",
   "line-height": "normal",
   "letter-spacing": "normal",
@@ -2544,10 +2544,10 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   566,
-   842,
-   100,
-   50
+   578,
+   849,
+   75,
+   38
   ],
   "text": "14-20"
  },
@@ -2576,10 +2576,10 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   357,
-   615,
-   259,
-   149
+   358,
+   616,
+   258,
+   148
   ]
  },
  {
@@ -2608,8 +2608,8 @@
   "visibility": "visible",
   "rect": [
    373,
-   615,
-   243,
+   616,
+   242,
    92
   ]
  },
@@ -2638,9 +2638,9 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   357,
-   698,
-   61,
+   358,
+   699,
+   60,
    66
   ]
  }
