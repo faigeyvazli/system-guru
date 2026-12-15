@@ -36,12 +36,12 @@ Status: `live` = published in `src/lessons/`, blank = not written yet.
 
 ## Module 04 — Memory and safety
 
-| # | Title | Term |
-|---|---|---|
-| 15 | PostgreSQL's own page cache | shared buffers, dirty pages |
-| 16 | Write the diary first | WAL |
-| 17 | Surviving a crash | checkpoints, recovery |
-| 18 | A copy that follows along | streaming replication |
+| # | Title | Term | Slug | Status |
+|---|---|---|---|---|
+| 15 | PostgreSQL's own page cache | shared buffers, dirty pages | `shared-buffers` | live |
+| 16 | Write the diary first | WAL | `wal` | live |
+| 17 | Surviving a crash | checkpoints, recovery | `checkpoints` | live |
+| 18 | A copy that follows along | streaming replication | `streaming-replication` | live |
 
 ## Module 05 — When sessions collide
 

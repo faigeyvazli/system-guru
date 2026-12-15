@@ -13,6 +13,10 @@ import { lesson as rowEstimates } from './row-estimates';
 import { lesson as joinStrategies } from './join-strategies';
 import { lesson as explainAnalyze } from './explain-analyze';
 import { lesson as extendedStatistics } from './extended-statistics';
+import { lesson as sharedBuffers } from './shared-buffers';
+import { lesson as wal } from './wal';
+import { lesson as checkpoints } from './checkpoints';
+import { lesson as streamingReplication } from './streaming-replication';
 
 /**
  * Every published lesson, in reading order. The plan lives in docs/curriculum.md.
@@ -22,4 +26,5 @@ export const lessons: Lesson[] = [
   tablePages, updateWritesNewRow, vacuumCleansUp, xidWraparound, toast,
   btreeLevels, uuidPageSplits, indexOnlyScans, ginIndex, brinIndex,
   rowEstimates, joinStrategies, explainAnalyze, extendedStatistics,
+  sharedBuffers, wal, checkpoints, streamingReplication,
 ];
