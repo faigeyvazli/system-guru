@@ -36,6 +36,13 @@ const order = lessons.map((l, i) => ({ slug: l.slug, n: i + 1 }));
     <meta name="theme-color" content={THEME_COLOR.light} media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content={THEME_COLOR.dark} media="(prefers-color-scheme: dark)" />
     <script is:inline set:html={themeBootScript} />
+    <noscript
+      ><style is:inline>
+        .theme-toggle {
+          display: none !important;
+        }
+      </style></noscript
+    >
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />

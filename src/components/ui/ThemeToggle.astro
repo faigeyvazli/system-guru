@@ -1,27 +1,30 @@
 ---
 /**
  * Dark theme on/off. Pressed means dark. With no saved choice it shows the OS theme; a click saves a
- * choice (src/lib/theme.ts). The tooltip mirrors the accessible name.
+ * choice (src/lib/theme.ts).
  *
- * Single instance only: it lives in SiteHeader. The tooltip id (`theme-tip`) and the script's
- * `querySelector` both assume there is exactly one toggle on the page.
+ * The icons follow the theme in CSS, so they are right before any script runs. aria-pressed is set by
+ * the inline script right after the button, so the button never ships a wrong state. Without JS the
+ * toggle is hidden (a noscript style in Base.astro). The tooltip only mirrors the accessible name for
+ * sighted users, so it is aria-hidden.
+ *
+ * Single instance only: it lives in SiteHeader, and the script's `querySelector` assumes one toggle.
  */
 import Icon from './Icon.astro';
 ---
 
 <span class="theme-toggle">
-  <button
-    class="icon-btn"
-    type="button"
-    aria-label="Dark theme"
-    aria-pressed="true"
-    aria-describedby="theme-tip"
-    data-theme-toggle
-  >
+  <button class="icon-btn" type="button" aria-label="Dark theme" data-theme-toggle>
     <Icon name="moon" class="theme-toggle__moon" />
     <Icon name="sun" class="theme-toggle__sun" />
   </button>
-  <span class="theme-toggle__tip" role="tooltip" id="theme-tip">Dark theme</span>
+  <script is:inline>
+    (function (b, d) {
+      var t = d.theme || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+      b.setAttribute('aria-pressed', String(t === 'dark'));
+    })(document.currentScript.previousElementSibling, document.documentElement.dataset);
+  </script>
+  <span class="theme-toggle__tip" aria-hidden="true" data-testid="theme-tip">Dark theme</span>
 </span>
 
 <script>
@@ -35,6 +38,12 @@ import Icon from './Icon.astro';
   const show = () => button?.setAttribute('aria-pressed', String(current() === 'dark'));
   show();
   prefersLight.addEventListener('change', show);
+  // Escape hides the tooltip while the button keeps focus; leaving the button resets it.
+  const wrap = button?.parentElement;
+  button?.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') wrap?.classList.add('theme-toggle--hush');
+  });
+  button?.addEventListener('blur', () => wrap?.classList.remove('theme-toggle--hush'));
   button?.addEventListener('click', () => {
     setTheme(current() === 'dark' ? 'light' : 'dark');
     show();
@@ -52,21 +61,30 @@ import Icon from './Icon.astro';
     position: relative;
     display: inline-flex;
   }
+  /* Moon in dark, sun in light: from a saved choice, else from the OS. */
   .theme-toggle :global(.theme-toggle__sun) {
     display: none;
   }
-  [aria-pressed='false'] :global(.theme-toggle__sun) {
+  :global(:root[data-theme='light']) .theme-toggle :global(.theme-toggle__sun) {
     display: block;
   }
-  [aria-pressed='false'] :global(.theme-toggle__moon) {
+  :global(:root[data-theme='light']) .theme-toggle :global(.theme-toggle__moon) {
     display: none;
+  }
+  @media (prefers-color-scheme: light) {
+    :global(:root:not([data-theme])) .theme-toggle :global(.theme-toggle__sun) {
+      display: block;
+    }
+    :global(:root:not([data-theme])) .theme-toggle :global(.theme-toggle__moon) {
+      display: none;
+    }
   }
   .theme-toggle__tip {
     position: absolute;
     top: calc(100% + 6px);
     left: 50%;
     translate: -50% 0;
-    padding: 4px 8px;
+    padding: var(--space-1) var(--space-2);
     border-radius: var(--r-1);
     background: var(--text);
     color: var(--bg);
@@ -76,8 +94,16 @@ import Icon from './Icon.astro';
     opacity: 0;
     transition: opacity var(--t-fast);
   }
-  .theme-toggle:hover .theme-toggle__tip,
+  /* Hover only where there is a real hover: a tap must not leave the tooltip stuck on a touch screen. */
+  @media (hover: hover) {
+    .theme-toggle:hover .theme-toggle__tip {
+      opacity: 1;
+    }
+  }
   .theme-toggle:has(:focus-visible) .theme-toggle__tip {
     opacity: 1;
+  }
+  .theme-toggle.theme-toggle--hush .theme-toggle__tip {
+    opacity: 0;
   }
 </style>
