@@ -76,6 +76,7 @@ export function collectStyles(page: Page, rootSelector: string) {
     ];
     const skip = new Set(['script', 'style', 'noscript', 'template', 'link', 'meta']);
     const out: Record<string, unknown>[] = [];
+    const origin = document.querySelector(selector)!.getBoundingClientRect();
     const walk = (el: Element, path: string) => {
       const cs = getComputedStyle(el);
       const r = el.getBoundingClientRect();
@@ -84,7 +85,9 @@ export function collectStyles(page: Page, rootSelector: string) {
       // Astro's fonts API appends a content hash to each family ("IBM Plex Sans-262d359eb3d95387"). Strip it so
       // an Astro upgrade or a font-config tweak does not fail every snapshot with nothing visible changed.
       entry['font-family'] = (entry['font-family'] as string).replace(/-[0-9a-f]{8,}(?=["',]|$)/g, '');
-      entry.rect = [Math.round(r.x), Math.round(r.y + scrollY), Math.round(r.width), Math.round(r.height)];
+      // Boxes are measured from the root's top-left corner, so a stage snapshot does not change when layout
+      // above the stage moves it. For the page snapshots the root is <body>, which starts at the page origin.
+      entry.rect = [Math.round(r.x - origin.x), Math.round(r.y - origin.y), Math.round(r.width), Math.round(r.height)];
       // Own text: each direct text node is collapsed on its own and NOT trimmed, so `<code>x</code> bar` (" bar")
       // and `<code>x</code>bar` ("bar") differ. Nodes are joined with "|". A whitespace-only node is kept as " "
       // only when it sits between two inline-level elements (a real space between words); anywhere else it is
