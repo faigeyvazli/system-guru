@@ -154,8 +154,8 @@ const inspector = scene.inspector;
     border: 1px solid var(--line);
     border-radius: var(--r-2);
     background:
-      radial-gradient(ellipse 70% 60% at 50% 55%, rgba(94, 234, 212, 0.07), transparent 70%),
-      radial-gradient(circle at 1px 1px, rgba(148, 163, 184, 0.12) 1px, transparent 0) 0 0 / 22px 22px,
+      radial-gradient(ellipse 70% 60% at 50% 55%, rgb(var(--accent-rgb) / 0.07), transparent 70%),
+      radial-gradient(circle at 1px 1px, rgb(var(--grid-dot-rgb) / 0.12) 1px, transparent 0) 0 0 / 22px 22px,
       var(--bg-raise);
     padding: 56px 24px 24px;
   }
@@ -171,7 +171,7 @@ const inspector = scene.inspector;
     }
   }
   .stage-noscript {
-    color: var(--muted);
+    color: var(--text-muted);
     font-size: 0.875rem;
   }
 
@@ -187,7 +187,7 @@ const inspector = scene.inspector;
     padding: 0;
     list-style: none;
     font: 500 0.75rem/1.4 var(--font-mono);
-    color: var(--muted);
+    color: var(--text-muted);
   }
   .legend li {
     display: inline-flex;
@@ -213,11 +213,11 @@ const inspector = scene.inspector;
     font: 600 0.8125rem/1.4 var(--font-mono);
     letter-spacing: 0.02em;
     text-transform: uppercase;
-    color: var(--ink-2);
+    color: var(--text-2);
   }
   .inspector__hint {
     font-size: 0.8125rem;
-    color: var(--muted);
+    color: var(--text-muted);
   }
   .inspector__hint :global(code) {
     font-size: 0.75rem;
@@ -233,7 +233,7 @@ const inspector = scene.inspector;
   th {
     text-align: left;
     font-weight: 500;
-    color: var(--muted);
+    color: var(--text-muted);
     padding: 10px 18px 8px;
     white-space: nowrap;
   }
@@ -241,23 +241,23 @@ const inspector = scene.inspector;
     padding: 8px 18px;
     border-top: 1px solid var(--line);
     white-space: nowrap;
-    color: var(--ink);
+    color: var(--text);
     font-variant-numeric: tabular-nums;
   }
   :global(.inspector tr[data-state='dead'] td),
   :global(.inspector tr[data-state='unused'] td) {
-    color: var(--muted);
+    color: var(--text-muted);
   }
   :global(.inspector tr[data-state='dead'] td:nth-child(4)) {
     text-decoration: line-through;
-    text-decoration-color: var(--rose);
+    text-decoration-color: var(--danger);
   }
   :global(.inspector tr.is-changed) {
     animation: row-flash 1.6s var(--ease-out);
   }
   @keyframes row-flash {
     from {
-      background: rgba(94, 234, 212, 0.14);
+      background: rgb(var(--accent-rgb) / 0.14);
     }
     to {
       background: transparent;
@@ -269,47 +269,47 @@ const inspector = scene.inspector;
     border-radius: 99px;
     font-size: 0.75rem;
     border: 1px solid var(--line-strong);
-    color: var(--ink-2);
+    color: var(--text-2);
   }
   :global(tr[data-state='live'] .state-pill) {
-    color: var(--teal);
-    border-color: color-mix(in srgb, var(--teal) 40%, transparent);
+    color: var(--accent);
+    border-color: color-mix(in srgb, var(--accent) 40%, transparent);
   }
   :global(tr[data-state='new'] .state-pill) {
-    color: var(--amber);
-    border-color: color-mix(in srgb, var(--amber) 40%, transparent);
+    color: var(--warn);
+    border-color: color-mix(in srgb, var(--warn) 40%, transparent);
   }
   :global(tr[data-state='expiring'] .state-pill) {
-    color: var(--amber);
+    color: var(--warn);
     border-style: dashed;
   }
   :global(tr[data-state='dead'] .state-pill) {
-    color: var(--rose);
-    border-color: color-mix(in srgb, var(--rose) 40%, transparent);
+    color: var(--danger);
+    border-color: color-mix(in srgb, var(--danger) 40%, transparent);
   }
   :global(tr[data-state='redirect'] .state-pill) {
-    color: var(--sky);
-    border-color: color-mix(in srgb, var(--sky) 40%, transparent);
+    color: var(--info);
+    border-color: color-mix(in srgb, var(--info) 40%, transparent);
   }
   :global(tr[data-state='frozen'] .state-pill) {
-    color: #dbeafe;
-    border-color: rgba(219, 234, 254, 0.45);
+    color: var(--frozen);
+    border-color: rgb(var(--frozen-rgb) / 0.45);
   }
   :global(tr[data-state='chunk'] .state-pill) {
-    color: var(--lime);
-    border-color: color-mix(in srgb, var(--lime) 40%, transparent);
+    color: var(--chunk);
+    border-color: color-mix(in srgb, var(--chunk) 40%, transparent);
   }
   :global(tr[data-state='key'] .state-pill) {
-    color: var(--orange);
-    border-color: color-mix(in srgb, var(--orange) 40%, transparent);
+    color: var(--key);
+    border-color: color-mix(in srgb, var(--key) 40%, transparent);
   }
   :global(tr[data-state='warning'] .state-pill) {
-    color: var(--amber);
-    border-color: var(--amber);
-    background: rgba(251, 191, 36, 0.1);
+    color: var(--warn);
+    border-color: var(--warn);
+    background: rgb(var(--warn-rgb) / 0.1);
   }
   :global(.inspector tr[data-state='warning'] td) {
-    color: var(--amber);
+    color: var(--warn);
   }
 
   .player__text {
@@ -325,7 +325,7 @@ const inspector = scene.inspector;
   }
   .step-index {
     font: 500 var(--step--1)/1.4 var(--font-mono);
-    color: var(--teal);
+    color: var(--accent);
     letter-spacing: 0.04em;
     text-transform: uppercase;
   }
@@ -336,18 +336,18 @@ const inspector = scene.inspector;
   .step-body {
     display: grid;
     gap: 12px;
-    color: var(--ink-2);
+    color: var(--text-2);
   }
   :global(.step-body em) {
     font-style: normal;
-    color: var(--ink);
+    color: var(--text);
     font-weight: 500;
   }
 
   .sql {
     border: 1px solid var(--line);
     border-radius: var(--r-2);
-    background: #070b14;
+    background: var(--code-bg);
     overflow: hidden;
   }
   .sql[hidden] {
@@ -359,7 +359,7 @@ const inspector = scene.inspector;
     font: 500 0.6875rem/1 var(--font-mono);
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: var(--muted);
+    color: var(--text-muted);
   }
   .sql pre {
     margin: 0;
@@ -372,20 +372,20 @@ const inspector = scene.inspector;
     background: none;
     font-size: 0.8125rem;
     line-height: 1.7;
-    color: var(--ink);
+    color: var(--text);
     white-space: pre;
   }
   :global(.tok-kw) {
-    color: var(--sky);
+    color: var(--info);
   }
   :global(.tok-num) {
-    color: var(--amber);
+    color: var(--warn);
   }
   :global(.tok-str) {
-    color: #a7f3d0;
+    color: var(--tok-str);
   }
   :global(.tok-com) {
-    color: #64748b;
+    color: var(--tok-com);
   }
 
   .controls {
@@ -413,14 +413,14 @@ const inspector = scene.inspector;
   .progress span {
     display: block;
     height: 100%;
-    background: var(--teal);
+    background: var(--accent);
     transform: scaleX(0);
     transform-origin: left;
   }
 
   .kbd-hint {
     font-size: 0.8125rem;
-    color: var(--muted);
+    color: var(--text-muted);
     margin-top: -8px;
   }
   kbd {
@@ -429,7 +429,7 @@ const inspector = scene.inspector;
     border: 1px solid var(--line-strong);
     border-bottom-width: 2px;
     border-radius: var(--r-1);
-    color: var(--ink-2);
+    color: var(--text-2);
   }
 
   .steps {
@@ -448,7 +448,7 @@ const inspector = scene.inspector;
     border: 0;
     border-bottom: 1px solid var(--line);
     background: none;
-    color: var(--muted);
+    color: var(--text-muted);
     font: 400 0.9375rem/1.35 var(--font-sans);
     text-align: left;
     cursor: pointer;
@@ -457,27 +457,27 @@ const inspector = scene.inspector;
       padding-left var(--t-med) var(--ease-out);
   }
   .steps__btn:hover {
-    color: var(--ink);
+    color: var(--text);
     padding-left: 10px;
   }
   .steps__num {
     font: 500 0.75rem/1 var(--font-mono);
-    color: var(--muted);
+    color: var(--text-muted);
     min-width: 2ch;
   }
   .steps__btn.is-done {
-    color: var(--ink-2);
+    color: var(--text-2);
   }
   .steps__btn.is-done .steps__num {
-    color: var(--teal);
+    color: var(--accent);
   }
   .steps__btn.is-current {
-    color: var(--ink);
+    color: var(--text);
     font-weight: 500;
   }
   .steps__btn.is-current .steps__num {
-    color: var(--teal-ink);
-    background: var(--teal);
+    color: var(--accent-ink);
+    background: var(--accent);
     padding: 4px 5px;
     border-radius: var(--r-1);
   }

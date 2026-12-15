@@ -89,8 +89,8 @@ const moduleCount = new Set(lessons.map((l) => l.module)).size;
     align-items: center;
     padding-block: 48px;
     background:
-      radial-gradient(ellipse 50% 60% at 75% 50%, rgba(94, 234, 212, 0.08), transparent 70%),
-      radial-gradient(circle at 1px 1px, rgba(148, 163, 184, 0.09) 1px, transparent 0) 0 0 / 24px 24px;
+      radial-gradient(ellipse 50% 60% at 75% 50%, rgb(var(--accent-rgb) / 0.08), transparent 70%),
+      radial-gradient(circle at 1px 1px, rgb(var(--grid-dot-rgb) / 0.09) 1px, transparent 0) 0 0 / 24px 24px;
     border-bottom: 1px solid var(--line);
   }
   .hero__grid {
@@ -114,7 +114,7 @@ const moduleCount = new Set(lessons.map((l) => l.module)).size;
   }
   .hero__note {
     font: 500 var(--step--1)/1.4 var(--font-mono);
-    color: var(--muted);
+    color: var(--text-muted);
   }
 
   .how {
@@ -141,10 +141,10 @@ const moduleCount = new Set(lessons.map((l) => l.module)).size;
   }
   .how__num {
     font: 500 0.75rem/1 var(--font-mono);
-    color: var(--teal);
+    color: var(--accent);
   }
   .how__grid p {
-    color: var(--ink-2);
+    color: var(--text-2);
     max-width: 60ch;
   }
 

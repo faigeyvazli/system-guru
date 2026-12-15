@@ -1,50 +1,8 @@
 /*
- * Design tokens. Dark-first developer-tool palette (ui-ux-pro-max "Developer Tool / IDE"
- * row, re-tuned), IBM Plex Sans + JetBrains Mono ("Developer Mono" pairing), sharp radius.
- * Rules from the taste skill we keep: no violet, equal edges, one button pair,
- * hover answers every control, nothing fades in on scroll, reduced motion rests.
+ * Base styles: reset, elements, utilities, buttons and links. Variables come from tokens.css.
+ * Rules kept from the taste skill: no violet, equal edges, one button pair,
+ * every control answers hover and press, nothing fades in on scroll, reduced motion rests.
  */
-:root {
-  color-scheme: dark;
-
-  --bg: #090e18;
-  --bg-raise: #0d1422;
-  --surface: #111a2b;
-  --surface-2: #162136;
-  --line: #1d2940;
-  --line-strong: #2a3a58;
-
-  --ink: #e8eef7;
-  --ink-2: #b9c4d4;
-  --muted: #8d9ab0;
-
-  --teal: #5eead4;
-  --teal-ink: #042f2a;
-  --amber: #fbbf24;
-  --rose: #fb7185;
-  --sky: #7dd3fc;
-  --lime: #bef264;
-  --orange: #fdba74;
-
-  --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
-
-  --step--1: 0.8125rem;
-  --step-0: 1rem;
-  --step-1: 1.125rem;
-  --step-2: 1.375rem;
-  --step-3: clamp(1.75rem, 1.2rem + 1.8vw, 2.375rem);
-  --step-4: clamp(2.25rem, 1.3rem + 3.4vw, 3.75rem);
-
-  --r-1: 3px;
-  --r-2: 6px;
-  --gutter: clamp(16px, 4vw, 40px);
-  --header-h: 60px;
-
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --t-fast: 140ms;
-  --t-med: 240ms;
-}
 
 *,
 *::before,
@@ -60,7 +18,7 @@ html {
 body {
   margin: 0;
   background: var(--bg);
-  color: var(--ink);
+  color: var(--text);
   font: 400 var(--step-0)/1.6 var(--font-sans);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
@@ -108,15 +66,15 @@ code {
   border-radius: var(--r-1);
   background: var(--surface-2);
   border: 1px solid var(--line);
-  color: var(--ink);
+  color: var(--text);
 }
 
 ::selection {
-  background: color-mix(in srgb, var(--teal) 35%, transparent);
+  background: color-mix(in srgb, var(--accent) 35%, transparent);
 }
 
 :focus-visible {
-  outline: 2px solid var(--teal);
+  outline: 2px solid var(--accent);
   outline-offset: 3px;
   border-radius: var(--r-1);
 }
@@ -143,13 +101,13 @@ code {
   font: 500 var(--step--1)/1.4 var(--font-mono);
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--teal);
+  color: var(--accent);
 }
 
 .lede {
   font-size: var(--step-1);
   line-height: 1.6;
-  color: var(--ink-2);
+  color: var(--text-2);
   max-width: 60ch;
 }
 
@@ -159,8 +117,8 @@ code {
   top: -100px;
   z-index: 100;
   padding: 10px 16px;
-  background: var(--teal);
-  color: var(--teal-ink);
+  background: var(--accent);
+  color: var(--accent-ink);
   font-weight: 600;
   border-radius: var(--r-2);
 }
@@ -194,19 +152,19 @@ code {
   transform: translateY(1px);
 }
 .btn--primary {
-  background: var(--teal);
-  color: var(--teal-ink);
+  background: var(--accent);
+  color: var(--accent-ink);
 }
 .btn--primary:hover {
-  background: #8ff3e3;
+  background: var(--accent-hover);
 }
 .btn--ghost {
   background: transparent;
-  color: var(--ink);
+  color: var(--text);
   border-color: var(--line-strong);
 }
 .btn--ghost:hover {
-  border-color: var(--muted);
+  border-color: var(--text-muted);
   background: var(--surface);
 }
 .btn svg {
@@ -223,7 +181,7 @@ code {
   border-radius: var(--r-2);
   border: 1px solid var(--line-strong);
   background: var(--bg-raise);
-  color: var(--ink);
+  color: var(--text);
   cursor: pointer;
   transition:
     transform var(--t-fast) var(--ease-out),
@@ -232,7 +190,7 @@ code {
 }
 .icon-btn:hover:not(:disabled) {
   background: var(--surface-2);
-  border-color: var(--muted);
+  border-color: var(--text-muted);
   transform: translateY(-1px);
 }
 .icon-btn:active:not(:disabled) {
@@ -260,7 +218,7 @@ code {
 
 /* Text link with a drawn underline. */
 .link {
-  color: var(--ink);
+  color: var(--text);
   text-decoration: none;
   background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
   transition:
@@ -269,7 +227,7 @@ code {
 }
 .link:hover {
   background-size: 100% 1px;
-  color: var(--teal);
+  color: var(--accent);
 }
 
 @media (prefers-reduced-motion: reduce) {

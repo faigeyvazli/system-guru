@@ -140,12 +140,12 @@ const hours = Math.round(minutes / 30) / 2;
   }
   .module__num {
     font: 500 0.75rem/1 var(--font-mono);
-    color: var(--teal);
+    color: var(--accent);
     letter-spacing: 0.05em;
     text-transform: uppercase;
   }
   .module__blurb {
-    color: var(--muted);
+    color: var(--text-muted);
     font-size: 0.9375rem;
   }
   .lessons__list {
@@ -167,13 +167,13 @@ const hours = Math.round(minutes / 30) / 2;
       padding var(--t-med) var(--ease-out);
   }
   .lessons__item:hover {
-    color: var(--teal);
+    color: var(--accent);
     padding-left: 8px;
   }
   .lessons__num,
   .lessons__min {
     font: 500 0.8125rem/1 var(--font-mono);
-    color: var(--muted);
+    color: var(--text-muted);
   }
   .lessons__text {
     display: grid;
@@ -185,7 +185,7 @@ const hours = Math.round(minutes / 30) / 2;
   }
   .lessons__summary {
     font-size: 0.9375rem;
-    color: var(--muted);
+    color: var(--text-muted);
     max-width: 80ch;
   }
   .lessons__list li:first-child .lessons__item {
@@ -200,7 +200,7 @@ const hours = Math.round(minutes / 30) / 2;
     display: none;
     width: 18px;
     height: 18px;
-    color: var(--teal);
+    color: var(--accent);
     vertical-align: -3px;
   }
   .lessons__item[data-status='done'] .lessons__n {
@@ -210,17 +210,17 @@ const hours = Math.round(minutes / 30) / 2;
     display: inline-block;
   }
   .lessons__item[data-status='done'] .lessons__min {
-    color: var(--teal);
+    color: var(--accent);
   }
   .lessons__item[data-status='done'] .lessons__title {
-    color: var(--ink-2);
+    color: var(--text-2);
   }
   .lessons__item[data-status='started'] .lessons__min {
-    color: var(--amber);
+    color: var(--warn);
   }
   .module__done {
     margin-left: 0.6ch;
-    color: var(--muted);
+    color: var(--text-muted);
     text-transform: none;
     letter-spacing: 0;
   }
@@ -232,7 +232,7 @@ const hours = Math.round(minutes / 30) / 2;
     gap: 4px 16px;
     margin-top: 32px;
     font-size: 0.875rem;
-    color: var(--muted);
+    color: var(--text-muted);
   }
   .lessons__reset[hidden] {
     display: none;
@@ -242,7 +242,7 @@ const hours = Math.round(minutes / 30) / 2;
     padding: 0 4px;
     border: 0;
     background: none;
-    color: var(--ink-2);
+    color: var(--text-2);
     font: inherit;
     text-decoration: underline;
     text-decoration-color: var(--line-strong);
@@ -253,8 +253,8 @@ const hours = Math.round(minutes / 30) / 2;
       text-decoration-color var(--t-med);
   }
   .reset-btn:hover {
-    color: var(--rose);
-    text-decoration-color: var(--rose);
+    color: var(--danger);
+    text-decoration-color: var(--danger);
   }
   .reset-btn:active {
     transform: translateY(1px);

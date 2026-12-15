@@ -109,13 +109,13 @@ const mod = moduleById.get(lesson.module);
     gap: 4px 10px;
     align-items: center;
     font: 500 0.8125rem/1.4 var(--font-mono);
-    color: var(--muted);
+    color: var(--text-muted);
   }
   .crumbs .link {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
-    color: var(--ink-2);
+    color: var(--text-2);
   }
   .meta {
     display: flex;
@@ -129,12 +129,12 @@ const mod = moduleById.get(lesson.module);
     font: 500 0.75rem/1.4 var(--font-mono);
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    color: var(--muted);
+    color: var(--text-muted);
   }
   .meta dd {
     margin: 4px 0 0;
     font-size: 0.9375rem;
-    color: var(--ink);
+    color: var(--text);
   }
   .meta__done[hidden] {
     display: none;
@@ -143,7 +143,7 @@ const mod = moduleById.get(lesson.module);
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    color: var(--teal);
+    color: var(--accent);
   }
   .meta :global(.meta__check) {
     width: 16px;
@@ -174,12 +174,12 @@ const mod = moduleById.get(lesson.module);
     gap: 12px;
     padding: 18px 0;
     border-bottom: 1px solid var(--line);
-    color: var(--ink-2);
+    color: var(--text-2);
   }
   .takeaways li::before {
     content: counter(k, decimal-leading-zero);
     font: 500 0.8125rem/1.7 var(--font-mono);
-    color: var(--teal);
+    color: var(--accent);
   }
 
   .further {
@@ -202,7 +202,7 @@ const mod = moduleById.get(lesson.module);
     align-items: center;
     gap: 6px;
     min-height: 44px;
-    color: var(--ink-2);
+    color: var(--text-2);
   }
   .further :global(.ext) {
     width: 14px;

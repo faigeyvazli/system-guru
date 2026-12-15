@@ -1,5 +1,6 @@
 ---
-import '@/styles/global.css';
+import '@/styles/tokens.css';
+import '@/styles/base.css';
 import '@/styles/iso.css';
 import { lessons } from '@/lessons';
 
@@ -119,7 +120,7 @@ const order = lessons.map((l, i) => ({ slug: l.slug, n: i + 1 }));
     letter-spacing: -0.01em;
   }
   .brand__name span {
-    color: var(--teal);
+    color: var(--accent);
   }
   .site-nav {
     display: flex;
@@ -133,7 +134,7 @@ const order = lessons.map((l, i) => ({ slug: l.slug, n: i + 1 }));
     min-height: 44px;
   }
   .site-nav .link[aria-current='page'] {
-    color: var(--teal);
+    color: var(--accent);
   }
   .site-nav__cta {
     min-height: 38px;
@@ -149,7 +150,7 @@ const order = lessons.map((l, i) => ({ slug: l.slug, n: i + 1 }));
   .site-footer {
     margin-top: 96px;
     border-top: 1px solid var(--line);
-    color: var(--muted);
+    color: var(--text-muted);
     font-size: 0.875rem;
   }
   .site-footer__inner {
@@ -167,6 +168,6 @@ const order = lessons.map((l, i) => ({ slug: l.slug, n: i + 1 }));
     display: inline-flex;
     align-items: center;
     min-height: 44px;
-    color: var(--ink-2);
+    color: var(--text-2);
   }
 </style>

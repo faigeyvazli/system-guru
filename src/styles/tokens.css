@@ -1,0 +1,68 @@
+/*
+ * Design tokens. Components use only these names (and the stage variables in iso.css).
+ * Phase 1 keeps today's dark values; Phase 2 adds [data-theme='light'].
+ * Fonts: --font-sans and --font-mono move to Astro's fonts API in Task 10.
+ * A colour used with alpha also has an --x-rgb channel token, written as rgb(var(--x-rgb) / 0.1),
+ * so its computed value stays rgba(r, g, b, a). Keep the pair in step.
+ */
+:root {
+  color-scheme: dark;
+
+  /* Surfaces, back to front */
+  --bg: #090e18;
+  --bg-raise: #0d1422;
+  --surface: #111a2b;
+  --surface-2: #162136;
+  --code-bg: #070b14;
+  --line: #1d2940;
+  --line-strong: #2a3a58;
+  /* Dot grid and glow behind stages */
+  --grid-dot: #94a3b8;
+  --grid-dot-rgb: 148 163 184;
+
+  /* Text */
+  --text: #e8eef7;
+  --text-2: #b9c4d4;
+  --text-muted: #8d9ab0;
+
+  /* Accent: links, primary button, current step */
+  --accent: #5eead4;
+  --accent-rgb: 94 234 212;
+  --accent-hover: #8ff3e3;
+  --accent-ink: #042f2a;
+
+  /* Signals (row states, links on the stage, SQL tokens) */
+  --warn: #fbbf24;
+  --warn-rgb: 251 191 36;
+  --danger: #fb7185;
+  --info: #7dd3fc;
+  --chunk: #bef264;
+  --key: #fdba74;
+  --frozen: #dbeafe;
+  --frozen-rgb: 219 234 254;
+  --tok-str: #a7f3d0;
+  --tok-com: #64748b;
+
+  /* Type scale */
+  --step--1: 0.8125rem;
+  --step-0: 1rem;
+  --step-1: 1.125rem;
+  --step-2: 1.375rem;
+  --step-3: clamp(1.75rem, 1.2rem + 1.8vw, 2.375rem);
+  --step-4: clamp(2.25rem, 1.3rem + 3.4vw, 3.75rem);
+
+  /* Shape and layout */
+  --r-1: 3px;
+  --r-2: 6px;
+  --gutter: clamp(16px, 4vw, 40px);
+  --header-h: 60px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --t-fast: 140ms;
+  --t-med: 240ms;
+
+  /* Until Task 10 moves fonts to Astro's fonts API */
+  --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+}
