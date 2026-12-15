@@ -41,9 +41,9 @@ const order = lessons.map((l, i) => ({ slug: l.slug, n: i + 1 }));
       <div class="wrap site-header__inner">
         <a class="brand" href="/" aria-label="Postgres Guru, home">
           <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true">
-            <path d="M16 3 29 10.5 16 18 3 10.5Z" fill="#5eead4"></path>
-            <path d="M3 10.5 16 18v11L3 21.5Z" fill="#14b8a6"></path>
-            <path d="M29 10.5 16 18v11l13-7.5Z" fill="#0d6e66"></path>
+            <path class="brand__top" d="M16 3 29 10.5 16 18 3 10.5Z"></path>
+            <path class="brand__left" d="M3 10.5 16 18v11L3 21.5Z"></path>
+            <path class="brand__right" d="M29 10.5 16 18v11l13-7.5Z"></path>
           </svg>
           <span class="brand__name">postgres<span>guru</span></span>
         </a>
@@ -114,6 +114,16 @@ const order = lessons.map((l, i) => ({ slug: l.slug, n: i + 1 }));
   }
   .brand:hover .brand__mark {
     transform: translateY(-2px);
+  }
+  /* The mark is a live tuple: it reads the stage's live-kind shades from iso.css. */
+  .brand__top {
+    fill: var(--kind-live-top);
+  }
+  .brand__left {
+    fill: var(--kind-live-left);
+  }
+  .brand__right {
+    fill: var(--kind-live-right);
   }
   .brand__name {
     font: 600 0.9375rem/1 var(--font-mono);
