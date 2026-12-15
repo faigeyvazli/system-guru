@@ -54,8 +54,7 @@ const KINDS = [
   'neutral',
 ];
 
-// Enabled in Task 4, once tokens.css and iso.css carry light-dark() values.
-describe.skip.each(themes)('%s theme', (theme) => {
+describe.each(themes)('%s theme', (theme) => {
   it.each(PAIRS)('%s on %s reads at 4.5:1', (fg, bg) => {
     expect(contrast(get(fg, theme), get(bg, theme))).toBeGreaterThanOrEqual(4.5);
   });

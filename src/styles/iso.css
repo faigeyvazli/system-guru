@@ -1,84 +1,73 @@
 /*
- * Isometric stage. Every colour on the stage is a variable here so Phase 2 can add a light theme by
- * overriding them. Each block kind has three shades (top = lit, left, right = shade) and an ink for
- * flat labels printed on its top face (`on`). Blocks and legend swatches read the same variables.
- * Colours with alpha use channel variables (`rgb(var(--x-rgb) / a)`) so computed values stay rgba().
+ * Isometric stage. Every colour on the stage is a variable here, written once as
+ * `light-dark(<light>, <dark>)`, so the stage follows the page's colour scheme. Each block kind has three
+ * shades (top = lit, left, right = shade) and an ink for flat labels printed on its top face (`on`).
+ * Blocks and legend swatches read the same variables. Colours with alpha use `color-mix`.
+ * `npm test` (tests/unit/palette.test.ts) checks label ink, floor contrast and kind distinctness.
  */
 
 :root {
-  --stage-slab-top: #101a2e;
-  --stage-slab-edge: #22314d;
-  --stage-slab-left: #0b1322;
-  --stage-slab-right: #070d18;
-  --stage-tile-rgb: 148 163 184;
-  --stage-slot: #5d6b83;
-  --stage-floor-label: #6b7a93;
-  --stage-block-edge: rgba(6, 10, 18, 0.55);
+  --stage-slab-top: light-dark(#ebe8e0, #121820);
+  --stage-slab-edge: light-dark(#cdc8bc, #26303c);
+  --stage-slab-left: light-dark(#dedad0, #0e131a);
+  --stage-slab-right: light-dark(#d2cdc2, #0a0e13);
+  --stage-tile: light-dark(#78705f, #8c96a5);
+  --stage-slot: light-dark(#655f53, #808a98);
+  --stage-floor-label: light-dark(#5f5a50, #8a94a2);
+  --stage-block-edge: light-dark(rgba(40, 32, 20, 0.35), rgba(6, 10, 18, 0.55));
 
-  --kind-live-top: #5eead4;
-  --kind-live-left: #14b8a6;
-  --kind-live-right: #0d6e66;
-  --kind-live-on: #042f2a;
-
-  --kind-new-top: #fcd34d;
-  --kind-new-left: #f59e0b;
-  --kind-new-right: #a8590b;
-  --kind-new-on: #422006;
-
-  --kind-dead-top: #3a4660;
-  --kind-dead-left: #2a3349;
-  --kind-dead-right: #1b2234;
-  --kind-dead-on: #fda4af;
-
-  --kind-redirect-top: #7dd3fc;
-  --kind-redirect-left: #38bdf8;
-  --kind-redirect-right: #0369a1;
-  --kind-redirect-on: #082f49;
-
-  --kind-frozen-top: #f8fafc;
-  --kind-frozen-left: #bfdbfe;
-  --kind-frozen-right: #60a5fa;
-  --kind-frozen-on: #1e3a8a;
-
-  --kind-pointer-top: #cbd5e1;
-  --kind-pointer-left: #94a3b8;
-  --kind-pointer-right: #64748b;
-  --kind-pointer-on: #0f172a;
-
-  --kind-header-top: #64748b;
-  --kind-header-left: #475569;
-  --kind-header-right: #334155;
-  --kind-header-on: #f1f5f9;
-
-  --kind-chunk-top: #bef264;
-  --kind-chunk-left: #84cc16;
-  --kind-chunk-right: #4d7c0f;
-  --kind-chunk-on: #1a2e05;
-
-  --kind-future-top: #3d3115;
-  --kind-future-left: #2e2410;
-  --kind-future-right: #211a0b;
-  --kind-future-on: var(--warn);
-
-  --kind-txn-top: #bae6fd;
-  --kind-txn-left: #38bdf8;
-  --kind-txn-right: #0b5c8c;
-  --kind-txn-on: #082f49;
-
-  --kind-snapshot-top: #e2e8f0;
-  --kind-snapshot-left: #94a3b8;
-  --kind-snapshot-right: #475569;
-  --kind-snapshot-on: #042f2a;
-
-  --kind-key-top: #fdba74;
-  --kind-key-left: #f97316;
-  --kind-key-right: #9a3412;
-  --kind-key-on: #431407;
-
-  --kind-neutral-top: #64748b;
-  --kind-neutral-left: #475569;
-  --kind-neutral-right: #334155;
-  --kind-neutral-on: #042f2a;
+  --kind-live-top: light-dark(#2dd4bf, #5eead4);
+  --kind-live-left: light-dark(#14b8a6, #14b8a6);
+  --kind-live-right: light-dark(#0d9488, #0d6e66);
+  --kind-live-on: light-dark(#042f2a, #042f2a);
+  --kind-new-top: light-dark(#fbbf24, #fcd34d);
+  --kind-new-left: light-dark(#f59e0b, #f59e0b);
+  --kind-new-right: light-dark(#d97706, #a8590b);
+  --kind-new-on: light-dark(#422006, #422006);
+  --kind-dead-top: light-dark(#ebc5cc, #3a4660);
+  --kind-dead-left: light-dark(#dba7b1, #2a3349);
+  --kind-dead-right: light-dark(#c98d99, #1b2234);
+  --kind-dead-on: light-dark(#881337, #fda4af);
+  --kind-redirect-top: light-dark(#38bdf8, #7dd3fc);
+  --kind-redirect-left: light-dark(#0ea5e9, #38bdf8);
+  --kind-redirect-right: light-dark(#0284c7, #0369a1);
+  --kind-redirect-on: light-dark(#082f49, #082f49);
+  --kind-frozen-top: light-dark(#93c5fd, #93c5fd);
+  --kind-frozen-left: light-dark(#60a5fa, #60a5fa);
+  --kind-frozen-right: light-dark(#2563eb, #2563eb);
+  --kind-frozen-on: light-dark(#1e3a8a, #1e3a8a);
+  --kind-pointer-top: light-dark(#94a3b8, #cbd5e1);
+  --kind-pointer-left: light-dark(#7c8aa0, #94a3b8);
+  --kind-pointer-right: light-dark(#64748b, #64748b);
+  --kind-pointer-on: light-dark(#0f172a, #0f172a);
+  --kind-header-top: light-dark(#64748b, #64748b);
+  --kind-header-left: light-dark(#556274, #475569);
+  --kind-header-right: light-dark(#475569, #334155);
+  --kind-header-on: light-dark(#ffffff, #ffffff);
+  --kind-chunk-top: light-dark(#a3e635, #bef264);
+  --kind-chunk-left: light-dark(#84cc16, #84cc16);
+  --kind-chunk-right: light-dark(#65a30d, #4d7c0f);
+  --kind-chunk-on: light-dark(#1a2e05, #1a2e05);
+  --kind-future-top: light-dark(#fdecc8, #3d3115);
+  --kind-future-left: light-dark(#f7dca0, #2e2410);
+  --kind-future-right: light-dark(#eec97a, #211a0b);
+  --kind-future-on: light-dark(#92400e, #fbbf24);
+  --kind-txn-top: light-dark(#bae6fd, #bae6fd);
+  --kind-txn-left: light-dark(#7dd3fc, #38bdf8);
+  --kind-txn-right: light-dark(#38bdf8, #0b5c8c);
+  --kind-txn-on: light-dark(#082f49, #082f49);
+  --kind-snapshot-top: light-dark(#dfc596, #ece5d8);
+  --kind-snapshot-left: light-dark(#cfb07a, #cfc6b5);
+  --kind-snapshot-right: light-dark(#b8975e, #a89e8b);
+  --kind-snapshot-on: light-dark(#422006, #292524);
+  --kind-key-top: light-dark(#fb923c, #fdba74);
+  --kind-key-left: light-dark(#f97316, #f97316);
+  --kind-key-right: light-dark(#ea580c, #9a3412);
+  --kind-key-on: light-dark(#431407, #431407);
+  --kind-neutral-top: light-dark(#b8b4aa, #34302b);
+  --kind-neutral-left: light-dark(#a29e94, #2a2723);
+  --kind-neutral-right: light-dark(#8c887e, #201e1b);
+  --kind-neutral-on: light-dark(#1c1917, #d6d3d1);
 }
 
 .iso {
@@ -100,8 +89,8 @@
 }
 
 .iso-tile {
-  fill: rgb(var(--stage-tile-rgb) / 0.035);
-  stroke: rgb(var(--stage-tile-rgb) / 0.16);
+  fill: color-mix(in srgb, var(--stage-tile) 3.5%, transparent);
+  stroke: color-mix(in srgb, var(--stage-tile) 16%, transparent);
   stroke-width: 1;
   stroke-dasharray: 3 4;
 }
