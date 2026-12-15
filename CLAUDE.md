@@ -10,7 +10,9 @@ the SQL for each step.
 - No CSS framework. Semantic tokens (`--bg`, `--text`, `--accent`, type scale, radius, motion) live in
   `src/styles/tokens.css`; reset, elements, utilities, buttons and links in `src/styles/base.css`; stage
   colours as `--stage-*` and `--kind-<kind>-top|left|right|on` variables in `src/styles/iso.css`.
-- A colour with alpha uses a channel variable (`rgb(var(--x-rgb) / a)`) or `color-mix()` on a token; never raw hex.
+- Every colour is a `light-dark(<light>, <dark>)` pair. A colour with alpha uses
+  `color-mix(in srgb, var(--token) N%, transparent)` on a token; never raw hex or channel variables.
+- Spacing uses `--space-1 … --space-11` (4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 96 px).
 - Fonts: IBM Plex Sans (text) + JetBrains Mono (code, labels, numbers), self-hosted through Astro's fonts API
   in `astro.config.mjs`. Astro defines `--font-sans` and `--font-mono`.
 
@@ -20,7 +22,7 @@ the SQL for each step.
 npm run dev       # http://localhost:4321
 npm run build     # static site into dist/
 npm run check     # astro check (types + .astro diagnostics)
-npm test          # unit tests (Vitest), including the lesson-data checker
+npm test          # unit tests (Vitest): lesson-data checker, palette rules, theme, progress
 npm run test:e2e  # Playwright: screenshots, computed styles, stage, accessibility, keys (builds first)
 npm run format    # Prettier, writes files
 npm run verify    # check + Prettier check + unit + end-to-end; must pass before calling work done
@@ -42,6 +44,7 @@ src/
   lib/iso/labels.ts     Default legend words per block kind (KIND_LABEL)
   lib/sql.ts            Tiny SQL highlighter (build time and browser)
   lib/progress.ts       Reading progress in localStorage
+  lib/theme.ts          Saved theme choice (localStorage), data-theme, theme-color; the boot script in <head> uses it
   lib/continue.ts       Which lesson a "Continue lesson N" button opens
   lessons/types.ts      Lesson and Module types
   lessons/modules.ts    The nine modules, in reading order; the lessons page shows a module once it has a lesson
@@ -50,7 +53,7 @@ src/
   lessons/<slug>.ts     One file per lesson (data only)
   layouts/Base.astro    The HTML shell every page uses
   components/layout/    SiteHeader, SiteFooter
-  components/ui/        Icon, PlayButton
+  components/ui/        Icon, PlayButton, ThemeToggle (header button, aria-pressed = dark)
   components/home/      HeroStage + hero-scene.ts (the looping home visual)
   components/lesson/    LessonPlayer (stage + step text), Inspector, SqlBlock, StepList, LessonHeader, LessonEnd
   components/course/    LessonRow (one lesson in a course list)
@@ -60,9 +63,10 @@ src/
   pages/lessons/[slug].astro  Lesson page, generated from the registry
   pages/404.astro       Not-found page
 tests/
-  unit/                 Vitest: SQL highlighter, progress, continue, flat label size, lesson-data checker
+  unit/                 Vitest: SQL highlighter, progress, continue, theme, flat label size, lesson-data
+                        checker, palette rules (palette.test.ts, maths in color.ts)
   e2e/                  Playwright: visual (screenshots), styles (computed-style JSON), stage states,
-                        a11y (axe + keys); helpers.ts; baselines in __screenshots__/
+                        a11y (axe + keys), theme; helpers.ts; baselines in __screenshots__/<project>/
 ```
 
 ## How the stage works
@@ -83,7 +87,7 @@ tests/
   flowing, which version a snapshot sees).
 - `kind` sets colour; the palette lives in `src/styles/iso.css` and default legend words in
   `src/lib/iso/labels.ts`. A new kind needs the `BlockKind` union, four `--kind-<kind>-top|left|right|on`
-  variables and one `:is(.iso-block, .swatch)[data-kind=…]` rule in `iso.css`, and a word in `KIND_LABEL`.
+  variables (each a `light-dark()` pair) and one `:is(.iso-block, .swatch)[data-kind=…]` rule in `iso.css`, and a word in `KIND_LABEL`.
   A lesson can override the legend with `scene.legend`.
 - A scene can have several floors (`scene.floors`, e.g. a heap page and its TOAST table). Keep floors apart
   in y by at least 2 so blocks on the front floor do not cover the back one.
@@ -132,7 +136,14 @@ The two design skills in `.claude/skills/` are the reference:
 
 Project-specific:
 
-- Dark-first. Use the tokens in `tokens.css`; no raw hex in components except stage colours in `iso.css`.
+- Dark is the default; a light theme follows the OS, and a header toggle saves a choice (`src/lib/theme.ts`).
+  Every colour token is `light-dark(<light>, <dark>)` in `tokens.css` or `iso.css`. Never add a colour that
+  exists in one theme only. Use the tokens; no raw hex in components except stage colours in `iso.css`.
+- `npm test` checks the palettes: text 4.5:1 on every surface, control borders 3:1, flat-label ink 4.5:1 on
+  its block, every block distinct from the floor, and any two kinds that share a lesson ΔE ≥ 15. A new kind
+  needs both themes.
+- Spacing uses `--space-1 … --space-11` (4/8 scale); no raw px for padding, margin or gap (borders,
+  2px hairlines and tooltip or legend offsets are exempt).
 - Sharp radius (3–6px). Mono for labels, kickers, numbers and code.
 - Motion means something: it shows a state change in the database. No decorative motion elsewhere.
 - Autoplay only while on screen, never under `prefers-reduced-motion`, always with a pause control.
@@ -141,7 +152,8 @@ Project-specific:
 ## Visual regression tests
 
 - `npm run test:e2e` compares full-page screenshots and exact computed-style JSON against
-  `tests/e2e/__screenshots__/`.
+  `tests/e2e/__screenshots__/<project>/`. The projects are `desktop` (1440) and `mobile` (375) in dark, and
+  `desktop-light` and `mobile-light` in light. The stage spec runs on the two desktop projects only.
 - A diff means the change is visible. An intended change is redesign work or a content edit: lesson text,
   a new lesson, a new module. The `lessons` baseline holds every lesson title and summary, `home` holds the
   lesson and module counts, `lesson` and the first stage hold `update-writes-new-row`, and the stage
@@ -150,4 +162,5 @@ Project-specific:
   e.g. `npx playwright test -g "same: (home|lessons)$" --update-snapshots` or
   `npx playwright test -g "same: checkpoints" --update-snapshots`. Name what changed in the commit.
 - Never re-record to make an unintended diff go away.
+- Without `--project`, re-recording covers all four projects; add `--project=desktop` to limit it.
 - Baselines are macOS + Playwright Chromium. Another OS renders different pixels and needs its own.

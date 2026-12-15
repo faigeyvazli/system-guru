@@ -29,7 +29,8 @@ the order of the `lessons` array in `src/lessons/index.ts`; ask the user where i
 - Choose block kinds from `BlockKind` in `src/lib/iso/types.ts`. Reuse existing colours where the meaning
   matches (`live`, `new`, `dead`, `txn`...). A new kind needs the `BlockKind` union, four
   `--kind-<kind>-top|left|right|on` variables and one `:is(.iso-block, .swatch)[data-kind=…]` rule in
-  `src/styles/iso.css`, and a word in `KIND_LABEL` (`src/lib/iso/labels.ts`).
+  `src/styles/iso.css`, and a word in `KIND_LABEL` (`src/lib/iso/labels.ts`). Each variable is a
+  `light-dark()` pair, so a new kind needs light and dark values and must pass `npm test` (palette rules).
 - Flat labels (blocks shorter than 1 unit) shrink to fit the top face; `npm test` fails below 10px, about
   4 characters on a default block. Widen the block when a label must be longer.
 - Give every physical thing one stable `id` for the whole lesson.

@@ -122,7 +122,9 @@ Links (`ctid` amber, `points`/`sees` sky) get darker variants for paper.
 ### Type and spacing
 
 - Fluid type scale `--step--1 … --step-4` kept, re-tuned for both themes; body 16–17px, line-height 1.6.
-- Spacing scale on a 4/8 rhythm: `--space-1 … --space-9`; components stop using ad-hoc pixel values.
+- Spacing scale on a 4/8 rhythm: `--space-1 … --space-11`; components stop using ad-hoc pixel values.
+
+Done 2026-12-15: palettes as approved; the spacing scale has 11 steps (4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 96 px); the greyscale screenshot check was replaced by the ΔE test in tests/unit/palette.test.ts; the type scale is unchanged (16px body is inside the 16–17px range, and both themes read well at it); `frozen` is `#93c5fd` in both themes so it differs from `txn`; dark `neutral` is `#4a443d` so its legend swatch shows on the card.
 - Radius stays 3–6px. Mono for kickers, labels, numbers and code.
 - One button pair (primary, ghost) plus icon buttons. Every control answers hover and press; visible focus ring.
 
