@@ -1,0 +1,105 @@
+---
+import { lessons } from '@/lessons';
+
+const onLessons = Astro.url.pathname.replace(/\/$/, '') === '/lessons';
+const first = lessons[0];
+---
+
+<header class="site-header">
+  <div class="wrap site-header__inner">
+    <a class="brand" href="/" aria-label="Postgres Guru, home">
+      <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true">
+        <path class="brand__top" d="M16 3 29 10.5 16 18 3 10.5Z"></path>
+        <path class="brand__left" d="M3 10.5 16 18v11L3 21.5Z"></path>
+        <path class="brand__right" d="M29 10.5 16 18v11l13-7.5Z"></path>
+      </svg>
+      <span class="brand__name">postgres<span>guru</span></span>
+    </a>
+    <nav class="site-nav" aria-label="Main">
+      <a class="link" href="/lessons/" aria-current={onLessons ? 'page' : undefined}>Lessons</a>
+      <a class="link" href="/#how">How it works</a>
+      {
+        first && (
+          <a class="btn btn--primary site-nav__cta" href={`/lessons/${first.slug}/`} data-continue>
+            <span data-continue-label>Start lesson 1</span>
+          </a>
+        )
+      }
+    </nav>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    height: var(--header-h);
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: saturate(140%) blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  .site-header__inner {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    text-decoration: none;
+  }
+  .brand__mark {
+    width: 24px;
+    height: 24px;
+    transition: transform var(--t-med) var(--ease-out);
+  }
+  .brand:hover .brand__mark {
+    transform: translateY(-2px);
+  }
+  /* The mark is a live tuple: it reads the stage's live-kind shades from iso.css. */
+  .brand__top {
+    fill: var(--kind-live-top);
+  }
+  .brand__left {
+    fill: var(--kind-live-left);
+  }
+  .brand__right {
+    fill: var(--kind-live-right);
+  }
+  .brand__name {
+    font: 600 0.9375rem/1 var(--font-mono);
+    letter-spacing: -0.01em;
+  }
+  .brand__name span {
+    color: var(--accent);
+  }
+  .site-nav {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    font-size: 0.9375rem;
+  }
+  .site-nav .link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .site-nav .link[aria-current='page'] {
+    color: var(--accent);
+  }
+  .site-nav__cta {
+    min-height: 38px;
+    padding: 0 14px;
+  }
+
+  @media (max-width: 520px) {
+    .site-nav > .link {
+      display: none;
+    }
+  }
+</style>

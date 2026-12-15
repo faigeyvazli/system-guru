@@ -1,0 +1,36 @@
+<footer class="site-footer">
+  <div class="wrap site-footer__inner">
+    <p>Lessons are checked against the official PostgreSQL documentation and source.</p>
+    <p class="site-footer__links">
+      <a class="link" href="/lessons/">Lessons</a>
+      <a class="link" href="https://www.postgresql.org/docs/current/">PostgreSQL docs</a>
+      <a class="link" href="/#how">How it works</a>
+    </p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: 96px;
+    border-top: 1px solid var(--line);
+    color: var(--text-muted);
+    font-size: 0.875rem;
+  }
+  .site-footer__inner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 16px;
+    padding-block: 32px;
+  }
+  .site-footer__links {
+    display: flex;
+    gap: 24px;
+  }
+  .site-footer__links .link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--text-2);
+  }
+</style>
