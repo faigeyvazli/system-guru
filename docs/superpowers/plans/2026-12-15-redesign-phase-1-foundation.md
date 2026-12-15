@@ -17,6 +17,7 @@
 - Work on branch `redesign` (Task 1 creates it). Commit at the end of each task.
 - From Task 3 on, run `npm run format` before each commit.
 - Never edit files under `tests/e2e/__screenshots__/` except in Task 1 (baseline) — a screenshot diff means the task changed something visible; fix the code, not the baseline.
+- If only a `*-styles.json` snapshot fails and its diff only adds or removes entries for a wrapper element whose styles are all defaults and whose box equals its child's, the wrapper is invisible: remove the wrapper, or re-record with `--update-snapshots` and name the wrapper in the commit message. Never re-record for a changed value.
 - The dev server may already be running on 4321; Playwright uses `astro preview` on 4322.
 
 ---
@@ -35,7 +36,7 @@ tests/
   unit/continue.test.ts          new
   unit/stage-label.test.ts       new
   unit/lessons.test.ts           new (lesson-data checker)
-  e2e/visual.spec.ts, styles.spec.ts, helpers.ts   new (screenshot and computed-style baselines)
+  e2e/visual.spec.ts, styles.spec.ts, stage.spec.ts, helpers.ts   new (screenshot and computed-style baselines)
   e2e/a11y.spec.ts               new (axe + keyboard)
 src/
   styles/tokens.css              new: semantic variables
@@ -69,7 +70,7 @@ CLAUDE.md, .claude/skills/new-lesson/SKILL.md   paths and commands updated
 ### Task 1: Branch, Playwright, and the screenshot baseline
 
 **Files:**
-- Create: `playwright.config.ts`, `tests/e2e/visual.spec.ts`, `tests/e2e/styles.spec.ts`, `tests/e2e/helpers.ts`
+- Create: `playwright.config.ts`, `tests/e2e/visual.spec.ts`, `tests/e2e/styles.spec.ts`, `tests/e2e/stage.spec.ts`, `tests/e2e/helpers.ts`
 - Modify: `package.json`, `.gitignore`
 
 - [ ] **Step 1: Create the branch**
@@ -110,7 +111,11 @@ export default defineConfig({
   },
   projects: [
     { name: 'desktop', use: { viewport: { width: 1440, height: 900 } } },
-    { name: 'mobile', use: { viewport: { width: 375, height: 812 }, hasTouch: true } },
+    {
+      name: 'mobile',
+      use: { viewport: { width: 375, height: 812 }, hasTouch: true },
+      testIgnore: /stage\.spec\.ts/,
+    },
   ],
   webServer: {
     command: 'npm run build && npx astro preview --port 4322 --ignore-lock',
@@ -121,9 +126,9 @@ export default defineConfig({
 });
 ```
 
-- [ ] **Step 4: Write the helper and the two specs**
+- [ ] **Step 4: Write the helpers and the three specs**
 
-`tests/e2e/helpers.ts` waits for fonts and layout (a bare `document.fonts.ready` can resolve before a face is requested, which made text wrap differently between runs):
+`tests/e2e/helpers.ts` holds the font wait (a bare `document.fonts.ready` can resolve before a face is requested, which made text wrap differently between runs), the list of stage states (found by scanning every step of every lesson for the smallest set that draws all 14 block kinds and all 3 link kinds) and the style walker (it skips elements that never render and uses index-free paths, so moving a component does not rename elements):
 
 ```ts
 import { expect, type Page } from '@playwright/test';
@@ -145,9 +150,67 @@ export async function settle(page: Page) {
   expect(loaded, 'fonts not loaded (network?)').toBe(true);
   await page.evaluate(() => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))));
 }
+
+/**
+ * The stage states shared by stage.spec.ts (screenshots and computed styles). Found by scanning every
+ * step of every lesson for the smallest set that draws all 14 block kinds and all 3 link kinds.
+ */
+export const stages = [
+  // blocks: live, new, expiring, txn, snapshot; links: ctid, sees
+  { slug: 'update-writes-new-row', step: 4 },
+  // blocks: header, neutral, key, dead; links: points, sees
+  { slug: 'gist-exclusion', step: 5 },
+  // blocks: future, chunk, frozen, header
+  { slug: 'checkpoints', step: 5 },
+  // blocks: header, pointer, live; link: points
+  { slug: 'table-pages', step: 1 },
+  // blocks: redirect, live; link: points
+  { slug: 'vacuum-cleans-up', step: 4 },
+];
+
+/**
+ * Computed styles, text and rounded boxes for an element and everything under it, in document order.
+ * Elements that never render (script, style, noscript, template, link, meta) are skipped with their
+ * subtrees. Paths are tag chains without indices, so moving a component does not rename its elements.
+ */
+export function collectStyles(page: Page, rootSelector: string) {
+  return page.evaluate((selector) => {
+    const props = [
+      'color', 'background-color', 'background-image',
+      'border-top-color', 'border-right-color', 'border-bottom-color', 'border-left-color',
+      'border-top-width', 'border-radius', 'outline-color', 'box-shadow', 'opacity', 'fill', 'stroke',
+      'font-family', 'font-size', 'font-weight', 'line-height', 'letter-spacing',
+      'text-transform', 'text-decoration-line', 'visibility',
+    ];
+    const skip = new Set(['script', 'style', 'noscript', 'template', 'link', 'meta']);
+    const out: Record<string, unknown>[] = [];
+    const walk = (el: Element, path: string) => {
+      const cs = getComputedStyle(el);
+      const r = el.getBoundingClientRect();
+      const entry: Record<string, unknown> = { path };
+      for (const prop of props) entry[prop] = cs.getPropertyValue(prop);
+      entry.rect = [Math.round(r.x), Math.round(r.y + scrollY), Math.round(r.width), Math.round(r.height)];
+      const text = [...el.childNodes]
+        .filter((n) => n.nodeType === Node.TEXT_NODE)
+        .map((n) => n.textContent ?? '')
+        .join(' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      if (text) entry.text = text;
+      out.push(entry);
+      for (const child of el.children) {
+        const tag = child.tagName.toLowerCase();
+        if (!skip.has(tag)) walk(child, `${path}>${tag}`);
+      }
+    };
+    const root = document.querySelector(selector)!;
+    walk(root, root.tagName.toLowerCase());
+    return out;
+  }, rootSelector);
+}
 ```
 
-`tests/e2e/visual.spec.ts` holds the screenshots. The stage list was found by scanning every step of every lesson for the smallest set that draws all 14 block kinds and all 3 link kinds.
+`tests/e2e/visual.spec.ts`: full-page screenshots on both projects.
 
 ```ts
 import { expect, test } from '@playwright/test';
@@ -157,7 +220,6 @@ import { settle } from './helpers';
  * Screenshot baseline taken before the Phase 1 restructure. Phase 1 must not change these pages.
  * Phases 2 and 3 change the look on purpose and refresh the baseline with --update-snapshots.
  */
-
 const pages = [
   { name: 'home', path: '/' },
   { name: 'lessons', path: '/lessons/' },
@@ -168,49 +230,23 @@ for (const p of pages) {
   test(`looks the same: ${p.name}`, async ({ page }) => {
     await page.goto(p.path);
     await settle(page);
-    // Text anti-aliasing on these long pages differs by a few thousand pixels between runs on the same
-    // machine (glyph shapes are identical), so the pixel budget is wider than for the stage shots below.
-    // The per-pixel colour threshold stays at 0.05 from the config; colour changes are guarded by the stage shots.
+    // Text anti-aliasing on these long pages differs between runs on the same machine (glyph shapes are
+    // identical). Measured with a budget of 0 over 5 runs: up to 9870 pixels (mobile lessons page). Twice
+    // that is above 15000, so the budget is capped at 15000, wider than for the stage shots.
+    // The per-pixel colour threshold stays at 0.05 from the config; colours are guarded exactly by the style snapshots.
     await expect(page).toHaveScreenshot(`${p.name}.png`, { fullPage: true, maxDiffPixels: 15000 });
-  });
-}
-
-/**
- * The stage SVG at chosen steps, so every block kind and link kind is drawn at least once.
- * Together these cover blocks: live, new, expiring, dead, frozen, redirect, pointer, header, chunk,
- * key, future, txn, snapshot, neutral; links: ctid, points, sees.
- */
-const stages = [
-  // live, new, expiring, txn, snapshot; links ctid, sees
-  { slug: 'update-writes-new-row', step: 4 },
-  // header, neutral, key, dead; links points, sees
-  { slug: 'gist-exclusion', step: 5 },
-  // future, chunk, frozen, header
-  { slug: 'checkpoints', step: 5 },
-  // header, pointer, live; link points
-  { slug: 'table-pages', step: 1 },
-  // redirect, live; link points
-  { slug: 'vacuum-cleans-up', step: 4 },
-];
-
-for (const s of stages) {
-  test(`stage looks the same: ${s.slug} step ${s.step}`, async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name !== 'desktop', 'stage shots run on desktop only');
-    await page.goto(`/lessons/${s.slug}/#step-${s.step}`);
-    await settle(page);
-    await expect(page.locator('[data-stage]').first()).toHaveScreenshot(`stage-${s.slug}-${s.step}.png`);
   });
 }
 ```
 
-`tests/e2e/styles.spec.ts` snapshots computed styles and rounded boxes as JSON, so a colour or font change outside the stage cannot hide in the loose full-page pixel budget:
+`tests/e2e/styles.spec.ts`: computed styles, text and rounded boxes for every element under `body`, compared exactly, so a colour or font change outside the stage cannot hide in the loose full-page pixel budget.
 
 ```ts
 import { expect, test } from '@playwright/test';
-import { settle } from './helpers';
+import { collectStyles, settle } from './helpers';
 
 /**
- * An exact, rendering-independent check that a refactor kept every colour, font and box.
+ * An exact, rendering-independent check that a refactor kept every colour, font, text and box.
  * Screenshots tolerate text anti-aliasing noise; this does not: it records computed styles and
  * rounded boxes for every element under <body> and compares the JSON exactly.
  * Task 10 (self-hosted fonts) is expected to change only font-family strings, and possibly boxes if the
@@ -226,29 +262,30 @@ for (const p of pages) {
   test(`styles are the same: ${p.name}`, async ({ page }) => {
     await page.goto(p.path);
     await settle(page);
-
-    const data = await page.evaluate(() => {
-      const props = [
-        'color', 'background-color', 'background-image',
-        'border-top-color', 'border-right-color', 'border-bottom-color', 'border-left-color',
-        'border-top-width', 'outline-color', 'box-shadow', 'opacity', 'fill', 'stroke',
-        'font-family', 'font-size', 'font-weight', 'line-height', 'letter-spacing',
-      ];
-      const out: Record<string, unknown>[] = [];
-      const walk = (el: Element, path: string) => {
-        const cs = getComputedStyle(el);
-        const r = el.getBoundingClientRect();
-        const entry: Record<string, unknown> = { path };
-        for (const prop of props) entry[prop] = cs.getPropertyValue(prop);
-        entry.rect = [Math.round(r.x), Math.round(r.y + scrollY), Math.round(r.width), Math.round(r.height)];
-        out.push(entry);
-        [...el.children].forEach((child, i) => walk(child, `${path}>${child.tagName.toLowerCase()}[${i}]`));
-      };
-      walk(document.body, 'body');
-      return out;
-    });
-
+    const data = await collectStyles(page, 'body');
     expect(JSON.stringify(data, null, 1)).toMatchSnapshot(`${p.name}-styles.json`);
+  });
+}
+```
+
+`tests/e2e/stage.spec.ts`: the stage SVG at five states, as a screenshot and as an exact style snapshot (desktop only).
+
+```ts
+import { expect, test } from '@playwright/test';
+import { collectStyles, settle, stages } from './helpers';
+
+/**
+ * The stage SVG at chosen steps (see `stages` in helpers.ts), so every block kind and link kind is
+ * drawn at least once. Each state gets a screenshot and an exact computed-style snapshot, which
+ * catches a changed stage hex that a pixel threshold could miss. Desktop only (see playwright.config.ts).
+ */
+for (const s of stages) {
+  test(`stage looks the same: ${s.slug} step ${s.step}`, async ({ page }) => {
+    await page.goto(`/lessons/${s.slug}/#step-${s.step}`);
+    await settle(page);
+    await expect(page.locator('[data-stage]').first()).toHaveScreenshot(`stage-${s.slug}-${s.step}.png`);
+    const data = await collectStyles(page, '[data-stage]');
+    expect(JSON.stringify(data, null, 1)).toMatchSnapshot(`stage-${s.slug}-${s.step}-styles.json`);
   });
 }
 ```
@@ -274,12 +311,12 @@ playwright-report/
 npx playwright test --update-snapshots
 ```
 
-Expected: 17 passed, 5 skipped (the 5 stage shots skip on mobile); under `tests/e2e/__screenshots__/` the desktop folder gets 8 PNGs and 3 style JSON files, the mobile folder 3 PNGs and 3 style JSON files. Open `tests/e2e/__screenshots__/mobile/lesson.png` and check it shows the lesson title, stage and "Step 1 of 8".
+Expected: 17 passed, none skipped. `tests/e2e/__screenshots__/desktop/` gets 8 PNGs and 8 style JSON files; `mobile/` gets 3 PNGs and 3 style JSON files. Open `tests/e2e/__screenshots__/mobile/lesson.png` and check it shows the lesson title, stage and "Step 1 of 8".
 
 - [ ] **Step 7: Run once more without updating**
 
 Run: `npx playwright test`
-Expected: 17 passed, 5 skipped (the baseline is stable). Run it a few times; it must not flake.
+Expected: 17 passed (the baseline is stable). Run it a few times; it must not flake.
 
 - [ ] **Step 8: Commit**
 
@@ -290,7 +327,7 @@ git commit -m "Add Playwright with a screenshot baseline of home, lessons and a 
 
 ---
 
-> From here on, every task's "screenshots pass" means the whole `npx playwright test` run: both `visual.spec.ts` and `styles.spec.ts` must pass.
+> From here on, every task's "screenshots pass" means the whole `npx playwright test` run: `visual.spec.ts`, `styles.spec.ts` and `stage.spec.ts` must all pass.
 
 ### Task 2: Vitest and characterization tests for the SQL highlighter
 

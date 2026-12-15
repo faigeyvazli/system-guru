@@ -17,3 +17,61 @@ export async function settle(page: Page) {
   expect(loaded, 'fonts not loaded (network?)').toBe(true);
   await page.evaluate(() => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))));
 }
+
+/**
+ * The stage states shared by stage.spec.ts (screenshots and computed styles). Found by scanning every
+ * step of every lesson for the smallest set that draws all 14 block kinds and all 3 link kinds.
+ */
+export const stages = [
+  // blocks: live, new, expiring, txn, snapshot; links: ctid, sees
+  { slug: 'update-writes-new-row', step: 4 },
+  // blocks: header, neutral, key, dead; links: points, sees
+  { slug: 'gist-exclusion', step: 5 },
+  // blocks: future, chunk, frozen, header
+  { slug: 'checkpoints', step: 5 },
+  // blocks: header, pointer, live; link: points
+  { slug: 'table-pages', step: 1 },
+  // blocks: redirect, live; link: points
+  { slug: 'vacuum-cleans-up', step: 4 },
+];
+
+/**
+ * Computed styles, text and rounded boxes for an element and everything under it, in document order.
+ * Elements that never render (script, style, noscript, template, link, meta) are skipped with their
+ * subtrees. Paths are tag chains without indices, so moving a component does not rename its elements.
+ */
+export function collectStyles(page: Page, rootSelector: string) {
+  return page.evaluate((selector) => {
+    const props = [
+      'color', 'background-color', 'background-image',
+      'border-top-color', 'border-right-color', 'border-bottom-color', 'border-left-color',
+      'border-top-width', 'border-radius', 'outline-color', 'box-shadow', 'opacity', 'fill', 'stroke',
+      'font-family', 'font-size', 'font-weight', 'line-height', 'letter-spacing',
+      'text-transform', 'text-decoration-line', 'visibility',
+    ];
+    const skip = new Set(['script', 'style', 'noscript', 'template', 'link', 'meta']);
+    const out: Record<string, unknown>[] = [];
+    const walk = (el: Element, path: string) => {
+      const cs = getComputedStyle(el);
+      const r = el.getBoundingClientRect();
+      const entry: Record<string, unknown> = { path };
+      for (const prop of props) entry[prop] = cs.getPropertyValue(prop);
+      entry.rect = [Math.round(r.x), Math.round(r.y + scrollY), Math.round(r.width), Math.round(r.height)];
+      const text = [...el.childNodes]
+        .filter((n) => n.nodeType === Node.TEXT_NODE)
+        .map((n) => n.textContent ?? '')
+        .join(' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      if (text) entry.text = text;
+      out.push(entry);
+      for (const child of el.children) {
+        const tag = child.tagName.toLowerCase();
+        if (!skip.has(tag)) walk(child, `${path}>${tag}`);
+      }
+    };
+    const root = document.querySelector(selector)!;
+    walk(root, root.tagName.toLowerCase());
+    return out;
+  }, rootSelector);
+}

@@ -18,7 +18,11 @@ export default defineConfig({
   },
   projects: [
     { name: 'desktop', use: { viewport: { width: 1440, height: 900 } } },
-    { name: 'mobile', use: { viewport: { width: 375, height: 812 }, hasTouch: true } },
+    {
+      name: 'mobile',
+      use: { viewport: { width: 375, height: 812 }, hasTouch: true },
+      testIgnore: /stage\.spec\.ts/,
+    },
   ],
   webServer: {
     command: 'npm run build && npx astro preview --port 4322 --ignore-lock',
