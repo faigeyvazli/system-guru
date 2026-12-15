@@ -1,0 +1,75 @@
+---
+/**
+ * Dark theme on/off. Pressed means dark. With no saved choice it shows the OS theme; a click saves a
+ * choice (src/lib/theme.ts). The tooltip mirrors the accessible name.
+ *
+ * Single instance only: it lives in SiteHeader. The tooltip id (`theme-tip`) and the script's
+ * `querySelector` both assume there is exactly one toggle on the page.
+ */
+import Icon from './Icon.astro';
+---
+
+<span class="theme-toggle">
+  <button
+    class="icon-btn"
+    type="button"
+    aria-label="Dark theme"
+    aria-pressed="true"
+    aria-describedby="theme-tip"
+    data-theme-toggle
+  >
+    <Icon name="moon" class="theme-toggle__moon" />
+    <Icon name="sun" class="theme-toggle__sun" />
+  </button>
+  <span class="theme-toggle__tip" role="tooltip" id="theme-tip">Dark theme</span>
+</span>
+
+<script>
+  import { effectiveTheme, readSavedTheme, setTheme } from '@/lib/theme';
+
+  const button = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+  const prefersLight = matchMedia('(prefers-color-scheme: light)');
+  const current = () => effectiveTheme(readSavedTheme(localStorage), prefersLight.matches);
+  const show = () => button?.setAttribute('aria-pressed', String(current() === 'dark'));
+  show();
+  prefersLight.addEventListener('change', show);
+  button?.addEventListener('click', () => {
+    setTheme(current() === 'dark' ? 'light' : 'dark');
+    show();
+  });
+</script>
+
+<style>
+  .theme-toggle {
+    position: relative;
+    display: inline-flex;
+  }
+  .theme-toggle :global(.theme-toggle__sun) {
+    display: none;
+  }
+  [aria-pressed='false'] :global(.theme-toggle__sun) {
+    display: block;
+  }
+  [aria-pressed='false'] :global(.theme-toggle__moon) {
+    display: none;
+  }
+  .theme-toggle__tip {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 50%;
+    translate: -50% 0;
+    padding: 4px 8px;
+    border-radius: var(--r-1);
+    background: var(--text);
+    color: var(--bg);
+    font: 500 0.75rem/1.4 var(--font-mono);
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity var(--t-fast);
+  }
+  .theme-toggle:hover .theme-toggle__tip,
+  .theme-toggle:focus-within .theme-toggle__tip {
+    opacity: 1;
+  }
+</style>
