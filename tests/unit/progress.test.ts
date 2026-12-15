@@ -63,6 +63,22 @@ describe('progress', () => {
     expect(Object.keys(readProgress())).toEqual(['ok']);
   });
 
+  it('drops entries whose numbers cannot be a lesson position', () => {
+    const ok = { step: 1, max: 1, total: 6, done: false, at: 1 };
+    storage.setItem(
+      KEY,
+      JSON.stringify({
+        ok,
+        last: { ...ok, step: 5, max: 5 },
+        noSteps: { ...ok, step: 0, max: 0, total: 0 },
+        negativeStep: { ...ok, step: -1 },
+        negativeMax: { ...ok, max: -1 },
+        pastTheEnd: { ...ok, step: 6 },
+      }),
+    );
+    expect(Object.keys(readProgress())).toEqual(['ok', 'last']);
+  });
+
   it('survives corrupt JSON', () => {
     storage.setItem(KEY, '{not json');
     expect(readProgress()).toEqual({});

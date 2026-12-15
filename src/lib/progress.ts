@@ -24,10 +24,13 @@ export interface LessonProgress {
 
 export type ProgressStore = Record<string, LessonProgress>;
 
+/** A saved entry that can be a position in a lesson: finite numbers, at least one step, step inside it. */
 const isEntry = (v: unknown): v is LessonProgress => {
   if (!v || typeof v !== 'object') return false;
   const e = v as Record<string, unknown>;
-  return ['step', 'max', 'total', 'at'].every((k) => Number.isFinite(e[k])) && typeof e.done === 'boolean';
+  if (!['step', 'max', 'total', 'at'].every((k) => Number.isFinite(e[k])) || typeof e.done !== 'boolean') return false;
+  const { step, max, total } = e as unknown as LessonProgress;
+  return total > 0 && step >= 0 && max >= 0 && step < total;
 };
 
 /** All saved progress. Empty when storage is unavailable (private mode, blocked) or the data is not ours. */

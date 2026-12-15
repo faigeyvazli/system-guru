@@ -12,10 +12,11 @@ export interface OrderEntry {
 
 /**
  * The lesson a "Continue" button should open: the unfinished lesson opened most recently, else the first
- * unfinished one. Undefined when nothing is saved or every lesson is done (the button keeps its default).
+ * unfinished one. Saved lessons that are not in `order` (removed or renamed) are ignored. Undefined when no
+ * lesson in `order` is saved or every one is done (the button keeps its default).
  */
 export function pickContinue(order: OrderEntry[], store: ProgressStore): OrderEntry | undefined {
-  if (Object.keys(store).length === 0) return undefined;
+  if (!order.some((l) => store[l.slug])) return undefined;
   const open = order.filter((l) => !store[l.slug]?.done);
   const started = open.filter((l) => store[l.slug]).sort((a, b) => store[b.slug].at - store[a.slug].at);
   return started[0] ?? open[0];

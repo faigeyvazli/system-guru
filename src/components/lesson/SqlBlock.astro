@@ -24,6 +24,7 @@ const { sql } = Astro.props;
     const wrap = button.closest('[data-step-sql-wrap]');
     const status = wrap?.querySelector<HTMLElement>('[data-sql-status]');
     const label = button.querySelector('span');
+    let timer = 0;
     button.addEventListener('click', async () => {
       const code = wrap?.querySelector('[data-step-sql]')?.textContent ?? '';
       let ok = true;
@@ -33,8 +34,10 @@ const { sql } = Astro.props;
         ok = false;
       }
       if (status) status.textContent = ok ? 'Copied' : 'Copy failed: select the SQL and copy it';
-      if (label) label.textContent = ok ? 'Copied' : 'Copy';
-      setTimeout(() => {
+      if (label) label.textContent = ok ? 'Copied' : 'Copy failed';
+      // A second click restarts the 2 s, so an earlier timer cannot clear the newer result.
+      clearTimeout(timer);
+      timer = window.setTimeout(() => {
         if (label) label.textContent = 'Copy';
         if (status) status.textContent = '';
       }, 2000);

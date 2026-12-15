@@ -3401,8 +3401,39 @@
    0,
    0,
    0
+  ]
+ },
+ {
+  "path": "body>main>section>div>a>span",
+  "color": "rgb(4, 47, 42)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "none",
+  "border-top-color": "rgb(4, 47, 42)",
+  "border-right-color": "rgb(4, 47, 42)",
+  "border-bottom-color": "rgb(4, 47, 42)",
+  "border-left-color": "rgb(4, 47, 42)",
+  "border-top-width": "0px",
+  "border-radius": "0px",
+  "outline-color": "rgb(4, 47, 42)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "rgb(0, 0, 0)",
+  "stroke": "none",
+  "font-family": "\"IBM Plex Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+  "font-size": "15px",
+  "font-weight": "600",
+  "line-height": "15px",
+  "letter-spacing": "normal",
+  "text-transform": "none",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   0,
+   0,
+   0,
+   0
   ],
-  "text": "Resume "
+  "text": "Resume"
  },
  {
   "path": "body>main>section>div>a>svg",

@@ -1,5 +1,8 @@
 ---
-/** Shown only when there is saved progress: the lesson pickContinue chooses, the step reached, and a resume link. */
+/**
+ * Shown only when there is saved progress: the lesson pickContinue chooses, the step reached, and a link that
+ * reads "Resume", or "Start" when the lesson has no entry yet (everything before it is done).
+ */
 import Icon from '@/components/ui/Icon.astro';
 ---
 
@@ -10,7 +13,9 @@ import Icon from '@/components/ui/Icon.astro';
       <p class="continue__title" data-cc-title></p>
       <p class="continue__meta" data-cc-meta></p>
     </div>
-    <a class="btn btn--primary" data-cc-link href="/lessons/">Resume <Icon name="arrow-right" /></a>
+    <a class="btn btn--primary" data-cc-link href="/lessons/"
+      ><span data-cc-action>Resume</span> <Icon name="arrow-right" /></a
+    >
   </div>
 </section>
 
@@ -27,7 +32,9 @@ import Icon from '@/components/ui/Icon.astro';
       if (!target) return;
       const p = store[target.slug];
       card.querySelector('[data-cc-title]')!.textContent = `Lesson ${target.n}: ${target.title}`;
-      card.querySelector('[data-cc-meta]')!.textContent = p ? `Step ${p.step + 1} of ${p.total}` : 'Not started';
+      // No entry: every lesson before it is done, so this one is next and has not been opened.
+      card.querySelector('[data-cc-meta]')!.textContent = p ? `Step ${p.step + 1} of ${p.total}` : 'Not started yet';
+      card.querySelector('[data-cc-action]')!.textContent = p ? 'Resume' : 'Start';
       card.querySelector<HTMLAnchorElement>('[data-cc-link]')!.href = `/lessons/${target.slug}/`;
     });
   }

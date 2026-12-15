@@ -43,4 +43,9 @@ describe('moduleProgress', () => {
   it('is zero with nothing saved', () => {
     expect(moduleProgress(['a'], {})).toEqual({ total: 1, done: 0, started: 0, fraction: 0 });
   });
+  it('does not divide by a zero step count', () => {
+    const m = moduleProgress(['a', 'b'], { a: { step: 0, max: 0, total: 0, done: false, at: 1 } });
+    expect(Number.isFinite(m.fraction)).toBe(true);
+    expect(m.fraction).toBe(0);
+  });
 });

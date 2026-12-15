@@ -40,7 +40,8 @@ export function moduleProgress(slugs: string[], store: ProgressStore) {
       sum += 1;
     } else if (p) {
       started++;
-      sum += Math.min(1, (p.max + 1) / p.total);
+      // readProgress already drops entries without steps; this keeps a hand-made store from dividing by 0.
+      if (p.total > 0) sum += Math.min(1, (p.max + 1) / p.total);
     }
   }
   return { total: slugs.length, done, started, fraction: slugs.length ? sum / slugs.length : 0 };

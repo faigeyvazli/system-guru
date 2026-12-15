@@ -30,7 +30,12 @@ describe('pickContinue', () => {
     expect(pickContinue(order, { a: p(1, true), b: p(2, true), c: p(3, true) })).toBeUndefined();
   });
 
-  it('starts at lesson 1 when only unknown lessons were saved', () => {
-    expect(pickContinue(order, { removed: p(5) })).toEqual({ slug: 'a', n: 1 });
+  // Saved progress for lessons that were removed or renamed is ignored (spec: "unknown slugs are ignored").
+  it('returns nothing when only unknown lessons were saved', () => {
+    expect(pickContinue(order, { removed: p(5) })).toBeUndefined();
+  });
+
+  it('ignores unknown lessons next to known ones', () => {
+    expect(pickContinue(order, { removed: p(50), a: p(5, true) })).toEqual({ slug: 'b', n: 2 });
   });
 });

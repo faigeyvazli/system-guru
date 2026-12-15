@@ -16,6 +16,24 @@ test('the continue card resumes the lesson in progress', async ({ page }) => {
   await expect(card.getByRole('link', { name: /Resume/ })).toHaveAttribute('href', '/lessons/wal/');
 });
 
+test('the continue card offers to start the next lesson when everything before it is done', async ({ page }) => {
+  await seedProgress(page, { 'table-pages': { step: 7, total: 8, done: true } });
+  await page.goto('/');
+  const card = page.getByRole('region', { name: 'Continue reading' });
+  await expect(card).toContainText('Lesson 2:');
+  await expect(card).toContainText('Not started yet');
+  await expect(card.getByRole('link', { name: 'Start' })).toHaveAttribute('href', '/lessons/update-writes-new-row/');
+  await expect(card.getByRole('link', { name: /Resume/ })).toHaveCount(0);
+});
+
+test('progress saved only for unknown lessons is ignored', async ({ page }) => {
+  await seedProgress(page, { 'a-lesson-that-was-removed': { step: 2, total: 8 } });
+  await page.goto('/');
+  await expect(page.getByRole('region', { name: 'Continue reading' })).toBeHidden();
+  await expect(page.locator('[data-continue]').first()).toHaveText(/Start lesson 1/);
+  await expect(page.locator('[data-continue]').first()).toHaveAttribute('href', '/lessons/table-pages/');
+});
+
 test('nine module cards link to their section, with progress', async ({ page }) => {
   await seedProgress(page, { 'table-pages': { step: 7, total: 8, done: true } });
   await page.goto('/');

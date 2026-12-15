@@ -5,11 +5,36 @@ const lesson = '/lessons/update-writes-new-row/';
 test('the copy button copies the current step SQL', async ({ page, context, browserName }) => {
   test.skip(browserName !== 'chromium');
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  // Hold the 2 s reset back, so a slow run cannot clear "Copied" before the assertion reads it.
+  await page.clock.install();
   await page.goto(lesson);
   await page.getByRole('button', { name: 'Copy SQL' }).click();
-  await expect(page.getByRole('status').filter({ hasText: 'Copied' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Copy SQL' })).toHaveText('Copied');
+  await expect(page.getByRole('status').filter({ hasText: 'Copied' })).toBeAttached();
   const text = await page.evaluate(() => navigator.clipboard.readText());
   expect(text).toBe('SELECT ctid, xmin, xmax, * FROM accounts;');
+});
+
+test('a failed copy says so, then the label resets after 2 s', async ({ page }) => {
+  await page.clock.install();
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: () => Promise.reject(new Error('denied')) },
+      configurable: true,
+    });
+  });
+  await page.goto(lesson);
+  const button = page.getByRole('button', { name: 'Copy SQL' });
+  await button.click();
+  await expect(button).toHaveText('Copy failed');
+  await expect(page.getByRole('status').filter({ hasText: 'Copy failed' })).toBeAttached();
+  // A second click restarts the 2 s: 1.5 s after it, the label still shows the result.
+  await page.clock.runFor(1500);
+  await button.click();
+  await page.clock.runFor(1500);
+  await expect(button).toHaveText('Copy failed');
+  await page.clock.runFor(600);
+  await expect(button).toHaveText('Copy');
 });
 
 test('previous and next lessons are linked at the end', async ({ page }) => {
