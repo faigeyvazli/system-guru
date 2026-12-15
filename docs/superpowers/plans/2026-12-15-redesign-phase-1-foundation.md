@@ -95,7 +95,11 @@ import { defineConfig } from '@playwright/test';
 /** Runs against the built site (`astro preview` on 4322) so the dev server on 4321 can keep running. */
 export default defineConfig({
   testDir: 'tests/e2e',
+  // Baselines were rendered on macOS with Playwright's Chromium; a Linux CI run needs its own.
   snapshotPathTemplate: '{testDir}/__screenshots__/{projectName}/{arg}{ext}',
+  // Tight on purpose: the same machine and the same Chromium render pixel-identically, and Phase 1
+  // refactors colours, so a small hex change must fail.
+  expect: { toHaveScreenshot: { maxDiffPixels: 50, threshold: 0.05, animations: 'disabled' } },
   fullyParallel: true,
   reporter: 'list',
   use: {
@@ -103,15 +107,17 @@ export default defineConfig({
     browserName: 'chromium',
     // No autoplay and zero-length stage tweens: screenshots are deterministic.
     reducedMotion: 'reduce',
+    // Stable text rendering: no hinting or LCD anti-aliasing that varies between runs.
+    launchOptions: { args: ['--font-render-hinting=none', '--disable-lcd-text', '--disable-gpu', '--disable-font-subpixel-positioning'] },
   },
   projects: [
     { name: 'desktop', use: { viewport: { width: 1440, height: 900 } } },
     { name: 'mobile', use: { viewport: { width: 375, height: 812 }, hasTouch: true } },
   ],
   webServer: {
-    command: 'npm run build && npx astro preview --port 4322',
+    command: 'npm run build && npx astro preview --port 4322 --ignore-lock',
     url: 'http://localhost:4322',
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: false,
     timeout: 180_000,
   },
 });
@@ -119,13 +125,29 @@ export default defineConfig({
 
 - [ ] **Step 4: Write `tests/e2e/visual.spec.ts`**
 
+The stage list was found by scanning every step of every lesson for the smallest set that draws all 14 block kinds and all 3 link kinds.
+
 ```ts
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 /**
  * Screenshot baseline taken before the Phase 1 restructure. Phase 1 must not change these pages.
  * Phases 2 and 3 change the look on purpose and refresh the baseline with --update-snapshots.
  */
+
+async function settle(page: Page) {
+  await page.evaluate(() => document.fonts.ready.then(() => {}));
+  // Not document.fonts.check(): it is false when a weight the page never uses was never fetched.
+  const loaded = await page.evaluate(() =>
+    ['IBM Plex Sans', 'JetBrains Mono'].every((family) =>
+      [...document.fonts].some((f) => f.family.replace(/"/g, '') === family && f.status === 'loaded'),
+    ),
+  );
+  expect(loaded, 'fonts not loaded (network?)').toBe(true);
+  // Let the swap from the fallback font finish painting before the shot.
+  await page.evaluate(() => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))));
+}
+
 const pages = [
   { name: 'home', path: '/' },
   { name: 'lessons', path: '/lessons/' },
@@ -135,12 +157,38 @@ const pages = [
 for (const p of pages) {
   test(`looks the same: ${p.name}`, async ({ page }) => {
     await page.goto(p.path);
-    await page.evaluate(() => document.fonts.ready);
-    await expect(page).toHaveScreenshot(`${p.name}.png`, {
-      fullPage: true,
-      animations: 'disabled',
-      maxDiffPixelRatio: 0.01,
-    });
+    await settle(page);
+    // Text anti-aliasing on these long pages differs by a few thousand pixels between runs on the same
+    // machine (glyph shapes are identical), so the pixel budget is wider than for the stage shots below.
+    // The per-pixel colour threshold stays at 0.05 from the config; colour changes are guarded by the stage shots.
+    await expect(page).toHaveScreenshot(`${p.name}.png`, { fullPage: true, maxDiffPixels: 15000 });
+  });
+}
+
+/**
+ * The stage SVG at chosen steps, so every block kind and link kind is drawn at least once.
+ * Together these cover blocks: live, new, expiring, dead, frozen, redirect, pointer, header, chunk,
+ * key, future, txn, snapshot, neutral; links: ctid, points, sees.
+ */
+const stages = [
+  // live, new, expiring, txn, snapshot; links ctid, sees
+  { slug: 'update-writes-new-row', step: 4 },
+  // header, neutral, key, dead; links points, sees
+  { slug: 'gist-exclusion', step: 5 },
+  // future, chunk, frozen, header
+  { slug: 'checkpoints', step: 5 },
+  // header, pointer, live; link points
+  { slug: 'table-pages', step: 1 },
+  // redirect, live; link points
+  { slug: 'vacuum-cleans-up', step: 4 },
+];
+
+for (const s of stages) {
+  test(`stage looks the same: ${s.slug} step ${s.step}`, async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'desktop', 'stage shots run on desktop only');
+    await page.goto(`/lessons/${s.slug}/#step-${s.step}`);
+    await settle(page);
+    await expect(page.locator('[data-stage]').first()).toHaveScreenshot(`stage-${s.slug}-${s.step}.png`);
   });
 }
 ```
@@ -166,12 +214,12 @@ playwright-report/
 npx playwright test tests/e2e/visual.spec.ts --update-snapshots
 ```
 
-Expected: 6 passed; 6 PNGs under `tests/e2e/__screenshots__/desktop/` and `.../mobile/`. Open `tests/e2e/__screenshots__/mobile/lesson.png` and check it shows the lesson title, stage and "Step 1 of 8".
+Expected: 11 passed, 5 skipped (the 5 stage shots skip on mobile); 11 PNGs: 8 under `tests/e2e/__screenshots__/desktop/` and 3 under `.../mobile/`. Open `tests/e2e/__screenshots__/mobile/lesson.png` and check it shows the lesson title, stage and "Step 1 of 8".
 
 - [ ] **Step 7: Run once more without updating**
 
 Run: `npx playwright test tests/e2e/visual.spec.ts`
-Expected: 6 passed (the baseline is stable).
+Expected: 11 passed, 5 skipped (the baseline is stable). Run it a few times; it must not flake.
 
 - [ ] **Step 8: Commit**
 
@@ -1255,7 +1303,7 @@ grep -c "fonts.googleapis" dist/index.html || true
 npx playwright test tests/e2e/visual.spec.ts
 ```
 
-Expected: 0 errors; build succeeds; `0` Google references; 6 screenshots pass (within the 1% threshold). In the browser's network panel on http://localhost:4321 the font files come from the site itself.
+Expected: 0 errors; build succeeds; `0` Google references; screenshots pass. If only text anti-aliasing differs (Fontsource and Google can ship different builds of the same font), open the diff images in test-results/ and confirm glyph shapes, sizes and positions are the same. Then re-record with `--update-snapshots` and say so in the commit message. Never re-record for a colour or layout difference. In the browser's network panel on http://localhost:4321 the font files come from the site itself.
 
 - [ ] **Step 5: Commit**
 
