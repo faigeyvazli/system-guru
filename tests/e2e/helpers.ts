@@ -9,13 +9,19 @@ export async function settle(page: Page) {
   await page.waitForLoadState('networkidle');
   await page.evaluate(() => document.fonts.ready.then(() => {}));
   // Not document.fonts.check(): it is false when a weight the page never uses was never fetched.
-  // Astro's fonts API names each family `<name>-<hash>` (e.g. "IBM Plex Sans-262d359eb3d95387"). The anchored
-  // pattern also rejects `<name>-<hash> fallback: Arial`, should optimizedFallbacks be turned on.
-  const loaded = await page.evaluate(() =>
-    [/^IBM Plex Sans-[0-9a-f]+$/, /^JetBrains Mono-[0-9a-f]+$/].every((family) =>
-      [...document.fonts].some((f) => family.test(f.family.replace(/"/g, '')) && f.status === 'loaded'),
-    ),
-  );
+  // Astro's fonts API names each family `<name>-<hash>`, so read the real names from --font-sans and
+  // --font-mono (the first family in each list) instead of spelling them out. Exact equality also rejects
+  // `<name>-<hash> fallback: Arial`, should optimizedFallbacks be turned on.
+  const loaded = await page.evaluate(() => {
+    const root = getComputedStyle(document.documentElement);
+    const families = ['--font-sans', '--font-mono'].map((v) =>
+      root.getPropertyValue(v).split(',')[0].trim().replace(/["']/g, ''),
+    );
+    if (families.some((f) => f === '')) return false;
+    return families.every((family) =>
+      [...document.fonts].some((f) => f.family.replace(/["']/g, '') === family && f.status === 'loaded'),
+    );
+  });
   expect(loaded, 'fonts not loaded (network?)').toBe(true);
   await page.evaluate(() => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))));
 }
@@ -75,6 +81,9 @@ export function collectStyles(page: Page, rootSelector: string) {
       const r = el.getBoundingClientRect();
       const entry: Record<string, unknown> = { path };
       for (const prop of props) entry[prop] = cs.getPropertyValue(prop);
+      // Astro's fonts API appends a content hash to each family ("IBM Plex Sans-262d359eb3d95387"). Strip it so
+      // an Astro upgrade or a font-config tweak does not fail every snapshot with nothing visible changed.
+      entry['font-family'] = (entry['font-family'] as string).replace(/-[0-9a-f]{8,}(?=["',]|$)/g, '');
       entry.rect = [Math.round(r.x), Math.round(r.y + scrollY), Math.round(r.width), Math.round(r.height)];
       // Own text: each direct text node is collapsed on its own and NOT trimmed, so `<code>x</code> bar` (" bar")
       // and `<code>x</code>bar` ("bar") differ. Nodes are joined with "|". A whitespace-only node is kept as " "
