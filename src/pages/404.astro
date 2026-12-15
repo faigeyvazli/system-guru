@@ -1,0 +1,28 @@
+---
+import Base from '@/layouts/Base.astro';
+import Icon from '@/components/ui/Icon.astro';
+---
+
+<Base
+  title="Page not found"
+  description="This page does not exist. Every Postgres Guru lesson is listed on the lessons page."
+>
+  <section class="wrap notfound">
+    <p class="kicker">404</p>
+    <h1>This page is not here</h1>
+    <p class="lede">The address may be old or mistyped. Every lesson is listed on the lessons page.</p>
+    <p><a class="btn btn--primary" href="/lessons/">All lessons <Icon name="arrow-right" /></a></p>
+  </section>
+</Base>
+
+<style>
+  .notfound {
+    display: grid;
+    gap: 18px;
+    justify-items: start;
+    padding-block: 96px 48px;
+  }
+  .notfound h1 {
+    font-size: var(--step-3);
+  }
+</style>

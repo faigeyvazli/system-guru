@@ -1,5 +1,6 @@
 // @ts-check
 import { defineConfig, fontProviders } from 'astro/config';
+import sitemap from '@astrojs/sitemap';
 
 // Self-hosted at build time. The Google provider downloads the same variable files fonts.googleapis.com
 // served before, so text renders pixel-identically. Weight 700 is not requested: flat stage labels ask
@@ -11,6 +12,7 @@ import { defineConfig, fontProviders } from 'astro/config';
 export default defineConfig({
   site: 'https://postgres-guru.example',
   output: 'static',
+  integrations: [sitemap()],
   fonts: [
     {
       provider: fontProviders.google(),
