@@ -21,14 +21,8 @@ const groups = courseGroups(lessons, modules);
               <span class="mcard__count" data-mcard-count={JSON.stringify(g.items.map((i) => i.lesson.slug))}>
                 {g.items.length} lessons
               </span>
-              <span
-                class="mcard__bar"
-                role="progressbar"
-                aria-label={`Module ${g.number} progress`}
-                aria-valuemin="0"
-                aria-valuemax="100"
-                aria-valuenow="0"
-              >
+              {/* Decorative: the count beside it says the same in words, so the link name stays clean. */}
+              <span class="mcard__bar" aria-hidden="true" data-pct="0">
                 <span />
               </span>
             </span>
@@ -49,10 +43,10 @@ const groups = courseGroups(lessons, modules);
       const slugs: string[] = JSON.parse(c.dataset.mcardCount ?? '[]');
       const m = moduleProgress(slugs, store);
       c.textContent = m.done || m.started ? `${m.done} of ${m.total} done` : `${m.total} lessons`;
-      const bar = c.parentElement?.querySelector<HTMLElement>('[role="progressbar"]');
+      const bar = c.parentElement?.querySelector<HTMLElement>('.mcard__bar');
       if (bar) {
         const pct = Math.round(m.fraction * 100);
-        bar.setAttribute('aria-valuenow', String(pct));
+        bar.dataset.pct = String(pct);
         bar.style.setProperty('--pct', `${pct}%`);
       }
     }

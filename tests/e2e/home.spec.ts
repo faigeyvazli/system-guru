@@ -24,5 +24,7 @@ test('nine module cards link to their section, with progress', async ({ page }) 
   const first = cards.first();
   await expect(first.getByRole('link')).toHaveAttribute('href', '/lessons/#module-01');
   await expect(first).toContainText('1 of 6 done');
-  await expect(first.getByRole('progressbar')).toHaveAttribute('aria-valuenow', /^[1-9]/);
+  await expect(first.locator('.mcard__bar')).toHaveAttribute('data-pct', /^[1-9]/);
+  // The bar is decorative; the link's name carries the progress in words, with no stray number.
+  await expect(first.getByRole('link')).toHaveAccessibleName(/1 of 6 done$/);
 });
