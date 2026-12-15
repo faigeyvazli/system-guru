@@ -57,12 +57,21 @@ export function collectStyles(page: Page, rootSelector: string) {
       const entry: Record<string, unknown> = { path };
       for (const prop of props) entry[prop] = cs.getPropertyValue(prop);
       entry.rect = [Math.round(r.x), Math.round(r.y + scrollY), Math.round(r.width), Math.round(r.height)];
+      // Own text: each direct text node is collapsed on its own and NOT trimmed, so `<code>x</code> bar` (" bar")
+      // and `<code>x</code>bar` ("bar") differ. Nodes are joined with "|". A whitespace-only node is kept as " "
+      // only when it sits between two inline-level elements (a real space between words); anywhere else it is
+      // indentation, which collapses to nothing visible, and is dropped.
+      const inlineLevel = (n: Node | null) =>
+        n instanceof Element && getComputedStyle(n).display.startsWith('inline');
       const text = [...el.childNodes]
         .filter((n) => n.nodeType === Node.TEXT_NODE)
-        .map((n) => n.textContent ?? '')
-        .join(' ')
-        .replace(/\s+/g, ' ')
-        .trim();
+        .map((n) => {
+          const collapsed = (n.textContent ?? '').replace(/\s+/g, ' ');
+          if (collapsed !== ' ') return collapsed;
+          return inlineLevel(n.previousSibling) && inlineLevel(n.nextSibling) ? ' ' : '';
+        })
+        .filter((t) => t !== '')
+        .join('|');
       if (text) entry.text = text;
       out.push(entry);
       for (const child of el.children) {

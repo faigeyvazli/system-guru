@@ -16,9 +16,9 @@ for (const p of pages) {
     await page.goto(p.path);
     await settle(page);
     // Text anti-aliasing on these long pages differs between runs on the same machine (glyph shapes are
-    // identical). Measured with a budget of 0 over 5 runs: up to 9870 pixels (mobile lessons page). Twice
-    // that is above 15000, so the budget is capped at 15000, wider than for the stage shots.
-    // The per-pixel colour threshold stays at 0.05 from the config; colours are guarded exactly by the style snapshots.
+    // identical). Budget 15000 is about 1.5x the 9870 px maximum measured over 5 runs. Colours and boxes are
+    // checked exactly by the style snapshots. If a run fails with only glyph-edge pixels between 10k and 15k,
+    // raise the budget; never re-record.
     await expect(page).toHaveScreenshot(`${p.name}.png`, { fullPage: true, maxDiffPixels: 15000 });
   });
 }

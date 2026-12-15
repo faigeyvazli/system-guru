@@ -1258,7 +1258,7 @@
    0,
    0
   ],
-  "text": "Completed"
+  "text": " Completed"
  },
  {
   "path": "body>main>header>div>dl>div>dd>svg",
@@ -3634,7 +3634,7 @@
    270,
    21
   ],
-  "text": "what shows"
+  "text": "what | shows"
  },
  {
   "path": "body>main>div>section>div>div>div>span>code",
@@ -4836,7 +4836,7 @@
    343,
    128
   ],
-  "text": "Each row on a page is really a . Its header carries two stamps: , the number of the transaction that created it, and , the number of the transaction that deleted it. Zero means nobody has."
+  "text": "Each row on a page is really a |. Its header carries two stamps: |, the number of the transaction that created it, and |, the number of the transaction that deleted it. Zero means nobody has."
  },
  {
   "path": "body>main>div>section>div>div>div>p>em",
@@ -5121,7 +5121,7 @@
    320,
    17
   ],
-  "text": "ctid, xmin, xmax, * accounts;"
+  "text": " ctid, xmin, xmax, * | accounts;"
  },
  {
   "path": "body>main>div>section>div>div>div>pre>code>span",
@@ -5496,7 +5496,7 @@
    235,
    44
   ],
-  "text": "Next step"
+  "text": "Next step "
  },
  {
   "path": "body>main>div>section>div>div>button>svg",
@@ -5652,7 +5652,7 @@
    0,
    0
   ],
-  "text": "step through the lesson"
+  "text": " | step through the lesson"
  },
  {
   "path": "body>main>div>section>div>p>kbd",
@@ -7165,7 +7165,7 @@
    222,
    44
   ],
-  "text": "Concurrency control (MVCC)"
+  "text": "Concurrency control (MVCC) "
  },
  {
   "path": "body>main>section>div>ul>li>a>svg",
@@ -7290,7 +7290,7 @@
    218,
    44
   ],
-  "text": "Transactions and identifiers"
+  "text": "Transactions and identifiers "
  },
  {
   "path": "body>main>section>div>ul>li>a>svg",
@@ -7415,7 +7415,7 @@
    270,
    44
   ],
-  "text": "System columns (xmin, xmax, ctid)"
+  "text": "System columns (xmin, xmax, ctid) "
  },
  {
   "path": "body>main>section>div>ul>li>a>svg",
@@ -7540,7 +7540,7 @@
    302,
    44
   ],
-  "text": "Database page layout: the tuple header"
+  "text": "Database page layout: the tuple header "
  },
  {
   "path": "body>main>section>div>ul>li>a>svg",
@@ -7729,7 +7729,7 @@
    147,
    44
   ],
-  "text": "Open lesson"
+  "text": "Open lesson "
  },
  {
   "path": "body>main>section>div>a>svg",
