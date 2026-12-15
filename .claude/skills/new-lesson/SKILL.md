@@ -94,6 +94,9 @@ should remember. Write 3–5 `takeaways` and 2–4 `further` links.
 
 1. Import the lesson in `src/lessons/index.ts`, add it to `lessons` in reading order, and set its Status to
    `live` in `docs/curriculum.md`.
+   The lesson then appears in search (`/search.json`), the Course drawer, the lessons page and the home
+   module grid on its own. An entry in `prerequisites` links to another lesson when its text equals that
+   lesson's title exactly, so write it that way where possible.
 2. `npm run check` — zero errors. `npm test` — the lesson checker passes (step count, unique ids, links,
    inspector cells, label fit, curriculum/registry match).
 3. `npm run dev`, open `/lessons/<slug>/`, step through every step at 1440×900 and 375×812:

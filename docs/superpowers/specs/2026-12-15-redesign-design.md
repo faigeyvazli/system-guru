@@ -138,7 +138,8 @@ Done 2026-12-15: palettes as approved; the spacing scale has 11 steps (4, 8, 12,
 ### Header (all pages)
 
 Brand · Lessons · Search (⌘K / Ctrl K) · theme toggle · "Continue lesson N" primary button.
-At ≤ 520px: brand, search icon, theme icon, Continue. The Lessons link stays in the footer and in search.
+The header steps down to stay on one line: at ≤ 900px "How it works" goes and search becomes an icon; at ≤ 640px
+the Lessons link and the wordmark go too. The Lessons link stays in the footer and in search.
 
 ### Search dialog
 
@@ -191,6 +192,8 @@ Title, one line, a link to the lessons page and the search button.
 
 Update CLAUDE.md (dark + light, folder layout, new commands, token names, test rules) and the
 `/new-lesson` skill template to the new component paths.
+
+Done 2026-12-15: the search index is a static `/search.json`, fetched the first time the dialog opens (about 25 KB, so not inlined into every page); search is an ARIA combobox (the input is `role="combobox"`, results are a `role="listbox"` with `aria-activedescendant`); the course drawer is a native `<dialog>` styled as a left panel, and a backdrop click closes it; the lesson page keeps the one-sentence summary under the title; on mobile the step list sits in a `<details>`, closed by default, and on desktop the script opens it and hides its summary; the status filter is not stored in the URL or in storage and resets on each visit. Added while building: the header steps down at 900px and 640px (see Header above); jump-bar links to modules hidden by the filter are dimmed and `aria-disabled`; the Copy SQL button has a 44px hit area; focus scrolls clear of the pinned mobile controls; the step-list fold is synced by `player.ts` (open at ≥ 1024px).
 
 ---
 

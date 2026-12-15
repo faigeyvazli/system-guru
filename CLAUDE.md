@@ -23,7 +23,7 @@ the SQL for each step.
 npm run dev       # http://localhost:4321
 npm run build     # static site into dist/
 npm run check     # astro check (types + .astro diagnostics)
-npm test          # unit tests (Vitest): lesson-data checker, palette rules, theme, progress
+npm test          # unit tests (Vitest): lesson-data checker, palette rules, theme, progress, course, search
 npm run test:e2e  # Playwright: screenshots, computed styles, stage, accessibility, keys (builds first)
 npm run format    # Prettier, writes files
 npm run verify    # check + Prettier check + unit + end-to-end; must pass before calling work done
@@ -41,10 +41,14 @@ While it is the `*.example` placeholder, pages get no canonical link.
 src/
   lib/iso/types.ts      Scene / Floor / Step / Block / Link / InspectorRow — the lesson data model
   lib/iso/stage.ts      IsoStage: SVG isometric renderer, diffs steps by block id, WAAPI tweens; flat label sizing
-  lib/iso/player.ts     Wires a [data-player] element: step text, SQL, inspector, prev/next/play, hash, keys
+  lib/iso/player.ts     Wires a [data-player] element: step text, SQL, inspector, prev/next/play, copy SQL, hash, keys
+                        (ignores arrow keys while a <dialog> is open; syncs the step-list <details> at 1024px)
   lib/iso/labels.ts     Default legend words per block kind (KIND_LABEL)
   lib/sql.ts            Tiny SQL highlighter (build time and browser)
   lib/progress.ts       Reading progress in localStorage
+  lib/progress-ui.ts    mountProgressMarks: writes saved progress into the DOM (lessons page, drawer, home cards)
+  lib/course.ts         courseGroups, lessonStatus, statusCounts, moduleProgress (pure course logic)
+  lib/search.ts         buildSearchIndex, searchLessons: ranked title > summary > step title > module
   lib/theme.ts          Saved theme choice (localStorage), data-theme, theme-color; the boot script in <head> uses it
   lib/continue.ts       Which lesson a "Continue lesson N" button opens
   lessons/types.ts      Lesson and Module types
@@ -54,21 +58,43 @@ src/
   lessons/<slug>.ts     One file per lesson (data only)
   layouts/Base.astro    The HTML shell every page uses
   components/layout/    SiteHeader, SiteFooter
-  components/ui/        Icon, PlayButton, ThemeToggle (header button, aria-pressed = dark)
-  components/home/      HeroStage + hero-scene.ts (the looping home visual)
-  components/lesson/    LessonPlayer (stage + step text), Inspector, SqlBlock, StepList, LessonHeader, LessonEnd
-  components/course/    LessonRow (one lesson in a course list)
+  components/ui/        Icon, PlayButton, ThemeToggle (header button, aria-pressed = dark),
+                        SearchDialog (⌘K / Ctrl K combobox; mounted once in Base)
+  components/home/      HeroStage + hero-scene.ts (the looping home visual), ContinueCard, ModuleGrid
+  components/lesson/    LessonPlayer (stage + step text), Inspector, SqlBlock (with Copy SQL), StepList,
+                        LessonHeader (crumbs, Course button, meta, prerequisites), CourseDrawer, LessonEnd (pager)
+  components/course/    LessonRow, JumpBar (sticky module bar), StatusFilter (chips + empty state),
+                        CourseOutline (modules and lessons, shared by the lessons page and the drawer)
   styles/               tokens.css, base.css, iso.css
-  pages/index.astro     Home: hero, how a lesson works, a link to the lessons page
-  pages/lessons/index.astro   Lessons page: every module and lesson in reading order, with saved progress
+  pages/index.astro     Home: hero, continue card, module grid, how a lesson works
+  pages/lessons/index.astro   Lessons page: jump bar, status filter, every module and lesson with saved progress
   pages/lessons/[slug].astro  Lesson page, generated from the registry
-  pages/404.astro       Not-found page
+  pages/search.json.ts  Static search index, fetched the first time the dialog opens
+  pages/404.astro       Not-found page (title, a link to the lessons page, search)
 tests/
   unit/                 Vitest: SQL highlighter, progress, continue, theme, flat label size, lesson-data
                         checker, palette rules (palette.test.ts, maths in color.ts)
   e2e/                  Playwright: visual (screenshots), styles (computed-style JSON), stage states,
-                        a11y (axe + keys), theme; helpers.ts; baselines in __screenshots__/<project>/
+                        a11y (axe + keys), theme, header (14 widths), search, home, lessons-page, drawer,
+                        lesson-page, progress; helpers.ts; fixtures.ts (seedProgress);
+                        baselines in __screenshots__/<project>/
 ```
+
+## Pages
+
+- **Home:** hero (headline, lede, Start or Continue button, looping stage with a pause button); the continue card,
+  shown only when progress is saved (lesson, step reached, resume button); the module grid (3 / 2 / 1 columns,
+  each card links to its module on the lessons page; its progress bar is decorative, `aria-hidden`); how a lesson works.
+- **Lessons:** header with counts; a sticky jump bar of module numbers that tracks the current module (links to
+  modules hidden by the filter are dimmed and `aria-disabled`); status filter chips (`aria-pressed`) with counts and
+  an empty state with "Show all"; every module and its lessons with status. The filter is not stored.
+- **Lesson:** header (crumbs, Course button that opens the drawer, title, summary, meta line, a prerequisite
+  disclosure whose entries link to a lesson when their text equals its title); the player; the end (what to keep,
+  sources, previous / next pager). Below 1024px the step list folds into a `<details>` and the prev / play / next
+  controls stay pinned to the bottom of the screen; focus scrolls clear of that bar.
+- **Header:** steps down to stay on one line: at ≤ 900px no "How it works" and search becomes an icon; at ≤ 640px
+  no Lessons link and no wordmark.
+- **Search:** ⌘K / Ctrl K or the header button opens the dialog on every page, including 404.
 
 ## How the stage works
 
@@ -151,6 +177,11 @@ Project-specific:
 - Sharp radius (3–6px). Mono for labels, kickers, numbers and code.
 - Motion means something: it shows a state change in the database. No decorative motion elsewhere.
 - Autoplay only while on screen, never under `prefers-reduced-motion`, always with a pause control.
+- Dialogs use native `<dialog>` with `showModal()`: Esc closes, focus returns to the opener; the player ignores
+  arrow keys while one is open. Dialogs slide or fade only when the reader has not asked for reduced motion.
+- Progress marks in the DOM go through `mountProgressMarks` (`data-progress-item`, `data-progress-label`,
+  `data-module-done`). Do not write progress text from a page script.
+- Controls are at least 44px in both directions (the Copy SQL button has a 44px hit area).
 - Verify UI changes in the browser at 1440 and 375 wide before calling them done.
 
 ## Visual regression tests
@@ -158,6 +189,9 @@ Project-specific:
 - `npm run test:e2e` compares full-page screenshots and exact computed-style JSON against
   `tests/e2e/__screenshots__/<project>/`. The projects are `desktop` (1440) and `mobile` (375) in dark, and
   `desktop-light` and `mobile-light` in light. The stage spec runs on the two desktop projects only.
+- Boxes in the style JSON are measured relative to the walked root (stage snapshots relative to the stage), so
+  stage snapshots do not move when the page layout around them changes.
+- `header.spec.ts` checks the header at 14 widths, covering the sizes between the visual projects.
 - A diff means the change is visible. An intended change is redesign work or a content edit: lesson text,
   a new lesson, a new module. The `lessons` baseline holds every lesson title and summary, `home` holds the
   lesson and module counts, `lesson` and the first stage hold `update-writes-new-row`, and the stage
