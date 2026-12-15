@@ -8,6 +8,7 @@ interface Props {
   description: string;
 }
 const { title, description } = Astro.props;
+const onLessons = Astro.url.pathname.replace(/\/$/, '') === '/lessons';
 const fullTitle = title === 'Postgres Guru' ? title : `${title} · Postgres Guru`;
 const first = lessons[0];
 // Reading order for the "Continue lesson N" buttons (see the script below).
@@ -46,6 +47,7 @@ const order = lessons.map((l, i) => ({ slug: l.slug, n: i + 1 }));
           <span class="brand__name">postgres<span>guru</span></span>
         </a>
         <nav class="site-nav" aria-label="Main">
+          <a class="link" href="/lessons/" aria-current={onLessons ? 'page' : undefined}>Lessons</a>
           <a class="link" href="/#how">How it works</a>
           {first && (
             <a class="btn btn--primary site-nav__cta" href={`/lessons/${first.slug}/`} data-continue>
@@ -63,6 +65,7 @@ const order = lessons.map((l, i) => ({ slug: l.slug, n: i + 1 }));
       <div class="wrap site-footer__inner">
         <p>Lessons are checked against the official PostgreSQL documentation and source.</p>
         <p class="site-footer__links">
+          <a class="link" href="/lessons/">Lessons</a>
           <a class="link" href="https://www.postgresql.org/docs/current/">PostgreSQL docs</a>
           <a class="link" href="/#how">How it works</a>
         </p>
@@ -125,6 +128,7 @@ const order = lessons.map((l, i) => ({ slug: l.slug, n: i + 1 }));
   .brand__name span { color: var(--teal); }
   .site-nav { display: flex; align-items: center; gap: 24px; font-size: 0.9375rem; }
   .site-nav .link { display: inline-flex; align-items: center; min-height: 44px; }
+  .site-nav .link[aria-current='page'] { color: var(--teal); }
   .site-nav__cta { min-height: 38px; padding: 0 14px; }
 
   @media (max-width: 520px) {

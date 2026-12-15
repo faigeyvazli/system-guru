@@ -1,6 +1,6 @@
 # Curriculum
 
-Agreed 2026-12-11. Advanced topics, plain language. Titles are a plain question or statement first,
+Agreed 2026-12-11; extended to 8 modules on 2026-12-15 (Modules 04 and 07 added, later modules renumbered). Advanced topics, plain language. Titles are a plain question or statement first,
 the technical term second. Only published lessons appear on the site; this file is the plan.
 
 Status: `live` = published in `src/lessons/`, blank = not written yet.
@@ -34,28 +34,48 @@ Status: `live` = published in `src/lessons/`, blank = not written yet.
 | 13 | Reading EXPLAIN ANALYZE line by line | EXPLAIN (ANALYZE, BUFFERS) | `explain-analyze` | live |
 | 14 | When the guess is wrong | correlated columns, extended statistics | `extended-statistics` | live |
 
-## Module 04 — Memory and safety
+## Module 04 — Queries from the inside
 
 | # | Title | Term | Slug | Status |
 |---|---|---|---|---|
-| 15 | PostgreSQL's own page cache | shared buffers, dirty pages | `shared-buffers` | live |
-| 16 | Write the diary first | WAL | `wal` | live |
-| 17 | Surviving a crash | checkpoints, recovery | `checkpoints` | live |
-| 18 | A copy that follows along | streaming replication | `streaming-replication` | live |
+| 15 | How a subquery becomes a join | subquery pull-up, semi and anti joins | `subqueries` | live |
+| 16 | When a CTE runs once and when it is folded in | CTE inlining, MATERIALIZED | `ctes` | live |
+| 17 | Recursive queries, one level at a time | WITH RECURSIVE, CYCLE, SEARCH | `recursive-ctes` | live |
+| 18 | How window functions see neighbouring rows | window functions, frames | `window-functions` | live |
+| 19 | The same query, planned once | prepared statements, generic plans | `prepared-statements` | live |
 
-## Module 05 — When sessions collide
-
-| # | Title | Term | Slug | Status |
-|---|---|---|---|---|
-| 19 | Row locks live inside the row | row-level locks, xmax | `row-locks` | live |
-| 20 | Why one ALTER TABLE froze everything | lock queue | `lock-queue` | live |
-| 21 | What each isolation level really promises | isolation levels | `isolation-levels` | live |
-| 22 | Deadlocks, step by step | deadlock detection | `deadlocks` | live |
-
-## Module 06 — Growing big
+## Module 05 — Memory and safety
 
 | # | Title | Term | Slug | Status |
 |---|---|---|---|---|
-| 23 | Splitting a table by date | partitioning, pruning | `partitioning` | live |
-| 24 | Several workers, one query | parallel query | `parallel-query` | live |
-| 25 | Why 1,000 connections hurt | processes, pooling | `connection-pooling` | live |
+| 20 | PostgreSQL's own page cache | shared buffers, dirty pages | `shared-buffers` | live |
+| 21 | Write the diary first | WAL | `wal` | live |
+| 22 | Surviving a crash | checkpoints, recovery | `checkpoints` | live |
+| 23 | A copy that follows along | streaming replication | `streaming-replication` | live |
+
+## Module 06 — When sessions collide
+
+| # | Title | Term | Slug | Status |
+|---|---|---|---|---|
+| 24 | Row locks live inside the row | row-level locks, xmax | `row-locks` | live |
+| 25 | Why one ALTER TABLE froze everything | lock queue | `lock-queue` | live |
+| 26 | What each isolation level really promises | isolation levels | `isolation-levels` | live |
+| 27 | Deadlocks, step by step | deadlock detection | `deadlocks` | live |
+
+## Module 07 — Objects that act for you
+
+| # | Title | Term | Slug | Status |
+|---|---|---|---|---|
+| 28 | A view is a query, a materialized view is a table | views, REFRESH MATERIALIZED VIEW | `materialized-views` | live |
+| 29 | What a trigger does to every row | triggers, transition tables | `triggers` | live |
+| 30 | Foreign keys are triggers in disguise | referential integrity, FK locks | `foreign-keys` | live |
+| 31 | INSERT or UPDATE in one statement | INSERT … ON CONFLICT, MERGE | `upsert` | live |
+| 32 | Why your ids have gaps | sequences, identity columns | `sequences` | live |
+
+## Module 08 — Growing big
+
+| # | Title | Term | Slug | Status |
+|---|---|---|---|---|
+| 33 | Splitting a table by date | partitioning, pruning | `partitioning` | live |
+| 34 | Several workers, one query | parallel query | `parallel-query` | live |
+| 35 | Why 1,000 connections hurt | processes, pooling | `connection-pooling` | live |

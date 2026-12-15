@@ -1,0 +1,188 @@
+---
+import Base from '@/layouts/Base.astro';
+import Icon from '@/components/Icon.astro';
+import { lessons } from '@/lessons';
+import { modules } from '@/lessons/modules';
+
+// Only modules with a published lesson are shown; lesson numbers run across the whole course.
+const groups = modules
+  .map((m) => ({ ...m, items: lessons.map((l, i) => ({ l, n: i + 1 })).filter(({ l }) => l.module === m.id) }))
+  .filter((g) => g.items.length > 0);
+const minutes = lessons.reduce((sum, l) => sum + l.minutes, 0);
+// Rounded to the nearest half hour.
+const hours = Math.round(minutes / 30) / 2;
+---
+
+<Base
+  title="Lessons"
+  description={`All ${lessons.length} Postgres Guru lessons on PostgreSQL internals, in reading order: storage and MVCC, indexes, the planner, memory and WAL, locking, and scaling.`}
+>
+  <header class="lessons-head">
+    <div class="wrap">
+      <p class="kicker">The course</p>
+      <h1>Lessons</h1>
+      <p class="lede">
+        {lessons.length} lessons in {groups.length} modules, about {hours} hours in all. Each module builds on the one
+        before it, but every lesson lists what it assumes, so you can start wherever your question is.
+      </p>
+    </div>
+  </header>
+
+  <section class="lessons" aria-label="All lessons">
+    <div class="wrap">
+      {groups.map((g) => (
+        <div class="module" id={`module-${g.number}`}>
+          <div class="module__head">
+            <p class="module__num">
+              Module {g.number}
+              <span class="module__done" data-module-done={JSON.stringify(g.items.map(({ l }) => l.slug))} hidden></span>
+            </p>
+            <h2>{g.title}</h2>
+            <p class="module__blurb">{g.blurb}</p>
+          </div>
+          <ul class="lessons__list">
+            {g.items.map(({ l, n }) => (
+              <li>
+                <a class="lessons__item" href={`/lessons/${l.slug}/`} data-progress-item={l.slug}>
+                  <span class="lessons__num">
+                    <span class="lessons__n">{String(n).padStart(2, '0')}</span>
+                    <Icon name="check" class="lessons__check" />
+                  </span>
+                  <span class="lessons__text">
+                    <span class="lessons__title">{l.title}</span>
+                    <span class="lessons__summary">{l.summary}</span>
+                  </span>
+                  <span class="lessons__min" data-progress-label data-default={`${l.minutes} min`}>{l.minutes} min</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+      <p class="lessons__reset" data-progress-reset-wrap hidden>
+        Progress is saved in this browser only.
+        <button type="button" class="reset-btn" data-progress-reset>Reset progress</button>
+      </p>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { clearProgress, watchProgress } from '@/lib/progress';
+
+  // Marks finished lessons with a check, shows the step reached in started ones, and counts per module.
+  const items = [...document.querySelectorAll<HTMLElement>('[data-progress-item]')];
+  const modules = [...document.querySelectorAll<HTMLElement>('[data-module-done]')];
+  const resetWrap = document.querySelector<HTMLElement>('[data-progress-reset-wrap]');
+
+  if (items.length) {
+    watchProgress((store) => {
+      for (const item of items) {
+        const p = store[item.dataset.progressItem ?? ''];
+        const label = item.querySelector<HTMLElement>('[data-progress-label]');
+        const status = p?.done ? 'done' : p ? 'started' : '';
+        if (status) item.dataset.status = status;
+        else delete item.dataset.status;
+        if (label) {
+          label.textContent = p?.done ? 'Done' : p ? `Step ${p.step + 1} of ${p.total}` : (label.dataset.default ?? '');
+        }
+      }
+      for (const m of modules) {
+        const slugs: string[] = JSON.parse(m.dataset.moduleDone ?? '[]');
+        const done = slugs.filter((s) => store[s]?.done).length;
+        m.hidden = done === 0;
+        m.textContent = `· ${done} of ${slugs.length} done`;
+      }
+      if (resetWrap) resetWrap.hidden = Object.keys(store).length === 0;
+    });
+  }
+
+  document.querySelector('[data-progress-reset]')?.addEventListener('click', () => {
+    if (confirm('Clear the saved progress for every lesson? This cannot be undone.')) clearProgress();
+  });
+</script>
+
+<style>
+  .lessons-head { padding-block: 48px 8px; }
+  .lessons-head .wrap { display: grid; gap: 18px; }
+  .lessons-head h1 { font-size: var(--step-3); }
+
+  .lessons { padding-block: 16px 0; }
+  .module {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: 24px 48px;
+    margin-top: 40px;
+    padding-top: 28px;
+    border-top: 1px solid var(--line);
+    scroll-margin-top: calc(var(--header-h) + 16px);
+  }
+  .module__head { display: grid; gap: 8px; align-content: start; }
+  .module__head h2 { font-size: var(--step-2); }
+  .module__num { font: 500 0.75rem/1 var(--font-mono); color: var(--teal); letter-spacing: 0.05em; text-transform: uppercase; }
+  .module__blurb { color: var(--muted); font-size: 0.9375rem; }
+  .lessons__list { list-style: none; margin: 0; padding: 0; }
+  .lessons__item {
+    display: grid;
+    grid-template-columns: 3ch 1fr auto;
+    gap: 16px;
+    align-items: baseline;
+    min-height: 56px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+    text-decoration: none;
+    transition: color var(--t-med), padding var(--t-med) var(--ease-out);
+  }
+  .lessons__item:hover { color: var(--teal); padding-left: 8px; }
+  .lessons__num, .lessons__min { font: 500 0.8125rem/1 var(--font-mono); color: var(--muted); }
+  .lessons__text { display: grid; gap: 4px; }
+  .lessons__title { font-size: var(--step-1); font-weight: 500; }
+  .lessons__summary { font-size: 0.9375rem; color: var(--muted); max-width: 80ch; }
+  .lessons__list li:first-child .lessons__item { padding-top: 0; }
+
+  /* Progress (set by the script above from localStorage). */
+  .lessons__num { position: relative; }
+  .lessons__item :global(.lessons__check) {
+    display: none;
+    width: 18px;
+    height: 18px;
+    color: var(--teal);
+    vertical-align: -3px;
+  }
+  .lessons__item[data-status='done'] .lessons__n { display: none; }
+  .lessons__item[data-status='done'] :global(.lessons__check) { display: inline-block; }
+  .lessons__item[data-status='done'] .lessons__min { color: var(--teal); }
+  .lessons__item[data-status='done'] .lessons__title { color: var(--ink-2); }
+  .lessons__item[data-status='started'] .lessons__min { color: var(--amber); }
+  .module__done { margin-left: 0.6ch; color: var(--muted); text-transform: none; letter-spacing: 0; }
+  .lessons__reset {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 4px 16px;
+    margin-top: 32px;
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+  .lessons__reset[hidden] { display: none; }
+  .reset-btn {
+    min-height: 44px;
+    padding: 0 4px;
+    border: 0;
+    background: none;
+    color: var(--ink-2);
+    font: inherit;
+    text-decoration: underline;
+    text-decoration-color: var(--line-strong);
+    text-underline-offset: 4px;
+    cursor: pointer;
+    transition: color var(--t-med), text-decoration-color var(--t-med);
+  }
+  .reset-btn:hover { color: var(--rose); text-decoration-color: var(--rose); }
+  .reset-btn:active { transform: translateY(1px); }
+
+  @media (max-width: 760px) {
+    .module { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

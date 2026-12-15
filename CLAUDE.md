@@ -27,12 +27,13 @@ src/
   lib/iso/player.ts     Wires a [data-player] element: step text, SQL, inspector, prev/next/play, hash, keys
   lib/sql.ts            Tiny SQL highlighter (build time and browser)
   lessons/types.ts      Lesson and Module types
-  lessons/modules.ts    The six modules; the home page shows a module once it has a lesson
+  lessons/modules.ts    The eight modules, in reading order; the lessons page shows a module once it has a lesson
   lessons/helpers.ts    slot / tup / pillar / row helpers for lesson files
   lessons/index.ts      Lesson registry, in reading order
   lessons/<slug>.ts     One file per lesson (data only)
   components/           LessonPlayer (full lesson UI), HeroStage + hero-scene.ts (looping home visual), Icon
-  pages/index.astro     Home: hero, how a lesson works, lesson list (shown once lessons exist)
+  pages/index.astro     Home: hero, how a lesson works, a link to the lessons page
+  pages/lessons/index.astro   Lessons page: every module and lesson in reading order, with saved progress
   pages/lessons/[slug].astro  Lesson page, generated from the registry
 ```
 
@@ -61,7 +62,7 @@ src/
 
 ## Writing lessons
 
-The curriculum (6 modules, 25 lessons) is planned in `docs/curriculum.md`. Update its Status column when a
+The curriculum (8 modules, 35 lessons) is planned in `docs/curriculum.md`. Update its Status column when a
 lesson goes live. Use the project skill `/new-lesson` (`.claude/skills/new-lesson/SKILL.md`), which holds a
 template.
 
