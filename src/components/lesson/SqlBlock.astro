@@ -1,0 +1,59 @@
+---
+import { highlightSql } from '@/lib/sql';
+
+interface Props {
+  sql?: string;
+}
+const { sql } = Astro.props;
+---
+
+<div class="sql" data-step-sql-wrap hidden={!sql}>
+  <div class="sql__bar"><span>psql</span></div>
+  <pre><code data-step-sql set:html={sql ? highlightSql(sql) : ''} /></pre>
+</div>
+
+<style>
+  .sql {
+    border: 1px solid var(--line);
+    border-radius: var(--r-2);
+    background: var(--code-bg);
+    overflow: hidden;
+  }
+  .sql[hidden] {
+    display: none;
+  }
+  .sql__bar {
+    padding: 8px 14px;
+    border-bottom: 1px solid var(--line);
+    font: 500 0.6875rem/1 var(--font-mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .sql pre {
+    margin: 0;
+    padding: 14px;
+    overflow-x: auto;
+  }
+  .sql code {
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: 0.8125rem;
+    line-height: 1.7;
+    color: var(--text);
+    white-space: pre;
+  }
+  :global(.tok-kw) {
+    color: var(--info);
+  }
+  :global(.tok-num) {
+    color: var(--warn);
+  }
+  :global(.tok-str) {
+    color: var(--tok-str);
+  }
+  :global(.tok-com) {
+    color: var(--tok-com);
+  }
+</style>

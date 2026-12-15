@@ -1,0 +1,103 @@
+---
+import Icon from '@/components/ui/Icon.astro';
+import type { Lesson, Module } from '@/lessons/types';
+
+interface Props {
+  lesson: Lesson;
+  /** 1-based position of the lesson in reading order. */
+  n: number;
+  mod?: Module;
+}
+const { lesson, n, mod } = Astro.props;
+---
+
+<header class="lesson-head">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a class="link" href="/lessons/">Lessons</a>
+      <span aria-hidden="true">/</span>
+      <span>Module {mod?.number} · {mod?.title}</span>
+      <span aria-hidden="true">/</span>
+      <span>Lesson {n}</span>
+    </nav>
+    <h1>{lesson.title}</h1>
+    <p class="lede">{lesson.summary}</p>
+    <dl class="meta">
+      <div><dt>Time</dt><dd>{lesson.minutes} min</dd></div>
+      <div><dt>Checked on</dt><dd>{lesson.versions}</dd></div>
+      <div><dt>You should know</dt><dd>{lesson.prerequisites.join(' · ')}</dd></div>
+      <div class="meta__done" data-lesson-done={lesson.slug} hidden>
+        <dt>Progress</dt>
+        <dd><Icon name="check" class="meta__check" /> Completed</dd>
+      </div>
+    </dl>
+  </div>
+</header>
+
+<script>
+  import { watchProgress } from '@/lib/progress';
+
+  // "Completed" appears once the last step has been shown, now or on an earlier visit.
+  const badge = document.querySelector<HTMLElement>('[data-lesson-done]');
+  if (badge) watchProgress((store) => (badge.hidden = !store[badge.dataset.lessonDone ?? '']?.done));
+</script>
+
+<style>
+  .lesson-head {
+    padding-block: 48px 40px;
+  }
+  .lesson-head .wrap {
+    display: grid;
+    gap: 18px;
+  }
+  .lesson-head h1 {
+    font-size: var(--step-3);
+    max-width: 24ch;
+  }
+  .crumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    align-items: center;
+    font: 500 0.8125rem/1.4 var(--font-mono);
+    color: var(--text-muted);
+  }
+  .crumbs .link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--text-2);
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 40px;
+    margin: 8px 0 0;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+  }
+  .meta dt {
+    font: 500 0.75rem/1.4 var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+  }
+  .meta dd {
+    margin: 4px 0 0;
+    font-size: 0.9375rem;
+    color: var(--text);
+  }
+  .meta__done[hidden] {
+    display: none;
+  }
+  .meta__done dd {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--accent);
+  }
+  .meta :global(.meta__check) {
+    width: 16px;
+    height: 16px;
+  }
+</style>

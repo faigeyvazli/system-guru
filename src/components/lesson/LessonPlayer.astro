@@ -1,9 +1,11 @@
 ---
+import Inspector from '@/components/lesson/Inspector.astro';
+import SqlBlock from '@/components/lesson/SqlBlock.astro';
+import StepList from '@/components/lesson/StepList.astro';
 import Icon from '@/components/ui/Icon.astro';
 import PlayButton from '@/components/ui/PlayButton.astro';
-import { legendFor, STATE_LABEL } from '@/lib/iso/labels';
+import { legendFor } from '@/lib/iso/labels';
 import { sceneJson, sceneViewBox } from '@/lib/iso/stage';
-import { highlightSql } from '@/lib/sql';
 import type { Lesson } from '@/lessons/types';
 
 interface Props {
@@ -15,7 +17,6 @@ const first = scene.steps[0];
 const total = scene.steps.length;
 
 const legend = legendFor(scene);
-const inspector = scene.inspector;
 ---
 
 <section class="player" data-player data-hash data-lesson={lesson.slug} aria-label="Lesson walkthrough">
@@ -46,40 +47,7 @@ const inspector = scene.inspector;
       >
     </div>
 
-    {
-      inspector && (
-        <div class="inspector">
-          <div class="inspector__head">
-            <h3>{inspector.title}</h3>
-            {inspector.hint && <span class="inspector__hint" set:html={inspector.hint} />}
-          </div>
-          <div class="inspector__scroll" tabindex="0" role="region" aria-label={inspector.title}>
-            <table>
-              <thead>
-                <tr>
-                  {inspector.columns.map((c) => (
-                    <th scope="col">{c}</th>
-                  ))}
-                  <th scope="col">state</th>
-                </tr>
-              </thead>
-              <tbody data-rows>
-                {(first.rows ?? []).map((r) => (
-                  <tr data-state={r.state}>
-                    {r.cells.map((c) => (
-                      <td>{c}</td>
-                    ))}
-                    <td>
-                      <span class="state-pill">{r.label ?? STATE_LABEL[r.state]}</span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      )
-    }
+    {scene.inspector && <Inspector inspector={scene.inspector} rows={first.rows ?? []} />}
   </div>
 
   <div class="player__text">
@@ -87,10 +55,7 @@ const inspector = scene.inspector;
       <p class="step-index" data-step-index aria-live="polite">Step 1 of {total}</p>
       <h2 class="step-title" data-step-title>{first.title}</h2>
       <div class="step-body" data-step-body set:html={first.body} />
-      <div class="sql" data-step-sql-wrap hidden={!first.sql}>
-        <div class="sql__bar"><span>psql</span></div>
-        <pre><code data-step-sql set:html={first.sql ? highlightSql(first.sql) : ''} /></pre>
-      </div>
+      <SqlBlock sql={first.sql} />
     </div>
 
     <div class="controls">
@@ -105,23 +70,7 @@ const inspector = scene.inspector;
     </div>
     <p class="kbd-hint"><kbd>←</kbd> <kbd>→</kbd> step through the lesson</p>
 
-    <ol class="steps" aria-label="All steps">
-      {
-        scene.steps.map((s, i) => (
-          <li>
-            <button
-              type="button"
-              class:list={['steps__btn', { 'is-current': i === 0 }]}
-              data-goto={i}
-              aria-current={i === 0 ? 'step' : undefined}
-            >
-              <span class="steps__num">{String(i + 1).padStart(2, '0')}</span>
-              <span>{s.title}</span>
-            </button>
-          </li>
-        ))
-      }
-    </ol>
+    <StepList steps={scene.steps} />
   </div>
 </section>
 
@@ -193,123 +142,6 @@ const inspector = scene.inspector;
     gap: 7px;
   }
 
-  .inspector {
-    border: 1px solid var(--line);
-    border-radius: var(--r-2);
-    background: var(--bg-raise);
-  }
-  .inspector__head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 4px 16px;
-    padding: 14px 18px 10px;
-    border-bottom: 1px solid var(--line);
-  }
-  .inspector__head h3 {
-    font: 600 0.8125rem/1.4 var(--font-mono);
-    letter-spacing: 0.02em;
-    text-transform: uppercase;
-    color: var(--text-2);
-  }
-  .inspector__hint {
-    font-size: 0.8125rem;
-    color: var(--text-muted);
-  }
-  .inspector__hint :global(code) {
-    font-size: 0.75rem;
-  }
-  .inspector__scroll {
-    overflow-x: auto;
-  }
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    font: 400 0.8125rem/1.4 var(--font-mono);
-  }
-  th {
-    text-align: left;
-    font-weight: 500;
-    color: var(--text-muted);
-    padding: 10px 18px 8px;
-    white-space: nowrap;
-  }
-  :global(.inspector td) {
-    padding: 8px 18px;
-    border-top: 1px solid var(--line);
-    white-space: nowrap;
-    color: var(--text);
-    font-variant-numeric: tabular-nums;
-  }
-  :global(.inspector tr[data-state='dead'] td),
-  :global(.inspector tr[data-state='unused'] td) {
-    color: var(--text-muted);
-  }
-  :global(.inspector tr[data-state='dead'] td:nth-child(4)) {
-    text-decoration: line-through;
-    text-decoration-color: var(--danger);
-  }
-  :global(.inspector tr.is-changed) {
-    animation: row-flash 1.6s var(--ease-out);
-  }
-  @keyframes row-flash {
-    from {
-      background: rgb(var(--accent-rgb) / 0.14);
-    }
-    to {
-      background: transparent;
-    }
-  }
-  :global(.state-pill) {
-    display: inline-block;
-    padding: 2px 8px;
-    border-radius: 99px;
-    font-size: 0.75rem;
-    border: 1px solid var(--line-strong);
-    color: var(--text-2);
-  }
-  :global(tr[data-state='live'] .state-pill) {
-    color: var(--accent);
-    border-color: color-mix(in srgb, var(--accent) 40%, transparent);
-  }
-  :global(tr[data-state='new'] .state-pill) {
-    color: var(--warn);
-    border-color: color-mix(in srgb, var(--warn) 40%, transparent);
-  }
-  :global(tr[data-state='expiring'] .state-pill) {
-    color: var(--warn);
-    border-style: dashed;
-  }
-  :global(tr[data-state='dead'] .state-pill) {
-    color: var(--danger);
-    border-color: color-mix(in srgb, var(--danger) 40%, transparent);
-  }
-  :global(tr[data-state='redirect'] .state-pill) {
-    color: var(--info);
-    border-color: color-mix(in srgb, var(--info) 40%, transparent);
-  }
-  :global(tr[data-state='frozen'] .state-pill) {
-    color: var(--frozen);
-    border-color: rgb(var(--frozen-rgb) / 0.45);
-  }
-  :global(tr[data-state='chunk'] .state-pill) {
-    color: var(--chunk);
-    border-color: color-mix(in srgb, var(--chunk) 40%, transparent);
-  }
-  :global(tr[data-state='key'] .state-pill) {
-    color: var(--key);
-    border-color: color-mix(in srgb, var(--key) 40%, transparent);
-  }
-  :global(tr[data-state='warning'] .state-pill) {
-    color: var(--warn);
-    border-color: var(--warn);
-    background: rgb(var(--warn-rgb) / 0.1);
-  }
-  :global(.inspector tr[data-state='warning'] td) {
-    color: var(--warn);
-  }
-
   .player__text {
     display: grid;
     gap: 20px;
@@ -340,50 +172,6 @@ const inspector = scene.inspector;
     font-style: normal;
     color: var(--text);
     font-weight: 500;
-  }
-
-  .sql {
-    border: 1px solid var(--line);
-    border-radius: var(--r-2);
-    background: var(--code-bg);
-    overflow: hidden;
-  }
-  .sql[hidden] {
-    display: none;
-  }
-  .sql__bar {
-    padding: 8px 14px;
-    border-bottom: 1px solid var(--line);
-    font: 500 0.6875rem/1 var(--font-mono);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--text-muted);
-  }
-  .sql pre {
-    margin: 0;
-    padding: 14px;
-    overflow-x: auto;
-  }
-  .sql code {
-    padding: 0;
-    border: 0;
-    background: none;
-    font-size: 0.8125rem;
-    line-height: 1.7;
-    color: var(--text);
-    white-space: pre;
-  }
-  :global(.tok-kw) {
-    color: var(--info);
-  }
-  :global(.tok-num) {
-    color: var(--warn);
-  }
-  :global(.tok-str) {
-    color: var(--tok-str);
-  }
-  :global(.tok-com) {
-    color: var(--tok-com);
   }
 
   .controls {
@@ -430,56 +218,6 @@ const inspector = scene.inspector;
     color: var(--text-2);
   }
 
-  .steps {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    border-top: 1px solid var(--line);
-  }
-  .steps__btn {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    width: 100%;
-    min-height: 44px;
-    padding: 8px 4px;
-    border: 0;
-    border-bottom: 1px solid var(--line);
-    background: none;
-    color: var(--text-muted);
-    font: 400 0.9375rem/1.35 var(--font-sans);
-    text-align: left;
-    cursor: pointer;
-    transition:
-      color var(--t-med),
-      padding-left var(--t-med) var(--ease-out);
-  }
-  .steps__btn:hover {
-    color: var(--text);
-    padding-left: 10px;
-  }
-  .steps__num {
-    font: 500 0.75rem/1 var(--font-mono);
-    color: var(--text-muted);
-    min-width: 2ch;
-  }
-  .steps__btn.is-done {
-    color: var(--text-2);
-  }
-  .steps__btn.is-done .steps__num {
-    color: var(--accent);
-  }
-  .steps__btn.is-current {
-    color: var(--text);
-    font-weight: 500;
-  }
-  .steps__btn.is-current .steps__num {
-    color: var(--accent-ink);
-    background: var(--accent);
-    padding: 4px 5px;
-    border-radius: var(--r-1);
-  }
-
   @media (max-width: 1023px) {
     /* One column: stage, words, controls, then the inspector and the step list. */
     .player {
@@ -503,10 +241,10 @@ const inspector = scene.inspector;
     .kbd-hint {
       display: none;
     }
-    .inspector {
+    .player :global(.inspector) {
       order: 4;
     }
-    .steps {
+    .player :global(.steps) {
       order: 5;
     }
   }
@@ -518,10 +256,6 @@ const inspector = scene.inspector;
       left: 14px;
       right: 14px;
       gap: 4px 12px;
-    }
-    th,
-    :global(.inspector td) {
-      padding-inline: 12px;
     }
   }
 </style>

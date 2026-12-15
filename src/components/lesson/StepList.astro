@@ -1,0 +1,78 @@
+---
+import type { Step } from '@/lib/iso/types';
+
+interface Props {
+  steps: Step[];
+}
+const { steps } = Astro.props;
+---
+
+<ol class="steps" aria-label="All steps">
+  {
+    steps.map((s, i) => (
+      <li>
+        <button
+          type="button"
+          class:list={['steps__btn', { 'is-current': i === 0 }]}
+          data-goto={i}
+          aria-current={i === 0 ? 'step' : undefined}
+        >
+          <span class="steps__num">{String(i + 1).padStart(2, '0')}</span>
+          <span>{s.title}</span>
+        </button>
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--line);
+  }
+  .steps__btn {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 4px;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    background: none;
+    color: var(--text-muted);
+    font: 400 0.9375rem/1.35 var(--font-sans);
+    text-align: left;
+    cursor: pointer;
+    transition:
+      color var(--t-med),
+      padding-left var(--t-med) var(--ease-out);
+  }
+  .steps__btn:hover {
+    color: var(--text);
+    padding-left: 10px;
+  }
+  .steps__num {
+    font: 500 0.75rem/1 var(--font-mono);
+    color: var(--text-muted);
+    min-width: 2ch;
+  }
+  .steps__btn.is-done {
+    color: var(--text-2);
+  }
+  .steps__btn.is-done .steps__num {
+    color: var(--accent);
+  }
+  .steps__btn.is-current {
+    color: var(--text);
+    font-weight: 500;
+  }
+  .steps__btn.is-current .steps__num {
+    color: var(--accent-ink);
+    background: var(--accent);
+    padding: 4px 5px;
+    border-radius: var(--r-1);
+  }
+</style>

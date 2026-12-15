@@ -1,0 +1,167 @@
+---
+import { STATE_LABEL } from '@/lib/iso/labels';
+import type { InspectorRow, Scene } from '@/lib/iso/types';
+
+interface Props {
+  inspector: NonNullable<Scene['inspector']>;
+  rows: InspectorRow[];
+}
+const { inspector, rows } = Astro.props;
+---
+
+<div class="inspector">
+  <div class="inspector__head">
+    <h3>{inspector.title}</h3>
+    {inspector.hint && <span class="inspector__hint" set:html={inspector.hint} />}
+  </div>
+  <div class="inspector__scroll" tabindex="0" role="region" aria-label={inspector.title}>
+    <table>
+      <thead>
+        <tr>
+          {inspector.columns.map((c) => <th scope="col">{c}</th>)}
+          <th scope="col">state</th>
+        </tr>
+      </thead>
+      <tbody data-rows>
+        {
+          rows.map((r) => (
+            <tr data-state={r.state}>
+              {r.cells.map((c) => (
+                <td>{c}</td>
+              ))}
+              <td>
+                <span class="state-pill">{r.label ?? STATE_LABEL[r.state]}</span>
+              </td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<style>
+  .inspector {
+    border: 1px solid var(--line);
+    border-radius: var(--r-2);
+    background: var(--bg-raise);
+  }
+  .inspector__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 16px;
+    padding: 14px 18px 10px;
+    border-bottom: 1px solid var(--line);
+  }
+  .inspector__head h3 {
+    font: 600 0.8125rem/1.4 var(--font-mono);
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--text-2);
+  }
+  .inspector__hint {
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+  }
+  .inspector__hint :global(code) {
+    font-size: 0.75rem;
+  }
+  .inspector__scroll {
+    overflow-x: auto;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font: 400 0.8125rem/1.4 var(--font-mono);
+  }
+  th {
+    text-align: left;
+    font-weight: 500;
+    color: var(--text-muted);
+    padding: 10px 18px 8px;
+    white-space: nowrap;
+  }
+  :global(.inspector td) {
+    padding: 8px 18px;
+    border-top: 1px solid var(--line);
+    white-space: nowrap;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+  :global(.inspector tr[data-state='dead'] td),
+  :global(.inspector tr[data-state='unused'] td) {
+    color: var(--text-muted);
+  }
+  :global(.inspector tr[data-state='dead'] td:nth-child(4)) {
+    text-decoration: line-through;
+    text-decoration-color: var(--danger);
+  }
+  :global(.inspector tr.is-changed) {
+    animation: row-flash 1.6s var(--ease-out);
+  }
+  @keyframes row-flash {
+    from {
+      background: rgb(var(--accent-rgb) / 0.14);
+    }
+    to {
+      background: transparent;
+    }
+  }
+  :global(.state-pill) {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 99px;
+    font-size: 0.75rem;
+    border: 1px solid var(--line-strong);
+    color: var(--text-2);
+  }
+  :global(tr[data-state='live'] .state-pill) {
+    color: var(--accent);
+    border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+  }
+  :global(tr[data-state='new'] .state-pill) {
+    color: var(--warn);
+    border-color: color-mix(in srgb, var(--warn) 40%, transparent);
+  }
+  :global(tr[data-state='expiring'] .state-pill) {
+    color: var(--warn);
+    border-style: dashed;
+  }
+  :global(tr[data-state='dead'] .state-pill) {
+    color: var(--danger);
+    border-color: color-mix(in srgb, var(--danger) 40%, transparent);
+  }
+  :global(tr[data-state='redirect'] .state-pill) {
+    color: var(--info);
+    border-color: color-mix(in srgb, var(--info) 40%, transparent);
+  }
+  :global(tr[data-state='frozen'] .state-pill) {
+    color: var(--frozen);
+    border-color: rgb(var(--frozen-rgb) / 0.45);
+  }
+  :global(tr[data-state='chunk'] .state-pill) {
+    color: var(--chunk);
+    border-color: color-mix(in srgb, var(--chunk) 40%, transparent);
+  }
+  :global(tr[data-state='key'] .state-pill) {
+    color: var(--key);
+    border-color: color-mix(in srgb, var(--key) 40%, transparent);
+  }
+  :global(tr[data-state='warning'] .state-pill) {
+    color: var(--warn);
+    border-color: var(--warn);
+    background: rgb(var(--warn-rgb) / 0.1);
+  }
+  :global(.inspector tr[data-state='warning'] td) {
+    color: var(--warn);
+  }
+
+  @media (max-width: 520px) {
+    th,
+    :global(.inspector td) {
+      padding-inline: 12px;
+    }
+  }
+</style>
