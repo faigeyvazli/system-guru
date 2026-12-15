@@ -64,9 +64,9 @@
   --kind-key-left: light-dark(#f97316, #f97316);
   --kind-key-right: light-dark(#ea580c, #9a3412);
   --kind-key-on: light-dark(#431407, #431407);
-  --kind-neutral-top: light-dark(#b8b4aa, #34302b);
-  --kind-neutral-left: light-dark(#a29e94, #2a2723);
-  --kind-neutral-right: light-dark(#8c887e, #201e1b);
+  --kind-neutral-top: light-dark(#b8b4aa, #4a443d);
+  --kind-neutral-left: light-dark(#a29e94, #3b3631);
+  --kind-neutral-right: light-dark(#8c887e, #2d2a26);
   --kind-neutral-on: light-dark(#1c1917, #d6d3d1);
 }
 
