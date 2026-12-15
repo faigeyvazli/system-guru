@@ -1,7 +1,7 @@
 import type { Module } from './types';
 
 /**
- * The eight modules from docs/curriculum.md, in reading order. The lessons page only shows a module once it has a published lesson.
+ * The nine modules from docs/curriculum.md, in reading order. The lessons page only shows a module once it has a published lesson.
  */
 export const modules: Module[] = [
   { id: 'disk', number: '01', title: 'How data sits on disk', blurb: 'Pages, row versions, cleanup, the transaction counter and big values.' },
@@ -12,6 +12,7 @@ export const modules: Module[] = [
   { id: 'locks', number: '06', title: 'When sessions collide', blurb: 'Row locks, lock queues, isolation levels and deadlocks.' },
   { id: 'objects', number: '07', title: 'Objects that act for you', blurb: 'Views, triggers, foreign keys, upserts and sequences: what each one does behind your statements.' },
   { id: 'scale', number: '08', title: 'Growing big', blurb: 'Partitions, parallel workers and connection limits.' },
+  { id: 'ops', number: '09', title: 'Running it in production', blurb: 'Backups, logical replication, autovacuum tuning, upgrades, access control and monitoring.' },
 ];
 
 export const moduleById = new Map(modules.map((m) => [m.id, m]));
