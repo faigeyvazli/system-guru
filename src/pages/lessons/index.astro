@@ -1,6 +1,6 @@
 ---
 import Base from '@/layouts/Base.astro';
-import Icon from '@/components/ui/Icon.astro';
+import LessonRow from '@/components/course/LessonRow.astro';
 import { lessons } from '@/lessons';
 import { modules } from '@/lessons/modules';
 
@@ -43,21 +43,7 @@ const hours = Math.round(minutes / 30) / 2;
             </div>
             <ul class="lessons__list">
               {g.items.map(({ l, n }) => (
-                <li>
-                  <a class="lessons__item" href={`/lessons/${l.slug}/`} data-progress-item={l.slug}>
-                    <span class="lessons__num">
-                      <span class="lessons__n">{String(n).padStart(2, '0')}</span>
-                      <Icon name="check" class="lessons__check" />
-                    </span>
-                    <span class="lessons__text">
-                      <span class="lessons__title">{l.title}</span>
-                      <span class="lessons__summary">{l.summary}</span>
-                    </span>
-                    <span class="lessons__min" data-progress-label data-default={`${l.minutes} min`}>
-                      {l.minutes} min
-                    </span>
-                  </a>
-                </li>
+                <LessonRow lesson={l} n={n} />
               ))}
             </ul>
           </div>
@@ -152,71 +138,6 @@ const hours = Math.round(minutes / 30) / 2;
     list-style: none;
     margin: 0;
     padding: 0;
-  }
-  .lessons__item {
-    display: grid;
-    grid-template-columns: 3ch 1fr auto;
-    gap: 16px;
-    align-items: baseline;
-    min-height: 56px;
-    padding: 14px 0;
-    border-bottom: 1px solid var(--line);
-    text-decoration: none;
-    transition:
-      color var(--t-med),
-      padding var(--t-med) var(--ease-out);
-  }
-  .lessons__item:hover {
-    color: var(--accent);
-    padding-left: 8px;
-  }
-  .lessons__num,
-  .lessons__min {
-    font: 500 0.8125rem/1 var(--font-mono);
-    color: var(--text-muted);
-  }
-  .lessons__text {
-    display: grid;
-    gap: 4px;
-  }
-  .lessons__title {
-    font-size: var(--step-1);
-    font-weight: 500;
-  }
-  .lessons__summary {
-    font-size: 0.9375rem;
-    color: var(--text-muted);
-    max-width: 80ch;
-  }
-  .lessons__list li:first-child .lessons__item {
-    padding-top: 0;
-  }
-
-  /* Progress (set by the script above from localStorage). */
-  .lessons__num {
-    position: relative;
-  }
-  .lessons__item :global(.lessons__check) {
-    display: none;
-    width: 18px;
-    height: 18px;
-    color: var(--accent);
-    vertical-align: -3px;
-  }
-  .lessons__item[data-status='done'] .lessons__n {
-    display: none;
-  }
-  .lessons__item[data-status='done'] :global(.lessons__check) {
-    display: inline-block;
-  }
-  .lessons__item[data-status='done'] .lessons__min {
-    color: var(--accent);
-  }
-  .lessons__item[data-status='done'] .lessons__title {
-    color: var(--text-2);
-  }
-  .lessons__item[data-status='started'] .lessons__min {
-    color: var(--warn);
   }
   .module__done {
     margin-left: 0.6ch;

@@ -1,0 +1,96 @@
+---
+/** One lesson in a course list. The lessons page script fills in status from saved progress (data-progress-*). */
+import Icon from '@/components/ui/Icon.astro';
+import type { Lesson } from '@/lessons/types';
+
+interface Props {
+  lesson: Lesson;
+  /** 1-based lesson number across the course. */
+  n: number;
+}
+const { lesson: l, n } = Astro.props;
+---
+
+<li>
+  <a class="lessons__item" href={`/lessons/${l.slug}/`} data-progress-item={l.slug}>
+    <span class="lessons__num">
+      <span class="lessons__n">{String(n).padStart(2, '0')}</span>
+      <Icon name="check" class="lessons__check" />
+    </span>
+    <span class="lessons__text">
+      <span class="lessons__title">{l.title}</span>
+      <span class="lessons__summary">{l.summary}</span>
+    </span>
+    <span class="lessons__min" data-progress-label data-default={`${l.minutes} min`}>
+      {l.minutes} min
+    </span>
+  </a>
+</li>
+
+<style>
+  .lessons__item {
+    display: grid;
+    grid-template-columns: 3ch 1fr auto;
+    gap: 16px;
+    align-items: baseline;
+    min-height: 56px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+    text-decoration: none;
+    transition:
+      color var(--t-med),
+      padding var(--t-med) var(--ease-out);
+  }
+  .lessons__item:hover {
+    color: var(--accent);
+    padding-left: 8px;
+  }
+  .lessons__num,
+  .lessons__min {
+    font: 500 0.8125rem/1 var(--font-mono);
+    color: var(--text-muted);
+  }
+  .lessons__text {
+    display: grid;
+    gap: 4px;
+  }
+  .lessons__title {
+    font-size: var(--step-1);
+    font-weight: 500;
+  }
+  .lessons__summary {
+    font-size: 0.9375rem;
+    color: var(--text-muted);
+    max-width: 80ch;
+  }
+  li:first-child .lessons__item {
+    padding-top: 0;
+  }
+
+  /* Progress (set by the lessons page script from localStorage). */
+  .lessons__num {
+    position: relative;
+  }
+  .lessons__item :global(.lessons__check) {
+    display: none;
+    width: 18px;
+    height: 18px;
+    color: var(--accent);
+    vertical-align: -3px;
+  }
+  .lessons__item[data-status='done'] .lessons__n {
+    display: none;
+  }
+  .lessons__item[data-status='done'] :global(.lessons__check) {
+    display: inline-block;
+  }
+  .lessons__item[data-status='done'] .lessons__min {
+    color: var(--accent);
+  }
+  .lessons__item[data-status='done'] .lessons__title {
+    color: var(--text-2);
+  }
+  .lessons__item[data-status='started'] .lessons__min {
+    color: var(--warn);
+  }
+</style>
