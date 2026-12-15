@@ -12,7 +12,8 @@
     "test:e2e": "playwright test",
     "test": "vitest run",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "verify": "astro check && prettier --check . && vitest run && playwright test"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",

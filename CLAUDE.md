@@ -7,15 +7,23 @@ the SQL for each step.
 ## Stack
 
 - Astro 7 (static output), TypeScript strict, no UI framework. Client JS is plain TS bundled by Astro.
-- No CSS framework: tokens in `src/styles/global.css`, stage colours in `src/styles/iso.css`.
-- Fonts: IBM Plex Sans (text) + JetBrains Mono (code, labels, numbers) from Google Fonts.
+- No CSS framework. Semantic tokens (`--bg`, `--text`, `--accent`, type scale, radius, motion) live in
+  `src/styles/tokens.css`; reset, elements, utilities, buttons and links in `src/styles/base.css`; stage
+  colours as `--stage-*` and `--kind-<kind>-top|left|right|on` variables in `src/styles/iso.css`.
+- A colour with alpha uses a channel variable: `rgb(var(--accent-rgb) / 0.2)`, never a raw hex.
+- Fonts: IBM Plex Sans (text) + JetBrains Mono (code, labels, numbers), self-hosted through Astro's fonts API
+  in `astro.config.mjs`. Astro defines `--font-sans` and `--font-mono`.
 
 ## Commands
 
 ```bash
-npm run dev      # http://localhost:4321
-npm run build    # static site into dist/
-npm run check    # astro check (types + .astro diagnostics) — run before calling work done
+npm run dev       # http://localhost:4321
+npm run build     # static site into dist/
+npm run check     # astro check (types + .astro diagnostics)
+npm test          # unit tests (Vitest), including the lesson-data checker
+npm run test:e2e  # Playwright: screenshots, computed styles, stage, accessibility, keys (builds first)
+npm run format    # Prettier, writes files
+npm run verify    # check + Prettier check + unit + end-to-end; must pass before calling work done
 ```
 
 ## Layout
@@ -23,18 +31,32 @@ npm run check    # astro check (types + .astro diagnostics) — run before calli
 ```
 src/
   lib/iso/types.ts      Scene / Floor / Step / Block / Link / InspectorRow — the lesson data model
-  lib/iso/stage.ts      IsoStage: SVG isometric renderer, diffs steps by block id, WAAPI tweens
+  lib/iso/stage.ts      IsoStage: SVG isometric renderer, diffs steps by block id, WAAPI tweens; flat label sizing
   lib/iso/player.ts     Wires a [data-player] element: step text, SQL, inspector, prev/next/play, hash, keys
+  lib/iso/labels.ts     Default legend words per block kind (KIND_LABEL)
   lib/sql.ts            Tiny SQL highlighter (build time and browser)
+  lib/progress.ts       Reading progress in localStorage
+  lib/continue.ts       Which lesson a "Continue lesson N" button opens
   lessons/types.ts      Lesson and Module types
   lessons/modules.ts    The nine modules, in reading order; the lessons page shows a module once it has a lesson
   lessons/helpers.ts    slot / tup / pillar / row helpers for lesson files
   lessons/index.ts      Lesson registry, in reading order
   lessons/<slug>.ts     One file per lesson (data only)
-  components/           LessonPlayer (full lesson UI), HeroStage + hero-scene.ts (looping home visual), Icon
+  layouts/Base.astro    The HTML shell every page uses
+  components/layout/    SiteHeader, SiteFooter
+  components/ui/        Icon, PlayButton
+  components/home/      HeroStage + hero-scene.ts (the looping home visual)
+  components/lesson/    LessonPlayer (stage + step text), Inspector, SqlBlock, StepList, LessonHeader, LessonEnd
+  components/course/    LessonRow (one lesson in a course list)
+  styles/               tokens.css, base.css, iso.css
   pages/index.astro     Home: hero, how a lesson works, a link to the lessons page
   pages/lessons/index.astro   Lessons page: every module and lesson in reading order, with saved progress
   pages/lessons/[slug].astro  Lesson page, generated from the registry
+  pages/404.astro       Not-found page
+tests/
+  unit/                 Vitest: SQL highlighter, progress, continue, flat label size, lesson-data checker
+  e2e/                  Playwright: visual (screenshots), styles (computed-style JSON), stage states,
+                        a11y (axe + keys); helpers.ts; baselines in __screenshots__/
 ```
 
 ## How the stage works
@@ -45,15 +67,18 @@ src/
   moved ids glide, a changed `kind` recolours with a small hop.
 - Keep a block's `id` stable for the same physical thing (a tuple at line pointer 1 is `t1` for the
   whole lesson) so it changes in place instead of being replaced.
-- Blocks shorter than 1 unit print their label flat on the top face (keep it ≤ 4 chars, e.g. a value).
+- Blocks shorter than 1 unit print their label flat on the top face (e.g. a value). The stage shrinks a
+  flat label to fit its top face, and `npm test` fails if a label would drop below 10px, which is about
+  4 characters on a default block. Widen the block when a label must be longer.
   Tall blocks (pillars, `h ≥ 1`) get an upright label above.
 - In this projection, tiles with equal `x − y` stack vertically on screen; avoid putting something
   important directly behind a block on that diagonal. A single row of slots never occludes.
 - `Link` kinds: `ctid` (amber, a tuple chain), `points` (sky, pointer/redirect), `sees` (sky, dashed and
   flowing, which version a snapshot sees).
 - `kind` sets colour; the palette lives in `src/styles/iso.css` and default legend words in
-  `src/lib/iso/labels.ts`. A new kind needs the `BlockKind` union, three shades plus a `.swatch` in `iso.css`,
-  and a word in `KIND_LABEL`. A lesson can override the legend with `scene.legend`.
+  `src/lib/iso/labels.ts`. A new kind needs the `BlockKind` union, four `--kind-<kind>-top|left|right|on`
+  variables and one `:is(.iso-block, .swatch)[data-kind=…]` rule in `iso.css`, and a word in `KIND_LABEL`.
+  A lesson can override the legend with `scene.legend`.
 - A scene can have several floors (`scene.floors`, e.g. a heap page and its TOAST table). Keep floors apart
   in y by at least 2 so blocks on the front floor do not cover the back one.
 - The table under the stage is per lesson: `scene.inspector.columns` plus `rows` on each step
@@ -83,6 +108,10 @@ template.
   60–110 words), one SQL snippet a reader can paste into psql, and the inspector rows for that state.
 - No hype words ("powerful", "seamless", "unlock", "dive into", "under the hood"), no exclamation marks.
 
+`npm test` checks every lesson: 6 to 10 steps, unique block ids per step, links that join blocks on stage,
+inspector cells that match the columns, flat labels that fit, and a registry that matches the `live` rows
+of `docs/curriculum.md`.
+
 ## Design rules
 
 The two design skills in `.claude/skills/` are the reference:
@@ -97,8 +126,17 @@ The two design skills in `.claude/skills/` are the reference:
 
 Project-specific:
 
-- Dark-first. Use the tokens in `global.css`; no raw hex in components except stage colours in `iso.css`.
+- Dark-first. Use the tokens in `tokens.css`; no raw hex in components except stage colours in `iso.css`.
 - Sharp radius (3–6px). Mono for labels, kickers, numbers and code.
 - Motion means something: it shows a state change in the database. No decorative motion elsewhere.
 - Autoplay only while on screen, never under `prefers-reduced-motion`, always with a pause control.
 - Verify UI changes in the browser at 1440 and 375 wide before calling them done.
+
+## Visual regression tests
+
+- `npm run test:e2e` compares full-page screenshots and exact computed-style JSON against
+  `tests/e2e/__screenshots__/`.
+- A diff means the change is visible. When the change is intended (Phases 2 and 3 of the redesign), review
+  the diff and re-record with `npx playwright test --update-snapshots`. Name what changed in the commit.
+- Never re-record to make an unintended diff go away.
+- Baselines are macOS + Playwright Chromium. Another OS renders different pixels and needs its own.

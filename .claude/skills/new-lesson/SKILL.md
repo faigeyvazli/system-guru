@@ -27,8 +27,11 @@ the order of the `lessons` array in `src/lessons/index.ts`; ask the user where i
   A single row (`rows: 1`) never hides one block behind another; use a grid only when position on
   both axes means something.
 - Choose block kinds from `BlockKind` in `src/lib/iso/types.ts`. Reuse existing colours where the meaning
-  matches (`live`, `new`, `dead`, `txn`...). If you need a new kind, add it to the union, give it three
-  shades (top, left, right) in `src/styles/iso.css`, a `.swatch` rule, and a legend entry.
+  matches (`live`, `new`, `dead`, `txn`...). A new kind needs the `BlockKind` union, four
+  `--kind-<kind>-top|left|right|on` variables and one `:is(.iso-block, .swatch)[data-kind=…]` rule in
+  `src/styles/iso.css`, and a word in `KIND_LABEL` (`src/lib/iso/labels.ts`).
+- Flat labels (blocks shorter than 1 unit) shrink to fit the top face; `npm test` fails below 10px, about
+  4 characters on a default block. Widen the block when a label must be longer.
 - Give every physical thing one stable `id` for the whole lesson.
 - Put actors (sessions, backends, the checkpointer) as tall pillars off the floor, behind it (negative y).
 - Use links for relations: `ctid` (chains), `points` (pointers), `sees` (visibility).
@@ -90,7 +93,8 @@ should remember. Write 3–5 `takeaways` and 2–4 `further` links.
 
 1. Import the lesson in `src/lessons/index.ts`, add it to `lessons` in reading order, and set its Status to
    `live` in `docs/curriculum.md`.
-2. `npm run check` — zero errors.
+2. `npm run check` — zero errors. `npm test` — the lesson checker passes (step count, unique ids, links,
+   inspector cells, label fit, curriculum/registry match).
 3. `npm run dev`, open `/lessons/<slug>/`, step through every step at 1440×900 and 375×812:
    nothing overlaps, every label is readable, no horizontal scroll, arrow keys and play/pause work.
 4. Report what you checked and which facts you could not verify.
