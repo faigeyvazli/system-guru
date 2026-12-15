@@ -20,6 +20,7 @@ import type { InspectorRow, Scene } from './types';
  *   data-progress         element whose scaleX shows autoplay progress
  *   data-goto="n"         buttons that jump to step n (0-based)
  *   data-rows             <tbody> for the inspector table
+ *   data-steps-fold       <details> around the step list: open at 1024px and up, folded below
  *
  * Root options: data-autoplay, data-loop, data-interval (ms), data-hash (sync #step-n),
  * data-lesson="slug" (save the step in localStorage and resume there; see ../progress).
@@ -201,6 +202,15 @@ export function mountPlayer(root: HTMLElement) {
   const start = fromHash ? Number(fromHash[1]) - 1 : saved && !saved.done ? saved.step : 0;
   show(start, { instant: true, fromHash: true });
   root.classList.add('is-ready');
+
+  // The step list is folded on narrow screens and always open on wide ones.
+  const fold = root.querySelector<HTMLDetailsElement>('[data-steps-fold]');
+  if (fold) {
+    const wide = matchMedia('(min-width: 1024px)');
+    const sync = () => (fold.open = wide.matches);
+    sync();
+    wide.addEventListener('change', sync);
+  }
 
   // Autoplay only while the player is on screen, and never under reduced motion.
   if (root.hasAttribute('data-autoplay') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {

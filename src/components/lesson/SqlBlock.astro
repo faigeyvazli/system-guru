@@ -1,4 +1,5 @@
 ---
+import Icon from '@/components/ui/Icon.astro';
 import { highlightSql } from '@/lib/sql';
 
 interface Props {
@@ -8,9 +9,38 @@ const { sql } = Astro.props;
 ---
 
 <div class="sql" data-step-sql-wrap hidden={!sql}>
-  <div class="sql__bar"><span>psql</span></div>
+  <div class="sql__bar">
+    <span>psql</span>
+    <button type="button" class="sql__copy" data-sql-copy aria-label="Copy SQL"
+      ><Icon name="copy" /> <span>Copy</span></button
+    >
+    <span class="sr-only" role="status" data-sql-status></span>
+  </div>
   <pre><code data-step-sql set:html={sql ? highlightSql(sql) : ''} /></pre>
 </div>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-sql-copy]').forEach((button) => {
+    const wrap = button.closest('[data-step-sql-wrap]');
+    const status = wrap?.querySelector<HTMLElement>('[data-sql-status]');
+    const label = button.querySelector('span');
+    button.addEventListener('click', async () => {
+      const code = wrap?.querySelector('[data-step-sql]')?.textContent ?? '';
+      let ok = true;
+      try {
+        await navigator.clipboard.writeText(code);
+      } catch {
+        ok = false;
+      }
+      if (status) status.textContent = ok ? 'Copied' : 'Copy failed: select the SQL and copy it';
+      if (label) label.textContent = ok ? 'Copied' : 'Copy';
+      setTimeout(() => {
+        if (label) label.textContent = 'Copy';
+        if (status) status.textContent = '';
+      }, 2000);
+    });
+  });
+</script>
 
 <style>
   .sql {
@@ -23,12 +53,55 @@ const { sql } = Astro.props;
     display: none;
   }
   .sql__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
     padding: var(--space-2) var(--space-4);
     border-bottom: 1px solid var(--line);
     font: 500 0.6875rem/1 var(--font-mono);
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--text-muted);
+  }
+  /* 32px to sit in the bar; the ::after widens the hit area to 44px inside the bar's 8px padding
+     (7px past the padding box = 6px past the 1px border). */
+  .sql__copy {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 32px;
+    padding: 0 var(--space-2);
+    border: 1px solid var(--line);
+    border-radius: var(--r-1);
+    background: none;
+    color: var(--text-2);
+    font: 500 0.6875rem/1 var(--font-mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition:
+      color var(--t-med) var(--ease-out),
+      border-color var(--t-med) var(--ease-out),
+      transform var(--t-fast) var(--ease-out);
+  }
+  .sql__copy::after {
+    content: '';
+    position: absolute;
+    inset: -7px;
+  }
+  .sql__copy:hover {
+    color: var(--text);
+    border-color: var(--line-strong);
+  }
+  .sql__copy:active {
+    transform: translateY(1px);
+  }
+  .sql__copy :global(svg) {
+    width: 14px;
+    height: 14px;
+    flex: none;
   }
   .sql pre {
     margin: 0;

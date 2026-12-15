@@ -27,7 +27,7 @@
    0,
    0,
    1440,
-   2142
+   2319
   ]
  },
  {
@@ -903,7 +903,7 @@
    0,
    60,
    1440,
-   1877
+   2054
   ]
  },
  {
@@ -1785,7 +1785,7 @@
    0,
    457,
    1440,
-   859
+   873
   ]
  },
  {
@@ -1816,7 +1816,7 @@
    40,
    457,
    1360,
-   835
+   849
   ]
  },
  {
@@ -5112,7 +5112,7 @@
    968,
    457,
    432,
-   828
+   849
   ]
  },
  {
@@ -5143,7 +5143,7 @@
    968,
    457,
    432,
-   344
+   365
   ]
  },
  {
@@ -5429,7 +5429,7 @@
    968,
    714,
    432,
-   88
+   109
   ]
  },
  {
@@ -5460,7 +5460,7 @@
    969,
    715,
    430,
-   28
+   49
   ]
  },
  {
@@ -5489,11 +5489,167 @@
   "visibility": "visible",
   "rect": [
    985,
-   721,
+   733,
    30,
-   14
+   11
   ],
   "text": "psql"
+ },
+ {
+  "path": "body>main>div>section>div>div>div>div>button",
+  "color": "rgb(59, 68, 80)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "none",
+  "border-top-color": "rgb(227, 223, 214)",
+  "border-right-color": "rgb(227, 223, 214)",
+  "border-bottom-color": "rgb(227, 223, 214)",
+  "border-left-color": "rgb(227, 223, 214)",
+  "border-top-width": "1px",
+  "border-radius": "3px",
+  "outline-color": "rgb(59, 68, 80)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "rgb(0, 0, 0)",
+  "stroke": "none",
+  "font-family": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+  "font-size": "11px",
+  "font-weight": "500",
+  "line-height": "11px",
+  "letter-spacing": "0.88px",
+  "text-transform": "uppercase",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   1313,
+   723,
+   70,
+   32
+  ]
+ },
+ {
+  "path": "body>main>div>section>div>div>div>div>button>svg",
+  "color": "rgb(59, 68, 80)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "none",
+  "border-top-color": "rgb(59, 68, 80)",
+  "border-right-color": "rgb(59, 68, 80)",
+  "border-bottom-color": "rgb(59, 68, 80)",
+  "border-left-color": "rgb(59, 68, 80)",
+  "border-top-width": "0px",
+  "border-radius": "0px",
+  "outline-color": "rgb(59, 68, 80)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "none",
+  "stroke": "rgb(59, 68, 80)",
+  "font-family": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+  "font-size": "11px",
+  "font-weight": "500",
+  "line-height": "11px",
+  "letter-spacing": "0.88px",
+  "text-transform": "uppercase",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   1322,
+   732,
+   14,
+   14
+  ]
+ },
+ {
+  "path": "body>main>div>section>div>div>div>div>button>svg>path",
+  "color": "rgb(59, 68, 80)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "none",
+  "border-top-color": "rgb(59, 68, 80)",
+  "border-right-color": "rgb(59, 68, 80)",
+  "border-bottom-color": "rgb(59, 68, 80)",
+  "border-left-color": "rgb(59, 68, 80)",
+  "border-top-width": "0px",
+  "border-radius": "0px",
+  "outline-color": "rgb(59, 68, 80)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "none",
+  "stroke": "rgb(59, 68, 80)",
+  "font-family": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+  "font-size": "11px",
+  "font-weight": "500",
+  "line-height": "11px",
+  "letter-spacing": "0.88px",
+  "text-transform": "uppercase",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   1325,
+   735,
+   8,
+   8
+  ]
+ },
+ {
+  "path": "body>main>div>section>div>div>div>div>button>span",
+  "color": "rgb(59, 68, 80)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "none",
+  "border-top-color": "rgb(59, 68, 80)",
+  "border-right-color": "rgb(59, 68, 80)",
+  "border-bottom-color": "rgb(59, 68, 80)",
+  "border-left-color": "rgb(59, 68, 80)",
+  "border-top-width": "0px",
+  "border-radius": "0px",
+  "outline-color": "rgb(59, 68, 80)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "rgb(0, 0, 0)",
+  "stroke": "none",
+  "font-family": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+  "font-size": "11px",
+  "font-weight": "500",
+  "line-height": "11px",
+  "letter-spacing": "0.88px",
+  "text-transform": "uppercase",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   1344,
+   733,
+   30,
+   11
+  ],
+  "text": "Copy"
+ },
+ {
+  "path": "body>main>div>section>div>div>div>div>span",
+  "color": "rgb(90, 100, 112)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "none",
+  "border-top-color": "rgb(90, 100, 112)",
+  "border-right-color": "rgb(90, 100, 112)",
+  "border-bottom-color": "rgb(90, 100, 112)",
+  "border-left-color": "rgb(90, 100, 112)",
+  "border-top-width": "0px",
+  "border-radius": "0px",
+  "outline-color": "rgb(90, 100, 112)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "rgb(0, 0, 0)",
+  "stroke": "none",
+  "font-family": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+  "font-size": "11px",
+  "font-weight": "500",
+  "line-height": "11px",
+  "letter-spacing": "0.88px",
+  "text-transform": "uppercase",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   984,
+   738,
+   1,
+   1
+  ]
  },
  {
   "path": "body>main>div>section>div>div>div>pre",
@@ -5521,7 +5677,7 @@
   "visibility": "visible",
   "rect": [
    969,
-   743,
+   764,
    430,
    58
   ]
@@ -5552,7 +5708,7 @@
   "visibility": "visible",
   "rect": [
    985,
-   763,
+   784,
    320,
    17
   ],
@@ -5584,7 +5740,7 @@
   "visibility": "visible",
   "rect": [
    985,
-   763,
+   784,
    47,
    17
   ],
@@ -5616,7 +5772,7 @@
   "visibility": "visible",
   "rect": [
    1196,
-   763,
+   784,
    31,
    17
   ],
@@ -5648,7 +5804,7 @@
   "visibility": "visible",
   "rect": [
    968,
-   821,
+   842,
    432,
    58
   ]
@@ -5679,7 +5835,7 @@
   "visibility": "visible",
   "rect": [
    968,
-   821,
+   842,
    44,
    44
   ]
@@ -5710,7 +5866,7 @@
   "visibility": "visible",
   "rect": [
    981,
-   834,
+   855,
    18,
    18
   ]
@@ -5741,7 +5897,7 @@
   "visibility": "visible",
   "rect": [
    988,
-   839,
+   860,
    5,
    9
   ]
@@ -5772,7 +5928,7 @@
   "visibility": "visible",
   "rect": [
    1024,
-   821,
+   842,
    44,
    44
   ]
@@ -5803,7 +5959,7 @@
   "visibility": "visible",
   "rect": [
    1037,
-   834,
+   855,
    18,
    18
   ]
@@ -5834,7 +5990,7 @@
   "visibility": "visible",
   "rect": [
    1042,
-   838,
+   859,
    9,
    11
   ]
@@ -5927,7 +6083,7 @@
   "visibility": "visible",
   "rect": [
    1080,
-   821,
+   842,
    320,
    44
   ],
@@ -5959,7 +6115,7 @@
   "visibility": "visible",
   "rect": [
    1269,
-   835,
+   856,
    16,
    16
   ]
@@ -5990,7 +6146,7 @@
   "visibility": "visible",
   "rect": [
    1273,
-   839,
+   860,
    9,
    8
   ]
@@ -6021,7 +6177,7 @@
   "visibility": "visible",
   "rect": [
    968,
-   877,
+   898,
    432,
    2
   ]
@@ -6052,7 +6208,7 @@
   "visibility": "visible",
   "rect": [
    968,
-   877,
+   898,
    0,
    2
   ]
@@ -6083,7 +6239,7 @@
   "visibility": "visible",
   "rect": [
    968,
-   891,
+   912,
    432,
    21
   ],
@@ -6115,7 +6271,7 @@
   "visibility": "visible",
   "rect": [
    968,
-   890,
+   911,
    25,
    23
   ],
@@ -6147,14 +6303,139 @@
   "visibility": "visible",
   "rect": [
    996,
-   890,
+   911,
    25,
    23
   ],
   "text": "→"
  },
  {
-  "path": "body>main>div>section>div>ol",
+  "path": "body>main>div>section>div>details",
+  "color": "rgb(25, 30, 37)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "none",
+  "border-top-color": "rgb(25, 30, 37)",
+  "border-right-color": "rgb(25, 30, 37)",
+  "border-bottom-color": "rgb(25, 30, 37)",
+  "border-left-color": "rgb(25, 30, 37)",
+  "border-top-width": "0px",
+  "border-radius": "0px",
+  "outline-color": "rgb(25, 30, 37)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "rgb(0, 0, 0)",
+  "stroke": "none",
+  "font-family": "\"IBM Plex Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+  "font-size": "16px",
+  "font-weight": "400",
+  "line-height": "25.6px",
+  "letter-spacing": "normal",
+  "text-transform": "none",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   968,
+   953,
+   432,
+   353
+  ]
+ },
+ {
+  "path": "body>main>div>section>div>details>summary",
+  "color": "rgb(59, 68, 80)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "none",
+  "border-top-color": "rgb(227, 223, 214)",
+  "border-right-color": "rgb(59, 68, 80)",
+  "border-bottom-color": "rgb(59, 68, 80)",
+  "border-left-color": "rgb(59, 68, 80)",
+  "border-top-width": "1px",
+  "border-radius": "0px",
+  "outline-color": "rgb(59, 68, 80)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "rgb(0, 0, 0)",
+  "stroke": "none",
+  "font-family": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+  "font-size": "13px",
+  "font-weight": "500",
+  "line-height": "18.2px",
+  "letter-spacing": "0.52px",
+  "text-transform": "uppercase",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "text": "All 8 steps "
+ },
+ {
+  "path": "body>main>div>section>div>details>summary>svg",
+  "color": "rgb(59, 68, 80)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "none",
+  "border-top-color": "rgb(59, 68, 80)",
+  "border-right-color": "rgb(59, 68, 80)",
+  "border-bottom-color": "rgb(59, 68, 80)",
+  "border-left-color": "rgb(59, 68, 80)",
+  "border-top-width": "0px",
+  "border-radius": "0px",
+  "outline-color": "rgb(59, 68, 80)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "none",
+  "stroke": "rgb(59, 68, 80)",
+  "font-family": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+  "font-size": "13px",
+  "font-weight": "500",
+  "line-height": "18.2px",
+  "letter-spacing": "0.52px",
+  "text-transform": "uppercase",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ {
+  "path": "body>main>div>section>div>details>summary>svg>path",
+  "color": "rgb(59, 68, 80)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "none",
+  "border-top-color": "rgb(59, 68, 80)",
+  "border-right-color": "rgb(59, 68, 80)",
+  "border-bottom-color": "rgb(59, 68, 80)",
+  "border-left-color": "rgb(59, 68, 80)",
+  "border-top-width": "0px",
+  "border-radius": "0px",
+  "outline-color": "rgb(59, 68, 80)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "none",
+  "stroke": "rgb(59, 68, 80)",
+  "font-family": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+  "font-size": "13px",
+  "font-weight": "500",
+  "line-height": "18.2px",
+  "letter-spacing": "0.52px",
+  "text-transform": "uppercase",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ {
+  "path": "body>main>div>section>div>details>ol",
   "color": "rgb(25, 30, 37)",
   "background-color": "rgba(0, 0, 0, 0)",
   "background-image": "none",
@@ -6179,13 +6460,13 @@
   "visibility": "visible",
   "rect": [
    968,
-   932,
+   953,
    432,
    353
   ]
  },
  {
-  "path": "body>main>div>section>div>ol>li",
+  "path": "body>main>div>section>div>details>ol>li",
   "color": "rgb(25, 30, 37)",
   "background-color": "rgba(0, 0, 0, 0)",
   "background-image": "none",
@@ -6210,13 +6491,13 @@
   "visibility": "visible",
   "rect": [
    968,
-   933,
+   954,
    432,
    44
   ]
  },
  {
-  "path": "body>main>div>section>div>ol>li>button",
+  "path": "body>main>div>section>div>details>ol>li>button",
   "color": "rgb(25, 30, 37)",
   "background-color": "rgba(0, 0, 0, 0)",
   "background-image": "none",
@@ -6241,13 +6522,13 @@
   "visibility": "visible",
   "rect": [
    968,
-   933,
+   954,
    432,
    44
   ]
  },
  {
-  "path": "body>main>div>section>div>ol>li>button>span",
+  "path": "body>main>div>section>div>details>ol>li>button>span",
   "color": "rgb(255, 255, 255)",
   "background-color": "rgb(15, 118, 110)",
   "background-image": "none",
@@ -6272,14 +6553,14 @@
   "visibility": "visible",
   "rect": [
    972,
-   945,
+   966,
    22,
    20
   ],
   "text": "01"
  },
  {
-  "path": "body>main>div>section>div>ol>li>button>span",
+  "path": "body>main>div>section>div>details>ol>li>button>span",
   "color": "rgb(25, 30, 37)",
   "background-color": "rgba(0, 0, 0, 0)",
   "background-image": "none",
@@ -6304,14 +6585,14 @@
   "visibility": "visible",
   "rect": [
    1010,
-   945,
+   966,
    179,
    20
   ],
   "text": "Every row has two stamps"
  },
  {
-  "path": "body>main>div>section>div>ol>li",
+  "path": "body>main>div>section>div>details>ol>li",
   "color": "rgb(25, 30, 37)",
   "background-color": "rgba(0, 0, 0, 0)",
   "background-image": "none",
@@ -6336,13 +6617,13 @@
   "visibility": "visible",
   "rect": [
    968,
-   977,
+   998,
    432,
    44
   ]
  },
  {
-  "path": "body>main>div>section>div>ol>li>button",
+  "path": "body>main>div>section>div>details>ol>li>button",
   "color": "rgb(90, 100, 112)",
   "background-color": "rgba(0, 0, 0, 0)",
   "background-image": "none",
@@ -6367,13 +6648,13 @@
   "visibility": "visible",
   "rect": [
    968,
-   977,
+   998,
    432,
    44
   ]
  },
  {
-  "path": "body>main>div>section>div>ol>li>button>span",
+  "path": "body>main>div>section>div>details>ol>li>button>span",
   "color": "rgb(90, 100, 112)",
   "background-color": "rgba(0, 0, 0, 0)",
   "background-image": "none",
@@ -6398,14 +6679,14 @@
   "visibility": "visible",
   "rect": [
    972,
-   993,
+   1014,
    14,
    12
   ],
   "text": "02"
  },
  {
-  "path": "body>main>div>section>div>ol>li>button>span",
+  "path": "body>main>div>section>div>details>ol>li>button>span",
   "color": "rgb(90, 100, 112)",
   "background-color": "rgba(0, 0, 0, 0)",
   "background-image": "none",
@@ -6430,14 +6711,14 @@
   "visibility": "visible",
   "rect": [
    1002,
-   989,
+   1010,
    221,
    20
   ],
   "text": "Writers get a transaction number"
  },
  {
-  "path": "body>main>div>section>div>ol>li",
+  "path": "body>main>div>section>div>details>ol>li",
   "color": "rgb(25, 30, 37)",
   "background-color": "rgba(0, 0, 0, 0)",
   "background-image": "none",
@@ -6462,13 +6743,13 @@
   "visibility": "visible",
   "rect": [
    968,
-   1021,
+   1042,
    432,
    44
   ]
  },
  {
-  "path": "body>main>div>section>div>ol>li>button",
+  "path": "body>main>div>section>div>details>ol>li>button",
   "color": "rgb(90, 100, 112)",
   "background-color": "rgba(0, 0, 0, 0)",
   "background-image": "none",
@@ -6493,13 +6774,13 @@
   "visibility": "visible",
   "rect": [
    968,
-   1021,
+   1042,
    432,
    44
   ]
  },
  {
-  "path": "body>main>div>section>div>ol>li>button>span",
+  "path": "body>main>div>section>div>details>ol>li>button>span",
   "color": "rgb(90, 100, 112)",
   "background-color": "rgba(0, 0, 0, 0)",
   "background-image": "none",
@@ -6524,14 +6805,14 @@
   "visibility": "visible",
   "rect": [
    972,
-   1037,
+   1058,
    14,
    12
   ],
   "text": "03"
  },
  {
-  "path": "body>main>div>section>div>ol>li>button>span",
+  "path": "body>main>div>section>div>details>ol>li>button>span",
   "color": "rgb(90, 100, 112)",
   "background-color": "rgba(0, 0, 0, 0)",
   "background-image": "none",
@@ -6556,14 +6837,14 @@
   "visibility": "visible",
   "rect": [
    1002,
-   1033,
+   1054,
    240,
    20
   ],
   "text": "UPDATE writes a whole new version"
  },
  {
-  "path": "body>main>div>section>div>ol>li",
+  "path": "body>main>div>section>div>details>ol>li",
   "color": "rgb(25, 30, 37)",
   "background-color": "rgba(0, 0, 0, 0)",
   "background-image": "none",
@@ -6588,13 +6869,13 @@
   "visibility": "visible",
   "rect": [
    968,
-   1065,
+   1086,
    432,
    44
   ]
  },
  {
-  "path": "body>main>div>section>div>ol>li>button",
+  "path": "body>main>div>section>div>details>ol>li>button",
   "color": "rgb(90, 100, 112)",
   "background-color": "rgba(0, 0, 0, 0)",
   "background-image": "none",
@@ -6619,13 +6900,13 @@
   "visibility": "visible",
   "rect": [
    968,
-   1065,
+   1086,
    432,
    44
   ]
  },
  {
-  "path": "body>main>div>section>div>ol>li>button>span",
+  "path": "body>main>div>section>div>details>ol>li>button>span",
   "color": "rgb(90, 100, 112)",
   "background-color": "rgba(0, 0, 0, 0)",
   "background-image": "none",
@@ -6650,14 +6931,14 @@
   "visibility": "visible",
   "rect": [
    972,
-   1081,
+   1102,
    14,
    12
   ],
   "text": "04"
  },
  {
-  "path": "body>main>div>section>div>ol>li>button>span",
+  "path": "body>main>div>section>div>details>ol>li>button>span",
   "color": "rgb(90, 100, 112)",
   "background-color": "rgba(0, 0, 0, 0)",
   "background-image": "none",
@@ -6682,14 +6963,14 @@
   "visibility": "visible",
   "rect": [
    1002,
-   1077,
+   1098,
    182,
    20
   ],
   "text": "Two sessions, two answers"
  },
  {
-  "path": "body>main>div>section>div>ol>li",
+  "path": "body>main>div>section>div>details>ol>li",
   "color": "rgb(25, 30, 37)",
   "background-color": "rgba(0, 0, 0, 0)",
   "background-image": "none",
@@ -6714,13 +6995,13 @@
   "visibility": "visible",
   "rect": [
    968,
-   1109,
+   1130,
    432,
    44
   ]
  },
  {
-  "path": "body>main>div>section>div>ol>li>button",
+  "path": "body>main>div>section>div>details>ol>li>button",
   "color": "rgb(90, 100, 112)",
   "background-color": "rgba(0, 0, 0, 0)",
   "background-image": "none",
@@ -6745,13 +7026,13 @@
   "visibility": "visible",
   "rect": [
    968,
-   1109,
+   1130,
    432,
    44
   ]
  },
  {
-  "path": "body>main>div>section>div>ol>li>button>span",
+  "path": "body>main>div>section>div>details>ol>li>button>span",
   "color": "rgb(90, 100, 112)",
   "background-color": "rgba(0, 0, 0, 0)",
   "background-image": "none",
@@ -6776,14 +7057,14 @@
   "visibility": "visible",
   "rect": [
    972,
-   1125,
+   1146,
    14,
    12
   ],
   "text": "05"
  },
  {
-  "path": "body>main>div>section>div>ol>li>button>span",
+  "path": "body>main>div>section>div>details>ol>li>button>span",
   "color": "rgb(90, 100, 112)",
   "background-color": "rgba(0, 0, 0, 0)",
   "background-image": "none",
@@ -6808,14 +7089,14 @@
   "visibility": "visible",
   "rect": [
    1002,
-   1121,
+   1142,
    161,
    20
   ],
   "text": "COMMIT moves nothing"
  },
  {
-  "path": "body>main>div>section>div>ol>li",
+  "path": "body>main>div>section>div>details>ol>li",
   "color": "rgb(25, 30, 37)",
   "background-color": "rgba(0, 0, 0, 0)",
   "background-image": "none",
@@ -6840,13 +7121,13 @@
   "visibility": "visible",
   "rect": [
    968,
-   1153,
+   1174,
    432,
    44
   ]
  },
  {
-  "path": "body>main>div>section>div>ol>li>button",
+  "path": "body>main>div>section>div>details>ol>li>button",
   "color": "rgb(90, 100, 112)",
   "background-color": "rgba(0, 0, 0, 0)",
   "background-image": "none",
@@ -6871,13 +7152,13 @@
   "visibility": "visible",
   "rect": [
    968,
-   1153,
+   1174,
    432,
    44
   ]
  },
  {
-  "path": "body>main>div>section>div>ol>li>button>span",
+  "path": "body>main>div>section>div>details>ol>li>button>span",
   "color": "rgb(90, 100, 112)",
   "background-color": "rgba(0, 0, 0, 0)",
   "background-image": "none",
@@ -6902,14 +7183,14 @@
   "visibility": "visible",
   "rect": [
    972,
-   1169,
+   1190,
    14,
    12
   ],
   "text": "06"
  },
  {
-  "path": "body>main>div>section>div>ol>li>button>span",
+  "path": "body>main>div>section>div>details>ol>li>button>span",
   "color": "rgb(90, 100, 112)",
   "background-color": "rgba(0, 0, 0, 0)",
   "background-image": "none",
@@ -6934,14 +7215,14 @@
   "visibility": "visible",
   "rect": [
    1002,
-   1165,
+   1186,
    177,
    20
   ],
   "text": "DELETE only stamps xmax"
  },
  {
-  "path": "body>main>div>section>div>ol>li",
+  "path": "body>main>div>section>div>details>ol>li",
   "color": "rgb(25, 30, 37)",
   "background-color": "rgba(0, 0, 0, 0)",
   "background-image": "none",
@@ -6966,13 +7247,13 @@
   "visibility": "visible",
   "rect": [
    968,
-   1197,
+   1218,
    432,
    44
   ]
  },
  {
-  "path": "body>main>div>section>div>ol>li>button",
+  "path": "body>main>div>section>div>details>ol>li>button",
   "color": "rgb(90, 100, 112)",
   "background-color": "rgba(0, 0, 0, 0)",
   "background-image": "none",
@@ -6997,13 +7278,13 @@
   "visibility": "visible",
   "rect": [
    968,
-   1197,
+   1218,
    432,
    44
   ]
  },
  {
-  "path": "body>main>div>section>div>ol>li>button>span",
+  "path": "body>main>div>section>div>details>ol>li>button>span",
   "color": "rgb(90, 100, 112)",
   "background-color": "rgba(0, 0, 0, 0)",
   "background-image": "none",
@@ -7028,14 +7309,14 @@
   "visibility": "visible",
   "rect": [
    972,
-   1213,
+   1234,
    14,
    12
   ],
   "text": "07"
  },
  {
-  "path": "body>main>div>section>div>ol>li>button>span",
+  "path": "body>main>div>section>div>details>ol>li>button>span",
   "color": "rgb(90, 100, 112)",
   "background-color": "rgba(0, 0, 0, 0)",
   "background-image": "none",
@@ -7060,14 +7341,14 @@
   "visibility": "visible",
   "rect": [
    1002,
-   1209,
+   1230,
    232,
    20
   ],
   "text": "An insert that is not committed yet"
  },
  {
-  "path": "body>main>div>section>div>ol>li",
+  "path": "body>main>div>section>div>details>ol>li",
   "color": "rgb(25, 30, 37)",
   "background-color": "rgba(0, 0, 0, 0)",
   "background-image": "none",
@@ -7092,13 +7373,13 @@
   "visibility": "visible",
   "rect": [
    968,
-   1241,
+   1262,
    432,
    44
   ]
  },
  {
-  "path": "body>main>div>section>div>ol>li>button",
+  "path": "body>main>div>section>div>details>ol>li>button",
   "color": "rgb(90, 100, 112)",
   "background-color": "rgba(0, 0, 0, 0)",
   "background-image": "none",
@@ -7123,13 +7404,13 @@
   "visibility": "visible",
   "rect": [
    968,
-   1241,
+   1262,
    432,
    44
   ]
  },
  {
-  "path": "body>main>div>section>div>ol>li>button>span",
+  "path": "body>main>div>section>div>details>ol>li>button>span",
   "color": "rgb(90, 100, 112)",
   "background-color": "rgba(0, 0, 0, 0)",
   "background-image": "none",
@@ -7154,14 +7435,14 @@
   "visibility": "visible",
   "rect": [
    972,
-   1257,
+   1278,
    14,
    12
   ],
   "text": "08"
  },
  {
-  "path": "body>main>div>section>div>ol>li>button>span",
+  "path": "body>main>div>section>div>details>ol>li>button>span",
   "color": "rgb(90, 100, 112)",
   "background-color": "rgba(0, 0, 0, 0)",
   "background-image": "none",
@@ -7186,7 +7467,7 @@
   "visibility": "visible",
   "rect": [
    1002,
-   1253,
+   1274,
    223,
    20
   ],
@@ -7218,7 +7499,7 @@
   "visibility": "visible",
   "rect": [
    0,
-   1317,
+   1330,
    1440,
    340
   ]
@@ -7249,7 +7530,7 @@
   "visibility": "visible",
   "rect": [
    40,
-   1413,
+   1426,
    1360,
    43
   ],
@@ -7281,7 +7562,7 @@
   "visibility": "visible",
   "rect": [
    40,
-   1487,
+   1501,
    1360,
    169
   ]
@@ -7312,7 +7593,7 @@
   "visibility": "visible",
   "rect": [
    40,
-   1488,
+   1502,
    660,
    84
   ],
@@ -7344,7 +7625,7 @@
   "visibility": "visible",
   "rect": [
    740,
-   1488,
+   1502,
    660,
    84
   ],
@@ -7376,7 +7657,7 @@
   "visibility": "visible",
   "rect": [
    40,
-   1573,
+   1586,
    660,
    84
   ],
@@ -7408,7 +7689,7 @@
   "visibility": "visible",
   "rect": [
    740,
-   1573,
+   1586,
    660,
    84
   ],
@@ -7440,44 +7721,13 @@
   "visibility": "visible",
   "rect": [
    0,
-   1657,
+   1670,
    1440,
    281
   ]
  },
  {
-  "path": "body>main>section>div",
-  "color": "rgb(25, 30, 37)",
-  "background-color": "rgba(0, 0, 0, 0)",
-  "background-image": "none",
-  "border-top-color": "rgb(25, 30, 37)",
-  "border-right-color": "rgb(25, 30, 37)",
-  "border-bottom-color": "rgb(25, 30, 37)",
-  "border-left-color": "rgb(25, 30, 37)",
-  "border-top-width": "0px",
-  "border-radius": "0px",
-  "outline-color": "rgb(25, 30, 37)",
-  "box-shadow": "none",
-  "opacity": "1",
-  "fill": "rgb(0, 0, 0)",
-  "stroke": "none",
-  "font-family": "\"IBM Plex Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
-  "font-size": "16px",
-  "font-weight": "400",
-  "line-height": "25.6px",
-  "letter-spacing": "normal",
-  "text-transform": "none",
-  "text-decoration-line": "none",
-  "visibility": "visible",
-  "rect": [
-   40,
-   1721,
-   660,
-   217
-  ]
- },
- {
-  "path": "body>main>section>div>h2",
+  "path": "body>main>section>h2",
   "color": "rgb(25, 30, 37)",
   "background-color": "rgba(0, 0, 0, 0)",
   "background-image": "none",
@@ -7502,14 +7752,14 @@
   "visibility": "visible",
   "rect": [
    40,
-   1721,
-   660,
+   1734,
+   1360,
    25
   ],
   "text": "Read the source"
  },
  {
-  "path": "body>main>section>div>ul",
+  "path": "body>main>section>ul",
   "color": "rgb(25, 30, 37)",
   "background-color": "rgba(0, 0, 0, 0)",
   "background-image": "none",
@@ -7534,13 +7784,13 @@
   "visibility": "visible",
   "rect": [
    40,
-   1761,
-   660,
+   1775,
+   1360,
    176
   ]
  },
  {
-  "path": "body>main>section>div>ul>li",
+  "path": "body>main>section>ul>li",
   "color": "rgb(25, 30, 37)",
   "background-color": "rgba(0, 0, 0, 0)",
   "background-image": "none",
@@ -7565,13 +7815,13 @@
   "visibility": "visible",
   "rect": [
    40,
-   1761,
-   660,
+   1775,
+   1360,
    44
   ]
  },
  {
-  "path": "body>main>section>div>ul>li>a",
+  "path": "body>main>section>ul>li>a",
   "color": "rgb(59, 68, 80)",
   "background-color": "rgba(0, 0, 0, 0)",
   "background-image": "linear-gradient(rgb(59, 68, 80), rgb(59, 68, 80))",
@@ -7596,14 +7846,14 @@
   "visibility": "visible",
   "rect": [
    40,
-   1761,
+   1775,
    224,
    44
   ],
   "text": "Concurrency control (MVCC) "
  },
  {
-  "path": "body>main>section>div>ul>li>a>svg",
+  "path": "body>main>section>ul>li>a>svg",
   "color": "rgb(59, 68, 80)",
   "background-color": "rgba(0, 0, 0, 0)",
   "background-image": "none",
@@ -7628,13 +7878,13 @@
   "visibility": "visible",
   "rect": [
    250,
-   1776,
+   1790,
    14,
    14
   ]
  },
  {
-  "path": "body>main>section>div>ul>li>a>svg>path",
+  "path": "body>main>section>ul>li>a>svg>path",
   "color": "rgb(59, 68, 80)",
   "background-color": "rgba(0, 0, 0, 0)",
   "background-image": "none",
@@ -7659,13 +7909,13 @@
   "visibility": "visible",
   "rect": [
    252,
-   1779,
+   1792,
    9,
    9
   ]
  },
  {
-  "path": "body>main>section>div>ul>li",
+  "path": "body>main>section>ul>li",
   "color": "rgb(25, 30, 37)",
   "background-color": "rgba(0, 0, 0, 0)",
   "background-image": "none",
@@ -7690,13 +7940,13 @@
   "visibility": "visible",
   "rect": [
    40,
-   1805,
-   660,
+   1819,
+   1360,
    44
   ]
  },
  {
-  "path": "body>main>section>div>ul>li>a",
+  "path": "body>main>section>ul>li>a",
   "color": "rgb(59, 68, 80)",
   "background-color": "rgba(0, 0, 0, 0)",
   "background-image": "linear-gradient(rgb(59, 68, 80), rgb(59, 68, 80))",
@@ -7721,14 +7971,14 @@
   "visibility": "visible",
   "rect": [
    40,
-   1805,
+   1819,
    220,
    44
   ],
   "text": "Transactions and identifiers "
  },
  {
-  "path": "body>main>section>div>ul>li>a>svg",
+  "path": "body>main>section>ul>li>a>svg",
   "color": "rgb(59, 68, 80)",
   "background-color": "rgba(0, 0, 0, 0)",
   "background-image": "none",
@@ -7753,13 +8003,13 @@
   "visibility": "visible",
   "rect": [
    246,
-   1820,
+   1834,
    14,
    14
   ]
  },
  {
-  "path": "body>main>section>div>ul>li>a>svg>path",
+  "path": "body>main>section>ul>li>a>svg>path",
   "color": "rgb(59, 68, 80)",
   "background-color": "rgba(0, 0, 0, 0)",
   "background-image": "none",
@@ -7784,13 +8034,13 @@
   "visibility": "visible",
   "rect": [
    249,
-   1823,
+   1836,
    9,
    9
   ]
  },
  {
-  "path": "body>main>section>div>ul>li",
+  "path": "body>main>section>ul>li",
   "color": "rgb(25, 30, 37)",
   "background-color": "rgba(0, 0, 0, 0)",
   "background-image": "none",
@@ -7815,13 +8065,13 @@
   "visibility": "visible",
   "rect": [
    40,
-   1849,
-   660,
+   1863,
+   1360,
    44
   ]
  },
  {
-  "path": "body>main>section>div>ul>li>a",
+  "path": "body>main>section>ul>li>a",
   "color": "rgb(59, 68, 80)",
   "background-color": "rgba(0, 0, 0, 0)",
   "background-image": "linear-gradient(rgb(59, 68, 80), rgb(59, 68, 80))",
@@ -7846,14 +8096,14 @@
   "visibility": "visible",
   "rect": [
    40,
-   1849,
+   1863,
    272,
    44
   ],
   "text": "System columns (xmin, xmax, ctid) "
  },
  {
-  "path": "body>main>section>div>ul>li>a>svg",
+  "path": "body>main>section>ul>li>a>svg",
   "color": "rgb(59, 68, 80)",
   "background-color": "rgba(0, 0, 0, 0)",
   "background-image": "none",
@@ -7878,13 +8128,13 @@
   "visibility": "visible",
   "rect": [
    298,
-   1864,
+   1878,
    14,
    14
   ]
  },
  {
-  "path": "body>main>section>div>ul>li>a>svg>path",
+  "path": "body>main>section>ul>li>a>svg>path",
   "color": "rgb(59, 68, 80)",
   "background-color": "rgba(0, 0, 0, 0)",
   "background-image": "none",
@@ -7909,13 +8159,13 @@
   "visibility": "visible",
   "rect": [
    300,
-   1867,
+   1880,
    9,
    9
   ]
  },
  {
-  "path": "body>main>section>div>ul>li",
+  "path": "body>main>section>ul>li",
   "color": "rgb(25, 30, 37)",
   "background-color": "rgba(0, 0, 0, 0)",
   "background-image": "none",
@@ -7940,13 +8190,13 @@
   "visibility": "visible",
   "rect": [
    40,
-   1893,
-   660,
+   1907,
+   1360,
    44
   ]
  },
  {
-  "path": "body>main>section>div>ul>li>a",
+  "path": "body>main>section>ul>li>a",
   "color": "rgb(59, 68, 80)",
   "background-color": "rgba(0, 0, 0, 0)",
   "background-image": "linear-gradient(rgb(59, 68, 80), rgb(59, 68, 80))",
@@ -7971,14 +8221,14 @@
   "visibility": "visible",
   "rect": [
    40,
-   1893,
+   1907,
    304,
    44
   ],
   "text": "Database page layout: the tuple header "
  },
  {
-  "path": "body>main>section>div>ul>li>a>svg",
+  "path": "body>main>section>ul>li>a>svg",
   "color": "rgb(59, 68, 80)",
   "background-color": "rgba(0, 0, 0, 0)",
   "background-image": "none",
@@ -8003,13 +8253,13 @@
   "visibility": "visible",
   "rect": [
    330,
-   1908,
+   1922,
    14,
    14
   ]
  },
  {
-  "path": "body>main>section>div>ul>li>a>svg>path",
+  "path": "body>main>section>ul>li>a>svg>path",
   "color": "rgb(59, 68, 80)",
   "background-color": "rgba(0, 0, 0, 0)",
   "background-image": "none",
@@ -8034,13 +8284,44 @@
   "visibility": "visible",
   "rect": [
    332,
-   1911,
+   1924,
    9,
    9
   ]
  },
  {
-  "path": "body>main>section>div",
+  "path": "body>main>nav",
+  "color": "rgb(25, 30, 37)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "none",
+  "border-top-color": "rgb(25, 30, 37)",
+  "border-right-color": "rgb(25, 30, 37)",
+  "border-bottom-color": "rgb(25, 30, 37)",
+  "border-left-color": "rgb(25, 30, 37)",
+  "border-top-width": "0px",
+  "border-radius": "0px",
+  "outline-color": "rgb(25, 30, 37)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "rgb(0, 0, 0)",
+  "stroke": "none",
+  "font-family": "\"IBM Plex Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+  "font-size": "16px",
+  "font-weight": "400",
+  "line-height": "25.6px",
+  "letter-spacing": "normal",
+  "text-transform": "none",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   0,
+   1951,
+   1440,
+   164
+  ]
+ },
+ {
+  "path": "body>main>nav>a",
   "color": "rgb(25, 30, 37)",
   "background-color": "rgb(251, 250, 247)",
   "background-image": "none",
@@ -8064,24 +8345,24 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   740,
-   1721,
-   660,
-   165
+   40,
+   2015,
+   672,
+   100
   ]
  },
  {
-  "path": "body>main>section>div>p",
-  "color": "rgb(15, 118, 110)",
+  "path": "body>main>nav>a>span",
+  "color": "rgb(90, 100, 112)",
   "background-color": "rgba(0, 0, 0, 0)",
   "background-image": "none",
-  "border-top-color": "rgb(15, 118, 110)",
-  "border-right-color": "rgb(15, 118, 110)",
-  "border-bottom-color": "rgb(15, 118, 110)",
-  "border-left-color": "rgb(15, 118, 110)",
+  "border-top-color": "rgb(90, 100, 112)",
+  "border-right-color": "rgb(90, 100, 112)",
+  "border-bottom-color": "rgb(90, 100, 112)",
+  "border-left-color": "rgb(90, 100, 112)",
   "border-top-width": "0px",
   "border-radius": "0px",
-  "outline-color": "rgb(15, 118, 110)",
+  "outline-color": "rgb(90, 100, 112)",
   "box-shadow": "none",
   "opacity": "1",
   "fill": "rgb(0, 0, 0)",
@@ -8095,15 +8376,77 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   765,
-   1746,
-   92,
+   65,
+   2040,
+   622,
    18
   ],
-  "text": "Next lesson"
+  "text": " Previous"
  },
  {
-  "path": "body>main>section>div>p",
+  "path": "body>main>nav>a>span>svg",
+  "color": "rgb(90, 100, 112)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "none",
+  "border-top-color": "rgb(90, 100, 112)",
+  "border-right-color": "rgb(90, 100, 112)",
+  "border-bottom-color": "rgb(90, 100, 112)",
+  "border-left-color": "rgb(90, 100, 112)",
+  "border-top-width": "0px",
+  "border-radius": "0px",
+  "outline-color": "rgb(90, 100, 112)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "none",
+  "stroke": "rgb(90, 100, 112)",
+  "font-family": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+  "font-size": "13px",
+  "font-weight": "500",
+  "line-height": "18.2px",
+  "letter-spacing": "0.52px",
+  "text-transform": "uppercase",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   65,
+   2042,
+   14,
+   14
+  ]
+ },
+ {
+  "path": "body>main>nav>a>span>svg>path",
+  "color": "rgb(90, 100, 112)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "none",
+  "border-top-color": "rgb(90, 100, 112)",
+  "border-right-color": "rgb(90, 100, 112)",
+  "border-bottom-color": "rgb(90, 100, 112)",
+  "border-left-color": "rgb(90, 100, 112)",
+  "border-top-width": "0px",
+  "border-radius": "0px",
+  "outline-color": "rgb(90, 100, 112)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "none",
+  "stroke": "rgb(90, 100, 112)",
+  "font-family": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+  "font-size": "13px",
+  "font-weight": "500",
+  "line-height": "18.2px",
+  "letter-spacing": "0.52px",
+  "text-transform": "uppercase",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   70,
+   2045,
+   4,
+   7
+  ]
+ },
+ {
+  "path": "body>main>nav>a>span",
   "color": "rgb(25, 30, 37)",
   "background-color": "rgba(0, 0, 0, 0)",
   "background-image": "none",
@@ -8121,112 +8464,175 @@
   "font-family": "\"IBM Plex Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
   "font-size": "18px",
   "font-weight": "600",
-  "line-height": "28.8px",
+  "line-height": "23.4px",
   "letter-spacing": "normal",
   "text-transform": "none",
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   765,
-   1776,
-   197,
-   29
+   65,
+   2066,
+   622,
+   23
   ],
-  "text": "Who cleans up old rows"
+  "text": "What a table really is"
  },
  {
-  "path": "body>main>section>div>a",
-  "color": "rgb(255, 255, 255)",
-  "background-color": "rgb(15, 118, 110)",
+  "path": "body>main>nav>a",
+  "color": "rgb(25, 30, 37)",
+  "background-color": "rgb(251, 250, 247)",
   "background-image": "none",
-  "border-top-color": "rgba(0, 0, 0, 0)",
-  "border-right-color": "rgba(0, 0, 0, 0)",
-  "border-bottom-color": "rgba(0, 0, 0, 0)",
-  "border-left-color": "rgba(0, 0, 0, 0)",
+  "border-top-color": "rgb(227, 223, 214)",
+  "border-right-color": "rgb(227, 223, 214)",
+  "border-bottom-color": "rgb(227, 223, 214)",
+  "border-left-color": "rgb(227, 223, 214)",
   "border-top-width": "1px",
   "border-radius": "6px",
-  "outline-color": "rgb(255, 255, 255)",
+  "outline-color": "rgb(25, 30, 37)",
   "box-shadow": "none",
   "opacity": "1",
   "fill": "rgb(0, 0, 0)",
   "stroke": "none",
   "font-family": "\"IBM Plex Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
-  "font-size": "15px",
-  "font-weight": "600",
-  "line-height": "15px",
+  "font-size": "16px",
+  "font-weight": "400",
+  "line-height": "25.6px",
   "letter-spacing": "normal",
   "text-transform": "none",
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   765,
-   1817,
-   143,
-   44
+   728,
+   2015,
+   672,
+   100
+  ]
+ },
+ {
+  "path": "body>main>nav>a>span",
+  "color": "rgb(90, 100, 112)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "none",
+  "border-top-color": "rgb(90, 100, 112)",
+  "border-right-color": "rgb(90, 100, 112)",
+  "border-bottom-color": "rgb(90, 100, 112)",
+  "border-left-color": "rgb(90, 100, 112)",
+  "border-top-width": "0px",
+  "border-radius": "0px",
+  "outline-color": "rgb(90, 100, 112)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "rgb(0, 0, 0)",
+  "stroke": "none",
+  "font-family": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+  "font-size": "13px",
+  "font-weight": "500",
+  "line-height": "18.2px",
+  "letter-spacing": "0.52px",
+  "text-transform": "uppercase",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   1320,
+   2040,
+   55,
+   18
   ],
-  "text": "Open lesson "
+  "text": "Next "
  },
  {
-  "path": "body>main>section>div>a>svg",
-  "color": "rgb(255, 255, 255)",
+  "path": "body>main>nav>a>span>svg",
+  "color": "rgb(90, 100, 112)",
   "background-color": "rgba(0, 0, 0, 0)",
   "background-image": "none",
-  "border-top-color": "rgb(255, 255, 255)",
-  "border-right-color": "rgb(255, 255, 255)",
-  "border-bottom-color": "rgb(255, 255, 255)",
-  "border-left-color": "rgb(255, 255, 255)",
+  "border-top-color": "rgb(90, 100, 112)",
+  "border-right-color": "rgb(90, 100, 112)",
+  "border-bottom-color": "rgb(90, 100, 112)",
+  "border-left-color": "rgb(90, 100, 112)",
   "border-top-width": "0px",
   "border-radius": "0px",
-  "outline-color": "rgb(255, 255, 255)",
+  "outline-color": "rgb(90, 100, 112)",
   "box-shadow": "none",
   "opacity": "1",
   "fill": "none",
-  "stroke": "rgb(255, 255, 255)",
+  "stroke": "rgb(90, 100, 112)",
+  "font-family": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+  "font-size": "13px",
+  "font-weight": "500",
+  "line-height": "18.2px",
+  "letter-spacing": "0.52px",
+  "text-transform": "uppercase",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   1361,
+   2042,
+   14,
+   14
+  ]
+ },
+ {
+  "path": "body>main>nav>a>span>svg>path",
+  "color": "rgb(90, 100, 112)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "none",
+  "border-top-color": "rgb(90, 100, 112)",
+  "border-right-color": "rgb(90, 100, 112)",
+  "border-bottom-color": "rgb(90, 100, 112)",
+  "border-left-color": "rgb(90, 100, 112)",
+  "border-top-width": "0px",
+  "border-radius": "0px",
+  "outline-color": "rgb(90, 100, 112)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "none",
+  "stroke": "rgb(90, 100, 112)",
+  "font-family": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+  "font-size": "13px",
+  "font-weight": "500",
+  "line-height": "18.2px",
+  "letter-spacing": "0.52px",
+  "text-transform": "uppercase",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   1366,
+   2045,
+   4,
+   7
+  ]
+ },
+ {
+  "path": "body>main>nav>a>span",
+  "color": "rgb(25, 30, 37)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "none",
+  "border-top-color": "rgb(25, 30, 37)",
+  "border-right-color": "rgb(25, 30, 37)",
+  "border-bottom-color": "rgb(25, 30, 37)",
+  "border-left-color": "rgb(25, 30, 37)",
+  "border-top-width": "0px",
+  "border-radius": "0px",
+  "outline-color": "rgb(25, 30, 37)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "rgb(0, 0, 0)",
+  "stroke": "none",
   "font-family": "\"IBM Plex Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
-  "font-size": "15px",
+  "font-size": "18px",
   "font-weight": "600",
-  "line-height": "15px",
+  "line-height": "23.4px",
   "letter-spacing": "normal",
   "text-transform": "none",
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   875,
-   1831,
-   16,
-   16
-  ]
- },
- {
-  "path": "body>main>section>div>a>svg>path",
-  "color": "rgb(255, 255, 255)",
-  "background-color": "rgba(0, 0, 0, 0)",
-  "background-image": "none",
-  "border-top-color": "rgb(255, 255, 255)",
-  "border-right-color": "rgb(255, 255, 255)",
-  "border-bottom-color": "rgb(255, 255, 255)",
-  "border-left-color": "rgb(255, 255, 255)",
-  "border-top-width": "0px",
-  "border-radius": "0px",
-  "outline-color": "rgb(255, 255, 255)",
-  "box-shadow": "none",
-  "opacity": "1",
-  "fill": "none",
-  "stroke": "rgb(255, 255, 255)",
-  "font-family": "\"IBM Plex Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
-  "font-size": "15px",
-  "font-weight": "600",
-  "line-height": "15px",
-  "letter-spacing": "normal",
-  "text-transform": "none",
-  "text-decoration-line": "none",
-  "visibility": "visible",
-  "rect": [
-   879,
-   1835,
-   9,
-   8
-  ]
+   753,
+   2066,
+   622,
+   23
+  ],
+  "text": "Who cleans up old rows"
  },
  {
   "path": "body>main>dialog",
@@ -20281,7 +20687,7 @@
   "visibility": "visible",
   "rect": [
    0,
-   2033,
+   2210,
    1440,
    109
   ]
@@ -20312,7 +20718,7 @@
   "visibility": "visible",
   "rect": [
    0,
-   2034,
+   2211,
    1440,
    108
   ]
@@ -20343,7 +20749,7 @@
   "visibility": "visible",
   "rect": [
    40,
-   2066,
+   2243,
    499,
    44
   ],
@@ -20375,7 +20781,7 @@
   "visibility": "visible",
   "rect": [
    1114,
-   2066,
+   2243,
    286,
    44
   ]
@@ -20406,7 +20812,7 @@
   "visibility": "visible",
   "rect": [
    1114,
-   2066,
+   2243,
    51,
    44
   ],
@@ -20438,7 +20844,7 @@
   "visibility": "visible",
   "rect": [
    1189,
-   2066,
+   2243,
    106,
    44
   ],
@@ -20470,7 +20876,7 @@
   "visibility": "visible",
   "rect": [
    1319,
-   2066,
+   2243,
    81,
    44
   ],

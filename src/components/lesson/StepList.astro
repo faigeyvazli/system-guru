@@ -1,4 +1,5 @@
 ---
+import Icon from '@/components/ui/Icon.astro';
 import type { Step } from '@/lib/iso/types';
 
 interface Props {
@@ -7,25 +8,77 @@ interface Props {
 const { steps } = Astro.props;
 ---
 
-<ol class="steps" aria-label="All steps">
-  {
-    steps.map((s, i) => (
-      <li>
-        <button
-          type="button"
-          class:list={['steps__btn', { 'is-current': i === 0 }]}
-          data-goto={i}
-          aria-current={i === 0 ? 'step' : undefined}
-        >
-          <span class="steps__num">{String(i + 1).padStart(2, '0')}</span>
-          <span>{s.title}</span>
-        </button>
-      </li>
-    ))
-  }
-</ol>
+<details class="steps-fold" data-steps-fold>
+  <summary class="steps-fold__summary">
+    All {steps.length} steps <Icon name="chevron-down" class="steps-fold__chev" />
+  </summary>
+  <ol class="steps" aria-label="All steps">
+    {
+      steps.map((s, i) => (
+        <li>
+          <button
+            type="button"
+            class:list={['steps__btn', { 'is-current': i === 0 }]}
+            data-goto={i}
+            aria-current={i === 0 ? 'step' : undefined}
+          >
+            <span class="steps__num">{String(i + 1).padStart(2, '0')}</span>
+            <span>{s.title}</span>
+          </button>
+        </li>
+      ))
+    }
+  </ol>
+</details>
 
 <style>
+  /* Folded on narrow screens; player.ts opens it at 1024px and up, where the summary is hidden. */
+  .steps-fold__summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    min-height: 44px;
+    padding: 0 var(--space-1);
+    border-top: 1px solid var(--line);
+    font: 500 var(--step--1) / 1.4 var(--font-mono);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-2);
+    cursor: pointer;
+    list-style: none;
+    transition:
+      background-color var(--t-med) var(--ease-out),
+      color var(--t-med) var(--ease-out);
+  }
+  .steps-fold__summary::-webkit-details-marker {
+    display: none;
+  }
+  .steps-fold__summary:hover {
+    background: var(--surface-2);
+    color: var(--text);
+  }
+  .steps-fold__summary:active {
+    background: var(--line);
+  }
+  .steps-fold__summary :global(.steps-fold__chev) {
+    width: 16px;
+    height: 16px;
+    transition: rotate var(--t-med) var(--ease-out);
+  }
+  .steps-fold[open] .steps-fold__summary :global(.steps-fold__chev) {
+    rotate: 180deg;
+  }
+  @media (min-width: 1024px) {
+    .steps-fold__summary {
+      display: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .steps-fold__summary :global(.steps-fold__chev) {
+      transition: none;
+    }
+  }
   .steps {
     list-style: none;
     margin: 0;
