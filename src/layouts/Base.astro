@@ -37,9 +37,17 @@ const order = lessons.map((l, i) => ({ slug: l.slug, n: i + 1, title: l.title, t
     <meta name="theme-color" content={THEME_COLOR.light} media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content={THEME_COLOR.dark} media="(prefers-color-scheme: dark)" />
     <script is:inline set:html={themeBootScript} />
+    {
+      /* Controls that need JavaScript are hidden without it. With JS on, this sheet does not apply, so it cannot shift layout. */
+    }
     <noscript
       ><style is:inline>
-        .theme-toggle {
+        .theme-toggle,
+        [data-search-open],
+        [data-drawer-open],
+        [data-sql-copy],
+        [data-filter],
+        [data-continue-card] {
           display: none !important;
         }
       </style></noscript

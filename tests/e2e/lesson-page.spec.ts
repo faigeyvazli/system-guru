@@ -47,3 +47,22 @@ test('mobile: the step list is folded and the controls stay pinned while reading
   const textTop = (await page.locator('[data-step-title]').boundingBox())?.y ?? 0;
   expect(stageTop).toBeLessThan(textTop);
 });
+
+test('mobile: the step list is folded before the player script runs', async ({ page }, info) => {
+  test.skip(!info.project.name.startsWith('mobile'));
+  // Hold every bundled script, so the page is parsed and painted with no player.ts yet.
+  let release = () => {};
+  const gate = new Promise<void>((r) => (release = r));
+  await page.route('**/_astro/*.js', async (route) => {
+    await gate;
+    await route.continue();
+  });
+  await page.goto(lesson, { waitUntil: 'commit' });
+  await expect(page.locator('footer')).toBeAttached();
+  await expect(page.locator('.player')).not.toHaveClass(/\bis-ready\b/);
+  await expect(page.locator('details.steps-fold')).not.toHaveAttribute('open', '');
+  await expect(page.locator('.steps__btn').first()).toBeHidden();
+  release();
+  await expect(page.locator('.player')).toHaveClass(/\bis-ready\b/);
+  await expect(page.locator('details.steps-fold')).not.toHaveAttribute('open', '');
+});

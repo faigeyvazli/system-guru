@@ -8,7 +8,7 @@ interface Props {
 const { steps } = Astro.props;
 ---
 
-<details class="steps-fold" data-steps-fold>
+<details class="steps-fold" data-steps-fold open>
   <summary class="steps-fold__summary">
     All {steps.length} steps <Icon name="chevron-down" class="steps-fold__chev" />
   </summary>
@@ -30,9 +30,16 @@ const { steps } = Astro.props;
     }
   </ol>
 </details>
+{
+  /* Open in the HTML, so the list shows without JavaScript. Fold it below 1024px before the first paint; player.ts keeps it in sync after that. */
+}
+<script is:inline>
+  document.currentScript.previousElementSibling.open = matchMedia('(min-width: 1024px)').matches;
+</script>
 
 <style>
-  /* Folded on narrow screens; player.ts opens it at 1024px and up, where the summary is hidden. */
+  /* Open in the HTML (no JS: the list shows). The inline script and player.ts fold it below 1024px and keep it
+     open at 1024px and up, where the summary is hidden. */
   .steps-fold__summary {
     display: flex;
     align-items: center;
