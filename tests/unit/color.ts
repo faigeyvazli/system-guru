@@ -28,6 +28,9 @@ export const deltaE = (a: string, b: string) => {
   return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
 };
 
+/** Names of every `--name: light-dark(` declaration in a CSS file, parsed or not. */
+export const themedTokenNames = (css: string) => [...css.matchAll(/(--[\w-]+)\s*:\s*light-dark\(/g)].map((m) => m[1]);
+
 /**
  * Read `--name: light-dark(#light, #dark)` declarations from a CSS file.
  * Returns name → { light, dark }. A value that refers to another token (`var(--warn)`) is resolved

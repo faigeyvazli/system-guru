@@ -1,11 +1,15 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { lessons } from '@/lessons';
-import { contrast, deltaE, readThemedTokens } from './color';
+import { KIND_LABEL } from '@/lib/iso/labels';
+import { THEME_COLOR } from '@/lib/theme';
+import { contrast, deltaE, readThemedTokens, themedTokenNames } from './color';
 
-const tokens = readThemedTokens(readFileSync(new URL('../../src/styles/tokens.css', import.meta.url), 'utf8'));
-const stage = readThemedTokens(readFileSync(new URL('../../src/styles/iso.css', import.meta.url), 'utf8'));
-const all = new Map([...tokens, ...stage]);
+const css = ['tokens.css', 'iso.css'].map((f) =>
+  readFileSync(new URL(`../../src/styles/${f}`, import.meta.url), 'utf8'),
+);
+const all = new Map(css.flatMap((c) => [...readThemedTokens(c)]));
+const declared = css.flatMap(themedTokenNames);
 const themes = ['light', 'dark'] as const;
 const get = (name: string, theme: (typeof themes)[number]) => {
   const v = all.get(name)?.[theme];
@@ -38,21 +42,28 @@ const PAIRS: [string, string][] = [
   ['--stage-floor-label', '--stage-slab-top'],
   ['--stage-slot', '--stage-slab-top'],
 ];
-const KINDS = [
-  'live',
-  'new',
-  'dead',
-  'redirect',
-  'frozen',
-  'pointer',
-  'header',
-  'chunk',
-  'future',
-  'txn',
-  'snapshot',
-  'key',
-  'neutral',
-];
+// expiring shares live's colours on purpose (it adds a dashed outline), so it is not a colour of its own.
+const KINDS = Object.keys(KIND_LABEL).filter((k) => k !== 'expiring');
+
+/** Themed tokens that are not hex by design, so the parser skips them. Each must still exist. */
+const NOT_HEX = ['--stage-block-edge'];
+
+describe('the palette parser', () => {
+  it('parsed every light-dark() token to a hex pair, except the listed non-hex ones', () => {
+    for (const name of NOT_HEX) expect(declared, `${name} is listed in NOT_HEX but not declared`).toContain(name);
+    const missed = declared.filter((n) => !NOT_HEX.includes(n) && !all.has(n));
+    expect(missed, 'light-dark() tokens the parser did not read').toEqual([]);
+    const notHex = [...all].filter(([, v]) => !/^#[0-9a-f]{6}$/i.test(v.light) || !/^#[0-9a-f]{6}$/i.test(v.dark));
+    expect(
+      notHex.map(([n]) => n),
+      'parsed tokens that are not #rrggbb in both themes',
+    ).toEqual([]);
+  });
+
+  it.each(themes)('the %s theme-color meta matches --bg', (theme) => {
+    expect(THEME_COLOR[theme]).toBe(get('--bg', theme));
+  });
+});
 
 describe.each(themes)('%s theme', (theme) => {
   it.each(PAIRS)('%s on %s reads at 4.5:1', (fg, bg) => {
