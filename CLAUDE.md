@@ -29,6 +29,9 @@ npm run verify    # check + Prettier check + unit + end-to-end; must pass before
 A fresh clone needs Playwright's browser once, before `npm run test:e2e` or `npm run verify`:
 `npx playwright install chromium`.
 
+Before publishing, set `site` in `astro.config.mjs` to the real domain; canonical links and the sitemap use it.
+While it is the `*.example` placeholder, pages get no canonical link.
+
 ## Layout
 
 ```

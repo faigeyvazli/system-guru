@@ -10,9 +10,13 @@ import SiteHeader from '@/components/layout/SiteHeader.astro';
 interface Props {
   title: string;
   description: string;
+  /** Keep the page out of search results (the 404 page): a robots noindex meta and no canonical link. */
+  noindex?: boolean;
 }
-const { title, description } = Astro.props;
-const canonical = new URL(Astro.url.pathname, Astro.site);
+const { title, description, noindex = false } = Astro.props;
+// Only a real site gets canonical links: the placeholder `*.example` host would point crawlers nowhere.
+const realSite = Astro.site !== undefined && !Astro.site.hostname.endsWith('.example');
+const canonical = realSite && !noindex ? new URL(Astro.url.pathname, Astro.site) : undefined;
 const fullTitle = title === 'Postgres Guru' ? title : `${title} · Postgres Guru`;
 // Reading order for the "Continue lesson N" buttons (see the script below).
 const order = lessons.map((l, i) => ({ slug: l.slug, n: i + 1 }));
@@ -25,7 +29,8 @@ const order = lessons.map((l, i) => ({ slug: l.slug, n: i + 1 }));
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    {canonical && <link rel="canonical" href={canonical} />}
     <link rel="sitemap" href="/sitemap-index.xml" />
     <meta name="theme-color" content="#090e18" />
     <meta property="og:title" content={fullTitle} />
