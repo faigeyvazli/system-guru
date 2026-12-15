@@ -15,7 +15,7 @@ npm run verify    # types, Prettier, unit and end-to-end tests (Playwright)
 - Lessons: every module and lesson, in reading order, is on the lessons page (`/lessons/`); the plan is in
   `docs/curriculum.md`. Each lesson is one file in `src/lessons/`, served at `/lessons/<slug>/`
 - Add a lesson: see `.claude/skills/new-lesson/SKILL.md` (or run `/new-lesson` in Claude Code)
-- Themes: dark by default, light with the OS setting or the header toggle
+- Themes: follows the OS (light or dark); the header toggle saves a choice. Dark is the default design reference
 - Project conventions for Claude Code: `CLAUDE.md`
 
 ## Third-party skills

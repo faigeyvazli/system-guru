@@ -12,6 +12,7 @@ the SQL for each step.
   colours as `--stage-*` and `--kind-<kind>-top|left|right|on` variables in `src/styles/iso.css`.
 - Every colour is a `light-dark(<light>, <dark>)` pair. A colour with alpha uses
   `color-mix(in srgb, var(--token) N%, transparent)` on a token; never raw hex or channel variables.
+- Colours use CSS `light-dark()`, so the site needs Chrome 123+, Safari 17.5+, Firefox 120+.
 - Spacing uses `--space-1 … --space-11` (4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 96 px).
 - Fonts: IBM Plex Sans (text) + JetBrains Mono (code, labels, numbers), self-hosted through Astro's fonts API
   in `astro.config.mjs`. Astro defines `--font-sans` and `--font-mono`.
@@ -136,14 +137,17 @@ The two design skills in `.claude/skills/` are the reference:
 
 Project-specific:
 
-- Dark is the default; a light theme follows the OS, and a header toggle saves a choice (`src/lib/theme.ts`).
+- Themes follow the OS (light or dark); the header toggle saves a choice (`src/lib/theme.ts`). Dark is the
+  default design reference. The toggle's icons follow the theme in CSS, its tooltip is `aria-hidden` (it only
+  mirrors the name), and without JS it is hidden.
   Every colour token is `light-dark(<light>, <dark>)` in `tokens.css` or `iso.css`. Never add a colour that
   exists in one theme only. Use the tokens; no raw hex in components except stage colours in `iso.css`.
 - `npm test` checks the palettes: text 4.5:1 on every surface, control borders 3:1, flat-label ink 4.5:1 on
   its block, every block distinct from the floor, and any two kinds that share a lesson ΔE ≥ 15. A new kind
   needs both themes.
 - Spacing uses `--space-1 … --space-11` (4/8 scale); no raw px for padding, margin or gap (borders,
-  2px hairlines and tooltip or legend offsets are exempt).
+  2px hairlines, tooltip or legend offsets, and `calc()` with `--header-h` are exempt: `base.css`
+  scroll-padding, the `LessonPlayer` sticky top, the lessons page scroll-margin).
 - Sharp radius (3–6px). Mono for labels, kickers, numbers and code.
 - Motion means something: it shows a state change in the database. No decorative motion elsewhere.
 - Autoplay only while on screen, never under `prefers-reduced-motion`, always with a pause control.

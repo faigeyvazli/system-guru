@@ -7,7 +7,7 @@ browser at 1440 and 375 wide before the next starts.
 Decisions taken with the user:
 
 - Scope: everything (identity, UX, code), phased.
-- Theme: dark stays the default; add a light theme that follows the OS and can be toggled.
+- Theme: follows the OS (light or dark); the header toggle saves a choice. Dark is the default design reference.
 - Lesson page: keep stage-left / text-right; the course outline moves into a slide-over drawer.
 
 ## Problems this fixes
@@ -101,8 +101,11 @@ a placeholder until there is a real domain.
 - `html[data-theme="dark"|"light"]`. With no saved choice, follow `prefers-color-scheme`.
 - A tiny inline script in `<head>` sets `data-theme` before first paint (no flash). The choice is saved
   in `localStorage` under `postgres-guru:theme`.
-- Toggle in the header: an icon button with a tooltip and `aria-pressed`, cycling dark ↔ light
-  (with no saved choice the OS setting applies).
+- Toggle in the header: an icon button with `aria-pressed` (pressed = dark), cycling dark ↔ light (with no
+  saved choice the OS setting applies). Its moon/sun icons follow the theme in CSS, so they are right before
+  any script runs. A tooltip mirrors the accessible name for sighted users only: `aria-hidden`, no tooltip
+  role, shown on hover (where hover exists) and keyboard focus, hidden by Escape. Without JS the toggle is
+  hidden.
 - `meta name="theme-color"` per scheme.
 
 ### Palette
@@ -123,10 +126,10 @@ Links (`ctid` amber, `points`/`sees` sky) get darker variants for paper.
 
 - Fluid type scale `--step--1 … --step-4` kept, re-tuned for both themes; body 16–17px, line-height 1.6.
 - Spacing scale on a 4/8 rhythm: `--space-1 … --space-11`; components stop using ad-hoc pixel values.
-
-Done 2026-12-15: palettes as approved; the spacing scale has 11 steps (4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 96 px); the greyscale screenshot check was replaced by the ΔE test in tests/unit/palette.test.ts; the type scale is unchanged (16px body is inside the 16–17px range, and both themes read well at it); `frozen` is `#93c5fd` in both themes so it differs from `txn`; dark `neutral` is `#4a443d` so its legend swatch shows on the card.
 - Radius stays 3–6px. Mono for kickers, labels, numbers and code.
 - One button pair (primary, ghost) plus icon buttons. Every control answers hover and press; visible focus ring.
+
+Done 2026-12-15: palettes as approved; the spacing scale has 11 steps (4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 96 px); the greyscale screenshot check was replaced by the ΔE test in tests/unit/palette.test.ts; the type scale is unchanged (16px body is inside the 16–17px range, and both themes read well at it); `frozen` is `#93c5fd` in both themes so it differs from `txn`; dark `neutral` is `#4a443d` so its legend swatch shows on the card.
 
 ---
 
