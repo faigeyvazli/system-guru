@@ -23,38 +23,62 @@ const inspector = scene.inspector;
   <div class="player__visual">
     <div class="stage-card">
       <ul class="legend" aria-label="Legend">
-        {legend.map((l) => <li><span class="swatch" data-kind={l.kind} />{l.label}</li>)}
+        {
+          legend.map((l) => (
+            <li>
+              <span class="swatch" data-kind={l.kind} />
+              {l.label}
+            </li>
+          ))
+        }
       </ul>
-      <svg class="stage" data-stage viewBox={sceneViewBox(scene)} role="img" aria-label="Isometric drawing of the current step. The table below lists the same state as text."></svg>
-      <noscript><p class="stage-noscript">The animated stage needs JavaScript. The step text and SQL below still work.</p></noscript>
+      <svg
+        class="stage"
+        data-stage
+        viewBox={sceneViewBox(scene)}
+        role="img"
+        aria-label="Isometric drawing of the current step. The table below lists the same state as text."></svg>
+      <noscript
+        ><p class="stage-noscript">
+          The animated stage needs JavaScript. The step text and SQL below still work.
+        </p></noscript
+      >
     </div>
 
-    {inspector && (
-      <div class="inspector">
-        <div class="inspector__head">
-          <h3>{inspector.title}</h3>
-          {inspector.hint && <span class="inspector__hint" set:html={inspector.hint} />}
-        </div>
-        <div class="inspector__scroll" tabindex="0" role="region" aria-label={inspector.title}>
-          <table>
-            <thead>
-              <tr>
-                {inspector.columns.map((c) => <th scope="col">{c}</th>)}
-                <th scope="col">state</th>
-              </tr>
-            </thead>
-            <tbody data-rows>
-              {(first.rows ?? []).map((r) => (
-                <tr data-state={r.state}>
-                  {r.cells.map((c) => <td>{c}</td>)}
-                  <td><span class="state-pill">{r.label ?? STATE_LABEL[r.state]}</span></td>
+    {
+      inspector && (
+        <div class="inspector">
+          <div class="inspector__head">
+            <h3>{inspector.title}</h3>
+            {inspector.hint && <span class="inspector__hint" set:html={inspector.hint} />}
+          </div>
+          <div class="inspector__scroll" tabindex="0" role="region" aria-label={inspector.title}>
+            <table>
+              <thead>
+                <tr>
+                  {inspector.columns.map((c) => (
+                    <th scope="col">{c}</th>
+                  ))}
+                  <th scope="col">state</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody data-rows>
+                {(first.rows ?? []).map((r) => (
+                  <tr data-state={r.state}>
+                    {r.cells.map((c) => (
+                      <td>{c}</td>
+                    ))}
+                    <td>
+                      <span class="state-pill">{r.label ?? STATE_LABEL[r.state]}</span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
-      </div>
-    )}
+      )
+    }
   </div>
 
   <div class="player__text">
@@ -84,14 +108,21 @@ const inspector = scene.inspector;
     <p class="kbd-hint"><kbd>←</kbd> <kbd>→</kbd> step through the lesson</p>
 
     <ol class="steps" aria-label="All steps">
-      {scene.steps.map((s, i) => (
-        <li>
-          <button type="button" class:list={['steps__btn', { 'is-current': i === 0 }]} data-goto={i} aria-current={i === 0 ? 'step' : undefined}>
-            <span class="steps__num">{String(i + 1).padStart(2, '0')}</span>
-            <span>{s.title}</span>
-          </button>
-        </li>
-      ))}
+      {
+        scene.steps.map((s, i) => (
+          <li>
+            <button
+              type="button"
+              class:list={['steps__btn', { 'is-current': i === 0 }]}
+              data-goto={i}
+              aria-current={i === 0 ? 'step' : undefined}
+            >
+              <span class="steps__num">{String(i + 1).padStart(2, '0')}</span>
+              <span>{s.title}</span>
+            </button>
+          </li>
+        ))
+      }
     </ol>
   </div>
 </section>
@@ -128,12 +159,21 @@ const inspector = scene.inspector;
       var(--bg-raise);
     padding: 56px 24px 24px;
   }
-  .stage { display: block; width: 100%; height: auto; }
+  .stage {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
   /* Two columns: the drawing grows with the column but stays short enough for the sticky stage to fit. */
   @media (min-width: 1024px) {
-    .stage { max-height: max(320px, calc(100vh - var(--header-h) - 320px)); }
+    .stage {
+      max-height: max(320px, calc(100vh - var(--header-h) - 320px));
+    }
   }
-  .stage-noscript { color: var(--muted); font-size: 0.875rem; }
+  .stage-noscript {
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
 
   .legend {
     position: absolute;
@@ -149,7 +189,11 @@ const inspector = scene.inspector;
     font: 500 0.75rem/1.4 var(--font-mono);
     color: var(--muted);
   }
-  .legend li { display: inline-flex; align-items: center; gap: 7px; }
+  .legend li {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
 
   .inspector {
     border: 1px solid var(--line);
@@ -165,11 +209,27 @@ const inspector = scene.inspector;
     padding: 14px 18px 10px;
     border-bottom: 1px solid var(--line);
   }
-  .inspector__head h3 { font: 600 0.8125rem/1.4 var(--font-mono); letter-spacing: 0.02em; text-transform: uppercase; color: var(--ink-2); }
-  .inspector__hint { font-size: 0.8125rem; color: var(--muted); }
-  .inspector__hint :global(code) { font-size: 0.75rem; }
-  .inspector__scroll { overflow-x: auto; }
-  table { width: 100%; border-collapse: collapse; font: 400 0.8125rem/1.4 var(--font-mono); }
+  .inspector__head h3 {
+    font: 600 0.8125rem/1.4 var(--font-mono);
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+  }
+  .inspector__hint {
+    font-size: 0.8125rem;
+    color: var(--muted);
+  }
+  .inspector__hint :global(code) {
+    font-size: 0.75rem;
+  }
+  .inspector__scroll {
+    overflow-x: auto;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font: 400 0.8125rem/1.4 var(--font-mono);
+  }
   th {
     text-align: left;
     font-weight: 500;
@@ -185,12 +245,23 @@ const inspector = scene.inspector;
     font-variant-numeric: tabular-nums;
   }
   :global(.inspector tr[data-state='dead'] td),
-  :global(.inspector tr[data-state='unused'] td) { color: var(--muted); }
-  :global(.inspector tr[data-state='dead'] td:nth-child(4)) { text-decoration: line-through; text-decoration-color: var(--rose); }
-  :global(.inspector tr.is-changed) { animation: row-flash 1.6s var(--ease-out); }
+  :global(.inspector tr[data-state='unused'] td) {
+    color: var(--muted);
+  }
+  :global(.inspector tr[data-state='dead'] td:nth-child(4)) {
+    text-decoration: line-through;
+    text-decoration-color: var(--rose);
+  }
+  :global(.inspector tr.is-changed) {
+    animation: row-flash 1.6s var(--ease-out);
+  }
   @keyframes row-flash {
-    from { background: rgba(94, 234, 212, 0.14); }
-    to { background: transparent; }
+    from {
+      background: rgba(94, 234, 212, 0.14);
+    }
+    to {
+      background: transparent;
+    }
   }
   :global(.state-pill) {
     display: inline-block;
@@ -200,23 +271,78 @@ const inspector = scene.inspector;
     border: 1px solid var(--line-strong);
     color: var(--ink-2);
   }
-  :global(tr[data-state='live'] .state-pill) { color: var(--teal); border-color: color-mix(in srgb, var(--teal) 40%, transparent); }
-  :global(tr[data-state='new'] .state-pill) { color: var(--amber); border-color: color-mix(in srgb, var(--amber) 40%, transparent); }
-  :global(tr[data-state='expiring'] .state-pill) { color: var(--amber); border-style: dashed; }
-  :global(tr[data-state='dead'] .state-pill) { color: var(--rose); border-color: color-mix(in srgb, var(--rose) 40%, transparent); }
-  :global(tr[data-state='redirect'] .state-pill) { color: var(--sky); border-color: color-mix(in srgb, var(--sky) 40%, transparent); }
-  :global(tr[data-state='frozen'] .state-pill) { color: #dbeafe; border-color: rgba(219, 234, 254, 0.45); }
-  :global(tr[data-state='chunk'] .state-pill) { color: var(--lime); border-color: color-mix(in srgb, var(--lime) 40%, transparent); }
-  :global(tr[data-state='key'] .state-pill) { color: var(--orange); border-color: color-mix(in srgb, var(--orange) 40%, transparent); }
-  :global(tr[data-state='warning'] .state-pill) { color: var(--amber); border-color: var(--amber); background: rgba(251, 191, 36, 0.1); }
-  :global(.inspector tr[data-state='warning'] td) { color: var(--amber); }
+  :global(tr[data-state='live'] .state-pill) {
+    color: var(--teal);
+    border-color: color-mix(in srgb, var(--teal) 40%, transparent);
+  }
+  :global(tr[data-state='new'] .state-pill) {
+    color: var(--amber);
+    border-color: color-mix(in srgb, var(--amber) 40%, transparent);
+  }
+  :global(tr[data-state='expiring'] .state-pill) {
+    color: var(--amber);
+    border-style: dashed;
+  }
+  :global(tr[data-state='dead'] .state-pill) {
+    color: var(--rose);
+    border-color: color-mix(in srgb, var(--rose) 40%, transparent);
+  }
+  :global(tr[data-state='redirect'] .state-pill) {
+    color: var(--sky);
+    border-color: color-mix(in srgb, var(--sky) 40%, transparent);
+  }
+  :global(tr[data-state='frozen'] .state-pill) {
+    color: #dbeafe;
+    border-color: rgba(219, 234, 254, 0.45);
+  }
+  :global(tr[data-state='chunk'] .state-pill) {
+    color: var(--lime);
+    border-color: color-mix(in srgb, var(--lime) 40%, transparent);
+  }
+  :global(tr[data-state='key'] .state-pill) {
+    color: var(--orange);
+    border-color: color-mix(in srgb, var(--orange) 40%, transparent);
+  }
+  :global(tr[data-state='warning'] .state-pill) {
+    color: var(--amber);
+    border-color: var(--amber);
+    background: rgba(251, 191, 36, 0.1);
+  }
+  :global(.inspector tr[data-state='warning'] td) {
+    color: var(--amber);
+  }
 
-  .player__text { display: grid; gap: 20px; min-width: 0; }
-  .narrative { display: grid; gap: 14px; min-height: 340px; align-content: start; }
-  .step-index { font: 500 var(--step--1)/1.4 var(--font-mono); color: var(--teal); letter-spacing: 0.04em; text-transform: uppercase; }
-  .step-title { font-size: var(--step-2); letter-spacing: -0.015em; }
-  .step-body { display: grid; gap: 12px; color: var(--ink-2); }
-  :global(.step-body em) { font-style: normal; color: var(--ink); font-weight: 500; }
+  .player__text {
+    display: grid;
+    gap: 20px;
+    min-width: 0;
+  }
+  .narrative {
+    display: grid;
+    gap: 14px;
+    min-height: 340px;
+    align-content: start;
+  }
+  .step-index {
+    font: 500 var(--step--1)/1.4 var(--font-mono);
+    color: var(--teal);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .step-title {
+    font-size: var(--step-2);
+    letter-spacing: -0.015em;
+  }
+  .step-body {
+    display: grid;
+    gap: 12px;
+    color: var(--ink-2);
+  }
+  :global(.step-body em) {
+    font-style: normal;
+    color: var(--ink);
+    font-weight: 500;
+  }
 
   .sql {
     border: 1px solid var(--line);
@@ -224,7 +350,9 @@ const inspector = scene.inspector;
     background: #070b14;
     overflow: hidden;
   }
-  .sql[hidden] { display: none; }
+  .sql[hidden] {
+    display: none;
+  }
   .sql__bar {
     padding: 8px 14px;
     border-bottom: 1px solid var(--line);
@@ -233,7 +361,11 @@ const inspector = scene.inspector;
     text-transform: uppercase;
     color: var(--muted);
   }
-  .sql pre { margin: 0; padding: 14px; overflow-x: auto; }
+  .sql pre {
+    margin: 0;
+    padding: 14px;
+    overflow-x: auto;
+  }
   .sql code {
     padding: 0;
     border: 0;
@@ -243,10 +375,18 @@ const inspector = scene.inspector;
     color: var(--ink);
     white-space: pre;
   }
-  :global(.tok-kw) { color: var(--sky); }
-  :global(.tok-num) { color: var(--amber); }
-  :global(.tok-str) { color: #a7f3d0; }
-  :global(.tok-com) { color: #64748b; }
+  :global(.tok-kw) {
+    color: var(--sky);
+  }
+  :global(.tok-num) {
+    color: var(--amber);
+  }
+  :global(.tok-str) {
+    color: #a7f3d0;
+  }
+  :global(.tok-com) {
+    color: #64748b;
+  }
 
   .controls {
     display: grid;
@@ -255,8 +395,14 @@ const inspector = scene.inspector;
     gap: 10px;
     align-items: center;
   }
-  .controls__next { justify-self: stretch; }
-  .controls__next:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+  .controls__next {
+    justify-self: stretch;
+  }
+  .controls__next:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none;
+  }
   .progress {
     grid-column: 1 / -1;
     height: 2px;
@@ -272,7 +418,11 @@ const inspector = scene.inspector;
     transform-origin: left;
   }
 
-  .kbd-hint { font-size: 0.8125rem; color: var(--muted); margin-top: -8px; }
+  .kbd-hint {
+    font-size: 0.8125rem;
+    color: var(--muted);
+    margin-top: -8px;
+  }
   kbd {
     font: 500 0.75rem/1 var(--font-mono);
     padding: 2px 6px;
@@ -302,30 +452,78 @@ const inspector = scene.inspector;
     font: 400 0.9375rem/1.35 var(--font-sans);
     text-align: left;
     cursor: pointer;
-    transition: color var(--t-med), padding-left var(--t-med) var(--ease-out);
+    transition:
+      color var(--t-med),
+      padding-left var(--t-med) var(--ease-out);
   }
-  .steps__btn:hover { color: var(--ink); padding-left: 10px; }
-  .steps__num { font: 500 0.75rem/1 var(--font-mono); color: var(--muted); min-width: 2ch; }
-  .steps__btn.is-done { color: var(--ink-2); }
-  .steps__btn.is-done .steps__num { color: var(--teal); }
-  .steps__btn.is-current { color: var(--ink); font-weight: 500; }
-  .steps__btn.is-current .steps__num { color: var(--teal-ink); background: var(--teal); padding: 4px 5px; border-radius: var(--r-1); }
+  .steps__btn:hover {
+    color: var(--ink);
+    padding-left: 10px;
+  }
+  .steps__num {
+    font: 500 0.75rem/1 var(--font-mono);
+    color: var(--muted);
+    min-width: 2ch;
+  }
+  .steps__btn.is-done {
+    color: var(--ink-2);
+  }
+  .steps__btn.is-done .steps__num {
+    color: var(--teal);
+  }
+  .steps__btn.is-current {
+    color: var(--ink);
+    font-weight: 500;
+  }
+  .steps__btn.is-current .steps__num {
+    color: var(--teal-ink);
+    background: var(--teal);
+    padding: 4px 5px;
+    border-radius: var(--r-1);
+  }
 
   @media (max-width: 1023px) {
     /* One column: stage, words, controls, then the inspector and the step list. */
-    .player { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+    .player {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 20px;
+    }
     .player__visual,
-    .player__text { display: contents; }
-    .stage-card { order: 1; }
-    .narrative { order: 2; min-height: 0; }
-    .controls { order: 3; }
-    .kbd-hint { display: none; }
-    .inspector { order: 4; }
-    .steps { order: 5; }
+    .player__text {
+      display: contents;
+    }
+    .stage-card {
+      order: 1;
+    }
+    .narrative {
+      order: 2;
+      min-height: 0;
+    }
+    .controls {
+      order: 3;
+    }
+    .kbd-hint {
+      display: none;
+    }
+    .inspector {
+      order: 4;
+    }
+    .steps {
+      order: 5;
+    }
   }
   @media (max-width: 520px) {
-    .stage-card { padding: 64px 8px 12px; }
-    .legend { left: 14px; right: 14px; gap: 4px 12px; }
-    th, :global(.inspector td) { padding-inline: 12px; }
+    .stage-card {
+      padding: 64px 8px 12px;
+    }
+    .legend {
+      left: 14px;
+      right: 14px;
+      gap: 4px 12px;
+    }
+    th,
+    :global(.inspector td) {
+      padding-inline: 12px;
+    }
   }
 </style>

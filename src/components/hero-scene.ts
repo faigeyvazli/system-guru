@@ -6,7 +6,12 @@ import type { Block, Scene } from '@/lib/iso/types';
  */
 
 const tup = (id: string, slot: number, kind: Block['kind'], label: string, focus = false): Block => ({
-  id, x: slot - 1 + 0.14, y: 0.14, kind, label, focus,
+  id,
+  x: slot - 1 + 0.14,
+  y: 0.14,
+  kind,
+  label,
+  focus,
 });
 
 const a = tup('a', 2, 'live', '250');

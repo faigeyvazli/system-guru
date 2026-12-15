@@ -112,7 +112,10 @@ export function mountPlayer(root: HTMLElement) {
     });
     if (ui.narrative && !opts.instant) {
       ui.narrative.animate(
-        [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }],
+        [
+          { opacity: 0, transform: 'translateY(6px)' },
+          { opacity: 1, transform: 'none' },
+        ],
         { duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 320, easing: 'ease-out' },
       );
     }
@@ -153,21 +156,37 @@ export function mountPlayer(root: HTMLElement) {
     }
   }
 
-  ui.prev?.addEventListener('click', () => { setPlaying(false); step(-1); });
-  ui.next?.addEventListener('click', () => { setPlaying(false); step(1); });
+  ui.prev?.addEventListener('click', () => {
+    setPlaying(false);
+    step(-1);
+  });
+  ui.next?.addEventListener('click', () => {
+    setPlaying(false);
+    step(1);
+  });
   ui.play?.addEventListener('click', () => {
     if (!playing && !loop && current === total - 1) show(0);
     setPlaying(!playing);
   });
-  ui.gotos.forEach((b) => b.addEventListener('click', () => { setPlaying(false); show(Number(b.dataset.goto)); }));
+  ui.gotos.forEach((b) =>
+    b.addEventListener('click', () => {
+      setPlaying(false);
+      show(Number(b.dataset.goto));
+    }),
+  );
 
   if (useHash) {
     document.addEventListener('keydown', (e) => {
       const t = e.target as HTMLElement | null;
       if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
       if (e.altKey || e.ctrlKey || e.metaKey) return;
-      if (e.key === 'ArrowRight') { setPlaying(false); step(1); }
-      else if (e.key === 'ArrowLeft') { setPlaying(false); step(-1); }
+      if (e.key === 'ArrowRight') {
+        setPlaying(false);
+        step(1);
+      } else if (e.key === 'ArrowLeft') {
+        setPlaying(false);
+        step(-1);
+      }
     });
     window.addEventListener('hashchange', () => {
       const m = location.hash.match(/^#step-(\d+)$/);

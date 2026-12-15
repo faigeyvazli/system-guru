@@ -17,7 +17,7 @@ npm run build   # static site in dist/
 
 Vendored into `.claude/skills/`, each with its own MIT licence:
 
-| Skill | Source | Commit |
-|---|---|---|
-| `ui-ux-pro-max` | https://github.com/nextlevelbuilder/ui-ux-pro-max-skill | `95b29e8` |
-| `design-taste-frontend` (taste) | https://github.com/Leonxlnx/taste-skill | `952435f` |
+| Skill                           | Source                                                  | Commit    |
+| ------------------------------- | ------------------------------------------------------- | --------- |
+| `ui-ux-pro-max`                 | https://github.com/nextlevelbuilder/ui-ux-pro-max-skill | `95b29e8` |
+| `design-taste-frontend` (taste) | https://github.com/Leonxlnx/taste-skill                 | `952435f` |

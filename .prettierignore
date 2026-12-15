@@ -1,0 +1,9 @@
+dist/
+.astro/
+node_modules/
+package-lock.json
+docs/
+.claude/
+tests/e2e/__screenshots__/
+# Lesson data is hand-aligned (one block per line, grouped arrays); Prettier would reflow it.
+src/lessons/

@@ -48,7 +48,9 @@
 
 *,
 *::before,
-*::after { box-sizing: border-box; }
+*::after {
+  box-sizing: border-box;
+}
 
 html {
   -webkit-text-size-adjust: 100%;
@@ -64,21 +66,40 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-img, svg { display: block; max-width: 100%; }
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
 
-h1, h2, h3 {
+h1,
+h2,
+h3 {
   margin: 0;
   font-weight: 600;
   letter-spacing: -0.02em;
   line-height: 1.12;
   text-wrap: balance;
 }
-h1 { font-size: var(--step-4); }
-h2 { font-size: var(--step-3); }
-h3 { font-size: var(--step-1); letter-spacing: -0.01em; line-height: 1.3; }
-p { margin: 0; text-wrap: pretty; }
+h1 {
+  font-size: var(--step-4);
+}
+h2 {
+  font-size: var(--step-3);
+}
+h3 {
+  font-size: var(--step-1);
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
 
-a { color: inherit; }
+a {
+  color: inherit;
+}
 
 code {
   font-family: var(--font-mono);
@@ -90,7 +111,9 @@ code {
   color: var(--ink);
 }
 
-::selection { background: color-mix(in srgb, var(--teal) 35%, transparent); }
+::selection {
+  background: color-mix(in srgb, var(--teal) 35%, transparent);
+}
 
 :focus-visible {
   outline: 2px solid var(--teal);
@@ -141,7 +164,9 @@ code {
   font-weight: 600;
   border-radius: var(--r-2);
 }
-.skip-link:focus { top: 12px; }
+.skip-link:focus {
+  top: 12px;
+}
 
 /* Buttons: one pair. Lift on hover, press on click. */
 .btn {
@@ -162,13 +187,33 @@ code {
     border-color var(--t-med) var(--ease-out),
     color var(--t-med) var(--ease-out);
 }
-.btn:hover { transform: translateY(-1px); }
-.btn:active { transform: translateY(1px); }
-.btn--primary { background: var(--teal); color: var(--teal-ink); }
-.btn--primary:hover { background: #8ff3e3; }
-.btn--ghost { background: transparent; color: var(--ink); border-color: var(--line-strong); }
-.btn--ghost:hover { border-color: var(--muted); background: var(--surface); }
-.btn svg { width: 16px; height: 16px; flex: none; }
+.btn:hover {
+  transform: translateY(-1px);
+}
+.btn:active {
+  transform: translateY(1px);
+}
+.btn--primary {
+  background: var(--teal);
+  color: var(--teal-ink);
+}
+.btn--primary:hover {
+  background: #8ff3e3;
+}
+.btn--ghost {
+  background: transparent;
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+.btn--ghost:hover {
+  border-color: var(--muted);
+  background: var(--surface);
+}
+.btn svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
 
 .icon-btn {
   display: inline-grid;
@@ -180,26 +225,52 @@ code {
   background: var(--bg-raise);
   color: var(--ink);
   cursor: pointer;
-  transition: transform var(--t-fast) var(--ease-out), background-color var(--t-med), border-color var(--t-med);
+  transition:
+    transform var(--t-fast) var(--ease-out),
+    background-color var(--t-med),
+    border-color var(--t-med);
 }
-.icon-btn:hover:not(:disabled) { background: var(--surface-2); border-color: var(--muted); transform: translateY(-1px); }
-.icon-btn:active:not(:disabled) { transform: translateY(1px); }
-.icon-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-.icon-btn svg { width: 18px; height: 18px; }
+.icon-btn:hover:not(:disabled) {
+  background: var(--surface-2);
+  border-color: var(--muted);
+  transform: translateY(-1px);
+}
+.icon-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+.icon-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.icon-btn svg {
+  width: 18px;
+  height: 18px;
+}
 
 /* Play / pause toggle: one button, icon follows aria-pressed. */
-.play-btn .play-btn__pause { display: none; }
-.play-btn[aria-pressed='true'] .play-btn__play { display: none; }
-.play-btn[aria-pressed='true'] .play-btn__pause { display: block; }
+.play-btn .play-btn__pause {
+  display: none;
+}
+.play-btn[aria-pressed='true'] .play-btn__play {
+  display: none;
+}
+.play-btn[aria-pressed='true'] .play-btn__pause {
+  display: block;
+}
 
 /* Text link with a drawn underline. */
 .link {
   color: var(--ink);
   text-decoration: none;
   background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
-  transition: background-size var(--t-med) var(--ease-out), color var(--t-med);
+  transition:
+    background-size var(--t-med) var(--ease-out),
+    color var(--t-med);
 }
-.link:hover { background-size: 100% 1px; color: var(--teal); }
+.link:hover {
+  background-size: 100% 1px;
+  color: var(--teal);
+}
 
 @media (prefers-reduced-motion: reduce) {
   *,

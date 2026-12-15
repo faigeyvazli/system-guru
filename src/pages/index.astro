@@ -23,13 +23,17 @@ const moduleCount = new Set(lessons.map((l) => l.module)).size;
           on an isometric stage and steps through what the server writes for your query.
         </p>
         <div class="hero__actions">
-          {first ? (
-            <a class="btn btn--primary" href={`/lessons/${first.slug}/`} data-continue>
-              <span data-continue-label>Start lesson 1</span> <Icon name="arrow-right" />
-            </a>
-          ) : (
-            <a class="btn btn--primary" href="#how">See how a lesson works <Icon name="arrow-right" /></a>
-          )}
+          {
+            first ? (
+              <a class="btn btn--primary" href={`/lessons/${first.slug}/`} data-continue>
+                <span data-continue-label>Start lesson 1</span> <Icon name="arrow-right" />
+              </a>
+            ) : (
+              <a class="btn btn--primary" href="#how">
+                See how a lesson works <Icon name="arrow-right" />
+              </a>
+            )
+          }
         </div>
         {!first && <p class="hero__note">The first lessons are being planned.</p>}
       </div>
@@ -46,12 +50,18 @@ const moduleCount = new Set(lessons.map((l) => l.module)).size;
         <li>
           <span class="how__num">01</span>
           <h3>The stage</h3>
-          <p>An isometric drawing of the real structure: a heap page and its line pointers, B-tree levels, WAL segments. Every step is a snapshot of what is on disk.</p>
+          <p>
+            An isometric drawing of the real structure: a heap page and its line pointers, B-tree levels, WAL segments.
+            Every step is a snapshot of what is on disk.
+          </p>
         </li>
         <li>
           <span class="how__num">02</span>
           <h3>The inspector</h3>
-          <p>The same state as rows, the way <code>pageinspect</code> or a system column would print it, so you can check the drawing against a real server.</p>
+          <p>
+            The same state as rows, the way <code>pageinspect</code> or a system column would print it, so you can check the
+            drawing against a real server.
+          </p>
         </li>
         <li>
           <span class="how__num">03</span>
@@ -59,16 +69,17 @@ const moduleCount = new Set(lessons.map((l) => l.module)).size;
           <p>Each step is one SQL statement you can paste into psql. Step with the arrow keys, or let it play.</p>
         </li>
       </ol>
-      {lessons.length > 0 && (
-        <p class="how__more">
-          <a class="link how__link" href="/lessons/">
-            All {lessons.length} lessons in {moduleCount} modules <Icon name="arrow-right" />
-          </a>
-        </p>
-      )}
+      {
+        lessons.length > 0 && (
+          <p class="how__more">
+            <a class="link how__link" href="/lessons/">
+              All {lessons.length} lessons in {moduleCount} modules <Icon name="arrow-right" />
+            </a>
+          </p>
+        )
+      }
     </div>
   </section>
-
 </Base>
 
 <style>
@@ -88,12 +99,27 @@ const moduleCount = new Set(lessons.map((l) => l.module)).size;
     gap: 56px;
     align-items: center;
   }
-  .hero__copy { display: grid; gap: 22px; }
-  .hero__copy h1 { max-width: 14ch; }
-  .hero__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; }
-  .hero__note { font: 500 var(--step--1)/1.4 var(--font-mono); color: var(--muted); }
+  .hero__copy {
+    display: grid;
+    gap: 22px;
+  }
+  .hero__copy h1 {
+    max-width: 14ch;
+  }
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 6px;
+  }
+  .hero__note {
+    font: 500 var(--step--1)/1.4 var(--font-mono);
+    color: var(--muted);
+  }
 
-  .how { padding-block: 112px 40px; }
+  .how {
+    padding-block: 112px 40px;
+  }
   .how__grid {
     list-style: none;
     margin: 40px 0 0;
@@ -109,25 +135,67 @@ const moduleCount = new Set(lessons.map((l) => l.module)).size;
     align-content: start;
     padding: 28px 32px 8px 0;
   }
-  .how__grid li + li { padding-left: 32px; border-left: 1px solid var(--line); }
-  .how__num { font: 500 0.75rem/1 var(--font-mono); color: var(--teal); }
-  .how__grid p { color: var(--ink-2); max-width: 60ch; }
+  .how__grid li + li {
+    padding-left: 32px;
+    border-left: 1px solid var(--line);
+  }
+  .how__num {
+    font: 500 0.75rem/1 var(--font-mono);
+    color: var(--teal);
+  }
+  .how__grid p {
+    color: var(--ink-2);
+    max-width: 60ch;
+  }
 
-  .how__more { margin-top: 32px; }
-  .how__link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 500; }
-  .how__link :global(svg) { width: 16px; height: 16px; transition: transform var(--t-med) var(--ease-out); }
-  .how__link:hover :global(svg) { transform: translateX(3px); }
+  .how__more {
+    margin-top: 32px;
+  }
+  .how__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    font-weight: 500;
+  }
+  .how__link :global(svg) {
+    width: 16px;
+    height: 16px;
+    transition: transform var(--t-med) var(--ease-out);
+  }
+  .how__link:hover :global(svg) {
+    transform: translateX(3px);
+  }
 
   @media (max-width: 1023px) {
-    .hero { min-height: 0; }
-    .hero__grid { grid-template-columns: minmax(0, 1fr); gap: 40px; }
-    .hero__copy h1 { max-width: 18ch; }
+    .hero {
+      min-height: 0;
+    }
+    .hero__grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 40px;
+    }
+    .hero__copy h1 {
+      max-width: 18ch;
+    }
   }
   @media (max-width: 760px) {
-    .how { padding-top: 72px; }
-    .how__grid { grid-template-columns: minmax(0, 1fr); }
-    .how__grid li, .how__grid li + li { padding: 24px 0 8px; border-left: 0; }
-    .how__grid li + li { border-top: 1px solid var(--line); }
-    .hero__actions .btn { flex: 1 1 100%; }
+    .how {
+      padding-top: 72px;
+    }
+    .how__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .how__grid li,
+    .how__grid li + li {
+      padding: 24px 0 8px;
+      border-left: 0;
+    }
+    .how__grid li + li {
+      border-top: 1px solid var(--line);
+    }
+    .hero__actions .btn {
+      flex: 1 1 100%;
+    }
   }
 </style>

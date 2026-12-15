@@ -49,11 +49,13 @@ const order = lessons.map((l, i) => ({ slug: l.slug, n: i + 1 }));
         <nav class="site-nav" aria-label="Main">
           <a class="link" href="/lessons/" aria-current={onLessons ? 'page' : undefined}>Lessons</a>
           <a class="link" href="/#how">How it works</a>
-          {first && (
-            <a class="btn btn--primary site-nav__cta" href={`/lessons/${first.slug}/`} data-continue>
-              <span data-continue-label>Start lesson 1</span>
-            </a>
-          )}
+          {
+            first && (
+              <a class="btn btn--primary site-nav__cta" href={`/lessons/${first.slug}/`} data-continue>
+                <span data-continue-label>Start lesson 1</span>
+              </a>
+            )
+          }
         </nav>
       </div>
     </header>
@@ -122,17 +124,44 @@ const order = lessons.map((l, i) => ({ slug: l.slug, n: i + 1 }));
     min-height: 44px;
     text-decoration: none;
   }
-  .brand__mark { width: 24px; height: 24px; transition: transform var(--t-med) var(--ease-out); }
-  .brand:hover .brand__mark { transform: translateY(-2px); }
-  .brand__name { font: 600 0.9375rem/1 var(--font-mono); letter-spacing: -0.01em; }
-  .brand__name span { color: var(--teal); }
-  .site-nav { display: flex; align-items: center; gap: 24px; font-size: 0.9375rem; }
-  .site-nav .link { display: inline-flex; align-items: center; min-height: 44px; }
-  .site-nav .link[aria-current='page'] { color: var(--teal); }
-  .site-nav__cta { min-height: 38px; padding: 0 14px; }
+  .brand__mark {
+    width: 24px;
+    height: 24px;
+    transition: transform var(--t-med) var(--ease-out);
+  }
+  .brand:hover .brand__mark {
+    transform: translateY(-2px);
+  }
+  .brand__name {
+    font: 600 0.9375rem/1 var(--font-mono);
+    letter-spacing: -0.01em;
+  }
+  .brand__name span {
+    color: var(--teal);
+  }
+  .site-nav {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    font-size: 0.9375rem;
+  }
+  .site-nav .link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .site-nav .link[aria-current='page'] {
+    color: var(--teal);
+  }
+  .site-nav__cta {
+    min-height: 38px;
+    padding: 0 14px;
+  }
 
   @media (max-width: 520px) {
-    .site-nav > .link { display: none; }
+    .site-nav > .link {
+      display: none;
+    }
   }
 
   .site-footer {
@@ -148,6 +177,14 @@ const order = lessons.map((l, i) => ({ slug: l.slug, n: i + 1 }));
     gap: 16px;
     padding-block: 32px;
   }
-  .site-footer__links { display: flex; gap: 24px; }
-  .site-footer__links .link { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink-2); }
+  .site-footer__links {
+    display: flex;
+    gap: 24px;
+  }
+  .site-footer__links .link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--ink-2);
+  }
 </style>

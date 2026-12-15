@@ -22,43 +22,47 @@ const hours = Math.round(minutes / 30) / 2;
       <p class="kicker">The course</p>
       <h1>Lessons</h1>
       <p class="lede">
-        {lessons.length} lessons in {groups.length} modules, about {hours} hours in all. Each module builds on the one
-        before it, but every lesson lists what it assumes, so you can start wherever your question is.
+        {lessons.length} lessons in {groups.length} modules, about {hours} hours in all. Each module builds on the one before
+        it, but every lesson lists what it assumes, so you can start wherever your question is.
       </p>
     </div>
   </header>
 
   <section class="lessons" aria-label="All lessons">
     <div class="wrap">
-      {groups.map((g) => (
-        <div class="module" id={`module-${g.number}`}>
-          <div class="module__head">
-            <p class="module__num">
-              Module {g.number}
-              <span class="module__done" data-module-done={JSON.stringify(g.items.map(({ l }) => l.slug))} hidden></span>
-            </p>
-            <h2>{g.title}</h2>
-            <p class="module__blurb">{g.blurb}</p>
+      {
+        groups.map((g) => (
+          <div class="module" id={`module-${g.number}`}>
+            <div class="module__head">
+              <p class="module__num">
+                Module {g.number}
+                <span class="module__done" data-module-done={JSON.stringify(g.items.map(({ l }) => l.slug))} hidden />
+              </p>
+              <h2>{g.title}</h2>
+              <p class="module__blurb">{g.blurb}</p>
+            </div>
+            <ul class="lessons__list">
+              {g.items.map(({ l, n }) => (
+                <li>
+                  <a class="lessons__item" href={`/lessons/${l.slug}/`} data-progress-item={l.slug}>
+                    <span class="lessons__num">
+                      <span class="lessons__n">{String(n).padStart(2, '0')}</span>
+                      <Icon name="check" class="lessons__check" />
+                    </span>
+                    <span class="lessons__text">
+                      <span class="lessons__title">{l.title}</span>
+                      <span class="lessons__summary">{l.summary}</span>
+                    </span>
+                    <span class="lessons__min" data-progress-label data-default={`${l.minutes} min`}>
+                      {l.minutes} min
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
           </div>
-          <ul class="lessons__list">
-            {g.items.map(({ l, n }) => (
-              <li>
-                <a class="lessons__item" href={`/lessons/${l.slug}/`} data-progress-item={l.slug}>
-                  <span class="lessons__num">
-                    <span class="lessons__n">{String(n).padStart(2, '0')}</span>
-                    <Icon name="check" class="lessons__check" />
-                  </span>
-                  <span class="lessons__text">
-                    <span class="lessons__title">{l.title}</span>
-                    <span class="lessons__summary">{l.summary}</span>
-                  </span>
-                  <span class="lessons__min" data-progress-label data-default={`${l.minutes} min`}>{l.minutes} min</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
+        ))
+      }
       <p class="lessons__reset" data-progress-reset-wrap hidden>
         Progress is saved in this browser only.
         <button type="button" class="reset-btn" data-progress-reset>Reset progress</button>
@@ -103,11 +107,20 @@ const hours = Math.round(minutes / 30) / 2;
 </script>
 
 <style>
-  .lessons-head { padding-block: 48px 8px; }
-  .lessons-head .wrap { display: grid; gap: 18px; }
-  .lessons-head h1 { font-size: var(--step-3); }
+  .lessons-head {
+    padding-block: 48px 8px;
+  }
+  .lessons-head .wrap {
+    display: grid;
+    gap: 18px;
+  }
+  .lessons-head h1 {
+    font-size: var(--step-3);
+  }
 
-  .lessons { padding-block: 16px 0; }
+  .lessons {
+    padding-block: 16px 0;
+  }
   .module {
     display: grid;
     grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
@@ -117,11 +130,29 @@ const hours = Math.round(minutes / 30) / 2;
     border-top: 1px solid var(--line);
     scroll-margin-top: calc(var(--header-h) + 16px);
   }
-  .module__head { display: grid; gap: 8px; align-content: start; }
-  .module__head h2 { font-size: var(--step-2); }
-  .module__num { font: 500 0.75rem/1 var(--font-mono); color: var(--teal); letter-spacing: 0.05em; text-transform: uppercase; }
-  .module__blurb { color: var(--muted); font-size: 0.9375rem; }
-  .lessons__list { list-style: none; margin: 0; padding: 0; }
+  .module__head {
+    display: grid;
+    gap: 8px;
+    align-content: start;
+  }
+  .module__head h2 {
+    font-size: var(--step-2);
+  }
+  .module__num {
+    font: 500 0.75rem/1 var(--font-mono);
+    color: var(--teal);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .module__blurb {
+    color: var(--muted);
+    font-size: 0.9375rem;
+  }
+  .lessons__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
   .lessons__item {
     display: grid;
     grid-template-columns: 3ch 1fr auto;
@@ -131,17 +162,40 @@ const hours = Math.round(minutes / 30) / 2;
     padding: 14px 0;
     border-bottom: 1px solid var(--line);
     text-decoration: none;
-    transition: color var(--t-med), padding var(--t-med) var(--ease-out);
+    transition:
+      color var(--t-med),
+      padding var(--t-med) var(--ease-out);
   }
-  .lessons__item:hover { color: var(--teal); padding-left: 8px; }
-  .lessons__num, .lessons__min { font: 500 0.8125rem/1 var(--font-mono); color: var(--muted); }
-  .lessons__text { display: grid; gap: 4px; }
-  .lessons__title { font-size: var(--step-1); font-weight: 500; }
-  .lessons__summary { font-size: 0.9375rem; color: var(--muted); max-width: 80ch; }
-  .lessons__list li:first-child .lessons__item { padding-top: 0; }
+  .lessons__item:hover {
+    color: var(--teal);
+    padding-left: 8px;
+  }
+  .lessons__num,
+  .lessons__min {
+    font: 500 0.8125rem/1 var(--font-mono);
+    color: var(--muted);
+  }
+  .lessons__text {
+    display: grid;
+    gap: 4px;
+  }
+  .lessons__title {
+    font-size: var(--step-1);
+    font-weight: 500;
+  }
+  .lessons__summary {
+    font-size: 0.9375rem;
+    color: var(--muted);
+    max-width: 80ch;
+  }
+  .lessons__list li:first-child .lessons__item {
+    padding-top: 0;
+  }
 
   /* Progress (set by the script above from localStorage). */
-  .lessons__num { position: relative; }
+  .lessons__num {
+    position: relative;
+  }
   .lessons__item :global(.lessons__check) {
     display: none;
     width: 18px;
@@ -149,12 +203,27 @@ const hours = Math.round(minutes / 30) / 2;
     color: var(--teal);
     vertical-align: -3px;
   }
-  .lessons__item[data-status='done'] .lessons__n { display: none; }
-  .lessons__item[data-status='done'] :global(.lessons__check) { display: inline-block; }
-  .lessons__item[data-status='done'] .lessons__min { color: var(--teal); }
-  .lessons__item[data-status='done'] .lessons__title { color: var(--ink-2); }
-  .lessons__item[data-status='started'] .lessons__min { color: var(--amber); }
-  .module__done { margin-left: 0.6ch; color: var(--muted); text-transform: none; letter-spacing: 0; }
+  .lessons__item[data-status='done'] .lessons__n {
+    display: none;
+  }
+  .lessons__item[data-status='done'] :global(.lessons__check) {
+    display: inline-block;
+  }
+  .lessons__item[data-status='done'] .lessons__min {
+    color: var(--teal);
+  }
+  .lessons__item[data-status='done'] .lessons__title {
+    color: var(--ink-2);
+  }
+  .lessons__item[data-status='started'] .lessons__min {
+    color: var(--amber);
+  }
+  .module__done {
+    margin-left: 0.6ch;
+    color: var(--muted);
+    text-transform: none;
+    letter-spacing: 0;
+  }
   .lessons__reset {
     display: flex;
     flex-wrap: wrap;
@@ -165,7 +234,9 @@ const hours = Math.round(minutes / 30) / 2;
     font-size: 0.875rem;
     color: var(--muted);
   }
-  .lessons__reset[hidden] { display: none; }
+  .lessons__reset[hidden] {
+    display: none;
+  }
   .reset-btn {
     min-height: 44px;
     padding: 0 4px;
@@ -177,12 +248,21 @@ const hours = Math.round(minutes / 30) / 2;
     text-decoration-color: var(--line-strong);
     text-underline-offset: 4px;
     cursor: pointer;
-    transition: color var(--t-med), text-decoration-color var(--t-med);
+    transition:
+      color var(--t-med),
+      text-decoration-color var(--t-med);
   }
-  .reset-btn:hover { color: var(--rose); text-decoration-color: var(--rose); }
-  .reset-btn:active { transform: translateY(1px); }
+  .reset-btn:hover {
+    color: var(--rose);
+    text-decoration-color: var(--rose);
+  }
+  .reset-btn:active {
+    transform: translateY(1px);
+  }
 
   @media (max-width: 760px) {
-    .module { grid-template-columns: minmax(0, 1fr); }
+    .module {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 </style>

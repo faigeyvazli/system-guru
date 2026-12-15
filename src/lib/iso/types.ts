@@ -55,7 +55,7 @@ export interface Link {
 }
 
 export type RowState =
-  | 'live' | 'new' | 'expiring' | 'dead' | 'frozen' | 'redirect' | 'unused' | 'chunk' | 'key' | 'neutral' | 'warning';
+  'live' | 'new' | 'expiring' | 'dead' | 'frozen' | 'redirect' | 'unused' | 'chunk' | 'key' | 'neutral' | 'warning';
 
 /** One row of the inspector table under the stage. `cells` follow `Scene.inspector.columns`. */
 export interface InspectorRow {

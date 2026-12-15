@@ -82,25 +82,31 @@ export function floorsOf(scene: Scene): Floor[] {
 
 /** Fixed viewBox covering the floors and every block of every step, so nothing reframes. Pure: safe at build time. */
 export function sceneViewBox(scene: Scene) {
-  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  let minX = Infinity,
+    minY = Infinity,
+    maxX = -Infinity,
+    maxY = -Infinity;
   const take = (x: number, y: number, z: number) => {
     const p = project(x, y, z);
-    minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x);
-    minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y);
+    minX = Math.min(minX, p.x);
+    maxX = Math.max(maxX, p.x);
+    minY = Math.min(minY, p.y);
+    maxY = Math.max(maxY, p.y);
   };
   const box = (x: number, y: number, z: number, w: number, d: number, h: number) => {
     for (const dx of [0, w]) for (const dy of [0, d]) for (const dz of [0, h]) take(x + dx, y + dy, z + dz);
   };
   for (const f of floorsOf(scene)) box(f.x - 0.3, f.y - 0.3, -0.35, f.cols + 0.6, f.rows + 0.6, 0.35);
-  for (const step of scene.steps) for (const b of step.blocks) {
-    const s = solid(b);
-    box(s.x, s.y, s.z, s.w, s.d, s.h);
-    // Upright labels sit to the right of a tall block's top corner (≈ 7.5px per mono character).
-    if (s.h >= 1 && s.label) {
-      const corner = project(s.x + s.w, s.y, s.z + s.h);
-      maxX = Math.max(maxX, corner.x + 6 + s.label.length * 7.5);
+  for (const step of scene.steps)
+    for (const b of step.blocks) {
+      const s = solid(b);
+      box(s.x, s.y, s.z, s.w, s.d, s.h);
+      // Upright labels sit to the right of a tall block's top corner (≈ 7.5px per mono character).
+      if (s.h >= 1 && s.label) {
+        const corner = project(s.x + s.w, s.y, s.z + s.h);
+        maxX = Math.max(maxX, corner.x + 6 + s.label.length * 7.5);
+      }
     }
-  }
   const pad = 20;
   const labelRoom = 34;
   return `${(minX - pad).toFixed(0)} ${(minY - pad - labelRoom).toFixed(0)} ${(maxX - minX + pad * 2).toFixed(0)} ${(maxY - minY + pad * 2 + labelRoom).toFixed(0)}`;
@@ -178,21 +184,58 @@ export class IsoStage {
       return `matrix(0.8 0.4 -0.8 0.4 ${p.x.toFixed(1)} ${p.y.toFixed(1)})`;
     };
     for (const f of floorsOf(this.scene)) {
-      const w = f.cols + 0.6, d = f.rows + 0.6, h = 0.35;
+      const w = f.cols + 0.6,
+        d = f.rows + 0.6,
+        h = 0.35;
       const origin = project(f.x - 0.3, f.y - 0.3, -h);
       const slab = el('g', { transform: `translate(${origin.x} ${origin.y})` });
       slab.append(
-        el('polygon', { class: 'iso-slab-right', points: pts([[w, 0, 0], [w, d, 0], [w, d, h], [w, 0, h]]) }),
-        el('polygon', { class: 'iso-slab-left', points: pts([[0, d, 0], [w, d, 0], [w, d, h], [0, d, h]]) }),
-        el('polygon', { class: 'iso-slab-top', points: pts([[0, 0, h], [w, 0, h], [w, d, h], [0, d, h]]) }),
+        el('polygon', {
+          class: 'iso-slab-right',
+          points: pts([
+            [w, 0, 0],
+            [w, d, 0],
+            [w, d, h],
+            [w, 0, h],
+          ]),
+        }),
+        el('polygon', {
+          class: 'iso-slab-left',
+          points: pts([
+            [0, d, 0],
+            [w, d, 0],
+            [w, d, h],
+            [0, d, h],
+          ]),
+        }),
+        el('polygon', {
+          class: 'iso-slab-top',
+          points: pts([
+            [0, 0, h],
+            [w, 0, h],
+            [w, d, h],
+            [0, d, h],
+          ]),
+        }),
       );
       g.append(slab);
 
       let n = 1;
       for (let j = 0; j < f.rows; j++) {
         for (let i = 0; i < f.cols; i++) {
-          const x = f.x + i, y = f.y + j;
-          g.append(el('polygon', { class: 'iso-tile', points: pts([[x + 0.06, y + 0.06, 0], [x + 0.94, y + 0.06, 0], [x + 0.94, y + 0.94, 0], [x + 0.06, y + 0.94, 0]]) }));
+          const x = f.x + i,
+            y = f.y + j;
+          g.append(
+            el('polygon', {
+              class: 'iso-tile',
+              points: pts([
+                [x + 0.06, y + 0.06, 0],
+                [x + 0.94, y + 0.06, 0],
+                [x + 0.94, y + 0.94, 0],
+                [x + 0.06, y + 0.94, 0],
+              ]),
+            }),
+          );
           if (f.numbers === false) continue;
           const t = el('text', { class: 'iso-slot', transform: plane(x + 0.08, y + 0.97) });
           t.textContent = String(n++);
@@ -225,10 +268,42 @@ export class IsoStage {
 
   private shape(node: Node, s: Solid) {
     const { w, d, h } = s;
-    node.top.setAttribute('points', pts([[0, 0, h], [w, 0, h], [w, d, h], [0, d, h]]));
-    node.left.setAttribute('points', pts([[0, d, 0], [w, d, 0], [w, d, h], [0, d, h]]));
-    node.right.setAttribute('points', pts([[w, 0, 0], [w, d, 0], [w, d, h], [w, 0, h]]));
-    node.ring.setAttribute('points', pts([[-0.08, -0.08, h], [w + 0.08, -0.08, h], [w + 0.08, d + 0.08, h], [-0.08, d + 0.08, h]]));
+    node.top.setAttribute(
+      'points',
+      pts([
+        [0, 0, h],
+        [w, 0, h],
+        [w, d, h],
+        [0, d, h],
+      ]),
+    );
+    node.left.setAttribute(
+      'points',
+      pts([
+        [0, d, 0],
+        [w, d, 0],
+        [w, d, h],
+        [0, d, h],
+      ]),
+    );
+    node.right.setAttribute(
+      'points',
+      pts([
+        [w, 0, 0],
+        [w, d, 0],
+        [w, d, h],
+        [w, 0, h],
+      ]),
+    );
+    node.ring.setAttribute(
+      'points',
+      pts([
+        [-0.08, -0.08, h],
+        [w + 0.08, -0.08, h],
+        [w + 0.08, d + 0.08, h],
+        [-0.08, d + 0.08, h],
+      ]),
+    );
     // Short blocks carry their label flat on the top face, so neighbours in a row never collide.
     // Tall blocks (pillars) get an upright label floating above them.
     const c = project(w / 2, d / 2, h);
@@ -278,7 +353,10 @@ export class IsoStage {
       if (next.has(id)) continue;
       this.nodes.delete(id);
       this.leaving.add(node.g);
-      if (dur === 0) { node.g.remove(); continue; }
+      if (dur === 0) {
+        node.g.remove();
+        continue;
+      }
       animations.push(() => {
         const a = node.g.animate(
           [
@@ -287,7 +365,10 @@ export class IsoStage {
           ],
           { duration: dur * 0.7, easing: EASE, fill: 'forwards' },
         );
-        a.onfinish = () => { node.g.remove(); this.leaving.delete(node.g); };
+        a.onfinish = () => {
+          node.g.remove();
+          this.leaving.delete(node.g);
+        };
       });
     }
 
@@ -322,7 +403,10 @@ export class IsoStage {
       if (dur === 0) continue;
       if (moved) {
         animations.push(() =>
-          node.g.animate([{ transform: translate(prev) }, { transform: translate(s) }], { duration: dur, easing: EASE }),
+          node.g.animate([{ transform: translate(prev) }, { transform: translate(s) }], {
+            duration: dur,
+            easing: EASE,
+          }),
         );
       }
       if (recoloured) {
@@ -361,11 +445,19 @@ export class IsoStage {
       path.setAttribute('d', d);
       if (isNew && dur > 0) {
         if (link.kind === 'sees') {
-          path.animate([{ opacity: 0 }, { opacity: 1 }], { duration: dur, delay: dur * 0.6, easing: EASE, fill: 'backwards' });
+          path.animate([{ opacity: 0 }, { opacity: 1 }], {
+            duration: dur,
+            delay: dur * 0.6,
+            easing: EASE,
+            fill: 'backwards',
+          });
         } else {
           const len = path.getTotalLength();
           path.animate(
-            [{ strokeDasharray: `${len}`, strokeDashoffset: `${len}` }, { strokeDasharray: `${len}`, strokeDashoffset: '0' }],
+            [
+              { strokeDasharray: `${len}`, strokeDashoffset: `${len}` },
+              { strokeDasharray: `${len}`, strokeDashoffset: '0' },
+            ],
             { duration: dur, delay: dur * 0.6, easing: EASE, fill: 'backwards' },
           );
         }
@@ -374,7 +466,10 @@ export class IsoStage {
     for (const [id, path] of this.links) {
       if (keep.has(id)) continue;
       this.links.delete(id);
-      if (dur === 0) { path.remove(); continue; }
+      if (dur === 0) {
+        path.remove();
+        continue;
+      }
       this.leaving.add(path);
       path.animate([{ opacity: 1 }, { opacity: 0 }], { duration: dur * 0.4, fill: 'forwards' }).onfinish = () => {
         path.remove();

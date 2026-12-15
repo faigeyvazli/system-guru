@@ -43,11 +43,28 @@ export const stages = [
 export function collectStyles(page: Page, rootSelector: string) {
   return page.evaluate((selector) => {
     const props = [
-      'color', 'background-color', 'background-image',
-      'border-top-color', 'border-right-color', 'border-bottom-color', 'border-left-color',
-      'border-top-width', 'border-radius', 'outline-color', 'box-shadow', 'opacity', 'fill', 'stroke',
-      'font-family', 'font-size', 'font-weight', 'line-height', 'letter-spacing',
-      'text-transform', 'text-decoration-line', 'visibility',
+      'color',
+      'background-color',
+      'background-image',
+      'border-top-color',
+      'border-right-color',
+      'border-bottom-color',
+      'border-left-color',
+      'border-top-width',
+      'border-radius',
+      'outline-color',
+      'box-shadow',
+      'opacity',
+      'fill',
+      'stroke',
+      'font-family',
+      'font-size',
+      'font-weight',
+      'line-height',
+      'letter-spacing',
+      'text-transform',
+      'text-decoration-line',
+      'visibility',
     ];
     const skip = new Set(['script', 'style', 'noscript', 'template', 'link', 'meta']);
     const out: Record<string, unknown>[] = [];
@@ -61,8 +78,7 @@ export function collectStyles(page: Page, rootSelector: string) {
       // and `<code>x</code>bar` ("bar") differ. Nodes are joined with "|". A whitespace-only node is kept as " "
       // only when it sits between two inline-level elements (a real space between words); anywhere else it is
       // indentation, which collapses to nothing visible, and is dropped.
-      const inlineLevel = (n: Node | null) =>
-        n instanceof Element && getComputedStyle(n).display.startsWith('inline');
+      const inlineLevel = (n: Node | null) => n instanceof Element && getComputedStyle(n).display.startsWith('inline');
       const text = [...el.childNodes]
         .filter((n) => n.nodeType === Node.TEXT_NODE)
         .map((n) => {

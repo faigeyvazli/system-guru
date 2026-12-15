@@ -58,18 +58,28 @@ const mod = moduleById.get(lesson.module);
     <div>
       <h2 id="further-title" class="further__title">Read the source</h2>
       <ul>
-        {lesson.further.map((f) => (
-          <li><a class="link" href={f.href} rel="noopener">{f.label} <Icon name="external" class="ext" /></a></li>
-        ))}
+        {
+          lesson.further.map((f) => (
+            <li>
+              <a class="link" href={f.href} rel="noopener">
+                {f.label} <Icon name="external" class="ext" />
+              </a>
+            </li>
+          ))
+        }
       </ul>
     </div>
-    {nextUp && (
-      <div class="next">
-        <p class="kicker">Next lesson</p>
-        <p class="next__title">{nextUp.title}</p>
-        <a class="btn btn--primary" href={`/lessons/${nextUp.slug}/`}>Open lesson <Icon name="arrow-right" /></a>
-      </div>
-    )}
+    {
+      nextUp && (
+        <div class="next">
+          <p class="kicker">Next lesson</p>
+          <p class="next__title">{nextUp.title}</p>
+          <a class="btn btn--primary" href={`/lessons/${nextUp.slug}/`}>
+            Open lesson <Icon name="arrow-right" />
+          </a>
+        </div>
+      )
+    }
   </section>
 </Base>
 
@@ -82,11 +92,31 @@ const mod = moduleById.get(lesson.module);
 </script>
 
 <style>
-  .lesson-head { padding-block: 48px 40px; }
-  .lesson-head .wrap { display: grid; gap: 18px; }
-  .lesson-head h1 { font-size: var(--step-3); max-width: 24ch; }
-  .crumbs { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; font: 500 0.8125rem/1.4 var(--font-mono); color: var(--muted); }
-  .crumbs .link { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink-2); }
+  .lesson-head {
+    padding-block: 48px 40px;
+  }
+  .lesson-head .wrap {
+    display: grid;
+    gap: 18px;
+  }
+  .lesson-head h1 {
+    font-size: var(--step-3);
+    max-width: 24ch;
+  }
+  .crumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    align-items: center;
+    font: 500 0.8125rem/1.4 var(--font-mono);
+    color: var(--muted);
+  }
+  .crumbs .link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--ink-2);
+  }
   .meta {
     display: flex;
     flex-wrap: wrap;
@@ -95,15 +125,38 @@ const mod = moduleById.get(lesson.module);
     padding-top: 18px;
     border-top: 1px solid var(--line);
   }
-  .meta dt { font: 500 0.75rem/1.4 var(--font-mono); text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
-  .meta dd { margin: 4px 0 0; font-size: 0.9375rem; color: var(--ink); }
-  .meta__done[hidden] { display: none; }
-  .meta__done dd { display: inline-flex; align-items: center; gap: 6px; color: var(--teal); }
-  .meta :global(.meta__check) { width: 16px; height: 16px; }
+  .meta dt {
+    font: 500 0.75rem/1.4 var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+  }
+  .meta dd {
+    margin: 4px 0 0;
+    font-size: 0.9375rem;
+    color: var(--ink);
+  }
+  .meta__done[hidden] {
+    display: none;
+  }
+  .meta__done dd {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--teal);
+  }
+  .meta :global(.meta__check) {
+    width: 16px;
+    height: 16px;
+  }
 
-  .lesson-body { padding-bottom: 24px; }
+  .lesson-body {
+    padding-bottom: 24px;
+  }
 
-  .takeaways { padding-top: 96px; }
+  .takeaways {
+    padding-top: 96px;
+  }
   .takeaways ol {
     counter-reset: k;
     list-style: none;
@@ -123,7 +176,11 @@ const mod = moduleById.get(lesson.module);
     border-bottom: 1px solid var(--line);
     color: var(--ink-2);
   }
-  .takeaways li::before { content: counter(k, decimal-leading-zero); font: 500 0.8125rem/1.7 var(--font-mono); color: var(--teal); }
+  .takeaways li::before {
+    content: counter(k, decimal-leading-zero);
+    font: 500 0.8125rem/1.7 var(--font-mono);
+    color: var(--teal);
+  }
 
   .further {
     display: grid;
@@ -132,10 +189,26 @@ const mod = moduleById.get(lesson.module);
     padding-top: 80px;
     align-items: start;
   }
-  .further__title { font-size: var(--step-2); }
-  .further ul { list-style: none; margin: 16px 0 0; padding: 0; }
-  .further li .link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--ink-2); }
-  .further :global(.ext) { width: 14px; height: 14px; opacity: 0.7; }
+  .further__title {
+    font-size: var(--step-2);
+  }
+  .further ul {
+    list-style: none;
+    margin: 16px 0 0;
+    padding: 0;
+  }
+  .further li .link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    color: var(--ink-2);
+  }
+  .further :global(.ext) {
+    width: 14px;
+    height: 14px;
+    opacity: 0.7;
+  }
   .next {
     display: grid;
     gap: 12px;
@@ -145,10 +218,18 @@ const mod = moduleById.get(lesson.module);
     border-radius: var(--r-2);
     background: var(--bg-raise);
   }
-  .next__title { font-size: var(--step-1); font-weight: 600; }
+  .next__title {
+    font-size: var(--step-1);
+    font-weight: 600;
+  }
 
   @media (max-width: 760px) {
-    .takeaways ol, .further { grid-template-columns: minmax(0, 1fr); }
-    .takeaways { padding-top: 64px; }
+    .takeaways ol,
+    .further {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .takeaways {
+      padding-top: 64px;
+    }
   }
 </style>
