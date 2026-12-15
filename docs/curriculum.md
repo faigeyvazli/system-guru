@@ -54,8 +54,8 @@ Status: `live` = published in `src/lessons/`, blank = not written yet.
 
 ## Module 06 — Growing big
 
-| # | Title | Term |
-|---|---|---|
-| 23 | Splitting a table by date | partitioning, pruning |
-| 24 | Several workers, one query | parallel query |
-| 25 | Why 1,000 connections hurt | processes, pooling |
+| # | Title | Term | Slug | Status |
+|---|---|---|---|---|
+| 23 | Splitting a table by date | partitioning, pruning | `partitioning` | live |
+| 24 | Several workers, one query | parallel query | `parallel-query` | live |
+| 25 | Why 1,000 connections hurt | processes, pooling | `connection-pooling` | live |

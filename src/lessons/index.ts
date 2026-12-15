@@ -21,6 +21,9 @@ import { lesson as rowLocks } from './row-locks';
 import { lesson as lockQueue } from './lock-queue';
 import { lesson as isolationLevels } from './isolation-levels';
 import { lesson as deadlocks } from './deadlocks';
+import { lesson as partitioning } from './partitioning';
+import { lesson as parallelQuery } from './parallel-query';
+import { lesson as connectionPooling } from './connection-pooling';
 
 /**
  * Every published lesson, in reading order. The plan lives in docs/curriculum.md.
@@ -32,4 +35,5 @@ export const lessons: Lesson[] = [
   rowEstimates, joinStrategies, explainAnalyze, extendedStatistics,
   sharedBuffers, wal, checkpoints, streamingReplication,
   rowLocks, lockQueue, isolationLevels, deadlocks,
+  partitioning, parallelQuery, connectionPooling,
 ];
