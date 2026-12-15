@@ -19,7 +19,7 @@ const first = lessons[0];
     </a>
     <nav class="site-nav" aria-label="Main">
       <a class="link" href="/lessons/" aria-current={onLessons ? 'page' : undefined}>Lessons</a>
-      <a class="link" href="/#how">How it works</a>
+      <a class="link site-nav__how" href="/#how">How it works</a>
       <button
         class="search-btn"
         type="button"
@@ -159,11 +159,12 @@ const first = lessons[0];
     padding: 0 var(--space-4);
   }
 
-  /* Narrow screens keep the mark, the theme toggle and the CTA on one line. The wordmark hides;
-     the link keeps its name through aria-label. */
-  @media (max-width: 520px) {
-    .site-nav > .link,
-    .brand__name,
+  /* The header steps down as space runs out, so it always stays on one line ("Continue lesson 47" is the widest CTA).
+     ≤ 900px: "How it works" goes (it is in the footer) and search becomes a 44px icon.
+     ≤ 640px: the Lessons link goes too (footer and search have it) and the wordmark hides; the link keeps its
+     name through aria-label. */
+  @media (max-width: 900px) {
+    .site-nav > .site-nav__how,
     .search-btn__label,
     .search-btn__kbd {
       display: none;
@@ -171,6 +172,12 @@ const first = lessons[0];
     .search-btn {
       width: 44px;
       padding: 0;
+    }
+  }
+  @media (max-width: 640px) {
+    .site-nav > .link,
+    .brand__name {
+      display: none;
     }
     .brand {
       min-width: 44px;

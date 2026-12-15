@@ -213,7 +213,7 @@ const groups = courseGroups(lessons, modules);
   }
   .search__results :global(a[role='option']) {
     display: grid;
-    grid-template-columns: 5ch 1fr;
+    grid-template-columns: auto 1fr;
     gap: 2px var(--space-3);
     align-items: baseline;
     min-height: 44px;
@@ -230,6 +230,7 @@ const groups = courseGroups(lessons, modules);
     box-shadow: inset 2px 0 0 var(--accent);
   }
   .search__results :global(.search__num) {
+    white-space: nowrap;
     grid-row: span 2;
     font: 500 var(--step--1) / 1.4 var(--font-mono);
     color: var(--text-muted);
