@@ -188,6 +188,9 @@ Project-specific:
 - Row and module progress marks go through `mountProgressMarks` (`data-progress-item`, `data-progress-label`,
   `data-module-done`); pages may summarise progress (counts, bars, the continue card) from `watchProgress`.
 - Controls are at least 44px in both directions (the Copy SQL button has a 44px hit area).
+- Without JavaScript the site still reads: controls that need it are hidden (`<noscript><style>` in Base.astro and
+  LessonPlayer), and a lesson prints every step (text, SQL, state table) in a `<noscript>` block with ids
+  `step-N`, which the step list links to. `tests/e2e/nojs.spec.ts` covers it.
 - Verify UI changes in the browser at 1440 and 375 wide before calling them done.
 
 ## Visual regression tests

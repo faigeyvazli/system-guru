@@ -6497,7 +6497,7 @@
   ]
  },
  {
-  "path": "body>main>div>section>div>details>ol>li>button",
+  "path": "body>main>div>section>div>details>ol>li>a",
   "color": "rgb(232, 236, 241)",
   "background-color": "rgba(0, 0, 0, 0)",
   "background-image": "none",
@@ -6528,7 +6528,7 @@
   ]
  },
  {
-  "path": "body>main>div>section>div>details>ol>li>button>span",
+  "path": "body>main>div>section>div>details>ol>li>a>span",
   "color": "rgb(4, 47, 42)",
   "background-color": "rgb(94, 234, 212)",
   "background-image": "none",
@@ -6560,7 +6560,7 @@
   "text": "01"
  },
  {
-  "path": "body>main>div>section>div>details>ol>li>button>span",
+  "path": "body>main>div>section>div>details>ol>li>a>span",
   "color": "rgb(232, 236, 241)",
   "background-color": "rgba(0, 0, 0, 0)",
   "background-image": "none",
@@ -6623,7 +6623,7 @@
   ]
  },
  {
-  "path": "body>main>div>section>div>details>ol>li>button",
+  "path": "body>main>div>section>div>details>ol>li>a",
   "color": "rgb(141, 152, 166)",
   "background-color": "rgba(0, 0, 0, 0)",
   "background-image": "none",
@@ -6654,7 +6654,7 @@
   ]
  },
  {
-  "path": "body>main>div>section>div>details>ol>li>button>span",
+  "path": "body>main>div>section>div>details>ol>li>a>span",
   "color": "rgb(141, 152, 166)",
   "background-color": "rgba(0, 0, 0, 0)",
   "background-image": "none",
@@ -6686,7 +6686,7 @@
   "text": "02"
  },
  {
-  "path": "body>main>div>section>div>details>ol>li>button>span",
+  "path": "body>main>div>section>div>details>ol>li>a>span",
   "color": "rgb(141, 152, 166)",
   "background-color": "rgba(0, 0, 0, 0)",
   "background-image": "none",
@@ -6749,7 +6749,7 @@
   ]
  },
  {
-  "path": "body>main>div>section>div>details>ol>li>button",
+  "path": "body>main>div>section>div>details>ol>li>a",
   "color": "rgb(141, 152, 166)",
   "background-color": "rgba(0, 0, 0, 0)",
   "background-image": "none",
@@ -6780,7 +6780,7 @@
   ]
  },
  {
-  "path": "body>main>div>section>div>details>ol>li>button>span",
+  "path": "body>main>div>section>div>details>ol>li>a>span",
   "color": "rgb(141, 152, 166)",
   "background-color": "rgba(0, 0, 0, 0)",
   "background-image": "none",
@@ -6812,7 +6812,7 @@
   "text": "03"
  },
  {
-  "path": "body>main>div>section>div>details>ol>li>button>span",
+  "path": "body>main>div>section>div>details>ol>li>a>span",
   "color": "rgb(141, 152, 166)",
   "background-color": "rgba(0, 0, 0, 0)",
   "background-image": "none",
@@ -6875,7 +6875,7 @@
   ]
  },
  {
-  "path": "body>main>div>section>div>details>ol>li>button",
+  "path": "body>main>div>section>div>details>ol>li>a",
   "color": "rgb(141, 152, 166)",
   "background-color": "rgba(0, 0, 0, 0)",
   "background-image": "none",
@@ -6906,7 +6906,7 @@
   ]
  },
  {
-  "path": "body>main>div>section>div>details>ol>li>button>span",
+  "path": "body>main>div>section>div>details>ol>li>a>span",
   "color": "rgb(141, 152, 166)",
   "background-color": "rgba(0, 0, 0, 0)",
   "background-image": "none",
@@ -6938,7 +6938,7 @@
   "text": "04"
  },
  {
-  "path": "body>main>div>section>div>details>ol>li>button>span",
+  "path": "body>main>div>section>div>details>ol>li>a>span",
   "color": "rgb(141, 152, 166)",
   "background-color": "rgba(0, 0, 0, 0)",
   "background-image": "none",
@@ -7001,7 +7001,7 @@
   ]
  },
  {
-  "path": "body>main>div>section>div>details>ol>li>button",
+  "path": "body>main>div>section>div>details>ol>li>a",
   "color": "rgb(141, 152, 166)",
   "background-color": "rgba(0, 0, 0, 0)",
   "background-image": "none",
@@ -7032,7 +7032,7 @@
   ]
  },
  {
-  "path": "body>main>div>section>div>details>ol>li>button>span",
+  "path": "body>main>div>section>div>details>ol>li>a>span",
   "color": "rgb(141, 152, 166)",
   "background-color": "rgba(0, 0, 0, 0)",
   "background-image": "none",
@@ -7064,7 +7064,7 @@
   "text": "05"
  },
  {
-  "path": "body>main>div>section>div>details>ol>li>button>span",
+  "path": "body>main>div>section>div>details>ol>li>a>span",
   "color": "rgb(141, 152, 166)",
   "background-color": "rgba(0, 0, 0, 0)",
   "background-image": "none",
@@ -7127,7 +7127,7 @@
   ]
  },
  {
-  "path": "body>main>div>section>div>details>ol>li>button",
+  "path": "body>main>div>section>div>details>ol>li>a",
   "color": "rgb(141, 152, 166)",
   "background-color": "rgba(0, 0, 0, 0)",
   "background-image": "none",
@@ -7158,7 +7158,7 @@
   ]
  },
  {
-  "path": "body>main>div>section>div>details>ol>li>button>span",
+  "path": "body>main>div>section>div>details>ol>li>a>span",
   "color": "rgb(141, 152, 166)",
   "background-color": "rgba(0, 0, 0, 0)",
   "background-image": "none",
@@ -7190,7 +7190,7 @@
   "text": "06"
  },
  {
-  "path": "body>main>div>section>div>details>ol>li>button>span",
+  "path": "body>main>div>section>div>details>ol>li>a>span",
   "color": "rgb(141, 152, 166)",
   "background-color": "rgba(0, 0, 0, 0)",
   "background-image": "none",
@@ -7253,7 +7253,7 @@
   ]
  },
  {
-  "path": "body>main>div>section>div>details>ol>li>button",
+  "path": "body>main>div>section>div>details>ol>li>a",
   "color": "rgb(141, 152, 166)",
   "background-color": "rgba(0, 0, 0, 0)",
   "background-image": "none",
@@ -7284,7 +7284,7 @@
   ]
  },
  {
-  "path": "body>main>div>section>div>details>ol>li>button>span",
+  "path": "body>main>div>section>div>details>ol>li>a>span",
   "color": "rgb(141, 152, 166)",
   "background-color": "rgba(0, 0, 0, 0)",
   "background-image": "none",
@@ -7316,7 +7316,7 @@
   "text": "07"
  },
  {
-  "path": "body>main>div>section>div>details>ol>li>button>span",
+  "path": "body>main>div>section>div>details>ol>li>a>span",
   "color": "rgb(141, 152, 166)",
   "background-color": "rgba(0, 0, 0, 0)",
   "background-image": "none",
@@ -7379,7 +7379,7 @@
   ]
  },
  {
-  "path": "body>main>div>section>div>details>ol>li>button",
+  "path": "body>main>div>section>div>details>ol>li>a",
   "color": "rgb(141, 152, 166)",
   "background-color": "rgba(0, 0, 0, 0)",
   "background-image": "none",
@@ -7410,7 +7410,7 @@
   ]
  },
  {
-  "path": "body>main>div>section>div>details>ol>li>button>span",
+  "path": "body>main>div>section>div>details>ol>li>a>span",
   "color": "rgb(141, 152, 166)",
   "background-color": "rgba(0, 0, 0, 0)",
   "background-image": "none",
@@ -7442,7 +7442,7 @@
   "text": "08"
  },
  {
-  "path": "body>main>div>section>div>details>ol>li>button>span",
+  "path": "body>main>div>section>div>details>ol>li>a>span",
   "color": "rgb(141, 152, 166)",
   "background-color": "rgba(0, 0, 0, 0)",
   "background-image": "none",

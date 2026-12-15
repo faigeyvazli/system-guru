@@ -76,7 +76,7 @@ test('desktop: the step list is open', async ({ page }, info) => {
   test.skip(info.project.name.startsWith('mobile'));
   await page.goto(lesson);
   await expect(page.locator('details.steps-fold')).toHaveAttribute('open', '');
-  await expect(page.getByRole('button', { name: /Writers get a transaction number/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Writers get a transaction number/ })).toBeVisible();
 });
 
 test('mobile: the step list is folded and the controls stay pinned while reading', async ({ page }, info) => {
@@ -112,4 +112,19 @@ test('mobile: the step list is folded before the player script runs', async ({ p
   release();
   await expect(page.locator('.player')).toHaveClass(/\bis-ready\b/);
   await expect(page.locator('details.steps-fold')).not.toHaveAttribute('open', '');
+});
+
+test('a step link shows that step in place and updates the address', async ({ page }) => {
+  await page.goto('/lessons/update-writes-new-row/');
+  // On narrow screens the step list starts folded.
+  const summary = page.locator('details.steps-fold > summary');
+  if (await summary.isVisible()) await summary.click();
+  await page
+    .getByRole('list', { name: 'All steps' })
+    .getByRole('link', { name: /UPDATE writes a whole new version/ })
+    .click();
+  await expect(page.locator('[data-step-index]').first()).toHaveText('Step 3 of 8');
+  await expect(page).toHaveURL(/#step-3$/);
+  // With JavaScript the static step sections are not in the page, so nothing scrolls away.
+  await expect(page.locator('[data-static-steps]')).toHaveCount(0);
 });

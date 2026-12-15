@@ -42,7 +42,7 @@ const legend = legendFor(scene);
         aria-label="Isometric drawing of the current step. The table below lists the same state as text."></svg>
       <noscript
         ><p class="stage-noscript">
-          The animated stage needs JavaScript. The step text and SQL below still work.
+          The animated stage needs JavaScript. Every step is listed with its text, SQL and state table.
         </p></noscript
       >
     </div>
@@ -71,6 +71,37 @@ const legend = legendFor(scene);
     <p class="kbd-hint"><kbd>←</kbd> <kbd>→</kbd> step through the lesson</p>
 
     <StepList steps={scene.steps} />
+
+    {
+      /* Without JavaScript the player cannot step, so every step is printed here and the step list links to it.
+        With JavaScript a <noscript> is never parsed into the page, so none of this exists. */
+    }
+    <noscript class="static-steps">
+      <style is:inline>
+        .player [data-narrative],
+        .player .controls,
+        .player .kbd-hint,
+        .player__visual .inspector,
+        .player .stage {
+          display: none !important;
+        }
+      </style>
+      <ol class="static-steps__list" data-static-steps>
+        {
+          scene.steps.map((s, i) => (
+            <li class="static-step" id={`step-${i + 1}`}>
+              <p class="step-index">
+                Step {i + 1} of {total}
+              </p>
+              <h3 class="static-step__title">{s.title}</h3>
+              <div class="step-body" set:html={s.body} />
+              <SqlBlock sql={s.sql} />
+              {scene.inspector && <Inspector inspector={scene.inspector} rows={s.rows ?? []} />}
+            </li>
+          ))
+        }
+      </ol>
+    </noscript>
   </div>
 </section>
 
@@ -270,6 +301,35 @@ const legend = legendFor(scene);
       left: 14px;
       right: 14px;
       gap: var(--space-1) var(--space-3);
+    }
+  }
+
+  /* Static steps (no JavaScript only). */
+  .static-steps {
+    display: block;
+    /* Grid items default to min-width: auto; without this the wide state tables and SQL stretch the page. */
+    min-width: 0;
+  }
+  .static-steps__list {
+    display: grid;
+    gap: var(--space-9);
+    margin: var(--space-6) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .static-step {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+    scroll-margin-top: calc(var(--header-h) + 16px);
+  }
+  .static-step__title {
+    font-size: var(--step-2);
+    letter-spacing: -0.015em;
+  }
+  @media (max-width: 1023px) {
+    .static-steps {
+      order: 6;
     }
   }
 </style>

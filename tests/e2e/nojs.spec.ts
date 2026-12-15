@@ -23,3 +23,32 @@ test('the step list shows without JavaScript', async ({ page }) => {
   await expect(page.locator('.steps__btn')).toHaveCount(8);
   for (const button of await page.locator('.steps__btn').all()) await expect(button).toBeVisible();
 });
+
+test('without JavaScript each step entry is a link to its own section with the full step', async ({ page }) => {
+  await page.goto('/lessons/update-writes-new-row/');
+  const links = page.getByRole('list', { name: 'All steps' }).getByRole('link');
+  await expect(links).toHaveCount(8);
+  await expect(links.nth(2)).toHaveAttribute('href', '#step-3');
+  await links.nth(2).click();
+  await expect(page).toHaveURL(/#step-3$/);
+  const section = page.locator('#step-3');
+  await expect(section).toBeInViewport();
+  await expect(section.getByRole('heading', { name: 'UPDATE writes a whole new version' })).toBeVisible();
+});
+
+test('without JavaScript every step is readable: title, text, SQL and the state table', async ({ page }) => {
+  await page.goto('/lessons/update-writes-new-row/');
+  const steps = page.locator('[data-static-steps] > li');
+  await expect(steps).toHaveCount(8);
+  await expect(steps.first()).toContainText('Every row has two stamps');
+  await expect(steps.first()).toContainText('SELECT ctid, xmin, xmax, * FROM accounts;');
+  await expect(steps.first().locator('table')).toBeVisible();
+  await expect(steps.last()).toContainText('ROLLBACK leaves a dead row too');
+});
+
+test('without JavaScript the interactive narrative and controls are hidden', async ({ page }) => {
+  await page.goto('/lessons/update-writes-new-row/');
+  for (const selector of ['[data-narrative]', '.controls', '.kbd-hint', '.player__visual .inspector']) {
+    await expect(page.locator(selector).first(), selector).toBeHidden();
+  }
+});

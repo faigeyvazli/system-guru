@@ -18,7 +18,7 @@ import type { InspectorRow, Scene } from './types';
  *   data-prev / data-next buttons
  *   data-play             play/pause toggle (aria-pressed)
  *   data-progress         element whose scaleX shows autoplay progress
- *   data-goto="n"         buttons that jump to step n (0-based)
+ *   data-goto="n"         links (href="#step-n+1") that jump to step n (0-based); without JS they reach the static steps
  *   data-rows             <tbody> for the inspector table
  *   data-steps-fold       <details> around the step list: open at 1024px and up, folded below
  *
@@ -53,7 +53,7 @@ export function mountPlayer(root: HTMLElement) {
     play: $<HTMLButtonElement>('[data-play]'),
     progress: $<HTMLElement>('[data-progress]'),
     rows: $<HTMLTableSectionElement>('[data-rows]'),
-    gotos: [...root.querySelectorAll<HTMLButtonElement>('[data-goto]')],
+    gotos: [...root.querySelectorAll<HTMLElement>('[data-goto]')],
     narrative: $<HTMLElement>('[data-narrative]'),
   };
 
@@ -170,7 +170,9 @@ export function mountPlayer(root: HTMLElement) {
     setPlaying(!playing);
   });
   ui.gotos.forEach((b) =>
-    b.addEventListener('click', () => {
+    b.addEventListener('click', (e) => {
+      // Step in place; show() updates the hash with replaceState, so the link's own navigation is not needed.
+      e.preventDefault();
       setPlaying(false);
       show(Number(b.dataset.goto));
     }),
