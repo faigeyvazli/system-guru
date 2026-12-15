@@ -1,0 +1,12 @@
+---
+/**
+ * Play / pause toggle for a [data-player]. player.ts flips aria-pressed and the aria-label;
+ * base.css shows the icon that matches aria-pressed.
+ */
+import Icon from './Icon.astro';
+---
+
+<button class="icon-btn play-btn" type="button" data-play aria-pressed="false" aria-label="Play walkthrough">
+  <Icon name="play" class="play-btn__play" />
+  <Icon name="pause" class="play-btn__pause" />
+</button>

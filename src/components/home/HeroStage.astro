@@ -1,5 +1,5 @@
 ---
-import Icon from './Icon.astro';
+import PlayButton from '@/components/ui/PlayButton.astro';
 import { sceneJson, sceneViewBox } from '@/lib/iso/stage';
 import type { Scene } from '@/lib/iso/types';
 
@@ -20,10 +20,7 @@ const { scene, interval = 3400 } = Astro.props;
     role="img"
     aria-label="Animated isometric heap page: a row is updated, the old version dies and VACUUM clears it."></svg>
   <div class="hero-stage__bar">
-    <button class="icon-btn play-btn" type="button" data-play aria-pressed="false" aria-label="Play walkthrough">
-      <Icon name="play" class="play-btn__play" />
-      <Icon name="pause" class="play-btn__pause" />
-    </button>
+    <PlayButton />
     <div class="hero-stage__caption">
       <span class="hero-stage__index" data-step-index>Step 1 of {scene.steps.length}</span>
       <span class="hero-stage__title" data-step-title>{scene.steps[0].title}</span>

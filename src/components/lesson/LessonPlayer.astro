@@ -1,5 +1,6 @@
 ---
-import Icon from './Icon.astro';
+import Icon from '@/components/ui/Icon.astro';
+import PlayButton from '@/components/ui/PlayButton.astro';
 import { legendFor, STATE_LABEL } from '@/lib/iso/labels';
 import { sceneJson, sceneViewBox } from '@/lib/iso/stage';
 import { highlightSql } from '@/lib/sql';
@@ -96,10 +97,7 @@ const inspector = scene.inspector;
       <button class="icon-btn" type="button" data-prev aria-label="Previous step" disabled>
         <Icon name="prev" />
       </button>
-      <button class="icon-btn play-btn" type="button" data-play aria-pressed="false" aria-label="Play walkthrough">
-        <Icon name="play" class="play-btn__play" />
-        <Icon name="pause" class="play-btn__pause" />
-      </button>
+      <PlayButton />
       <button class="btn btn--primary controls__next" type="button" data-next>
         Next step <Icon name="arrow-right" />
       </button>
