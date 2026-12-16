@@ -298,7 +298,7 @@ test('the course page shows a score beside a lesson with answers, and Reset clea
   await expect(page.locator('.lessons__score')).toHaveCount(1);
 
   // Every row shares the same tracks once one shows a score, and the score sits left of the check button.
-  const plain = page.locator('.lessons__row:not([data-quiz-item])').first();
+  const plain = page.locator('.lessons__row:not(:has(.lessons__score))').first();
   const tracks = (l: typeof row) => l.evaluate((e) => getComputedStyle(e).gridTemplateColumns);
   expect(await tracks(plain)).toBe(await tracks(row));
   const box = async (l: typeof row) => (await l.boundingBox())!;
