@@ -25,43 +25,48 @@ const byTitle = new Map(course.lessons.map((l) => [l.title, l]));
         <span aria-hidden="true">/</span>
         <span>Lesson {n}</span>
       </nav>
-      <button class="btn btn--ghost crumbs__course" type="button" data-drawer-open><Icon name="list" /> Course</button>
+      <button class="btn btn--ghost crumbs__course" type="button" data-drawer-open>
+        <Icon name="list" />
+        <span class="crumbs__course-label">Course</span>
+      </button>
     </div>
     <h1>{lesson.title}</h1>
     <p class="lede">{lesson.summary}</p>
-    <p class="meta-line">
-      {lesson.minutes} min · {lesson.versions}<span
-        class="meta-line__done"
-        data-lesson-done={progressKey(course.id, lesson.slug)}
-        hidden>{' · '}<Icon name="check" class="meta-line__check" /> Completed</span
-      >
-    </p>
-    {
-      lesson.prerequisites.length > 0 && (
-        <details class="prereq">
-          <summary>
-            You should know <span class="prereq__count">{lesson.prerequisites.length}</span>
-            <Icon name="chevron-down" class="prereq__chev" />
-          </summary>
-          <ul>
-            {lesson.prerequisites.map((p) => {
-              const target = byTitle.get(p);
-              return (
-                <li>
-                  {target ? (
-                    <a class="link" href={lessonHref(course.id, target.slug)}>
-                      {p}
-                    </a>
-                  ) : (
-                    p
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        </details>
-      )
-    }
+    <div class="meta-row">
+      <p class="meta-line">
+        {lesson.minutes} min · {lesson.versions}<span
+          class="meta-line__done"
+          data-lesson-done={progressKey(course.id, lesson.slug)}
+          hidden>{' · '}<Icon name="check" class="meta-line__check" /> Completed</span
+        >
+      </p>
+      {
+        lesson.prerequisites.length > 0 && (
+          <details class="prereq">
+            <summary>
+              You should know <span class="prereq__count">{lesson.prerequisites.length}</span>
+              <Icon name="chevron-down" class="prereq__chev" />
+            </summary>
+            <ul>
+              {lesson.prerequisites.map((p) => {
+                const target = byTitle.get(p);
+                return (
+                  <li>
+                    {target ? (
+                      <a class="link" href={lessonHref(course.id, target.slug)}>
+                        {p}
+                      </a>
+                    ) : (
+                      p
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </details>
+        )
+      }
+    </div>
   </div>
 </header>
 
@@ -74,16 +79,22 @@ const byTitle = new Map(course.lessons.map((l) => [l.title, l]));
 </script>
 
 <style>
+  /* Compact: crumbs, title, summary and one meta row, so the stage starts on the first screen. */
   .lesson-head {
-    padding-block: var(--space-9) var(--space-8);
+    padding-block: var(--space-6) var(--space-5);
   }
   .lesson-head .wrap {
     display: grid;
-    gap: var(--space-4);
+    gap: var(--space-3);
   }
   .lesson-head h1 {
     font-size: var(--step-3);
-    max-width: 24ch;
+    max-width: 34ch;
+  }
+  .lesson-head .lede {
+    max-width: 78ch;
+    font-size: 1rem;
+    color: var(--text-2);
   }
 
   /* Row 1: breadcrumbs, and the Course button at the end. Wraps below the crumbs when narrow. */
@@ -116,6 +127,12 @@ const byTitle = new Map(course.lessons.map((l) => [l.title, l]));
     flex: none;
   }
 
+  .meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--space-5);
+  }
   .meta-line {
     font: 500 var(--step--1) / 1.5 var(--font-mono);
     color: var(--text-muted);
@@ -134,10 +151,10 @@ const byTitle = new Map(course.lessons.map((l) => [l.title, l]));
     vertical-align: -2px;
   }
 
-  /* Prerequisites: closed by default; the ones that are lessons link to them. */
+  /* Prerequisites: closed by default, opening as a small panel under the meta row; the ones that are lessons link
+     to them. */
   .prereq {
-    border-top: 1px solid var(--line);
-    padding-top: var(--space-2);
+    position: relative;
   }
   .prereq summary {
     display: inline-flex;
@@ -181,10 +198,19 @@ const byTitle = new Map(course.lessons.map((l) => [l.title, l]));
     rotate: 180deg;
   }
   .prereq ul {
+    position: absolute;
+    z-index: 30;
+    top: 100%;
+    left: calc(-1 * var(--space-2));
     display: grid;
     gap: var(--space-1);
-    margin: var(--space-2) 0 0;
-    padding-left: var(--space-5);
+    width: max-content;
+    max-width: min(420px, calc(100vw - 2 * var(--gutter)));
+    margin: var(--space-1) 0 0;
+    padding: var(--space-3) var(--space-4) var(--space-3) var(--space-7);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-2);
+    background: var(--surface);
     color: var(--text-2);
   }
   .prereq li {
@@ -193,6 +219,31 @@ const byTitle = new Map(course.lessons.map((l) => [l.title, l]));
   /* In a list of plain names the links need their underline at rest. */
   .prereq .link {
     background-size: 100% 1px;
+  }
+  @media (max-width: 640px) {
+    /* An icon button beside the crumbs, so both fit on one line; "Course" stays its name. */
+    .crumbs-row {
+      flex-wrap: nowrap;
+    }
+    .crumbs-row .crumbs__course {
+      width: 44px;
+      padding: 0;
+      justify-content: center;
+    }
+    .crumbs__course-label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .lesson-head h1 {
+      font-size: var(--step-2);
+    }
+    .lesson-head .lede {
+      font-size: 0.9375rem;
+    }
   }
   @media (prefers-reduced-motion: reduce) {
     .prereq summary :global(.prereq__chev) {

@@ -51,7 +51,7 @@ src/
   lib/iso/stage.ts      IsoStage: SVG isometric renderer, diffs steps by block id, WAAPI tweens; flat label sizing
   site.ts               SITE: name, wordmark, localStorage prefix (and the legacy one migrated from)
   lib/iso/player.ts     Wires a [data-player] element: step text, code, inspector, prev/next/play, hash, keys
-                        (ignores arrow keys while a <dialog> is open; syncs the step-list <details> at 1024px)
+                        (ignores arrow keys while a <dialog> is open; marks every [data-goto]: step list, step bar)
   lib/iso/labels.ts     Default legend words per block kind (KIND_LABEL)
   lib/sql.ts            Tiny SQL highlighter (build time and browser)
   lib/code.ts           highlightCode by language (sql, shell), the code panel's label and copy noun
@@ -78,7 +78,7 @@ src/
   components/home/      HeroStage + hero-scene.ts (the looping home visual: a heap page and a Kafka partition),
                         ContinueCard, CoursePanels, LessonAnatomy (a real lesson step, its four parts numbered)
   components/lesson/    LessonPlayer (stage + step text), Inspector, CodeBlock (code panel; its own script copies), StepList,
-                        LessonHeader (crumbs, Course button, meta, prerequisites), CourseDrawer, LessonEnd (pager)
+                        LessonHeader (crumbs, Course button, meta, prerequisites), CourseDrawer, LessonEnd (finish panel)
   components/course/    LessonRow, JumpBar (module outline / sticky number row), StatusFilter (chips + empty state),
                         CourseOutline (compact modules and lessons; used by the course drawer only)
   styles/               tokens.css, base.css, iso.css
@@ -119,11 +119,18 @@ tests/
 - **Course (planned):** for a future course with `status: 'planned'` (none today): header ("Course NN · In
   preparation"), the docs, every module with its planned lesson titles from `Module.planned`, numbered across the
   course. No filter or jump bar.
-- **Lesson:** header (crumbs Course short name / Module / Lesson, Course button that opens the drawer, title, summary, meta line, a prerequisite
-  disclosure whose entries link to a lesson when their text equals its title); the player; the end (what to keep,
-  sources, previous / next pager within the course). "Continue" buttons on course and lesson pages stay in that
-  course (`Base` gets `course`); elsewhere they span every course. Below 1024px the step list folds into a `<details>` and the prev / play / next
-  controls stay pinned to the bottom of the screen; focus scrolls clear of that bar.
+- **Lesson:** a compact header so the stage starts on the first screen: crumbs (Course short name / Module / Lesson)
+  and the Course button that opens the drawer (an icon button below 640px, still named "Course"), the title, the
+  summary, and one meta row: minutes · versions · "Completed", and the prerequisites disclosure, which opens as a
+  small panel; its entries link to a lesson when their text equals its title. Then the player: a step bar across
+  both columns (`nav "Steps"`, one 44px-tall segment per step, `data-goto` so the player marks done / current and
+  steps in place; the step's title shows on hover and focus; hidden below 640px and without JavaScript), the stage
+  and inspector, and the step text, code, controls and the step list folded in a `<details>` ("All N steps") at
+  every width. Then the finish panel: what to keep beside the sources, a large "Next · Lesson N" card (after the
+  last lesson, "End of the course" back to the course page), the previous lesson as a small link, and this module's
+  progress. "Continue" buttons on course and lesson pages stay in that course (`Base` gets `course`); elsewhere they
+  span every course. Below 1024px the prev / play / next controls stay pinned to the bottom of the screen; focus
+  scrolls clear of that bar.
 - **Lesson on mobile, visual vs DOM order:** below 1024px the screen reads stage, step text, inspector, step list,
   controls. The DOM keeps the desktop grouping (`.player__visual`: stage, inspector; `.player__text`: step text
   and SQL, controls, step list), because the desktop layout is two columns of exactly those groups. Below 1024px

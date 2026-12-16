@@ -107,9 +107,12 @@ test('a messaging lesson stays in its course: crumbs, pager and shell code', asy
     'href',
     '/messaging/',
   );
-  const pager = page.getByRole('navigation', { name: 'More lessons' }).getByRole('link');
-  await expect(pager.first()).toHaveAttribute('href', '/messaging/partitions-offsets/');
-  await expect(pager.last()).toHaveAttribute('href', '/messaging/keys-ordering/');
+  const pager = page.getByRole('navigation', { name: 'More lessons' });
+  await expect(pager.getByRole('link', { name: /^Previous/ })).toHaveAttribute(
+    'href',
+    '/messaging/partitions-offsets/',
+  );
+  await expect(pager.getByRole('link', { name: /^Next/ })).toHaveAttribute('href', '/messaging/keys-ordering/');
   await expect(page.locator('[data-step-sql-label]').first()).toHaveText('shell');
   await expect(page.getByRole('button', { name: 'Copy command' }).first()).toBeAttached();
 });

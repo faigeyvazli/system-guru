@@ -61,22 +61,42 @@ test('the first lesson links only forward, the last only back', async ({ page })
   await expect(nav.getByRole('link', { name: /Next/ })).toHaveCount(0);
 });
 
-test('desktop: the step list folds and opens again as the window crosses 1024px', async ({ page }, info) => {
-  test.skip(info.project.name.startsWith('mobile'));
+test('the step list is folded at every width and opens on demand', async ({ page }) => {
   await page.goto(lesson);
   const fold = page.locator('details.steps-fold');
-  await expect(fold).toHaveAttribute('open', '');
-  await page.setViewportSize({ width: 375, height: 812 });
   await expect(fold).not.toHaveAttribute('open', '');
-  await page.setViewportSize({ width: 1440, height: 900 });
+  await fold.locator('summary').click();
   await expect(fold).toHaveAttribute('open', '');
+  await expect(page.getByRole('link', { name: /Writers get a transaction number/ }).last()).toBeVisible();
 });
 
-test('desktop: the step list is open', async ({ page }, info) => {
-  test.skip(info.project.name.startsWith('mobile'));
+test('the step bar marks done, current and ahead, and jumps to a step', async ({ page }, info) => {
+  test.skip(info.project.name.startsWith('mobile'), 'hidden below 640px');
+  await page.goto(`${lesson}#step-3`);
+  const bar = page.getByRole('navigation', { name: 'Steps' });
+  const segs = bar.getByRole('link');
+  await expect(segs).toHaveCount(8);
+  await expect(segs.nth(2)).toHaveAttribute('aria-current', 'step');
+  await expect(segs.nth(0)).toHaveClass(/is-done/);
+  await expect(segs.nth(3)).not.toHaveClass(/is-done|is-current/);
+  // Each segment is a 44px target, named by its step.
+  expect((await segs.first().boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await bar.getByRole('link', { name: 'Step 6: DELETE only stamps xmax' }).click();
+  await expect(page).toHaveURL(/#step-6$/);
+  await expect(page.locator('[data-step-title]')).toHaveText('DELETE only stamps xmax');
+  await expect(segs.nth(5)).toHaveAttribute('aria-current', 'step');
+});
+
+test('the step bar is hidden on phones', async ({ page }, info) => {
+  test.skip(!info.project.name.startsWith('mobile'));
   await page.goto(lesson);
-  await expect(page.locator('details.steps-fold')).toHaveAttribute('open', '');
-  await expect(page.getByRole('link', { name: /Writers get a transaction number/ })).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Steps' })).toBeHidden();
+});
+
+test('the end of the last lesson leads back to the course', async ({ page }) => {
+  await page.goto('/messaging/broker-monitoring/');
+  const nav = page.getByRole('navigation', { name: 'More lessons' });
+  await expect(nav.getByRole('link', { name: /End of the course/ })).toHaveAttribute('href', '/messaging/');
 });
 
 test('mobile: the step list is folded and the controls stay pinned while reading', async ({ page }, info) => {

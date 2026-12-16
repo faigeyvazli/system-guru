@@ -32,6 +32,33 @@ const legend = legendFor(scene);
 >
   <script type="application/json" data-scene is:inline set:html={sceneJson(scene)} />
 
+  {
+    /* One segment per step: done, current, ahead. The player marks them (data-goto: is-current, is-done,
+       aria-current) and steps in place on click. Hidden below 640px, where 10 segments cannot be 44px wide; the
+       pinned controls and the step list cover it there. */
+  }
+  <nav class="stepbar" aria-label="Steps">
+    <ol class="stepbar__list">
+      {
+        scene.steps.map((s, i) => (
+          <li>
+            <a
+              href={`#step-${i + 1}`}
+              class:list={['stepbar__seg', { 'is-current': i === 0 }]}
+              data-goto={i}
+              aria-label={`Step ${i + 1}: ${s.title}`}
+              aria-current={i === 0 ? 'step' : undefined}
+            >
+              <span class="stepbar__tip" aria-hidden="true">
+                <span class="stepbar__n">{String(i + 1).padStart(2, '0')}</span> {s.title}
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+  </nav>
+
   <div class="player__visual">
     <div class="stage-card">
       <ul class="legend" aria-label="Legend">
@@ -89,6 +116,7 @@ const legend = legendFor(scene);
     <noscript class="static-steps">
       <style is:inline>
         .player [data-narrative],
+        .player .stepbar,
         .player .controls,
         .player .kbd-hint,
         .player__visual .inspector,
@@ -128,6 +156,91 @@ const legend = legendFor(scene);
     gap: var(--space-8);
     align-items: start;
   }
+  /* The step bar: one segment per step across both columns. The bar is 6px; the link around it is 44px tall. */
+  .stepbar {
+    grid-column: 1 / -1;
+    margin-bottom: calc(-1 * var(--space-5));
+  }
+  .stepbar__list {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: var(--space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .stepbar__seg {
+    position: relative;
+    display: block;
+    min-height: 44px;
+    text-decoration: none;
+  }
+  .stepbar__seg::before {
+    content: '';
+    position: absolute;
+    inset: 19px 0 auto;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--line);
+    transition:
+      background-color var(--t-med) var(--ease-out),
+      transform var(--t-fast) var(--ease-out);
+  }
+  .stepbar__seg.is-done::before {
+    background: color-mix(in srgb, var(--accent) 55%, transparent);
+  }
+  .stepbar__seg.is-current::before {
+    background: var(--accent);
+  }
+  .stepbar__seg:hover::before {
+    transform: scaleY(1.6);
+  }
+  .stepbar__seg:active::before {
+    transform: scaleY(1.2);
+  }
+  /* The step's title, shown above its segment on hover and keyboard focus. It repeats the link's name. */
+  .stepbar__tip {
+    position: absolute;
+    z-index: 30;
+    bottom: calc(100% - 6px);
+    left: 50%;
+    translate: -50% 0;
+    width: max-content;
+    max-width: 280px;
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-1);
+    background: var(--surface);
+    color: var(--text);
+    font-size: var(--step--1);
+    line-height: 1.4;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      opacity var(--t-fast),
+      visibility var(--t-fast);
+  }
+  .stepbar__n {
+    font-family: var(--font-mono);
+    color: var(--accent);
+  }
+  .stepbar li:first-child .stepbar__tip {
+    left: 0;
+    translate: none;
+  }
+  .stepbar li:last-child .stepbar__tip {
+    left: auto;
+    right: 0;
+    translate: none;
+  }
+  .stepbar__seg:hover .stepbar__tip,
+  .stepbar__seg:focus-visible .stepbar__tip {
+    opacity: 1;
+    visibility: visible;
+  }
+
   .player__visual {
     position: sticky;
     top: calc(var(--header-h) + 24px);
@@ -340,6 +453,14 @@ const legend = legendFor(scene);
   @media (max-width: 1023px) {
     .static-steps {
       order: 6;
+    }
+    .stepbar {
+      margin-bottom: 0;
+    }
+  }
+  @media (max-width: 640px) {
+    .stepbar {
+      display: none;
     }
   }
 </style>

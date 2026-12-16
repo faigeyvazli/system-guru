@@ -1,190 +1,286 @@
 ---
+/**
+ * The end of a lesson: what to keep and the sources, side by side in one panel; then the way on, a large card for
+ * the next lesson (or back to the course after its last lesson), the previous lesson as a smaller link, and how far
+ * you are through this module.
+ */
 import Icon from '@/components/ui/Icon.astro';
-import { lessonHref } from '@/courses';
-import type { CourseId, Lesson } from '@/courses/types';
+import { courseHref, lessonHref, progressKey } from '@/courses';
+import type { Course, Lesson, Module } from '@/courses/types';
 
 interface Props {
-  course: CourseId;
+  course: Course;
   lesson: Lesson;
+  /** 1-based position of the lesson in reading order. */
+  n: number;
+  mod?: Module;
   prev?: Lesson;
   nextUp?: Lesson;
 }
-const { course, lesson, prev, nextUp } = Astro.props;
+const { course, lesson, n, mod, prev, nextUp } = Astro.props;
+const moduleKeys = course.lessons.filter((l) => l.module === lesson.module).map((l) => progressKey(course.id, l.slug));
 ---
 
-<section class="wrap takeaways" aria-labelledby="takeaways-title">
-  <h2 id="takeaways-title">What to keep</h2>
-  <ol>
-    {lesson.takeaways.map((t) => <li>{t}</li>)}
-  </ol>
-</section>
-
-<section class="wrap further" aria-labelledby="further-title">
-  <h2 id="further-title" class="further__title">Read the source</h2>
-  <ul>
-    {
-      lesson.further.map((f) => (
-        <li>
-          <a class="link" href={f.href} rel="noopener">
-            {f.label} <Icon name="external" class="ext" />
-          </a>
-        </li>
-      ))
-    }
-  </ul>
+<section class="wrap finish" aria-labelledby="takeaways-title">
+  <div class="finish__panel">
+    <div class="finish__keep">
+      <h2 id="takeaways-title">What to keep</h2>
+      <ol>
+        {lesson.takeaways.map((t) => <li>{t}</li>)}
+      </ol>
+    </div>
+    <div class="finish__sources">
+      <h2 id="further-title" class="finish__label">Read the source</h2>
+      <ul>
+        {
+          lesson.further.map((f) => (
+            <li>
+              <a class="link" href={f.href} rel="noopener">
+                {f.label} <Icon name="external" class="ext" />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
 </section>
 
 <nav class="wrap pager" aria-label="More lessons">
   {
-    prev ? (
-      <a class="pager__link pager__link--prev" href={lessonHref(course, prev.slug)}>
-        <span class="pager__dir">
-          <Icon name="prev" /> Previous
+    nextUp ? (
+      <a class="next-card" href={lessonHref(course.id, nextUp.slug)}>
+        <span class="next-card__kicker">
+          Next · Lesson {n + 1} · {nextUp.minutes} min
         </span>
-        <span class="pager__title">{prev.title}</span>
+        <span class="next-card__title">{nextUp.title}</span>
+        <span class="next-card__summary">{nextUp.summary}</span>
+        <Icon name="arrow-right" class="next-card__arrow" />
       </a>
     ) : (
-      <span class="pager__spacer" />
-    )
-  }
-  {
-    nextUp && (
-      <a class="pager__link pager__link--next" href={lessonHref(course, nextUp.slug)}>
-        <span class="pager__dir">
-          Next <Icon name="next" />
+      <a class="next-card" href={courseHref(course.id)}>
+        <span class="next-card__kicker">End of the course</span>
+        <span class="next-card__title">Back to {course.title}</span>
+        <span class="next-card__summary">
+          This is the last of {course.lessons.length} lessons. The course page shows what you have read.
         </span>
-        <span class="pager__title">{nextUp.title}</span>
+        <Icon name="arrow-right" class="next-card__arrow" />
       </a>
     )
   }
+  <div class="pager__foot">
+    {
+      prev ? (
+        <a class="pager__prev" href={lessonHref(course.id, prev.slug)}>
+          <Icon name="prev" /> <span>Previous: {prev.title}</span>
+        </a>
+      ) : (
+        <span />
+      )
+    }
+    {
+      mod && (
+        <p class="pager__module">
+          Module {mod.number} · {mod.title}
+          <span data-finish-module={JSON.stringify(moduleKeys)} hidden />
+        </p>
+      )
+    }
+  </div>
 </nav>
 
-<style>
-  .takeaways {
-    padding-top: var(--space-11);
+<script>
+  import { watchProgress } from '@/lib/progress';
+
+  // "· 2 of 6 done" beside the module name, once something in the module is done.
+  const el = document.querySelector<HTMLElement>('[data-finish-module]');
+  if (el) {
+    const keys: string[] = JSON.parse(el.dataset.finishModule ?? '[]');
+    watchProgress((store) => {
+      const done = keys.filter((k) => store[k]?.done).length;
+      el.hidden = done === 0;
+      el.textContent = ` · ${done} of ${keys.length} done`;
+    });
   }
-  .takeaways ol {
+</script>
+
+<style>
+  .finish {
+    padding-top: var(--space-10);
+  }
+  .finish__panel {
+    display: grid;
+    grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+    gap: var(--space-9);
+    padding: var(--space-8);
+    border: 1px solid var(--line);
+    border-radius: var(--r-2);
+    background: var(--bg-raise);
+  }
+  .finish__keep h2 {
+    font-size: var(--step-2);
+  }
+  .finish__keep ol {
     counter-reset: k;
     list-style: none;
-    margin: var(--space-7) 0 0;
+    margin: var(--space-5) 0 0;
     padding: 0;
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0 var(--space-8);
-    border-top: 1px solid var(--line);
   }
-  .takeaways li {
+  .finish__keep li {
     counter-increment: k;
     display: grid;
     grid-template-columns: 3ch 1fr;
     gap: var(--space-3);
-    padding: var(--space-4) 0;
-    border-bottom: 1px solid var(--line);
+    padding: var(--space-3) 0;
+    border-top: 1px solid var(--line);
     color: var(--text-2);
   }
-  .takeaways li::before {
+  .finish__keep li::before {
     content: counter(k, decimal-leading-zero);
     font: 500 0.8125rem/1.7 var(--font-mono);
     color: var(--accent);
   }
 
-  .further {
-    padding-top: var(--space-10);
+  .finish__sources {
+    padding-left: var(--space-8);
+    border-left: 1px solid var(--line);
   }
-  .further__title {
-    font-size: var(--step-2);
+  .finish__label {
+    font: 500 0.6875rem/1.4 var(--font-mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
   }
-  .further ul {
+  .finish__sources ul {
     list-style: none;
-    margin: var(--space-4) 0 0;
+    margin: var(--space-3) 0 0;
     padding: 0;
   }
-  .further li .link {
+  .finish__sources .link {
     display: inline-flex;
     align-items: center;
     gap: var(--space-2);
     min-height: 44px;
     color: var(--text-2);
   }
-  .further :global(.ext) {
+  .finish__sources :global(.ext) {
+    flex: none;
     width: 14px;
     height: 14px;
     opacity: 0.7;
   }
+
   .pager {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-4);
-    padding-top: var(--space-10);
+    padding-top: var(--space-6);
   }
-  .pager__link {
+  .next-card {
     display: grid;
-    gap: var(--space-2);
-    align-content: start;
-    padding: var(--space-6);
-    border: 1px solid var(--line);
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-2) var(--space-6);
+    align-items: center;
+    padding: var(--space-7) var(--space-8);
+    border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line));
     border-radius: var(--r-2);
-    background: var(--bg-raise);
+    background:
+      radial-gradient(ellipse 60% 120% at 100% 50%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 70%),
+      var(--bg-raise);
     color: var(--text);
     text-decoration: none;
     transition:
       transform var(--t-fast) var(--ease-out),
       border-color var(--t-med) var(--ease-out);
   }
-  .pager__link:hover {
-    border-color: var(--line-strong);
+  .next-card:hover {
+    border-color: var(--accent);
     transform: translateY(-1px);
   }
-  .pager__link:active {
+  .next-card:active {
     transform: translateY(1px);
   }
-  .pager__link--next {
-    text-align: right;
+  .next-card > span {
+    grid-column: 1;
   }
-  .pager__dir {
+  .next-card__kicker {
+    font: 500 var(--step--1) / 1.4 var(--font-mono);
+    color: var(--accent);
+  }
+  .next-card__title {
+    font-size: var(--step-2);
+    font-weight: 600;
+    line-height: 1.25;
+  }
+  .next-card__summary {
+    max-width: 70ch;
+    color: var(--text-2);
+  }
+  .next-card :global(.next-card__arrow) {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    width: 28px;
+    height: 28px;
+    color: var(--accent);
+    transition: transform var(--t-fast) var(--ease-out);
+  }
+  .next-card:hover :global(.next-card__arrow) {
+    transform: translateX(4px);
+  }
+
+  .pager__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-6);
+  }
+  .pager__prev {
     display: inline-flex;
     align-items: center;
     gap: var(--space-2);
-    font: 500 var(--step--1) / 1.4 var(--font-mono);
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+    min-height: 44px;
+    min-width: 0;
+    color: var(--text-2);
+    text-decoration: none;
+    transition: color var(--t-fast);
+  }
+  .pager__prev:hover {
+    color: var(--accent);
+  }
+  .pager__prev :global(svg) {
+    flex: none;
+    width: 16px;
+    height: 16px;
+  }
+  .pager__module {
+    font: 500 var(--step--1) / 1.5 var(--font-mono);
     color: var(--text-muted);
   }
-  .pager__link--next .pager__dir {
-    justify-self: end;
-  }
-  .pager__dir :global(svg) {
-    display: inline-block;
-    width: 14px;
-    height: 14px;
-    flex: none;
-  }
-  .pager__title {
-    font-size: var(--step-1);
-    font-weight: 600;
-    line-height: 1.3;
+  .pager__module [hidden] {
+    display: none;
   }
 
-  @media (max-width: 640px) {
-    .pager {
+  @media (max-width: 1023px) {
+    .finish__panel {
       grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-6);
     }
-    .pager__spacer {
-      display: none;
-    }
-    .pager__link--next {
-      text-align: left;
-    }
-    .pager__link--next .pager__dir {
-      justify-self: start;
+    .finish__sources {
+      padding: var(--space-5) 0 0;
+      border-left: 0;
+      border-top: 1px solid var(--line);
     }
   }
-  @media (max-width: 760px) {
-    .takeaways ol {
-      grid-template-columns: minmax(0, 1fr);
+  @media (max-width: 640px) {
+    .finish__panel {
+      padding: var(--space-5);
     }
-    .takeaways {
-      padding-top: var(--space-10);
+    .next-card {
+      padding: var(--space-5);
+    }
+    .next-card__title {
+      font-size: var(--step-1);
     }
   }
 </style>

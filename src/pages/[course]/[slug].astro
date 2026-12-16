@@ -27,7 +27,14 @@ const pos = lessons.findIndex((l) => l.slug === lesson.slug);
   <div class="wrap lesson-body">
     <LessonPlayer course={course} lesson={lesson} />
   </div>
-  <LessonEnd course={course.id} lesson={lesson} prev={lessons[pos - 1]} nextUp={lessons[pos + 1]} />
+  <LessonEnd
+    course={course}
+    lesson={lesson}
+    n={pos + 1}
+    mod={course.modules.find((m) => m.id === lesson.module)}
+    prev={lessons[pos - 1]}
+    nextUp={lessons[pos + 1]}
+  />
   <CourseDrawer course={course} current={lesson.slug} />
 </Base>
 
