@@ -300,6 +300,7 @@ export class IsoStage {
   /** Set while the reader is asked to pick a block: called with the picked block's id. */
   private onPick: ((id: string) => void) | null = null;
   private pickNamer: ((id: string) => string) | null = null;
+  private pickRole: 'button' | 'link' = 'button';
   /** The svg's own role and name, put back when picking ends. */
   private own: Record<(typeof SVG_NAME_ATTRS)[number], string | null> = {
     role: null,
@@ -336,6 +337,7 @@ export class IsoStage {
     svg.addEventListener('keydown', (e) => {
       const id = this.pickedId(e.target);
       if (!this.onPick || !id || (e.key !== 'Enter' && e.key !== ' ')) return;
+      if (e.key === ' ' && this.pickRole === 'link') return;
       e.preventDefault();
       this.onPick(id);
     });
@@ -555,9 +557,30 @@ export class IsoStage {
   setPickable(on: false): void;
   setPickable(
     on: true,
-    pick: { onPick: (id: string) => void; name: (id: string) => string; labelledBy?: string },
+    pick: {
+      onPick: (id: string) => void;
+      name: (id: string) => string;
+      /** Id of an element naming the stage group (a question's prompt). */
+      labelledBy?: string;
+      /** Plain name for the stage group when there is no labelling element. Default "Stage: pick a block". */
+      label?: string;
+      /** button (default): Enter or Space picks. link: Enter only, as for any link. */
+      role?: 'button' | 'link';
+    },
   ): void;
-  setPickable(on: boolean, pick?: { onPick: (id: string) => void; name: (id: string) => string; labelledBy?: string }) {
+  setPickable(
+    on: boolean,
+    pick?: {
+      onPick: (id: string) => void;
+      name: (id: string) => string;
+      /** Id of an element naming the stage group (a question's prompt). */
+      labelledBy?: string;
+      /** Plain name for the stage group when there is no labelling element. Default "Stage: pick a block". */
+      label?: string;
+      /** button (default): Enter or Space picks. link: Enter only, as for any link. */
+      role?: 'button' | 'link';
+    },
+  ) {
     if (on && !this.onPick) {
       for (const attr of SVG_NAME_ATTRS) this.own[attr] = this.svg.getAttribute(attr);
       this.svg.setAttribute('role', 'group');
@@ -567,7 +590,7 @@ export class IsoStage {
         this.svg.setAttribute('aria-labelledby', pick.labelledBy);
       } else {
         this.svg.removeAttribute('aria-labelledby');
-        this.svg.setAttribute('aria-label', 'Stage: pick a block');
+        this.svg.setAttribute('aria-label', pick?.label ?? 'Stage: pick a block');
       }
       for (const layer of [this.linksLayer, this.labelsLayer]) layer.setAttribute('aria-hidden', 'true');
     } else if (!on && this.onPick) {
@@ -580,15 +603,19 @@ export class IsoStage {
     }
     this.onPick = on ? (pick?.onPick ?? null) : null;
     this.pickNamer = on ? (pick?.name ?? null) : null;
+    this.pickRole = pick?.role ?? 'button';
     this.svg.classList.toggle('is-picking', on);
-    for (const node of this.nodes.values()) {
-      if (on) {
-        node.g.setAttribute('role', 'button');
-        node.g.setAttribute('tabindex', '0');
-        node.g.setAttribute('aria-label', this.pickNamer?.(node.s.id) ?? node.s.id);
-      } else {
-        for (const attr of ['role', 'tabindex', 'aria-label']) node.g.removeAttribute(attr);
-      }
+    for (const node of this.nodes.values()) this.applyPick(node);
+  }
+
+  /** Pick attributes on one block: on while picking, removed otherwise. */
+  private applyPick(node: Node) {
+    if (this.onPick) {
+      node.g.setAttribute('role', this.pickRole);
+      node.g.setAttribute('tabindex', '0');
+      node.g.setAttribute('aria-label', this.pickNamer?.(node.s.id) ?? node.s.id);
+    } else {
+      for (const attr of ['role', 'tabindex', 'aria-label']) node.g.removeAttribute(attr);
     }
   }
 
@@ -647,6 +674,7 @@ export class IsoStage {
         const fresh = this.build(s);
         for (const part of [fresh.g, fresh.labelG]) part.style.transform = translate(s);
         this.nodes.set(s.id, fresh);
+        this.applyPick(fresh);
         if (dur > 0) {
           const delay = dur * 0.25 + entering++ * 70;
           animations.push(() => {
@@ -668,6 +696,7 @@ export class IsoStage {
       const recoloured = prev.kind !== s.kind;
       node.s = s;
       this.shape(node, s);
+      this.applyPick(node);
       for (const part of [node.g, node.labelG]) part.style.transform = translate(s);
       if (dur === 0) continue;
       if (moved) {
