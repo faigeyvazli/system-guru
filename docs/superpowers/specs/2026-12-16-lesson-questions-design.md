@@ -51,18 +51,21 @@ in step n cannot be picked.
 
 - **Entering.** When Next, the → key or autoplay would show step n and `steps[n].ask` exists, the player does not
   call `show(n)`. It stops autoplay, hides the step text (`[data-narrative]`), and shows the question panel
-  (`[data-question]`) in its place: the prompt, then for choose one button per option, then a "Show me" button.
-  Focus moves to the panel's heading (`tabindex="-1"`), which reads "Question · before step n+1".
+  (cloned from a `<template>` in `LessonPlayer.astro`) in its place: a kicker "Question · before step n+1", the
+  prompt as the heading, then for choose one button per option, then a "Show me" button. Focus moves to the
+  prompt heading (`tabindex="-1"`).
 - **Pick.** The stage turns every block of the current step into a button: the block's `<g>` gets `role="button"`,
   `tabindex="0"` and an `aria-label` of "Block <label> on tile <k>" (the label, else the block id; the tile from
   the block's x and the floor's columns). It never names the block's colour, kind or state. Blocks answer hover
   and focus with an outline drawn in `--accent`, and Enter or Space picks. `IsoStage` gets
-  `setPickable(on: boolean, onPick: (id: string) => void)` so the player does not reach into the SVG.
+  `setPickable(on, onPick, name)` so the player does not reach into the SVG; while picking, the svg is a named
+  `group` instead of one `img`.
 - **Answering.** A choice or a pick records the answer, removes the buttons, and calls `show(n)`. Above the step
-  text a feedback line (`[data-feedback]`, `aria-live="polite"`) reads "Right." or "Not quite: <the right
+  text a feedback line (`.feedback`, `tabindex="-1"`, focused so it is read out) reads "Right." or "Not quite: <the right
   answer>." followed by `explain`. For a pick, the right answer is named by its block label. The line stays until
   the reader leaves step n.
-- **Show me** calls `show(n)` with no feedback line and records nothing.
+- **Show me** calls `show(n)` with no feedback line and records nothing. Next, → or the play timer while a
+  question is open do the same.
 - **Leaving without answering.** Prev, the step bar, the step list, `#step-n` links and Esc (when focus is in the
   panel) close the question and go where they point. Only moving forward from n−1 to n asks. Re-entering step n
   that way asks again; the newest answer replaces the old one.
@@ -89,7 +92,7 @@ New module `src/lib/quiz.ts`, store key `system-guru:quiz:v1`:
 /** "<course>/<slug>" → step index (as a string) → right or wrong. */
 export type QuizStore = Record<string, Record<string, boolean>>;
 export function saveAnswer(key: string, step: number, right: boolean): void;
-export function lessonScore(key: string, questions: number): { right: number; answered: number; questions: number };
+export function scoreOf(store: QuizStore, key: string, steps: number[]): Score; // { right, answered, questions }
 export function clearAnswers(prefix: string): void; // one lesson ("postgres/toast") or a course ("postgres/")
 export function watchQuiz(fn: (store: QuizStore) => void): void;
 ```
@@ -104,7 +107,8 @@ and the `storage` event covers other tabs. The progress store is not touched.
 - **Course page** (`LessonRow`): lessons with questions show "3/4" in mono beside the status mark once any
   answer is saved; the cell's accessible text is "3 of 4 questions right". "Reset progress" also calls
   `clearAnswers(prefix)`.
-- The lesson's question count is known at build time and written into the page as `data-questions`.
+- The lesson's question steps are known at build time and written into the page as `data-questions` (a JSON
+  array of step indexes, from `questionSteps`), so answers to questions since removed are not counted.
 
 ## Without JavaScript
 
@@ -127,8 +131,9 @@ About 2 questions per PostgreSQL lesson, about 94 in all: where the stage allows
 
 - **Lesson-data checker** (`tests/unit/lessons.test.ts`), for every course: no `ask` on step 1; choose has 2–4
   options and an answer index inside them; pick has no options and its answer is a block id present in the
-  previous step; prompt, options and explain use only `<code>` as markup; explain is at most 40 words; the
-  words test covers prompts, options and explains.
+  previous step; options are unique and end without a full stop; prompt, options and explain use only `<code>`
+  as markup, no exclamation marks and no hype words; explain is at most 40 words. The rules live in
+  `questionProblems()` in `src/lib/iso/question.ts`, which `tests/unit/question.test.ts` tests directly.
 - **Unit** (`tests/unit/quiz.test.ts`): save and read, latest answer wins, score counts, clearing one lesson and
   one course, bad stored data ignored.
 - **End-to-end** (new `tests/e2e/questions.spec.ts`): Next on a step with a choose question shows the panel and
