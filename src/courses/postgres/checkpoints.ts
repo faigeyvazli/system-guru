@@ -180,6 +180,18 @@ UPDATE orders SET total = 0 WHERE ctid = '(1,1)';  -- xid 883, no COMMIT
 -- database system was not properly shut down; automatic recovery in progress
 -- redo starts at 0/5000300
 -- redo done at 0/50004B0`,
+        ask: {
+          kind: 'choose',
+          prompt: 'The server restarts after the crash. Where in the WAL does crash recovery start replaying?',
+          options: [
+            'At the first record in <code>pg_wal</code>',
+            'At the redo point of the latest checkpoint',
+            'At the last commit record',
+          ],
+          answer: 1,
+          explain:
+            'Every change before the redo point is already in the data files, so recovery starts at the redo point and never reads older records.',
+        },
         blocks: [
           ...buffers({ 1: 'dirty', 2: 'dirty' }, [1, 2]),
           ...wal(ALL_AFTER, ['redo', 'w5', 'w7']),
@@ -201,6 +213,19 @@ UPDATE orders SET total = 0 WHERE ctid = '(1,1)';  -- xid 883, no COMMIT
 -- the committed version; the row version of xid 883 is invisible
 
 SELECT pg_xact_status('883');  -- aborted`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'Transaction 883 has a WAL record for its change but no commit record. How does recovery treat it after the crash?',
+          options: [
+            'As committed, because its change is in the WAL',
+            'As aborted, because it has no commit record',
+            'As still running, until its client connects again',
+          ],
+          answer: 1,
+          explain:
+            'After a crash, every transaction without a commit record in the WAL counts as aborted, so its new row version stays invisible.',
+        },
         blocks: [...buffers({ 1: 'dirty', 2: 'dirty' }, [1]), ...wal(ALL_AFTER, ['w6', 'w7']), ...file()],
         rows: [
           row(['xid 882', W.w6.lsn, 'commit record found'], 'live', 'committed'),

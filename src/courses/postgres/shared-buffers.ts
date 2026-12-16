@@ -151,6 +151,19 @@ SELECT * FROM orders WHERE ctid = '(3,1)';
 SELECT relblocknumber, usagecount, isdirty
 FROM pg_buffercache
 WHERE relfilenode = pg_relation_filenode('orders');`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'Page 3 is now in buffer 1. You run the same <code>EXPLAIN (ANALYZE, BUFFERS)</code> query again. What does it report?',
+          options: [
+            '<code>shared read=1</code>, because every query reads its pages again',
+            '<code>shared hit=1</code>, because the page is already in a buffer',
+            'No buffer counts, because the page is cached',
+          ],
+          answer: 1,
+          explain:
+            'The buffer mapping table points straight to buffer 1, so no read happens and the plan counts one <code>shared hit</code>.',
+        },
         blocks: [...buffers(ONE_HIT, [1]), ...file(), hand(1)],
         rows: slotRows(ONE_HIT, [1]),
       },
@@ -184,6 +197,13 @@ WHERE relfilenode = pg_relation_filenode('orders') AND isdirty;
         code: `-- no SQL triggers a sweep directly: any read that misses
 -- when every buffer is taken runs it
 SELECT * FROM orders WHERE ctid = '(7,1)';`,
+        ask: {
+          kind: 'pick',
+          prompt: 'Page 7 is needed and every buffer is taken. Which buffer does the clock sweep give to page 7?',
+          answer: 'b-p6',
+          explain:
+            'The hand lowers every count it passes, and page 6, used only once, is the first buffer to reach 0 that no query is using.',
+        },
         blocks: [...buffers(SWEPT, [5]), ...file([7]), hand(5, true)],
         links: [load(7), points(7)],
         rows: slotRows(SWEPT, [5]),

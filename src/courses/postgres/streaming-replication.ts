@@ -145,6 +145,19 @@ INSERT INTO orders VALUES (1, 2, 3);
 SHOW synchronous_standby_names;  -- '' (empty): asynchronous
 
 COMMIT;  -- returns before the standby has the record`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'Record 6 is a <code>COMMIT</code>. With the default settings, when does the primary tell the client "committed"?',
+          options: [
+            'After the standby has replayed record 6',
+            'After the standby has received record 6',
+            'After the primary has flushed record 6 to its own disk',
+          ],
+          answer: 2,
+          explain:
+            "By default replication is asynchronous: <code>COMMIT</code> waits only for the primary's own flush, never for a standby.",
+        },
         blocks: [...primary(6, [6]), ...standby(5, 5)],
         rows: [
           pos('primary flushed', 6, 'client told: committed', 'live', 'primary'),
@@ -195,6 +208,19 @@ FROM pg_replication_slots;
 --         that must be removed.
 
 ALTER SYSTEM SET hot_standby_feedback = on;  -- on the standby`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'A report has run on the standby for minutes. The <code>VACUUM</code> record arrives and would remove rows the report still needs. What does replay do with the default settings?',
+          options: [
+            'It applies the record at once, and the report may read wrong rows',
+            'It pauses replay for up to 30 seconds, then cancels the query',
+            'It cancels the query at once',
+          ],
+          answer: 1,
+          explain:
+            'Replay pauses for up to <code>max_standby_streaming_delay</code>, 30 seconds by default, to let the conflicting query finish, then cancels it.',
+        },
         blocks: [...primary(9, [9]), ...standby(9, 8, [9])],
         links: stream([9]),
         rows: [

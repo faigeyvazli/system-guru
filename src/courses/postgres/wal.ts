@@ -121,6 +121,19 @@ SELECT pg_current_wal_lsn();`,
         code: `COMMIT;  -- returns once the commit record is on disk
 
 SHOW synchronous_commit;  -- on`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'The transaction runs <code>COMMIT</code>. With the default settings, what must be on disk before <code>COMMIT</code> returns?',
+          options: [
+            'Page 3, written to the data file',
+            'The WAL up to the commit record',
+            'Every dirty page in shared buffers',
+          ],
+          answer: 1,
+          explain:
+            '<code>COMMIT</code> waits only until the WAL up to its commit record is flushed, which is much cheaper than writing 8 KB pages in many places.',
+        },
         blocks: [buf(3, true), buf(1, false), ...recs([f(R1, true), f(R2, true)], ['r1', 'r2']), ...file([3])],
         rows: [recRow(f(R1, true)), recRow(f(R2, true)), pageRow(3, '0/3000148', true)],
       },
@@ -134,6 +147,18 @@ CHECKPOINT;
 SELECT isdirty FROM pg_buffercache
 WHERE relfilenode = pg_relation_filenode('orders') AND relblocknumber = 3;
 -- f`,
+        ask: {
+          kind: 'choose',
+          prompt: 'The checkpointer writes page 3 to the data file. What happens to its buffer?',
+          options: [
+            'It stays dirty until the next checkpoint',
+            'It stays in shared buffers and becomes clean',
+            'It is removed from shared buffers',
+          ],
+          answer: 1,
+          explain:
+            'Writing a page does not evict it: the buffer now matches the data file, so it is clean and still serves reads.',
+        },
         blocks: [buf(3, false, true), buf(1, false), ...recs([f(R1, true), f(R2, true)]), ...file([3])],
         links: [link('b-p3', 'f-p3')],
         rows: [recRow(f(R1, true)), recRow(f(R2, true)), pageRow(3, '0/3000148', false)],
@@ -148,6 +173,19 @@ UPDATE orders SET total = 30 WHERE ctid = '(1,1)';
 -- the record includes a full page image
 
 SHOW full_page_writes;  -- on`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'Page 1 changes for the first time since the last checkpoint. What does PostgreSQL put into the WAL record?',
+          options: [
+            'A short description of the change, as for every other change',
+            'A short description of the change and a full copy of the page',
+            'Only the new row version, without any description',
+          ],
+          answer: 1,
+          explain:
+            'The first change to a page after a checkpoint logs a full page image, because a crash can leave a torn page that a small record cannot repair.',
+        },
         blocks: [
           buf(3, false),
           buf(1, true, true),
