@@ -18,6 +18,8 @@ const ZH = 30;
 const SVGNS = 'http://www.w3.org/2000/svg';
 const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
 const DURATION = 720;
+/** Floor slab depth in grid units: deep enough to print a tile number on its front face. */
+export const SLAB_H = 0.42;
 
 export function project(x: number, y: number, z = 0) {
   return { x: (x - y) * (TW / 2), y: (x + y) * (TH / 2) - z * ZH };
@@ -95,6 +97,33 @@ export function floorsOf(scene: Scene): Floor[] {
   return [{ x: 0, y: 0, cols: scene.cols ?? 1, rows: scene.rows ?? 1, label: scene.floorLabel }];
 }
 
+export interface ScreenPoint {
+  x: number;
+  y: number;
+}
+
+/**
+ * Where a single-row floor prints its tile numbers: on the slab's front face, centred under each tile,
+ * baseline 0.08 above the slab's bottom edge. `box` is the digits' screen area (about 7.5 px tall and
+ * 6.8 px per digit, 10 px JetBrains Mono); `faceY` is the face's grid y. Multi-row floors return none and keep
+ * their numbers inside the tiles.
+ */
+export function faceNumberMarks(f: Floor) {
+  if (f.numbers === false || f.rows !== 1) return [];
+  const faceY = f.y + f.rows + 0.3;
+  return Array.from({ length: f.cols }, (_, i) => {
+    const at = project(f.x + i + 0.5, faceY, -SLAB_H + 0.08);
+    const half = (String(i + 1).length * 6.8) / 2;
+    const box: ScreenPoint[] = [
+      { x: at.x - half, y: at.y - 7.5 },
+      { x: at.x + half, y: at.y - 7.5 },
+      { x: at.x + half, y: at.y },
+      { x: at.x - half, y: at.y },
+    ];
+    return { n: i + 1, at, faceY, box };
+  });
+}
+
 /** Fixed viewBox covering the floors and every block of every step, so nothing reframes. Pure: safe at build time. */
 export function sceneViewBox(scene: Scene) {
   let minX = Infinity,
@@ -111,7 +140,7 @@ export function sceneViewBox(scene: Scene) {
   const box = (x: number, y: number, z: number, w: number, d: number, h: number) => {
     for (const dx of [0, w]) for (const dy of [0, d]) for (const dz of [0, h]) take(x + dx, y + dy, z + dz);
   };
-  for (const f of floorsOf(scene)) box(f.x - 0.3, f.y - 0.3, -0.35, f.cols + 0.6, f.rows + 0.6, 0.35);
+  for (const f of floorsOf(scene)) box(f.x - 0.3, f.y - 0.3, -SLAB_H, f.cols + 0.6, f.rows + 0.6, SLAB_H);
   for (const step of scene.steps)
     for (const b of step.blocks) {
       const s = solid(b);
@@ -201,7 +230,7 @@ export class IsoStage {
     for (const f of floorsOf(this.scene)) {
       const w = f.cols + 0.6,
         d = f.rows + 0.6,
-        h = 0.35;
+        h = SLAB_H;
       const origin = project(f.x - 0.3, f.y - 0.3, -h);
       const slab = el('g', { transform: `translate(${origin.x} ${origin.y})` });
       slab.append(
