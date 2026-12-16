@@ -61,8 +61,9 @@ in step n cannot be picked.
   `setPickable(on, { onPick, name, labelledBy })` so the player does not reach into the SVG; while picking, the
   svg is a `group` named by the prompt (`aria-labelledby`) instead of one `img`, and its labels and arrows are
   `aria-hidden` (each block's name already carries its label). The stage comes before the panel in the document,
-  so Tab from the prompt would never reach the blocks: with a mouse or keyboard, focus starts on the first block
-  and the hint reads "Click a block on the stage, or use Tab and Enter."; on touch screens (`pointer: coarse`) it
+  so Tab from the prompt would never reach the blocks: with a mouse or keyboard, focus starts on the stage group
+  itself (`tabindex="-1"` while picking, outlined in `--accent`; the first block may be the answer, so none is
+  chosen for the reader, and Tab moves into the blocks) and the hint reads "Click a block on the stage, or use Tab and Enter."; on touch screens (`pointer: coarse`) it
   starts on the prompt and the hint reads "Tap a block on the stage."
 - **Answering.** A choice or a pick records the answer, removes the buttons, and calls `show(n)`. Above the step
   text a feedback line (`.feedback`, `tabindex="-1"`, focused so it is read out) reads "Right." or "Not quite: <the right

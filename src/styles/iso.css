@@ -295,6 +295,12 @@
   transform: translateY(1px);
 }
 /* Arrows run over blocks: while picking, a click on one reaches the block below. */
+.iso.is-picking:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: var(--r-1);
+}
+
 .iso.is-picking .iso-links {
   pointer-events: none;
 }

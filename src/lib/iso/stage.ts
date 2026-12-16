@@ -283,7 +283,7 @@ interface Node {
 }
 
 /** The svg's own role and name attributes, swapped while the reader picks a block. */
-const SVG_NAME_ATTRS = ['role', 'aria-label', 'aria-labelledby'] as const;
+const SVG_NAME_ATTRS = ['role', 'aria-label', 'aria-labelledby', 'tabindex'] as const;
 
 export class IsoStage {
   readonly svg: SVGSVGElement;
@@ -305,6 +305,7 @@ export class IsoStage {
     role: null,
     'aria-label': null,
     'aria-labelledby': null,
+    tabindex: null,
   };
 
   constructor(svg: SVGSVGElement, scene: Scene) {
@@ -560,6 +561,7 @@ export class IsoStage {
     if (on && !this.onPick) {
       for (const attr of SVG_NAME_ATTRS) this.own[attr] = this.svg.getAttribute(attr);
       this.svg.setAttribute('role', 'group');
+      this.svg.setAttribute('tabindex', '-1');
       if (pick?.labelledBy) {
         this.svg.removeAttribute('aria-label');
         this.svg.setAttribute('aria-labelledby', pick.labelledBy);
@@ -590,11 +592,14 @@ export class IsoStage {
     }
   }
 
-  /** Focus the first pickable block in document (and so Tab) order. False when nothing is pickable. */
-  focusFirstPick(): boolean {
-    const g = this.blocksLayer.querySelector<SVGGElement>(':scope > [role="button"]');
-    g?.focus();
-    return !!g;
+  /**
+   * Focus the stage group itself while picking, so keyboard focus starts on no block (the first one may be the
+   * answer) and a screen reader reads the question; Tab then moves into the blocks. False when not picking.
+   */
+  focusStage(): boolean {
+    if (!this.onPick) return false;
+    this.svg.focus();
+    return true;
   }
 
   go(index: number, opts: { instant?: boolean } = {}) {

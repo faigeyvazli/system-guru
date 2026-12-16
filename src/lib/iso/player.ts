@@ -246,8 +246,8 @@ export function mountPlayer(root: HTMLElement) {
     ui.narrative.before(panel);
     asking = { n, q, panel };
     // The stage comes before the panel in the document, so Tab from the prompt would never reach the blocks:
-    // with a mouse or keyboard start on the first block. On touch screens start on the prompt.
-    if (q.kind === 'pick' && !touch && stage.focusFirstPick()) return;
+    // with a mouse or keyboard start on the stage group (no block chosen for the reader). On touch screens start on the prompt.
+    if (q.kind === 'pick' && !touch && stage.focusStage()) return;
     prompt.focus();
   }
 

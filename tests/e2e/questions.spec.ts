@@ -143,8 +143,11 @@ test('a pick question turns the blocks into buttons, and Tab and Enter pick one'
     await expect(panel(page).getByRole('heading')).toBeFocused();
     await tabTo(page, 'Block 100 on tile 1', 'Shift+Tab');
   } else {
-    // With a mouse or keyboard the first block has focus, and Tab walks the others: on to the last, then back.
-    await expect(buttons.first()).toBeFocused();
+    // With a mouse or keyboard the stage group has focus, not a block; Tab walks the blocks: on to the last, then back.
+    await expect(stage(page)).toBeFocused();
+    await expect(stage(page)).toHaveAttribute('tabindex', '-1');
+    await page.keyboard.press('Tab');
+    await expect(stage(page).getByRole('button', { name: 'Block 100 on tile 1' })).toBeFocused();
     const names = await buttons.evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')));
     const at = names.indexOf('Block 100 on tile 1');
     expect(at).toBeGreaterThanOrEqual(0);
@@ -157,6 +160,7 @@ test('a pick question turns the blocks into buttons, and Tab and Enter pick one'
   await expect(index(page)).toHaveText('Step 5 of 8');
   await expect(feedback(page)).toHaveAttribute('data-feedback', 'right');
   await expect(stage(page)).toHaveAttribute('role', 'img');
+  await expect(stage(page)).not.toHaveAttribute('tabindex');
   await expect(stage(page)).not.toHaveAttribute('aria-labelledby');
   await expect(stage(page)).toHaveAttribute('aria-label', /^Isometric drawing/);
   await expect(buttons).toHaveCount(0);
@@ -179,7 +183,11 @@ test('← while a block has focus leaves focus on Next', async ({ page }) => {
   await open(page, 4);
   await next(page).click();
   if (await coarse(page)) await tabTo(page, 'Block 100 on tile 1', 'Shift+Tab');
-  else await expect(stage(page).getByRole('button').first()).toBeFocused();
+  else {
+    await expect(stage(page)).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(stage(page).getByRole('button', { name: 'Block 100 on tile 1' })).toBeFocused();
+  }
   await page.keyboard.press('ArrowLeft');
   await expect(index(page)).toHaveText('Step 3 of 8');
   await expect(panel(page)).toHaveCount(0);
