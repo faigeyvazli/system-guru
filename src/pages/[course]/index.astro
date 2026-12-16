@@ -177,15 +177,18 @@ const plan = course.modules.map((m) => ({ ...m, titles: (m.planned ?? []).map((t
   import { pickContinue, type OrderEntry } from '@/lib/continue';
   import { clearProgress, watchProgress } from '@/lib/progress';
   import { mountProgressMarks } from '@/lib/progress-ui';
-  import { clearAnswers, scoreOf, watchQuiz } from '@/lib/quiz';
+  import { clearAnswers, quizOf, scoreOf, scoreWords, watchQuiz } from '@/lib/quiz';
 
   mountProgressMarks();
 
-  // "3/4" beside a lesson once any of its questions is answered; built here, so rows are unchanged until then.
-  const quizRows = [...document.querySelectorAll<HTMLElement>('[data-quiz-item]')];
+  // "3/4 right" beside a lesson once any of its questions is answered; built here, so rows are unchanged until then.
+  const quizRows = [...document.querySelectorAll<HTMLElement>('[data-quiz-item]')].map((row) => ({
+    row,
+    ...quizOf(row),
+  }));
   watchQuiz((store) => {
-    for (const row of quizRows) {
-      const s = scoreOf(store, row.dataset.quizItem ?? '', JSON.parse(row.dataset.questions ?? '[]'));
+    for (const { row, key, steps } of quizRows) {
+      const s = scoreOf(store, key, steps);
       let el = row.querySelector<HTMLElement>('.lessons__score');
       if (s.answered === 0) {
         el?.remove();
@@ -198,10 +201,11 @@ const plan = course.modules.map((m) => ({ ...m, titles: (m.planned ?? []).map((t
       }
       const shown = document.createElement('span');
       shown.setAttribute('aria-hidden', 'true');
-      shown.textContent = `${s.right}/${s.questions}`;
+      const words = scoreWords(s);
+      shown.textContent = words.short;
       const said = document.createElement('span');
       said.className = 'sr-only';
-      said.textContent = `${s.right} of ${s.questions} questions right`;
+      said.textContent = words.spoken;
       el.replaceChildren(shown, said);
     }
   });
@@ -248,7 +252,9 @@ const plan = course.modules.map((m) => ({ ...m, titles: (m.planned ?? []).map((t
   if (resetWrap) watchProgress((store) => (resetWrap.hidden = !Object.keys(store).some((k) => k.startsWith(prefix))));
 
   reset?.addEventListener('click', () => {
-    if (confirm('Clear the saved progress for every lesson in this course? This cannot be undone.')) {
+    if (
+      confirm('Clear the saved progress and question answers for every lesson in this course? This cannot be undone.')
+    ) {
       clearProgress(prefix);
       clearAnswers(prefix);
     }

@@ -65,6 +65,28 @@ export function scoreOf(store: QuizStore, key: string, steps: number[]): Score {
   return { right: given.filter((s) => answers[String(s)]).length, answered: given.length, questions: steps.length };
 }
 
+/** The words for a score: `full` for the finish panel, `short` and `spoken` for a course row. */
+export function scoreWords(s: Score) {
+  const skipped = s.questions - s.answered;
+  return {
+    full: `${s.right} of ${s.questions} right${skipped ? ` · ${skipped} skipped` : ''}`,
+    short: `${s.right}/${s.questions} right`,
+    spoken: `${s.right} of ${s.questions} questions right`,
+  };
+}
+
+/** The lesson key and question steps an element carries (data-quiz or data-quiz-item, and data-questions). Parse once. */
+export function quizOf(el: HTMLElement): { key: string; steps: number[] } {
+  let steps: number[] = [];
+  try {
+    const parsed: unknown = JSON.parse(el.dataset.questions ?? '[]');
+    if (Array.isArray(parsed)) steps = parsed.filter((n): n is number => Number.isInteger(n));
+  } catch {
+    // No usable list: the element asks nothing.
+  }
+  return { key: el.dataset.quiz ?? el.dataset.quizItem ?? '', steps };
+}
+
 /** Forget one lesson's answers ("postgres/wal") or a whole course's ("postgres/", ending in a slash). */
 export function clearAnswers(prefix: string) {
   const store = readQuiz();

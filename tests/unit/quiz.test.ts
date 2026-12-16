@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { clearAnswers, QUIZ_EVENT, readQuiz, saveAnswer, scoreOf } from '@/lib/quiz';
+import { clearAnswers, QUIZ_EVENT, quizOf, readQuiz, saveAnswer, scoreOf, scoreWords } from '@/lib/quiz';
 
 const KEY = 'system-guru:quiz:v1';
 
@@ -78,5 +78,22 @@ describe('quiz store', () => {
     });
     expect(readQuiz()).toEqual({});
     expect(() => saveAnswer('postgres/wal', 1, true)).not.toThrow();
+  });
+
+  it('words a score for the finish panel, and short and spoken for a course row', () => {
+    expect(scoreWords({ right: 1, answered: 1, questions: 2 })).toEqual({
+      full: '1 of 2 right · 1 skipped',
+      short: '1/2 right',
+      spoken: '1 of 2 questions right',
+    });
+    expect(scoreWords({ right: 2, answered: 2, questions: 2 }).full).toBe('2 of 2 right');
+  });
+
+  it('reads the key and question steps from an element', () => {
+    const el = (dataset: Record<string, string>) => ({ dataset }) as unknown as HTMLElement;
+    expect(quizOf(el({ quiz: 'postgres/wal', questions: '[2,4]' }))).toEqual({ key: 'postgres/wal', steps: [2, 4] });
+    expect(quizOf(el({ quizItem: 'redis/ttl', questions: '[1]' }))).toEqual({ key: 'redis/ttl', steps: [1] });
+    expect(quizOf(el({ quiz: 'a', questions: '{oops' }))).toEqual({ key: 'a', steps: [] });
+    expect(quizOf(el({}))).toEqual({ key: '', steps: [] });
   });
 });

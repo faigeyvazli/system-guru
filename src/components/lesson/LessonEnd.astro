@@ -104,7 +104,7 @@ const asks = questionSteps(lesson.scene);
 
 <script>
   import { watchProgress } from '@/lib/progress';
-  import { clearAnswers, scoreOf, watchQuiz } from '@/lib/quiz';
+  import { clearAnswers, quizOf, scoreOf, scoreWords, watchQuiz } from '@/lib/quiz';
 
   // "· 2 of 6 done" beside the module name, once something in the module is done.
   const el = document.querySelector<HTMLElement>('[data-finish-module]');
@@ -121,8 +121,7 @@ const asks = questionSteps(lesson.scene);
   // panel is unchanged until then.
   const keep = document.querySelector<HTMLElement>('[data-quiz]');
   if (keep) {
-    const key = keep.dataset.quiz ?? '';
-    const steps: number[] = JSON.parse(keep.dataset.questions ?? '[]');
+    const { key, steps } = quizOf(keep);
     let line: HTMLElement | null = null;
     let words: HTMLElement | null = null;
     watchQuiz((store) => {
@@ -144,13 +143,15 @@ const asks = questionSteps(lesson.scene);
           clearAnswers(key);
           history.replaceState(null, '', '#step-1');
           window.dispatchEvent(new HashChangeEvent('hashchange'));
-          document.querySelector('.player')?.scrollIntoView({ block: 'start' });
+          const player = document.querySelector('.player');
+          player?.scrollIntoView({ block: 'start' });
+          // The button went with the line: hand focus to Next instead of dropping it to the page.
+          player?.querySelector<HTMLElement>('[data-next]')?.focus({ preventScroll: true });
         });
         line.append(words, again);
         keep.querySelector('.finish__head')?.after(line);
       }
-      const skipped = s.questions - s.answered;
-      if (words) words.textContent = `${s.right} of ${s.questions} right${skipped ? ` · ${skipped} skipped` : ''}`;
+      if (words) words.textContent = scoreWords(s).full;
     });
   }
 </script>

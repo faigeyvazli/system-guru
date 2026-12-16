@@ -46,13 +46,23 @@ const asks = questionSteps(l.scene);
 </li>
 
 <style>
-  /* A third column only once a score is shown, so rows without answers keep today's layout. */
-  .lessons__row:has(:global(.lessons__score)) {
-    grid-template-columns: minmax(0, 1fr) auto auto;
+  /* Once any row on the page shows a score, every row gets the same three tracks, so the minutes label and the
+     check stay in line. With no answers the rows keep today's two. 6.5rem fits "10/12 right" in 13px mono. */
+  :global(.lessons:has(.lessons__score)) .lessons__row {
+    grid-template-columns: minmax(0, 1fr) 6.5rem auto;
+    /* The score shares the minutes label's baseline; the check button stays centred. */
+    align-items: baseline;
+  }
+  :global(.lessons:has(.lessons__score)) .lessons__row :global(.lessons__mark) {
+    align-self: center;
+  }
+  :global(.lessons:has(.lessons__score)) .lessons__row:not(:has(:global(.lessons__score))) :global(.lessons__mark) {
+    grid-column: 3;
   }
   :global(.lessons__score) {
     font: 500 0.8125rem/1 var(--font-mono);
     color: var(--text-muted);
+    text-align: right;
   }
   .lessons__row {
     display: grid;
