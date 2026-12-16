@@ -294,6 +294,12 @@ export class IsoStage {
   private reduced: boolean;
   private mq: MediaQueryList;
   current = -1;
+  /** Set while the reader is asked to pick a block: called with the picked block's id. */
+  private onPick: ((id: string) => void) | null = null;
+  private pickNamer: ((id: string) => string) | null = null;
+  /** The svg's own role and name, put back when picking ends. */
+  private ownRole: string | null = null;
+  private ownLabel: string | null = null;
 
   constructor(svg: SVGSVGElement, scene: Scene) {
     this.svg = svg;
@@ -313,6 +319,19 @@ export class IsoStage {
     // Labels sit above every block and arrow, so neither can cover one. Each label moves with its block.
     this.labelsLayer = el('g', { class: 'iso-labels' });
     svg.append(this.blocksLayer, this.linksLayer, this.labelsLayer);
+
+    // Pick mode: one listener for every block. Labels have pointer-events: none, so a click on a flat label
+    // reaches the block under it.
+    svg.addEventListener('click', (e) => {
+      const id = (e.target as Element).closest<SVGGElement>('.iso-blocks [data-id]')?.dataset.id;
+      if (this.onPick && id) this.onPick(id);
+    });
+    svg.addEventListener('keydown', (e) => {
+      const id = (e.target as Element).closest<SVGGElement>('.iso-blocks [data-id]')?.dataset.id;
+      if (!this.onPick || !id || (e.key !== 'Enter' && e.key !== ' ')) return;
+      e.preventDefault();
+      this.onPick(id);
+    });
   }
 
   private defs() {
@@ -511,6 +530,41 @@ export class IsoStage {
     }
     for (const g of this.leaving) g.remove();
     this.leaving.clear();
+  }
+
+  /**
+   * Turn the blocks on stage into buttons (pick mode) or back. `name` gives each block's accessible name, which
+   * must not say its kind. The svg stops being one image while picking, so its blocks can be named.
+   */
+  setPickable(on: false): void;
+  setPickable(on: true, onPick: (id: string) => void, name: (id: string) => string): void;
+  setPickable(on: boolean, onPick?: (id: string) => void, name?: (id: string) => string) {
+    if (on && !this.onPick) {
+      this.ownRole = this.svg.getAttribute('role');
+      this.ownLabel = this.svg.getAttribute('aria-label');
+      this.svg.setAttribute('role', 'group');
+      this.svg.setAttribute('aria-label', 'Stage: pick a block');
+    } else if (!on && this.onPick) {
+      for (const [attr, v] of [
+        ['role', this.ownRole],
+        ['aria-label', this.ownLabel],
+      ] as const) {
+        if (v === null) this.svg.removeAttribute(attr);
+        else this.svg.setAttribute(attr, v);
+      }
+    }
+    this.onPick = on ? (onPick ?? null) : null;
+    this.pickNamer = on ? (name ?? null) : null;
+    this.svg.classList.toggle('is-picking', on);
+    for (const node of this.nodes.values()) {
+      if (on) {
+        node.g.setAttribute('role', 'button');
+        node.g.setAttribute('tabindex', '0');
+        node.g.setAttribute('aria-label', this.pickNamer?.(node.s.id) ?? node.s.id);
+      } else {
+        for (const attr of ['role', 'tabindex', 'aria-label']) node.g.removeAttribute(attr);
+      }
+    }
   }
 
   go(index: number, opts: { instant?: boolean } = {}) {
