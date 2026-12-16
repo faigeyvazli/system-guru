@@ -103,6 +103,14 @@ SELECT id, name, 0 AS depth FROM employees WHERE name = 'Ana';
       },
       {
         title: 'Round 1: join to the working table',
+        ask: {
+          kind: 'choose',
+          prompt: 'Round 1 finds Ben and Cy. Which rows does the working table hold when round 2 starts?',
+          options: ['Ana, Ben and Cy', 'Only Ben and Cy', 'Only Ana'],
+          answer: 1,
+          explain:
+            'Each round replaces the working table with the rows it just found, so Ana leaves and Ben and Cy take her place.',
+        },
         body: `<p>Now the <em>recursive term</em> runs, with <code>under_ana</code> standing for the working table: it joins <code>employees</code> to Ana's row and finds her two reports, Ben and Cy, at depth 1.</p>
 <p>They are appended to the result. Then they replace the working table: Ana leaves it, because her reports have been found. The new rows go into an intermediate table first, which then becomes the working table.</p>`,
         code: `-- recursive term, under_ana = working table (Ana)
@@ -130,6 +138,17 @@ CREATE INDEX ON employees (manager_id);`,
       },
       {
         title: 'An empty round ends it',
+        ask: {
+          kind: 'choose',
+          prompt: 'Round 3 joins <code>employees</code> to Dee, Eli and Fay. Nobody reports to them. What happens?',
+          options: [
+            'The query fails because nothing was found',
+            'The working table is empty, so the query ends',
+            'The query repeats round 2 until it is cancelled',
+          ],
+          answer: 1,
+          explain: 'The loop repeats while the working table has rows, so a round with no new rows ends it.',
+        },
         body: `<p>Round 3 joins against Dee, Eli and Fay. Nobody reports to them, so the round produces no rows. The working table becomes empty, and that is the only thing that stops the loop.</p>
 <p>The result holds all six people with their depth. Nothing in the query says "three levels": the data decided. With ten levels of managers, the same query would run ten rounds and stop at the eleventh.</p>`,
         code: `-- round 3: no employee has manager_id in (Dee, Eli, Fay)

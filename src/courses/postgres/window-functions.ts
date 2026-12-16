@@ -125,6 +125,18 @@ FROM sales;
       },
       {
         title: 'Ties share the frame',
+        ask: {
+          kind: 'choose',
+          prompt: 'In the running total, the two day-2 sales both show 80, although one is 10 and the other 30. Why?',
+          options: [
+            'PostgreSQL adds each of them to the total twice',
+            'Rows with the same <code>ORDER BY</code> value count as the current row together',
+            'The sort puts the 30 first and the 10 second',
+          ],
+          answer: 1,
+          explain:
+            'In the default <code>RANGE</code> frame, the current row includes its peers, so both day-2 rows see 40 + 10 + 30.',
+        },
         body: `<p>Why do both day-2 sales show 80? The default frame is <code>RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW</code>, and in <code>RANGE</code> mode "current row" includes its <em>peers</em>: every row with the same <code>ORDER BY</code> value.</p>
 <p>So for the 10 sold on day 2, the frame already contains the other day-2 sale, 30. Both rows get 40 + 10 + 30 = 80. A running total over data with ties jumps in steps, not row by row.</p>`,
         code: `-- default frame, written out:
@@ -148,6 +160,13 @@ FROM sales;
       },
       {
         title: 'Moving windows',
+        ask: {
+          kind: 'pick',
+          prompt:
+            "Use <code>ROWS BETWEEN 2 PRECEDING AND CURRENT ROW</code> for North's last sale. Which North sale falls outside its frame?",
+          answer: 'n1',
+          explain: 'The frame holds the current row and the 2 rows before it, so the first North sale drops out.',
+        },
         body: `<p>The frame does not have to start at the partition's beginning. <code>ROWS BETWEEN 2 PRECEDING AND CURRENT ROW</code> is a moving window of three rows. For North's last sale it covers 10, 30 and 20: 60.</p>
 <p><code>GROUPS</code>, available since PostgreSQL 11, counts peer groups instead of rows, so "1 preceding" means the previous day with all its sales. <code>RANGE</code> with an offset, such as <code>INTERVAL '7 days' PRECEDING</code>, counts by value.</p>`,
         code: `SELECT day, amount,

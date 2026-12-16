@@ -115,6 +115,17 @@ EXPLAIN EXECUTE by_status('closed');
       },
       {
         title: 'A rare value, the wrong plan',
+        ask: {
+          kind: 'choose',
+          prompt: "The eighth run asks for <code>'disputed'</code>, 100 tickets out of a million. Which plan runs?",
+          options: [
+            'The cached generic plan, which scans the whole table',
+            'A new custom plan that uses the index on <code>status</code>',
+            'The cached plan is dropped and the run fails',
+          ],
+          answer: 0,
+          explain: 'Once PostgreSQL has chosen the generic plan, it reuses it for every value, including a rare one.',
+        },
         body: `<p>Now the eighth run asks for <code>'disputed'</code>, 100 tickets out of a million. A custom plan would use the index on <code>status</code> and read about 100 rows. The generic plan does not look at the value: it scans all million rows to find them.</p>
 <p>This is the typical complaint: "the query is fast in psql and slow from the application". psql planned it with the value; the application's prepared statement had switched to a generic plan.</p>`,
         code: `EXECUTE by_status('open');
@@ -132,6 +143,19 @@ EXPLAIN SELECT * FROM tickets WHERE status = 'disputed';
       },
       {
         title: 'Choosing per statement: plan_cache_mode',
+        ask: {
+          kind: 'choose',
+          prompt:
+            "You set <code>plan_cache_mode = force_custom_plan</code> and run the <code>'disputed'</code> query again. What does PostgreSQL do?",
+          options: [
+            'Reuses the cached generic plan, which scans the whole table',
+            'Plans it again with the value and uses the index on <code>status</code>',
+            'Plans it with the value but still scans the whole table',
+          ],
+          answer: 1,
+          explain:
+            'With <code>force_custom_plan</code>, every execution is planned with its own values, so the rare value gets the index scan.',
+        },
         body: `<p><code>plan_cache_mode</code>, since PostgreSQL 12, overrides the choice: <code>auto</code> is the default described above, <code>force_custom_plan</code> plans every execution with its values, and <code>force_generic_plan</code> skips the five custom runs.</p>
 <p>Set it for the sessions or functions that query skewed columns; as an ordinary setting it can also be attached to one application's role with <code>ALTER ROLE</code>. Since PostgreSQL 14, <code>pg_prepared_statements</code> counts how often each kind of plan was chosen.</p>`,
         code: `SET plan_cache_mode = force_custom_plan;

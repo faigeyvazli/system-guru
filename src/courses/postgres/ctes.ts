@@ -93,6 +93,18 @@ SELECT * FROM recent WHERE customer_id = 42;`,
       },
       {
         title: 'Used twice, computed once',
+        ask: {
+          kind: 'choose',
+          prompt:
+            'The main query now joins <code>recent</code> to itself, so it refers to the CTE twice. What does PostgreSQL do by default?',
+          options: [
+            'Folds it into the query and runs the subquery twice',
+            'Computes it once, stores the rows and reads them twice',
+            'Refuses to run until you add <code>MATERIALIZED</code>',
+          ],
+          answer: 1,
+          explain: 'A CTE used more than once is materialized by default: computed once and read from the stored rows.',
+        },
         body: `<p>When the main query refers to the CTE more than once, PostgreSQL materializes it by default even today: it computes the rows once and reads them twice, rather than running the subquery twice.</p>
 <p>That is often what you want when the CTE is expensive. It also means filters on each reference cannot use the base table's indexes, because they are applied to the stored rows.</p>`,
         code: `WITH recent AS (
@@ -127,6 +139,19 @@ SELECT ...;`,
       },
       {
         title: 'A CTE that writes runs exactly once',
+        ask: {
+          kind: 'choose',
+          prompt:
+            'A <code>WITH</code> query holds a <code>DELETE … RETURNING</code>, and the main query reads only some of its output. How much of the <code>DELETE</code> runs?',
+          options: [
+            'It is folded into the main query and stops when the main query stops reading',
+            'It runs exactly once and always to completion',
+            'It runs once for every row the main query reads',
+          ],
+          answer: 1,
+          explain:
+            'A statement that writes is never folded in: it runs exactly once, to completion, whatever the main query reads.',
+        },
         body: `<p>A CTE can contain <code>INSERT</code>, <code>UPDATE</code> or <code>DELETE</code> with <code>RETURNING</code>. Such a statement is never folded in: it runs exactly once and always to completion, whether or not the main query reads all of its output.</p>
 <p>That makes a move in one statement: delete old orders and insert the deleted rows into an archive table, atomically. The archive insert receives exactly the rows the delete removed, nothing more and nothing less.</p>`,
         code: `WITH moved AS (

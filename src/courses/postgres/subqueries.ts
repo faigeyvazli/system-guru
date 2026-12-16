@@ -129,6 +129,15 @@ SELECT * FROM (SELECT customer_id, count(*) FROM orders GROUP BY 1) t;`,
       },
       {
         title: 'NOT EXISTS becomes an anti join',
+        ask: {
+          kind: 'choose',
+          prompt:
+            'To find customers who never ordered, you write <code>NOT EXISTS</code> with the same subquery. Which kind of join does PostgreSQL turn it into?',
+          options: ['A semi join', 'An anti join', 'A full outer join'],
+          answer: 1,
+          explain:
+            'An anti join returns each left row for which no match exists, which is exactly what <code>NOT EXISTS</code> asks.',
+        },
         body: `<p>The opposite question, "customers who never ordered", is <code>NOT EXISTS</code>. PostgreSQL turns it into an <em>anti join</em>: return each left row for which no match exists.</p>
 <p>Again any join method works, so it scales like a normal join. The result is c3 and c4. <code>NOT EXISTS</code> also treats NULLs the way people expect: an order without a customer simply never matches anyone, as the next step shows by contrast.</p>`,
         code: `EXPLAIN SELECT id FROM customers c
@@ -146,6 +155,15 @@ WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.id);
       },
       {
         title: 'NOT IN and a single NULL',
+        ask: {
+          kind: 'choose',
+          prompt:
+            'A guest checkout adds an order whose <code>customer_id</code> is NULL. What does <code>WHERE id NOT IN (SELECT customer_id FROM orders)</code> return now?',
+          options: ['c3 and c4, as before', 'No rows at all', 'An error about the NULL'],
+          answer: 1,
+          explain:
+            'Comparing with NULL gives unknown, so <code>NOT IN</code> is never true and <code>WHERE</code> keeps no row.',
+        },
         body: `<p>A guest checkout adds order 4 with <code>customer_id</code> NULL. Now <code>NOT IN</code> returns nothing. For c3 it checks 3 ≠ 1, 3 ≠ 2 and 3 ≠ NULL. Comparing with NULL gives <em>unknown</em>, not true, so the whole <code>NOT IN</code> is unknown, and <code>WHERE</code> keeps only rows where it is true.</p>
 <p>The docs put it plainly: if the subquery returns a NULL, the result of <code>NOT IN</code> is null, not true. <code>NOT EXISTS</code> still returns c3 and c4.</p>`,
         code: `INSERT INTO orders (customer_id, total) VALUES (NULL, 15);
