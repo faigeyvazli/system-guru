@@ -94,6 +94,24 @@ const legend = legendFor(scene);
       <div class="step-body" data-step-body set:html={first.body} />
       <CodeBlock code={first.code} lang={lang(first)} />
     </div>
+    {
+      /* Cloned by player.ts when a step asks a question (see Question in lib/iso/types.ts). A <template> renders
+         nothing, so a lesson looks exactly as before until the reader meets a question. */
+    }
+    <template data-question-tpl>
+      <div class="question" data-q-panel>
+        <p class="question__kicker" data-q-kicker></p>
+        <h2 class="question__prompt" tabindex="-1" data-q-prompt></h2>
+        <p class="question__hint" data-q-hint></p>
+        <ol class="question__options" data-q-options></ol>
+        <button class="question__skip" type="button" data-q-skip>Show me</button>
+      </div>
+      <p class="feedback" tabindex="-1" data-q-feedback>
+        <Icon name="check" class="feedback__icon feedback__icon--right" />
+        <Icon name="x" class="feedback__icon feedback__icon--wrong" />
+        <span data-q-feedback-text></span>
+      </p>
+    </template>
 
     <div class="controls">
       <button class="icon-btn" type="button" data-prev aria-label="Previous step" disabled>
@@ -328,6 +346,120 @@ const legend = legendFor(scene);
     color: var(--text);
     font-weight: 500;
   }
+  .narrative[hidden] {
+    display: none;
+  }
+
+  /* A question, in place of the step text while it is asked. */
+  .player :global(.question) {
+    display: grid;
+    gap: var(--space-4);
+    min-height: 340px;
+    align-content: start;
+  }
+  .player :global(.question__kicker) {
+    font: 500 var(--step--1)/1.4 var(--font-mono);
+    color: var(--accent);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .player :global(.question__prompt) {
+    font-size: var(--step-2);
+    letter-spacing: -0.015em;
+  }
+  .player :global(:is(.question__prompt, .feedback):focus) {
+    outline: none;
+  }
+  .player :global(.question__hint) {
+    color: var(--text-muted);
+  }
+  .player :global(.question__options) {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .player :global(.question__option) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-3);
+    align-items: baseline;
+    width: 100%;
+    min-height: 44px;
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-1);
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition:
+      border-color var(--t-fast),
+      box-shadow var(--t-fast),
+      transform var(--t-fast) var(--ease-out);
+  }
+  .player :global(.question__option:hover) {
+    border-color: var(--accent);
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
+  .player :global(.question__option:active) {
+    transform: translateY(1px);
+  }
+  .player :global(.question__letter) {
+    font: 600 0.8125rem/1 var(--font-mono);
+    color: var(--accent);
+  }
+  .player :global(.question__skip) {
+    justify-self: end;
+    min-height: 44px;
+    padding: 0 var(--space-3);
+    border: 0;
+    background: none;
+    color: var(--text-muted);
+    font: inherit;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+    transition: color var(--t-fast);
+  }
+  .player :global(.question__skip:hover) {
+    color: var(--text);
+  }
+  .player :global(.question__skip:active) {
+    transform: translateY(1px);
+  }
+  /* After an answer: one line above the step, until the reader leaves the step. */
+  .player :global(.feedback) {
+    display: flex;
+    gap: var(--space-2);
+    align-items: baseline;
+    padding: var(--space-3) var(--space-4);
+    border-left: 2px solid var(--accent);
+    border-radius: var(--r-1);
+    background: var(--surface);
+    color: var(--text);
+  }
+  .player :global(.feedback[data-feedback='wrong']) {
+    border-left-color: var(--warn);
+  }
+  .player :global(.feedback__icon) {
+    flex: none;
+    align-self: center;
+    width: 16px;
+    height: 16px;
+  }
+  .player :global(.feedback__icon--right) {
+    color: var(--accent);
+  }
+  .player :global(.feedback__icon--wrong) {
+    color: var(--warn);
+  }
+  .player :global(.feedback[data-feedback='right'] .feedback__icon--wrong),
+  .player :global(.feedback[data-feedback='wrong'] .feedback__icon--right) {
+    display: none;
+  }
 
   .controls {
     display: grid;
@@ -390,6 +522,10 @@ const legend = legendFor(scene);
       order: 2;
       min-height: 0;
     }
+    .player :global(.question) {
+      order: 2;
+      min-height: 0;
+    }
     .player :global(.inspector) {
       order: 3;
     }
@@ -409,7 +545,7 @@ const legend = legendFor(scene);
       border-top: 1px solid var(--line);
     }
     /* Keyboard focus scrolls a control clear of the pinned bar (about 84px tall) instead of under it. */
-    .player :global(:is(.narrative, .inspector, .steps-fold) :is(a, button, summary, [tabindex])) {
+    .player :global(:is(.narrative, .question, .inspector, .steps-fold) :is(a, button, summary, [tabindex])) {
       scroll-margin-bottom: calc(var(--space-11) + env(safe-area-inset-bottom));
     }
     .kbd-hint {

@@ -1,8 +1,10 @@
 import { lessonProgress, saveStep } from '../progress';
+import { saveAnswer } from '../quiz';
 import { CODE_LABEL, CODE_NOUN, highlightCode } from '../code';
 import { STATE_LABEL } from './labels';
+import { LETTERS, blockName, feedbackHtml, isRight } from './question';
 import { IsoStage } from './stage';
-import type { InspectorRow, Scene } from './types';
+import type { InspectorRow, Question, Scene } from './types';
 
 /**
  * Wires a [data-player] element to an IsoStage.
@@ -23,6 +25,7 @@ import type { InspectorRow, Scene } from './types';
  *   data-goto="n"         links (href="#step-n+1") that jump to step n (0-based); without JS they reach the static steps
  *   data-rows             <tbody> for the inspector table
  *   data-steps-fold       <details> around the step list: folded by its own inline script, opened by the reader
+ *   data-question-tpl     <template> with the question panel and the feedback line (lessons only)
  *
  * Root options: data-autoplay, data-loop, data-interval (ms), data-hash (sync #step-n),
  * data-lesson="<course>/<slug>" (save the step in localStorage and resume there; see ../progress),
@@ -60,11 +63,14 @@ export function mountPlayer(root: HTMLElement) {
     rows: $<HTMLTableSectionElement>('[data-rows]'),
     gotos: [...root.querySelectorAll<HTMLElement>('[data-goto]')],
     narrative: $<HTMLElement>('[data-narrative]'),
+    questionTpl: $<HTMLTemplateElement>('[data-question-tpl]'),
   };
 
   let current = -1;
   let timer: Animation | null = null;
   let playing = false;
+  /** The open question: the step it leads into, and its panel. Only lessons (data-lesson) ask. */
+  let asking: { n: number; q: Question; panel: HTMLElement } | null = null;
 
   const rowKey = (r: InspectorRow) => r.cells[0] ?? '';
 
@@ -94,8 +100,10 @@ export function mountPlayer(root: HTMLElement) {
   }
 
   function show(i: number, opts: { instant?: boolean; fromHash?: boolean } = {}) {
+    closeQuestion();
     i = Math.max(0, Math.min(total - 1, i));
     if (i === current) return;
+    root.querySelector('.feedback')?.remove();
     const step = scene.steps[i];
     stage.go(i, { instant: opts.instant });
     renderRows(i);
@@ -138,6 +146,95 @@ export function mountPlayer(root: HTMLElement) {
     else show(n);
   };
 
+  /** One step on (Next, →, the play timer): ask first when that step has a question. Again while asking skips it. */
+  function forward() {
+    if (asking) return skip();
+    const n = current + 1;
+    const q = slug && n < total ? scene.steps[n].ask : undefined;
+    if (q) ask(n, q);
+    else step(1);
+  }
+
+  function closeQuestion() {
+    if (!asking) return;
+    asking.panel.remove();
+    if (ui.narrative) ui.narrative.hidden = false;
+    stage.setPickable(false);
+    asking = null;
+  }
+
+  function skip() {
+    if (!asking) return;
+    const { n } = asking;
+    show(n);
+  }
+
+  function answer(value: number | string) {
+    if (!asking) return;
+    const { n, q } = asking;
+    const right = isRight(q, value);
+    if (slug) saveAnswer(slug, n, right);
+    show(n);
+    const fb = ui.questionTpl?.content.querySelector('[data-q-feedback]')?.cloneNode(true) as HTMLElement | undefined;
+    const text = fb?.querySelector('[data-q-feedback-text]');
+    if (!fb || !text || !ui.narrative) return;
+    fb.dataset.feedback = right ? 'right' : 'wrong';
+    text.innerHTML = feedbackHtml(q, right, scene, n);
+    ui.narrative.prepend(fb);
+    // The answer button is gone with its panel: put focus where the reader reads on.
+    fb.focus();
+  }
+
+  function ask(n: number, q: Question) {
+    setPlaying(false);
+    const panel = ui.questionTpl?.content.querySelector('[data-q-panel]')?.cloneNode(true) as HTMLElement | undefined;
+    if (!panel || !ui.narrative) return step(1);
+    const $q = <T extends Element>(sel: string) => panel.querySelector<T>(sel)!;
+    $q('[data-q-kicker]').textContent = `Question · before step ${n + 1}`;
+    $q('[data-q-prompt]').innerHTML = q.prompt;
+    const options = $q<HTMLOListElement>('[data-q-options]');
+    const hint = $q<HTMLElement>('[data-q-hint]');
+    if (q.kind === 'choose') {
+      hint.remove();
+      (q.options ?? []).forEach((html, i) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'question__option';
+        const letter = document.createElement('span');
+        letter.className = 'question__letter';
+        letter.textContent = LETTERS[i];
+        const words = document.createElement('span');
+        words.innerHTML = html;
+        button.append(letter, words);
+        button.addEventListener('click', () => answer(i));
+        const li = document.createElement('li');
+        li.append(button);
+        options.append(li);
+      });
+    } else {
+      options.remove();
+      hint.textContent = `${matchMedia('(pointer: coarse)').matches ? 'Tap' : 'Click'} a block on the stage.`;
+      const before = new Map(scene.steps[n - 1].blocks.map((b) => [b.id, b]));
+      stage.setPickable(true, answer, (id) => {
+        const b = before.get(id);
+        return b ? blockName(scene, b) : id;
+      });
+    }
+    $q('[data-q-skip]').addEventListener('click', skip);
+    ui.narrative.hidden = true;
+    ui.narrative.before(panel);
+    asking = { n, q, panel };
+    $q<HTMLElement>('[data-q-prompt]').focus();
+  }
+
+  // Esc closes an open question and leaves the step where it was (in the panel or on a pickable block).
+  root.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !asking) return;
+    e.stopPropagation();
+    closeQuestion();
+    ui.next?.focus();
+  });
+
   function restartTimer() {
     timer?.cancel();
     // Without a visible progress bar, animate a detached element: same timing, no DOM cost.
@@ -149,7 +246,7 @@ export function mountPlayer(root: HTMLElement) {
     timer.onfinish = () => {
       if (!playing) return;
       if (!loop && current === total - 1) return setPlaying(false);
-      step(1);
+      forward();
     };
   }
 
@@ -171,7 +268,7 @@ export function mountPlayer(root: HTMLElement) {
   });
   ui.next?.addEventListener('click', () => {
     setPlaying(false);
-    step(1);
+    forward();
   });
   ui.play?.addEventListener('click', () => {
     if (!playing && !loop && current === total - 1) show(0);
@@ -194,7 +291,7 @@ export function mountPlayer(root: HTMLElement) {
       if (e.altKey || e.ctrlKey || e.metaKey) return;
       if (e.key === 'ArrowRight') {
         setPlaying(false);
-        step(1);
+        forward();
       } else if (e.key === 'ArrowLeft') {
         setPlaying(false);
         step(-1);
@@ -216,7 +313,7 @@ export function mountPlayer(root: HTMLElement) {
   // Autoplay only while the player is on screen, and never under reduced motion.
   if (root.hasAttribute('data-autoplay') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const io = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting && !root.hasAttribute('data-user-paused')) setPlaying(true);
+      if (entry.isIntersecting && !root.hasAttribute('data-user-paused') && !asking) setPlaying(true);
       else if (!entry.isIntersecting) setPlaying(false);
     });
     io.observe(root);
