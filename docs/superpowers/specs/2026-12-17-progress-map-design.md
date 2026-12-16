@@ -62,7 +62,7 @@ any server or account.
 ## Code
 
 - `src/lib/map.ts` (new, pure, no DOM): `mapScene(courses, store): Scene` builds the floor, the legend and one step
-  of blocks; `moduleStats(course, module, store)` gives `{ done, lessons, started }`; `mapBlockName(...)` the
+  of blocks; `moduleStats(module, store)` gives `{ done, lessons, started }`; `mapBlockName(...)` the
   accessible name. Unit-tested in `tests/unit/map.test.ts`.
 - `src/lib/iso/types.ts` and `iso.css`: the five course kinds; `labels.ts`: their legend words (course short names).
 - `src/lib/iso/stage.ts`: `setPickable` takes `role?: 'button' | 'link'` (default `button`), and only Enter
