@@ -261,6 +261,24 @@ test('the finish panel shows the score, and Try again starts over', async ({ pag
   await expect(score).toHaveCount(0);
   await expect(index(page)).toHaveText('Step 1 of 8');
   await expect(page).toHaveURL(/#step-1$/);
+  // The button went with the score line: focus moves to Next, not to the page.
+  await expect(next(page)).toBeFocused();
+});
+
+test('Try again closes an open question and starts at step 1', async ({ page }) => {
+  await open(page, 2);
+  await next(page).click();
+  await panel(page)
+    .getByRole('button', { name: /xmax = 741/ })
+    .click();
+  await open(page, 2);
+  await next(page).click();
+  await expect(panel(page)).toBeVisible();
+  const again = page.locator('.finish__score').getByRole('button', { name: 'Try again' });
+  await again.scrollIntoViewIfNeeded();
+  await again.click();
+  await expect(panel(page)).toHaveCount(0);
+  await expect(index(page)).toHaveText('Step 1 of 8');
 });
 
 test('the finish panel shows no score before any answer', async ({ page }) => {
@@ -274,10 +292,20 @@ test('the course page shows a score beside a lesson with answers, and Reset clea
   await page.goto('/postgres/');
   const row = page.locator('[data-quiz-item="postgres/update-writes-new-row"]');
   const score = row.locator('.lessons__score');
-  // "1/2" is drawn in an aria-hidden span; screen readers get the sentence in a .sr-only span instead.
-  await expect(score.locator('[aria-hidden="true"]')).toHaveText('1/2');
+  // "1/2 right" is drawn in an aria-hidden span; screen readers get the sentence in a .sr-only span instead.
+  await expect(score.locator('[aria-hidden="true"]')).toHaveText('1/2 right');
   await expect(score.locator('.sr-only')).toHaveText('1 of 2 questions right');
   await expect(page.locator('.lessons__score')).toHaveCount(1);
+
+  // Every row shares the same tracks once one shows a score, and the score sits left of the check button.
+  const plain = page.locator('.lessons__row:not([data-quiz-item])').first();
+  const tracks = (l: typeof row) => l.evaluate((e) => getComputedStyle(e).gridTemplateColumns);
+  expect(await tracks(plain)).toBe(await tracks(row));
+  const box = async (l: typeof row) => (await l.boundingBox())!;
+  const [s, m] = [await box(score), await box(row.locator('.lessons__mark'))];
+  expect(s.x + s.width).toBeLessThanOrEqual(m.x);
+  const [a, b] = [await box(row.locator('.lessons__min')), await box(plain.locator('.lessons__min'))];
+  expect(Math.abs(a.x + a.width - (b.x + b.width))).toBeLessThan(1);
 
   page.once('dialog', (d) => d.accept());
   await page.getByRole('button', { name: 'Reset progress' }).click();

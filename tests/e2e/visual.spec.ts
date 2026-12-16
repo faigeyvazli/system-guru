@@ -30,17 +30,26 @@ for (const p of pages) {
 }
 
 for (const q of [
-  { name: 'question-choose', step: 2 },
-  { name: 'question-pick', step: 4 },
+  { name: 'question-choose', step: 2, pick: false },
+  { name: 'question-pick', step: 4, pick: true },
 ]) {
   test(`looks the same: ${q.name}`, async ({ page }) => {
     await page.goto(`/postgres/update-writes-new-row/#step-${q.step}`);
     await expect(page.locator('.player')).toHaveClass(/\bis-ready\b/);
-    await page.getByRole('button', { name: /Next step/ }).click();
+    const next = page.getByRole('button', { name: /Next step/ });
+    // Open with the keyboard; on a mouse or keyboard device a pick question then focuses the stage, and Tab the first block.
+    await next.focus();
+    await next.press('Enter');
     await expect(page.locator('.question')).toBeVisible();
-    if (q.step === 4)
-      await page.locator('svg[data-stage]').getByRole('button', { name: 'Block 100 on tile 1' }).focus();
+    const touch = await page.evaluate(() => matchMedia('(pointer: coarse)').matches);
+    if (q.pick && !touch) {
+      await page.keyboard.press('Tab');
+      await expect(page.locator('svg[data-stage]').getByRole('button', { name: 'Block 100 on tile 1' })).toBeFocused();
+    }
     await settle(page);
-    await expect(page.locator('.player')).toHaveScreenshot(`${q.name}.png`);
+    // The pinned controls (mobile) sit wherever the page scrolled to.
+    await expect(page.locator('.player')).toHaveScreenshot(`${q.name}.png`, {
+      mask: [page.locator('.player .controls')],
+    });
   });
 }
