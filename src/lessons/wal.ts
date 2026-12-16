@@ -50,7 +50,7 @@ export const lesson: Lesson = {
     floors: [
       { x: BUF_X, y: BUF_Y, cols: 2, rows: 1, numbers: false, label: 'shared buffers' },
       { x: 0, y: WAL_Y, cols: 6, rows: 1, numbers: false, label: 'WAL · appended left to right' },
-      { x: FILE_X, y: FILE_Y, cols: 2, rows: 1, numbers: false, label: 'orders data file' },
+      { x: FILE_X, y: FILE_Y, cols: 2, rows: 1, numbers: false, label: 'orders file' },
     ],
     legend: [
       { kind: 'new', label: 'only in memory' },

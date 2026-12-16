@@ -481,18 +481,18 @@
   "fill": "rgb(138, 148, 162)",
   "stroke": "none",
   "font-family": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
-  "font-size": "10px",
+  "font-size": "9.6px",
   "font-weight": "500",
   "line-height": "normal",
-  "letter-spacing": "0.8px",
+  "letter-spacing": "0.768px",
   "text-transform": "uppercase",
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
    466,
    172,
-   177,
-   88
+   170,
+   85
   ],
   "text": "GiST root page"
  },

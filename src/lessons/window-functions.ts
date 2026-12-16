@@ -42,9 +42,10 @@ export const lesson: Lesson = {
   versions: 'PostgreSQL 14 to 19 (early stop since 15)',
   prerequisites: ['Reading EXPLAIN ANALYZE line by line'],
   scene: {
-    cols: 4,
-    rows: 2,
-    floorLabel: 'sales · back row North, front row South',
+    floors: [
+      // One row per partition: the row labels on the slab's right face name them.
+      { x: 0, y: 0, cols: 4, rows: 2, label: 'sales by region', rowLabels: ['North', 'South'] },
+    ],
     legend: [
       { kind: 'new', label: 'current row' },
       { kind: 'key', label: 'in its window frame' },

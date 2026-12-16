@@ -47,7 +47,7 @@ export const lesson: Lesson = {
   scene: {
     cols: 5,
     rows: 3,
-    floorLabel: 'employees under Ana · one row per level',
+    floorLabel: 'employees under Ana · row = level',
     legend: [
       { kind: 'header', label: 'not reached yet' },
       { kind: 'new', label: 'in the working table' },

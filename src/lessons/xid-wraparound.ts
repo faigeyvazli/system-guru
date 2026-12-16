@@ -47,7 +47,7 @@ export const lesson: Lesson = {
   versions: 'PostgreSQL 13 to 18',
   prerequisites: ['Why UPDATE writes a new row', 'Who cleans up old rows'],
   scene: {
-    floors: [{ x: 0, y: 0, cols: 5, rows: 5, numbers: false, label: 'xid ring · 1 tile ≈ 268 million ids' }],
+    floors: [{ x: 0, y: 0, cols: 5, rows: 5, numbers: false, label: 'xid ring · tile ≈ 268 million ids' }],
     legend: [
       { kind: 'txn', label: 'the counter now' },
       { kind: 'future', label: 'counts as the future' },

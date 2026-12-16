@@ -129,6 +129,9 @@ tests/
 - A scene can have several floors (`scene.floors`, e.g. a heap page and its TOAST table). Keep floors apart
   in y by at least 2 so blocks on the front floor do not cover the back one, and by 3 where a front floor's
   blocks stand in the columns of a numbered floor behind it.
+- A floor label runs along the floor's front strip. It shrinks to fit the floor (10 px, never below 9 px);
+  `npm test` fails if it would need less, so keep labels short (about 4 characters per column) or name rows
+  with `rowLabels` instead of explaining them in the label.
 - Floors number their tiles on the slab's faces (`faceNumberMarks` in `stage.ts`): columns on the front face,
   and on multi-row floors rows on the right face, like a chessboard. `colLabels` / `rowLabels` replace the default
   1, 2, 3 (`row-layout` labels byte offsets: rows 0, 8 … 48, columns +0 … +7). `npm test`

@@ -64,7 +64,7 @@ export const lesson: Lesson = {
   prerequisites: ['What a table really is'],
   scene: {
     floors: [
-      { x: 0, y: MCV_Y, cols: 3, rows: 1, numbers: false, label: 'status · most common values' },
+      { x: 0, y: MCV_Y, cols: 3, rows: 1, numbers: false, label: 'status · most common' },
       { x: 0, y: HIST_Y, cols: 5, rows: 1, numbers: false, label: 'id histogram · 1 tile = 20 buckets' },
       { x: 0, y: HEAP_Y, cols: 10, rows: 1, numbers: false, label: 'tickets heap · 1 tile = 200,000 rows' },
     ],

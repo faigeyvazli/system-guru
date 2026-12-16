@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { lessons } from '@/lessons';
 import { modules } from '@/lessons/modules';
-import { FLAT_LABEL_MIN, flatLabelSize, solid } from '@/lib/iso/stage';
+import { FLAT_LABEL_MIN, FLOOR_LABEL_MIN, flatLabelSize, floorLabelSize, floorsOf, solid } from '@/lib/iso/stage';
 
 const curriculum = readFileSync(new URL('../../docs/curriculum.md', import.meta.url), 'utf8');
 /** Slugs of the `live` rows in docs/curriculum.md, in file order. */
@@ -36,6 +36,15 @@ describe.each(lessons.map((l) => [l.slug, l] as const))('%s', (_slug, lesson) =>
     for (const f of lesson.scene.floors ?? []) {
       if (f.colLabels) expect(f.colLabels).toHaveLength(f.cols);
       if (f.rowLabels) expect(f.rowLabels).toHaveLength(f.rows);
+    }
+  });
+
+  it('fits every floor label along its floor at 9px or more', () => {
+    for (const f of floorsOf(lesson.scene)) {
+      if (f.label)
+        expect(floorLabelSize(f), `floor label "${f.label}" on ${f.cols} columns`).toBeGreaterThanOrEqual(
+          FLOOR_LABEL_MIN,
+        );
     }
   });
 

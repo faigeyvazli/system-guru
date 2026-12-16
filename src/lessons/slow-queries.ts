@@ -39,7 +39,7 @@ export const lesson: Lesson = {
   scene: {
     cols: QS.length,
     rows: 1,
-    floorLabel: 'pg_stat_statements · height = total time',
+    floorLabel: 'statements · height = total time',
     legend: [
       { kind: 'key', label: 'statement (normalized)' },
       { kind: 'neutral', label: 'not the target here' },

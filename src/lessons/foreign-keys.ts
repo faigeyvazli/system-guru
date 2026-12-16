@@ -40,8 +40,8 @@ export const lesson: Lesson = {
   prerequisites: ['Row locks live inside the row', 'What a trigger does to every row'],
   scene: {
     floors: [
-      { x: 0, y: CUST_Y, cols: 3, rows: 1, numbers: false, label: 'customers (referenced)' },
-      { x: ORD_X, y: ORD_Y, cols: 6, rows: 1, numbers: false, label: 'orders (referencing) · label = customer' },
+      { x: 0, y: CUST_Y, cols: 3, rows: 1, numbers: false, label: 'referenced: customers' },
+      { x: ORD_X, y: ORD_Y, cols: 6, rows: 1, numbers: false, label: 'referencing: orders · label = customer' },
     ],
     legend: [
       { kind: 'chunk', label: 'customer' },

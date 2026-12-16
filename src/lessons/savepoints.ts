@@ -33,7 +33,7 @@ export const lesson: Lesson = {
   prerequisites: ['Why UPDATE writes a new row', 'Row locks live inside the row'],
   scene: {
     floors: [
-      { x: 0, y: CACHE_Y, cols: 4, rows: 1, numbers: false, label: 'subxid cache · 16 per tile, 64 max' },
+      { x: 0, y: CACHE_Y, cols: 4, rows: 1, numbers: false, label: 'subxid cache · 16 per tile' },
       { x: 0, y: PAGE_Y, cols: 5, rows: 1, numbers: false, label: 'rows written · label = xmin' },
     ],
     legend: [

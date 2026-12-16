@@ -177,6 +177,21 @@ export function linkCurve(a: Solid, b: Solid) {
   return { start: at(t0), control, end: at(t1) };
 }
 
+/** Floor labels are 10 px, shrunk to fit their floor, never below 9 px (lessons.test.ts checks every floor). */
+export const FLOOR_LABEL_MAX = 10;
+export const FLOOR_LABEL_MIN = 9;
+
+/**
+ * Font size (px) that fits a floor's label along its front strip, from the floor's left edge to the slab's
+ * right edge (cols + 0.3 grid units, 40 local units each). Uppercase JetBrains Mono with 0.08 em letter spacing
+ * advances 0.68 em per character.
+ */
+export function floorLabelSize(f: Floor) {
+  if (!f.label) return FLOOR_LABEL_MAX;
+  const fit = ((f.cols + 0.3) * 40) / (f.label.length * 0.68);
+  return Math.min(FLOOR_LABEL_MAX, Math.floor(fit * 10) / 10);
+}
+
 /** One tile number printed on a slab face; `box` is its screen area for the coverage test. */
 export interface FaceMark {
   side: 'front' | 'right';
@@ -396,6 +411,8 @@ export class IsoStage {
       }
       if (f.label) {
         const t = el('text', { class: 'iso-floor-label', transform: plane(f.x, f.y + f.rows + 0.22) });
+        // Inline size beats the 10 px in iso.css; a long label shrinks to fit its floor.
+        t.style.fontSize = `${floorLabelSize(f)}px`;
         t.textContent = f.label;
         g.append(t);
       }
