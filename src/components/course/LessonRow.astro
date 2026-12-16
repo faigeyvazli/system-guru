@@ -7,6 +7,7 @@ import Icon from '@/components/ui/Icon.astro';
 import MarkToggle from '@/components/ui/MarkToggle.astro';
 import { lessonHref, progressKey } from '@/courses';
 import type { CourseId, Lesson } from '@/courses/types';
+import { questionSteps } from '@/lib/iso/question';
 
 interface Props {
   course: CourseId;
@@ -15,9 +16,14 @@ interface Props {
   n: number;
 }
 const { course, lesson: l, n } = Astro.props;
+const asks = questionSteps(l.scene);
 ---
 
-<li class="lessons__row">
+<li
+  class="lessons__row"
+  data-quiz-item={asks.length ? progressKey(course, l.slug) : undefined}
+  data-questions={asks.length ? JSON.stringify(asks) : undefined}
+>
   <a class="lessons__item" href={lessonHref(course, l.slug)} data-progress-item={progressKey(course, l.slug)}>
     <span class="lessons__num">
       <span class="lessons__n">{String(n).padStart(2, '0')}</span>
@@ -40,6 +46,14 @@ const { course, lesson: l, n } = Astro.props;
 </li>
 
 <style>
+  /* A third column only once a score is shown, so rows without answers keep today's layout. */
+  .lessons__row:has(:global(.lessons__score)) {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+  :global(.lessons__score) {
+    font: 500 0.8125rem/1 var(--font-mono);
+    color: var(--text-muted);
+  }
   .lessons__row {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;

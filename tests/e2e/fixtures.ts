@@ -37,3 +37,8 @@ export async function seedLegacyProgress(page: Page, entries: Entries) {
     JSON.stringify(store(entries, '')),
   );
 }
+
+/** Save question answers before the page loads: "<course>/<slug>" → step index → right. */
+export async function seedAnswers(page: Page, answers: Record<string, Record<number, boolean>>) {
+  await page.addInitScript((s) => localStorage.setItem('system-guru:quiz:v1', s), JSON.stringify(answers));
+}

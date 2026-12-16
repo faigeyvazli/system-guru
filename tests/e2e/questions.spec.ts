@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { seedAnswers, seedProgress } from './fixtures';
 
 /**
  * Lesson questions (Question in src/lib/iso/types.ts). update-writes-new-row asks a choose question before step 3
@@ -265,4 +266,21 @@ test('the finish panel shows the score, and Try again starts over', async ({ pag
 test('the finish panel shows no score before any answer', async ({ page }) => {
   await open(page, 1);
   await expect(page.locator('.finish__score')).toHaveCount(0);
+});
+
+test('the course page shows a score beside a lesson with answers, and Reset clears it', async ({ page }) => {
+  await seedProgress(page, { 'update-writes-new-row': { step: 7, total: 8, done: true } });
+  await seedAnswers(page, { 'postgres/update-writes-new-row': { 2: true, 4: false } });
+  await page.goto('/postgres/');
+  const row = page.locator('[data-quiz-item="postgres/update-writes-new-row"]');
+  const score = row.locator('.lessons__score');
+  // "1/2" is drawn in an aria-hidden span; screen readers get the sentence in a .sr-only span instead.
+  await expect(score.locator('[aria-hidden="true"]')).toHaveText('1/2');
+  await expect(score.locator('.sr-only')).toHaveText('1 of 2 questions right');
+  await expect(page.locator('.lessons__score')).toHaveCount(1);
+
+  page.once('dialog', (d) => d.accept());
+  await page.getByRole('button', { name: 'Reset progress' }).click();
+  await expect(score).toHaveCount(0);
+  expect(await page.evaluate(() => localStorage.getItem('system-guru:quiz:v1'))).toBe('{}');
 });
