@@ -1,0 +1,96 @@
+---
+/**
+ * The progress map on /courses/: one block per module of every course (src/lib/map.ts), drawn by the lesson stage
+ * and mounted by src/lib/map-ui.ts. The course list is embedded as JSON at build time, so the browser never loads
+ * lesson data. Hidden without JavaScript (Base.astro).
+ */
+import { liveCourses } from '@/courses';
+import { legendFor } from '@/lib/iso/labels';
+import { sceneViewBox } from '@/lib/iso/stage';
+import { fullStore, mapCourses, mapScene } from '@/lib/map';
+
+const data = mapCourses(liveCourses);
+const frame = mapScene(data, fullStore(data));
+const legend = legendFor(frame);
+const json = JSON.stringify(data).replace(/</g, '\\u003c');
+---
+
+<section class="wrap map" data-map aria-labelledby="map-title">
+  <h2 id="map-title" class="map__title">Your progress</h2>
+  <div class="map__card">
+    <ul class="map__legend" aria-label="Legend">
+      {
+        legend.map((l) => (
+          <li>
+            <span class="swatch" data-kind={l.kind} />
+            {l.label}
+          </li>
+        ))
+      }
+    </ul>
+    <svg class="map__stage" data-map-stage viewBox={sceneViewBox(frame)} role="img" aria-label="Progress map"></svg>
+    <p class="map__caption">Each block is a module. It rises as you finish its lessons.</p>
+  </div>
+  <script type="application/json" data-map-data is:inline set:html={json} />
+</section>
+
+<script>
+  import { mountCourseMap } from '@/lib/map-ui';
+  mountCourseMap();
+</script>
+
+<style>
+  .map {
+    display: grid;
+    gap: var(--space-4);
+    padding-top: var(--space-8);
+  }
+  .map__title {
+    font: 500 var(--step--1) / 1.4 var(--font-mono);
+    color: var(--accent);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .map__card {
+    display: grid;
+    gap: var(--space-4);
+    border: 1px solid var(--line);
+    border-radius: var(--r-2);
+    background:
+      radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--grid-dot) 12%, transparent) 1px, transparent 0) 0 0 /
+        22px 22px,
+      var(--bg-raise);
+    padding: var(--space-5) var(--space-6);
+  }
+  .map__legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font: 500 0.75rem/1.4 var(--font-mono);
+    color: var(--text-muted);
+  }
+  .map__legend li {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  /* Wide, but never taller than about half a laptop screen; the drawing stays centred. */
+  .map__stage {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 26rem;
+  }
+  .map__caption {
+    font-size: var(--step--1);
+    color: var(--text-muted);
+  }
+  @media (max-width: 520px) {
+    .map__card {
+      padding: var(--space-4) var(--space-2);
+    }
+  }
+</style>

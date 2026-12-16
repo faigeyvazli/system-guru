@@ -1,10 +1,11 @@
 ---
 /**
- * All courses: a short header with the totals, then one wide panel per course (CoursePanels). The home page links
+ * All courses: a short header with the totals, the progress map (CourseMap), then one wide panel per course (CoursePanels). The home page links
  * here from its course list; the header menu, footer, search and 404 page link here as "All courses".
  */
 import Base from '@/layouts/Base.astro';
 import CoursePanels from '@/components/course/CoursePanels.astro';
+import CourseMap from '@/components/course/CourseMap.astro';
 import { courses, liveCourses } from '@/courses';
 
 const lessons = liveCourses.reduce((n, c) => n + c.lessons.length, 0);
@@ -31,6 +32,8 @@ const hours = Math.round(minutes / 60);
       </p>
     </div>
   </header>
+
+  <CourseMap />
 
   <section class="wrap all-list" id="courses" aria-label="Courses">
     <CoursePanels />
