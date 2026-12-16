@@ -168,6 +168,28 @@ describe('questionProblems', () => {
     );
   });
 
+  it('rejects a pick when a block on the stage is labelled with a legend word', () => {
+    const labelled = (label: string, legend?: Scene['legend']): Scene => ({
+      cols: 8,
+      rows: 1,
+      legend,
+      steps: [
+        { title: 't', body: '', blocks: [b('t1', 0.14, '100'), b('t4', 3.14, label)] },
+        { title: 't', body: '', blocks: [], ask: pick },
+      ],
+    });
+    // A default legend word (KIND_LABEL), in any case.
+    expect(questionProblems(labelled('Dead'))).toContain('step 2: a block label names a kind: Dead');
+    // A word from the scene's own legend.
+    const legend = [{ kind: 'txn' as const, label: 'writing session' }];
+    expect(questionProblems(labelled('writing session', legend))).toContain(
+      'step 2: a block label names a kind: writing session',
+    );
+    // Numbers and names are fine.
+    expect(questionProblems(labelled('180', legend))).toEqual([]);
+    expect(questionProblems(labelled('A', legend))).toEqual([]);
+  });
+
   it("rejects a pick whose block is not on the previous step's stage", () => {
     expect(questionProblems(scene([undefined, { ...pick, answer: 'nope' }]))).toContain(
       "step 2: the answer is not a block on the previous step's stage",

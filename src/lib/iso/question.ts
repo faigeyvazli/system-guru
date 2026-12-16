@@ -1,3 +1,4 @@
+import { KIND_LABEL, legendFor } from './labels';
 import { floorsOf } from './stage';
 import type { Block, Question, Scene } from './types';
 
@@ -102,6 +103,13 @@ export function questionProblems(scene: Scene): string[] {
         seen.add(name);
       }
       for (const name of repeated) out.push(`${at}: blocks on the previous step's stage share a name: ${name}`);
+      // A block labelled "dead" would give the answer away: its name carries its label.
+      const kindWords = new Set(
+        [...legendFor(scene).map((l) => l.label), ...Object.values(KIND_LABEL)].map((w) => w.trim().toLowerCase()),
+      );
+      for (const blk of prev)
+        if (blk.label && kindWords.has(blk.label.trim().toLowerCase()))
+          out.push(`${at}: a block label names a kind: ${blk.label}`);
       if (typeof q.answer !== 'string' || !before.includes(q.answer))
         out.push(`${at}: the answer is not a block on the previous step's stage`);
     }
