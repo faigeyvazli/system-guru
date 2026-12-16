@@ -241,3 +241,28 @@ test('no serious accessibility problems with a question open', async ({ page }) 
     expect(serious, `step ${step}`).toEqual([]);
   }
 });
+
+test('the finish panel shows the score, and Try again starts over', async ({ page }) => {
+  await open(page, 2);
+  await next(page).click();
+  await panel(page)
+    .getByRole('button', { name: /xmax = 741/ })
+    .click();
+  const score = page.locator('.finish__score');
+  await expect(score).toHaveText(/^1 of 2 right · 1 skipped/);
+
+  await open(page, 4);
+  await next(page).click();
+  await stage(page).getByRole('button', { name: 'Block 180 on tile 4' }).click();
+  await expect(score).toHaveText(/^1 of 2 right(?! ·)/);
+
+  await score.getByRole('button', { name: 'Try again' }).click();
+  await expect(score).toHaveCount(0);
+  await expect(index(page)).toHaveText('Step 1 of 8');
+  await expect(page).toHaveURL(/#step-1$/);
+});
+
+test('the finish panel shows no score before any answer', async ({ page }) => {
+  await open(page, 1);
+  await expect(page.locator('.finish__score')).toHaveCount(0);
+});

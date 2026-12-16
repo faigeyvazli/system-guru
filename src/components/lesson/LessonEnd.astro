@@ -8,6 +8,7 @@ import Icon from '@/components/ui/Icon.astro';
 import MarkToggle from '@/components/ui/MarkToggle.astro';
 import { courseHref, lessonHref, progressKey } from '@/courses';
 import type { Course, Lesson, Module } from '@/courses/types';
+import { questionSteps } from '@/lib/iso/question';
 
 interface Props {
   course: Course;
@@ -20,11 +21,16 @@ interface Props {
 }
 const { course, lesson, n, mod, prev, nextUp } = Astro.props;
 const moduleKeys = course.lessons.filter((l) => l.module === lesson.module).map((l) => progressKey(course.id, l.slug));
+const asks = questionSteps(lesson.scene);
 ---
 
 <section class="wrap finish" aria-labelledby="takeaways-title">
   <div class="finish__panel">
-    <div class="finish__keep">
+    <div
+      class="finish__keep"
+      data-quiz={asks.length ? progressKey(course.id, lesson.slug) : undefined}
+      data-questions={asks.length ? JSON.stringify(asks) : undefined}
+    >
       <div class="finish__head">
         <h2 id="takeaways-title">What to keep</h2>
         <MarkToggle
@@ -98,6 +104,7 @@ const moduleKeys = course.lessons.filter((l) => l.module === lesson.module).map(
 
 <script>
   import { watchProgress } from '@/lib/progress';
+  import { clearAnswers, scoreOf, watchQuiz } from '@/lib/quiz';
 
   // "· 2 of 6 done" beside the module name, once something in the module is done.
   const el = document.querySelector<HTMLElement>('[data-finish-module]');
@@ -109,9 +116,55 @@ const moduleKeys = course.lessons.filter((l) => l.module === lesson.module).map(
       el.textContent = ` · ${done} of ${keys.length} done`;
     });
   }
+
+  // "3 of 4 right · 1 skipped" under "What to keep", once a question in this lesson is answered. Built here, so the
+  // panel is unchanged until then.
+  const keep = document.querySelector<HTMLElement>('[data-quiz]');
+  if (keep) {
+    const key = keep.dataset.quiz ?? '';
+    const steps: number[] = JSON.parse(keep.dataset.questions ?? '[]');
+    let line: HTMLElement | null = null;
+    let words: HTMLElement | null = null;
+    watchQuiz((store) => {
+      const s = scoreOf(store, key, steps);
+      if (s.answered === 0) {
+        line?.remove();
+        line = null;
+        return;
+      }
+      if (!line) {
+        line = document.createElement('p');
+        line.className = 'finish__score';
+        words = document.createElement('span');
+        const again = document.createElement('button');
+        again.type = 'button';
+        again.className = 'btn btn--ghost finish__again';
+        again.textContent = 'Try again';
+        again.addEventListener('click', () => {
+          clearAnswers(key);
+          history.replaceState(null, '', '#step-1');
+          window.dispatchEvent(new HashChangeEvent('hashchange'));
+          document.querySelector('.player')?.scrollIntoView({ block: 'start' });
+        });
+        line.append(words, again);
+        keep.querySelector('.finish__head')?.after(line);
+      }
+      const skipped = s.questions - s.answered;
+      if (words) words.textContent = `${s.right} of ${s.questions} right${skipped ? ` · ${skipped} skipped` : ''}`;
+    });
+  }
 </script>
 
 <style>
+  .finish :global(.finish__score) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    align-items: center;
+    margin-bottom: var(--space-4);
+    font: 500 var(--step--1) / 1.4 var(--font-mono);
+    color: var(--text-2);
+  }
   .finish {
     padding-top: var(--space-10);
   }
