@@ -68,6 +68,22 @@ export interface InspectorRow {
 /** Language of a step's code panel: SQL dims `--` comments, shell dims `#` comments. */
 export type CodeLang = 'sql' | 'shell';
 
+/**
+ * A question asked before a step plays, while the previous step is still on stage (`steps[n].ask` is asked with
+ * `steps[n - 1]` drawn). Text fields are trusted HTML from the lesson file: plain words and <code> only.
+ */
+export interface Question {
+  /** choose: answer buttons ("predict the next step"). pick: the reader clicks a block on the stage. */
+  kind: 'choose' | 'pick';
+  prompt: string;
+  /** choose only: 2 to 4 answers, no full stop at the end. */
+  options?: string[];
+  /** choose: index into options. pick: id of a block on the previous step's stage. */
+  answer: number | string;
+  /** One sentence, at most 40 words, shown after the reader answers, right or wrong. */
+  explain: string;
+}
+
 export interface Step {
   title: string;
   /** Trusted HTML authored in the lesson file (short paragraphs, <code>, <em>). */
@@ -79,6 +95,8 @@ export interface Step {
   blocks: Block[];
   links?: Link[];
   rows?: InspectorRow[];
+  /** Asked before this step plays. Never on the first step. */
+  ask?: Question;
 }
 
 /** A slab with a grid of tiles. Tiles are numbered 1..cols*rows, row by row, when `numbers` is on. */

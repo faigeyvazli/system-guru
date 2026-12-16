@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { allLessons, courses } from '@/courses';
+import { questionProblems } from '@/lib/iso/question';
 import { FLAT_LABEL_MIN, FLOOR_LABEL_MIN, flatLabelSize, floorLabelSize, floorsOf, solid } from '@/lib/iso/stage';
 
 /** The rows of docs/curricula/<course>.md, in file order: title, slug, status. */
@@ -70,6 +71,10 @@ describe.each(allLessons().map(({ course, lesson }) => [`${course.id}/${lesson.s
     it('has 6 to 10 steps', () => {
       expect(steps.length).toBeGreaterThanOrEqual(6);
       expect(steps.length).toBeLessThanOrEqual(10);
+    });
+
+    it('asks only well-formed questions', () => {
+      expect(questionProblems(lesson.scene)).toEqual([]);
     });
 
     it.each(steps.map((s, i) => [i + 1, s] as const))('step %i is consistent', (_n, step) => {
