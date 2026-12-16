@@ -127,6 +127,19 @@ WHERE at >= '2026-03-05' AND at < '2026-03-06';
 <p>The March 5 query now reads two ranges: the one that matches, and the new one. Until that range gets a summary, every query on this column pays for it.</p>`,
         code: `-- same query, after March 7 was loaded
 --   Heap Blocks: lossy=256`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'March 7 fills new pages, 768 to 895, and no summary exists for them yet. How does the March 5 query treat that range?',
+          options: [
+            'It skips the range, because with no summary nothing can match',
+            'It reads the range, because without a summary it might hold anything',
+            'It builds the summary first, then decides whether to read it',
+          ],
+          answer: 1,
+          explain:
+            'A range without a summary might hold anything, so every query has to read it until VACUUM or another summarization adds one.',
+        },
         blocks: [...summaryBlocks(6, { focus: [4] }), ...heapBlocks(7, { focus: [4, 6], unsummarized: 6 })],
         links: reads([4]),
         rows: rowsFor(7, { 4: 'read', 6: 'none' }, 'skip'),
@@ -150,6 +163,14 @@ ALTER INDEX logs_at_brin SET (autosummarize = on);`,
 SELECT count(*) FROM logs
 WHERE at >= '2026-03-01' AND at < '2026-03-02';
 --   Heap Blocks: lossy=256`,
+        ask: {
+          kind: 'pick',
+          prompt:
+            'A backfill job inserts a row stamped March 1. Older pages have no free space, so the row is written at the end of the table. Which summary gets wider?',
+          answer: 's6',
+          explain:
+            'The row lands in the last block range, and an insert into a summarized range updates its summary at once, here to cover March 1 to March 7.',
+        },
         blocks: [...summaryBlocks(7, { focus: [0, 6], wide: true }), ...heapBlocks(7, { focus: [0, 6] })],
         links: reads([0, 6]),
         rows: rowsFor(7, { 0: 'read', 6: 'read' }, 'skip', true),

@@ -116,6 +116,13 @@ EXPLAIN SELECT id FROM posts WHERE tags @> '{pg}';
 <p>For <code>&amp;&amp;</code>, "has any of these tags", it would keep every row in either list instead. Either way the lists come from the index alone, and only the matching rows are read from the heap.</p>`,
         code: `SELECT id FROM posts WHERE tags @> '{pg,ops}';  -- 3
 SELECT id FROM posts WHERE tags && '{pg,ops}';  -- 1, 3, 4, 5`,
+        ask: {
+          kind: 'pick',
+          prompt: "Which post matches <code>tags @&gt; '{pg,ops}'</code>, so it has both tags?",
+          answer: 'post3',
+          explain:
+            'PostgreSQL reads the list for each tag and keeps the rows that appear in both lists: only post 3 has pg and ops.',
+        },
         blocks: [...entryBlocks(['pg', 'ops']), ...postBlocks(FIVE, [3])],
         links: linksFor(['pg', 'ops'], FIVE, [3]),
         rows: [entryRow('ops', FIVE, true), entryRow('pg', FIVE, true), ...FIVE.map((p) => postRow(p, p === 3))],
@@ -141,6 +148,19 @@ SELECT id FROM events WHERE payload @> '{"status": "paid"}';`,
 CREATE EXTENSION pgstattuple;
 SELECT pending_pages, pending_tuples
 FROM pgstatginindex('posts_tags_idx');  -- 1 | 1 (counts rows, not entries)`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'Post 6 with tags pg and go is inserted into a GIN index with the default settings. Where do its new index entries go first?',
+          options: [
+            'Straight into the pg and go entries',
+            'Into an unsorted pending list',
+            'Into a sorted buffer that is merged when the transaction commits',
+          ],
+          answer: 1,
+          explain:
+            'GIN appends the new entries to an unsorted pending list in one write, so the insert stays quick, and merges them into the main entries later.',
+        },
         blocks: [...entryBlocks(), ...pending(), ...postBlocks(SIX, [6])],
         rows: [
           ...TAGS.map((t) => entryRow(t, FIVE)),

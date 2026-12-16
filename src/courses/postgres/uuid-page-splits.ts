@@ -91,6 +91,19 @@ SELECT 'x' FROM generate_series(1, 1000000);`,
         code: `CREATE EXTENSION pgstattuple;
 SELECT leaf_pages, avg_leaf_density
 FROM pgstatindex('orders_seq_pkey');  -- avg_leaf_density about 90`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'The rightmost leaf page of the bigint index is full and the next id arrives. What does PostgreSQL do?',
+          options: [
+            'It splits the page, leaving the old page about 90% full and the new page nearly empty',
+            'It splits the page in half, so both pages are about 50% full',
+            'It puts the new key on an older page that has free space',
+          ],
+          answer: 0,
+          explain:
+            'The insert came at the right edge, so PostgreSQL leaves the old page at the fill factor, 90% by default, and starts the new page nearly empty.',
+        },
         blocks: seq(SEQ_SPLIT, { fresh: 5, focus: 5 }),
         rows: [row(cols('orders_seq_pkey', '5', '≈ 74%', 'new rightmost page'), 'key', 'bigint')],
       },
@@ -118,6 +131,19 @@ SELECT 'x' FROM generate_series(1, 1000000);`,
 FROM pgstatindex('orders_uuid_pkey');
 -- leaf_fragmentation: how often the next page in key order
 -- sits earlier in the file`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'The next random UUID belongs on a leaf page in the middle of the UUID index, and that page is full. How does PostgreSQL split it?',
+          options: [
+            'It moves about half of the keys to a new page, so both pages are about half full',
+            'It leaves the old page 90% full and starts a nearly empty new page',
+            'It chains an overflow page to the full page and keeps all keys in place',
+          ],
+          answer: 0,
+          explain:
+            'In the middle of the index PostgreSQL cannot tell where later keys will go, so it splits the page about half and half.',
+        },
         blocks: [...seq(SEQ_SPLIT), ...rnd(RND_AFTER, { focus: [1, 6], fresh: 6 })],
         links: [sibling],
         rows: [

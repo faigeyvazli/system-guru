@@ -94,6 +94,12 @@ SELECT daterange('2026-12-04', '2026-12-07') && daterange('2026-12-05', '2026-12
 WHERE during && daterange('2026-12-05', '2026-12-08');
 -- Bitmap Index Scan on bookings_during_idx
 --   Index Cond: (during && '[2026-12-05,2026-12-08)'::daterange)`,
+        ask: {
+          kind: 'pick',
+          prompt: 'A search for bookings that overlap days 5–7 starts at the root. Which root entry can it skip?',
+          answer: 'r2',
+          explain: 'Days 9–20 cannot hold a booking that overlaps days 5–7, so the search skips that whole branch.',
+        },
         blocks: [...root(['r1'], ['r2']), ...leaves(['a2'], ['b1', 'b2'])],
         links: [down('r1', 'a2')],
         rows: [
@@ -125,6 +131,19 @@ ALTER TABLE bookings ADD CONSTRAINT no_double_booking
 -- ERROR: conflicting key value violates exclusion constraint "no_double_booking"
 -- DETAIL: Key (room, during)=(101, [2026-12-05,2026-12-08))
 --   conflicts with existing key (room, during)=(101, [2026-12-04,2026-12-07)).`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'Room 101 is booked for days 4–6, and the table has the exclusion constraint on room and dates. Someone books room 101 for days 5–7. What happens?',
+          options: [
+            'The insert fails with an error and nothing is written',
+            'The insert succeeds, because 5–7 is not equal to 4–6',
+            'PostgreSQL shortens the new booking to the days that are free',
+          ],
+          answer: 0,
+          explain:
+            'The ranges overlap in the same room, so the constraint finds the conflict in its index and refuses the row.',
+        },
         blocks: [...root(['r1'], ['r2']), ...leaves(['a2'], ['b1', 'b2']), candidate('dead')],
         links: [down('r1', 'a2'), { id: 'cand-a2', from: 'cand', to: 'a2', kind: 'sees' }],
         rows: [fact('new 5-7', 'overlaps 4-6 in room 101', 'dead', 'rejected')],

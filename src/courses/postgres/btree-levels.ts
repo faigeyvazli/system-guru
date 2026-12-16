@@ -138,6 +138,19 @@ GROUP BY type;  -- l: about 27,000 leaves, i: about 100 internal, r: 1 root`,
         code: `-- hop 1: root page        4242 < 120K          → internal page
 -- hop 2: internal page    4001 ≤ 4242 < 4401   → leaf page
 -- hop 3: leaf page        4242                 → ctid (22,172)`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'PostgreSQL looks for <code>id = 4242</code> and reads the root page. Its entries are −∞, 120K, 240K and 360K. Which entry does it follow?',
+          options: [
+            'The first entry, because 4242 is smaller than 120K',
+            'The second entry, 120K, because it is the nearest key',
+            'Every entry, one by one, until it finds 4242',
+          ],
+          answer: 0,
+          explain:
+            'The first entry stands for minus infinity: every key smaller than the second entry, 120K, goes that way.',
+        },
         blocks: [
           rootPage(),
           ...rootEntries(true),
@@ -164,6 +177,13 @@ SELECT * FROM orders WHERE id = 4242;
 -- Index Scan using orders_pkey on orders
 --   Index Cond: (id = 4242)
 --   Buffers: shared hit=4`,
+        ask: {
+          kind: 'pick',
+          prompt: 'The leaf entry for 4242 holds the ctid (22,172). Which block is the table row that ctid points to?',
+          answer: 'h1',
+          explain:
+            'A ctid is the address of a row: here line pointer 172 on heap page 22, so PostgreSQL reads the row from the heap page, not from the index.',
+        },
         blocks: [
           rootPage(),
           ...rootEntries(true),

@@ -68,6 +68,14 @@ export const lesson: Lesson = {
         code: `EXPLAIN SELECT * FROM orders
 WHERE customer_id = 'B' AND created_at >= '2026-12-02'
 ORDER BY created_at;   -- already in index order: no Sort node`,
+        ask: {
+          kind: 'pick',
+          prompt:
+            'The query now also asks for <code>created_at</code> of day 2 or later, for customer B. The descent goes straight to the first entry that can match. Which block is it?',
+          answer: 'eB2',
+          explain:
+            'Within B the days are sorted, so the first B entry from day 2 on is B2, and the scan stops when B ends.',
+        },
         blocks: leaf(['B2'], ['A1', 'A2', 'A3', 'B1', 'C1', 'C2', 'C3']),
         rows: [
           q("customer_id = 'B' AND created_at >= day 2", 'B2 only', 'live', 'good'),
@@ -109,6 +117,19 @@ CREATE INDEX orders_day_cust ON orders (created_at, customer_id);`,
 SELECT * FROM orders WHERE status = 'pending' AND created_at < now() - interval '1 hour';
 
 CREATE UNIQUE INDEX one_open_cart ON carts (customer_id) WHERE open;`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            "An index on <code>(created_at)</code> has the clause <code>WHERE status = 'pending'</code>. Which query can use it?",
+          options: [
+            "<code>WHERE status = 'pending' AND created_at &lt; now() - interval '1 hour'</code>",
+            "<code>WHERE created_at &lt; now() - interval '1 hour'</code>",
+            "<code>WHERE status = 'shipped' AND created_at &lt; now() - interval '1 hour'</code>",
+          ],
+          answer: 0,
+          explain:
+            "The planner uses a partial index only when the query's WHERE implies the index's, and the index holds entries for pending orders alone.",
+        },
         blocks: other('p', ['B1', 'C2', 'C3'], [1, 2, 3]),
         rows: [
           q('orders_pending', 'entries only for pending orders', 'live', 'small'),

@@ -121,6 +121,19 @@ SELECT all_visible FROM pg_visibility_map('sales', 54);  -- t`,
 <p>Now all 200 pages are all-visible, so the count reads only index pages and one map page.</p>`,
         code: `EXPLAIN (ANALYZE) SELECT count(*) FROM sales WHERE customer_id = 42;
 -- Index Only Scan using sales_customer_idx ... Heap Fetches: 0`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'VACUUM has set the all-visible bit on all five heap pages. How does an index-only scan treat each entry now?',
+          options: [
+            "It checks the bit of the entry's heap page and skips the heap when the bit is set",
+            'It visits the heap page anyway, to read xmin and xmax',
+            'It reads xmin and xmax from the index entry itself',
+          ],
+          answer: 0,
+          explain:
+            'A set bit says every row on that page is visible to everyone, and the index already holds the column, so the heap visit is not needed.',
+        },
         blocks: [...entries({ focus: ALL }), ...heap(), ...bits(SET)],
         links: check(ALL),
         rows: rowsFor(SET, []),
@@ -133,6 +146,19 @@ SELECT all_visible FROM pg_visibility_map('sales', 54);  -- t`,
 
 EXPLAIN (ANALYZE) SELECT count(*) FROM sales WHERE customer_id = 42;
 -- Index Only Scan ... Heap Fetches: 1   (count = 199)`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            "A DELETE removes an order whose row is on heap page 54. What happens to that page's all-visible bit?",
+          options: [
+            'The DELETE clears it at once',
+            'It stays set until the next VACUUM',
+            'It stays set, because the index entry is still there',
+          ],
+          answer: 0,
+          explain:
+            'Any write to a page clears its all-visible bit, because its rows may no longer be visible to everyone; VACUUM sets it again later.',
+        },
         blocks: [
           ...entries({ focus: [DELETED] }),
           ...heap({ changed: DELETED, focus: [DELETED] }),
