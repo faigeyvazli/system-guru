@@ -151,7 +151,9 @@ describe('questionProblems', () => {
       'step 2: the explanation does not end with a full stop',
     );
     const ask = { ...choose, explain: 'Why is that so?' };
-    expect(questionProblems(scene([undefined, ask]))).toEqual([]);
+    expect(questionProblems(scene([undefined, ask]))).toContain(
+      'step 2: the explanation does not end with a full stop',
+    );
   });
 
   it("rejects a pick when blocks on the previous step's stage share a name", () => {
