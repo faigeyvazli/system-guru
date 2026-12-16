@@ -143,16 +143,13 @@ test('the progress card starts at lesson 1 with nothing saved', async ({ page })
   );
 });
 
-test('a planned course lists its modules and planned lessons; Continue spans every course', async ({ page }) => {
-  await seedProgress(page, { wal: { step: 3, total: 8 } });
+test('the Observability course lists its 8 modules and 29 lessons', async ({ page }) => {
   await page.goto('/observability/');
-  await expect(page.locator('.kicker')).toHaveText('Course 05 · In preparation');
-  await expect(page.getByText('29 lessons planned · 8 modules')).toBeVisible();
-  await expect(page.locator('.planned__item')).toHaveCount(29);
-  await expect(page.locator('#module-06')).toContainText('A pipeline between the app and storage');
-  await expect(page.getByRole('group', { name: 'Show lessons' })).toHaveCount(0);
-  // Nothing to start in Observability yet, so the header continues the lesson in progress elsewhere.
-  await expect(page.getByRole('banner').locator('[data-continue]')).toHaveAttribute('href', '/postgres/wal/');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Metrics, logs and traces');
+  await expect(page.locator('.kicker').first()).toHaveText('Course 05');
+  await expect(page.locator('[data-module]')).toHaveCount(8);
+  await expect(page.locator('[data-progress-item]').first()).toHaveAttribute('href', '/observability/three-signals/');
+  await expect(page.locator('[data-progress-item]')).toHaveCount(29);
 });
 
 test('the Redis course lists its 8 modules and 34 lessons, with shell code', async ({ page }) => {

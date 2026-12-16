@@ -27,7 +27,7 @@
    0,
    0,
    1440,
-   5030
+   5068
   ]
  },
  {
@@ -1349,7 +1349,7 @@
    0,
    0
   ],
-  "text": "In preparation"
+  "text": "29 lessons"
  },
  {
   "path": "body>header>div>nav>div>div>a",
@@ -2068,7 +2068,7 @@
    0,
    60,
    1440,
-   4396
+   4434
   ]
  },
  {
@@ -2159,9 +2159,9 @@
   "visibility": "visible",
   "rect": [
    40,
-   243,
+   234,
    589,
-   472
+   491
   ]
  },
  {
@@ -2190,7 +2190,7 @@
   "visibility": "visible",
   "rect": [
    40,
-   243,
+   234,
    589,
    18
   ],
@@ -2222,7 +2222,7 @@
   "visibility": "visible",
   "rect": [
    40,
-   286,
+   276,
    504,
    202
   ],
@@ -2254,7 +2254,7 @@
   "visibility": "visible",
   "rect": [
    40,
-   511,
+   502,
    589,
    86
   ],
@@ -2286,7 +2286,7 @@
   "visibility": "visible",
   "rect": [
    40,
-   629,
+   620,
    589,
    44
   ]
@@ -2317,7 +2317,7 @@
   "visibility": "visible",
   "rect": [
    40,
-   629,
+   620,
    257,
    44
   ]
@@ -2348,7 +2348,7 @@
   "visibility": "visible",
   "rect": [
    57,
-   644,
+   635,
    199,
    15
   ]
@@ -2379,7 +2379,7 @@
   "visibility": "visible",
   "rect": [
    57,
-   644,
+   635,
    120,
    15
   ]
@@ -2410,7 +2410,7 @@
   "visibility": "visible",
   "rect": [
    57,
-   644,
+   635,
    35,
    15
   ],
@@ -2442,7 +2442,7 @@
   "visibility": "visible",
   "rect": [
    96,
-   644,
+   635,
    81,
    15
   ],
@@ -2474,7 +2474,7 @@
   "visibility": "visible",
   "rect": [
    185,
-   645,
+   636,
    71,
    13
   ],
@@ -2506,7 +2506,7 @@
   "visibility": "visible",
   "rect": [
    264,
-   643,
+   634,
    16,
    16
   ]
@@ -2537,7 +2537,7 @@
   "visibility": "visible",
   "rect": [
    268,
-   647,
+   638,
    9,
    8
   ]
@@ -2568,11 +2568,11 @@
   "visibility": "visible",
   "rect": [
    40,
-   697,
+   688,
    589,
-   18
+   36
   ],
-  "text": "145 lessons in 4 courses: PostgreSQL, Messaging, Redis and Kubernetes"
+  "text": "174 lessons in 5 courses: PostgreSQL, Messaging, Redis, Kubernetes and Observability"
  },
  {
   "path": "body>main>section>div>div",
@@ -6004,7 +6004,7 @@
    0,
    900,
    1440,
-   2181
+   2219
   ]
  },
  {
@@ -6130,7 +6130,7 @@
    40,
    1142,
    1360,
-   1940
+   1977
   ]
  },
  {
@@ -13387,7 +13387,7 @@
    40,
    2734,
    1360,
-   347
+   385
   ]
  },
  {
@@ -13418,7 +13418,7 @@
    73,
    2767,
    523,
-   281
+   319
   ]
  },
  {
@@ -13449,41 +13449,9 @@
    73,
    2767,
    523,
-   19
+   18
   ],
   "text": "Course 05"
- },
- {
-  "path": "body>main>section>ul>li>div>p>span",
-  "color": "rgb(90, 100, 112)",
-  "background-color": "rgba(0, 0, 0, 0)",
-  "background-image": "none",
-  "border-top-color": "rgb(143, 138, 126)",
-  "border-right-color": "rgb(143, 138, 126)",
-  "border-bottom-color": "rgb(143, 138, 126)",
-  "border-left-color": "rgb(143, 138, 126)",
-  "border-top-width": "1px",
-  "border-radius": "3px",
-  "outline-color": "rgb(90, 100, 112)",
-  "box-shadow": "none",
-  "opacity": "1",
-  "fill": "rgb(0, 0, 0)",
-  "stroke": "none",
-  "font-family": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
-  "font-size": "12px",
-  "font-weight": "500",
-  "line-height": "16.8px",
-  "letter-spacing": "normal",
-  "text-transform": "none",
-  "text-decoration-line": "none",
-  "visibility": "visible",
-  "rect": [
-   155,
-   2767,
-   119,
-   19
-  ],
-  "text": "In preparation"
  },
  {
   "path": "body>main>section>ul>li>div>h3",
@@ -13574,7 +13542,7 @@
   "visibility": "visible",
   "rect": [
    73,
-   2837,
+   2836,
    499,
    77
   ],
@@ -13610,7 +13578,7 @@
    523,
    20
   ],
-  "text": "29 lessons planned · 8 modules"
+  "text": "29 lessons · 8 modules · about 5 hours"
  },
  {
   "path": "body>main>section>ul>li>div>p",
@@ -13638,11 +13606,136 @@
   "visibility": "visible",
   "rect": [
    73,
-   2965,
+   2964,
    523,
    20
   ],
   "text": "Checked against Prometheus and OpenTelemetry"
+ },
+ {
+  "path": "body>main>section>ul>li>div>div",
+  "color": "rgb(25, 30, 37)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "none",
+  "border-top-color": "rgb(25, 30, 37)",
+  "border-right-color": "rgb(25, 30, 37)",
+  "border-bottom-color": "rgb(25, 30, 37)",
+  "border-left-color": "rgb(25, 30, 37)",
+  "border-top-width": "0px",
+  "border-radius": "0px",
+  "outline-color": "rgb(25, 30, 37)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "rgb(0, 0, 0)",
+  "stroke": "none",
+  "font-family": "\"IBM Plex Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+  "font-size": "16px",
+  "font-weight": "400",
+  "line-height": "25.6px",
+  "letter-spacing": "normal",
+  "text-transform": "none",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   73,
+   3004,
+   523,
+   18
+  ]
+ },
+ {
+  "path": "body>main>section>ul>li>div>div>span",
+  "color": "rgb(90, 100, 112)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "none",
+  "border-top-color": "rgb(90, 100, 112)",
+  "border-right-color": "rgb(90, 100, 112)",
+  "border-bottom-color": "rgb(90, 100, 112)",
+  "border-left-color": "rgb(90, 100, 112)",
+  "border-top-width": "0px",
+  "border-radius": "0px",
+  "outline-color": "rgb(90, 100, 112)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "rgb(0, 0, 0)",
+  "stroke": "none",
+  "font-family": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+  "font-size": "13px",
+  "font-weight": "500",
+  "line-height": "18.2px",
+  "letter-spacing": "normal",
+  "text-transform": "none",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   73,
+   3004,
+   86,
+   18
+  ],
+  "text": "Not started"
+ },
+ {
+  "path": "body>main>section>ul>li>div>div>span",
+  "color": "rgb(25, 30, 37)",
+  "background-color": "rgb(227, 223, 214)",
+  "background-image": "none",
+  "border-top-color": "rgb(25, 30, 37)",
+  "border-right-color": "rgb(25, 30, 37)",
+  "border-bottom-color": "rgb(25, 30, 37)",
+  "border-left-color": "rgb(25, 30, 37)",
+  "border-top-width": "0px",
+  "border-radius": "2px",
+  "outline-color": "rgb(25, 30, 37)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "rgb(0, 0, 0)",
+  "stroke": "none",
+  "font-family": "\"IBM Plex Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+  "font-size": "16px",
+  "font-weight": "400",
+  "line-height": "25.6px",
+  "letter-spacing": "normal",
+  "text-transform": "none",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   175,
+   3011,
+   160,
+   4
+  ]
+ },
+ {
+  "path": "body>main>section>ul>li>div>div>span>span",
+  "color": "rgb(25, 30, 37)",
+  "background-color": "rgb(15, 118, 110)",
+  "background-image": "none",
+  "border-top-color": "rgb(25, 30, 37)",
+  "border-right-color": "rgb(25, 30, 37)",
+  "border-bottom-color": "rgb(25, 30, 37)",
+  "border-left-color": "rgb(25, 30, 37)",
+  "border-top-width": "0px",
+  "border-radius": "0px",
+  "outline-color": "rgb(25, 30, 37)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "rgb(0, 0, 0)",
+  "stroke": "none",
+  "font-family": "\"IBM Plex Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+  "font-size": "16px",
+  "font-weight": "400",
+  "line-height": "25.6px",
+  "letter-spacing": "normal",
+  "text-transform": "none",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   175,
+   3011,
+   0,
+   4
+  ]
  },
  {
   "path": "body>main>section>ul>li>div>a",
@@ -13670,7 +13763,7 @@
   "visibility": "visible",
   "rect": [
    73,
-   3004,
+   3042,
    144,
    44
   ],
@@ -13702,7 +13795,7 @@
   "visibility": "visible",
   "rect": [
    201,
-   3018,
+   3056,
    16,
    16
   ]
@@ -13733,7 +13826,7 @@
   "visibility": "visible",
   "rect": [
    204,
-   3022,
+   3060,
    9,
    8
   ]
@@ -13766,7 +13859,7 @@
    636,
    2767,
    732,
-   281
+   319
   ]
  },
  {
@@ -13890,10 +13983,42 @@
   "rect": [
    672,
    2775,
-   306,
+   298,
    22
   ],
   "text": "What to measure"
+ },
+ {
+  "path": "body>main>section>ul>li>ol>li>a>span",
+  "color": "rgb(90, 100, 112)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "none",
+  "border-top-color": "rgb(90, 100, 112)",
+  "border-right-color": "rgb(90, 100, 112)",
+  "border-bottom-color": "rgb(90, 100, 112)",
+  "border-left-color": "rgb(90, 100, 112)",
+  "border-top-width": "0px",
+  "border-radius": "0px",
+  "outline-color": "rgb(90, 100, 112)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "rgb(0, 0, 0)",
+  "stroke": "none",
+  "font-family": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+  "font-size": "13px",
+  "font-weight": "500",
+  "line-height": "19.5px",
+  "letter-spacing": "normal",
+  "text-transform": "none",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   981,
+   2778,
+   8,
+   20
+  ],
+  "text": "4"
  },
  {
   "path": "body>main>section>ul>li>ol>li",
@@ -14016,10 +14141,42 @@
   "rect": [
    672,
    2819,
-   306,
+   298,
    22
   ],
   "text": "Inside Prometheus"
+ },
+ {
+  "path": "body>main>section>ul>li>ol>li>a>span",
+  "color": "rgb(90, 100, 112)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "none",
+  "border-top-color": "rgb(90, 100, 112)",
+  "border-right-color": "rgb(90, 100, 112)",
+  "border-bottom-color": "rgb(90, 100, 112)",
+  "border-left-color": "rgb(90, 100, 112)",
+  "border-top-width": "0px",
+  "border-radius": "0px",
+  "outline-color": "rgb(90, 100, 112)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "rgb(0, 0, 0)",
+  "stroke": "none",
+  "font-family": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+  "font-size": "13px",
+  "font-weight": "500",
+  "line-height": "19.5px",
+  "letter-spacing": "normal",
+  "text-transform": "none",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   981,
+   2822,
+   8,
+   20
+  ],
+  "text": "4"
  },
  {
   "path": "body>main>section>ul>li>ol>li",
@@ -14142,10 +14299,42 @@
   "rect": [
    672,
    2863,
-   306,
+   298,
    22
   ],
   "text": "Latency"
+ },
+ {
+  "path": "body>main>section>ul>li>ol>li>a>span",
+  "color": "rgb(90, 100, 112)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "none",
+  "border-top-color": "rgb(90, 100, 112)",
+  "border-right-color": "rgb(90, 100, 112)",
+  "border-bottom-color": "rgb(90, 100, 112)",
+  "border-left-color": "rgb(90, 100, 112)",
+  "border-top-width": "0px",
+  "border-radius": "0px",
+  "outline-color": "rgb(90, 100, 112)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "rgb(0, 0, 0)",
+  "stroke": "none",
+  "font-family": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+  "font-size": "13px",
+  "font-weight": "500",
+  "line-height": "19.5px",
+  "letter-spacing": "normal",
+  "text-transform": "none",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   981,
+   2866,
+   8,
+   20
+  ],
+  "text": "4"
  },
  {
   "path": "body>main>section>ul>li>ol>li",
@@ -14268,10 +14457,42 @@
   "rect": [
    672,
    2907,
-   306,
+   298,
    22
   ],
   "text": "Logs"
+ },
+ {
+  "path": "body>main>section>ul>li>ol>li>a>span",
+  "color": "rgb(90, 100, 112)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "none",
+  "border-top-color": "rgb(90, 100, 112)",
+  "border-right-color": "rgb(90, 100, 112)",
+  "border-bottom-color": "rgb(90, 100, 112)",
+  "border-left-color": "rgb(90, 100, 112)",
+  "border-top-width": "0px",
+  "border-radius": "0px",
+  "outline-color": "rgb(90, 100, 112)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "rgb(0, 0, 0)",
+  "stroke": "none",
+  "font-family": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+  "font-size": "13px",
+  "font-weight": "500",
+  "line-height": "19.5px",
+  "letter-spacing": "normal",
+  "text-transform": "none",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   981,
+   2910,
+   8,
+   20
+  ],
+  "text": "3"
  },
  {
   "path": "body>main>section>ul>li>ol>li",
@@ -14394,10 +14615,42 @@
   "rect": [
    1049,
    2775,
-   306,
+   298,
    22
   ],
   "text": "Traces"
+ },
+ {
+  "path": "body>main>section>ul>li>ol>li>a>span",
+  "color": "rgb(90, 100, 112)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "none",
+  "border-top-color": "rgb(90, 100, 112)",
+  "border-right-color": "rgb(90, 100, 112)",
+  "border-bottom-color": "rgb(90, 100, 112)",
+  "border-left-color": "rgb(90, 100, 112)",
+  "border-top-width": "0px",
+  "border-radius": "0px",
+  "outline-color": "rgb(90, 100, 112)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "rgb(0, 0, 0)",
+  "stroke": "none",
+  "font-family": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+  "font-size": "13px",
+  "font-weight": "500",
+  "line-height": "19.5px",
+  "letter-spacing": "normal",
+  "text-transform": "none",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   1359,
+   2778,
+   8,
+   20
+  ],
+  "text": "4"
  },
  {
   "path": "body>main>section>ul>li>ol>li",
@@ -14520,10 +14773,42 @@
   "rect": [
    1049,
    2819,
-   306,
+   298,
    22
   ],
   "text": "OpenTelemetry"
+ },
+ {
+  "path": "body>main>section>ul>li>ol>li>a>span",
+  "color": "rgb(90, 100, 112)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "none",
+  "border-top-color": "rgb(90, 100, 112)",
+  "border-right-color": "rgb(90, 100, 112)",
+  "border-bottom-color": "rgb(90, 100, 112)",
+  "border-left-color": "rgb(90, 100, 112)",
+  "border-top-width": "0px",
+  "border-radius": "0px",
+  "outline-color": "rgb(90, 100, 112)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "rgb(0, 0, 0)",
+  "stroke": "none",
+  "font-family": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+  "font-size": "13px",
+  "font-weight": "500",
+  "line-height": "19.5px",
+  "letter-spacing": "normal",
+  "text-transform": "none",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   1359,
+   2822,
+   8,
+   20
+  ],
+  "text": "3"
  },
  {
   "path": "body>main>section>ul>li>ol>li",
@@ -14646,10 +14931,42 @@
   "rect": [
    1049,
    2863,
-   306,
+   298,
    22
   ],
   "text": "Alerts"
+ },
+ {
+  "path": "body>main>section>ul>li>ol>li>a>span",
+  "color": "rgb(90, 100, 112)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "none",
+  "border-top-color": "rgb(90, 100, 112)",
+  "border-right-color": "rgb(90, 100, 112)",
+  "border-bottom-color": "rgb(90, 100, 112)",
+  "border-left-color": "rgb(90, 100, 112)",
+  "border-top-width": "0px",
+  "border-radius": "0px",
+  "outline-color": "rgb(90, 100, 112)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "rgb(0, 0, 0)",
+  "stroke": "none",
+  "font-family": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+  "font-size": "13px",
+  "font-weight": "500",
+  "line-height": "19.5px",
+  "letter-spacing": "normal",
+  "text-transform": "none",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   1359,
+   2866,
+   8,
+   20
+  ],
+  "text": "4"
  },
  {
   "path": "body>main>section>ul>li>ol>li",
@@ -14772,10 +15089,42 @@
   "rect": [
    1049,
    2907,
-   306,
+   298,
    22
   ],
   "text": "Putting it together"
+ },
+ {
+  "path": "body>main>section>ul>li>ol>li>a>span",
+  "color": "rgb(90, 100, 112)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "none",
+  "border-top-color": "rgb(90, 100, 112)",
+  "border-right-color": "rgb(90, 100, 112)",
+  "border-bottom-color": "rgb(90, 100, 112)",
+  "border-left-color": "rgb(90, 100, 112)",
+  "border-top-width": "0px",
+  "border-radius": "0px",
+  "outline-color": "rgb(90, 100, 112)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "rgb(0, 0, 0)",
+  "stroke": "none",
+  "font-family": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+  "font-size": "13px",
+  "font-weight": "500",
+  "line-height": "19.5px",
+  "letter-spacing": "normal",
+  "text-transform": "none",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   1359,
+   2910,
+   8,
+   20
+  ],
+  "text": "3"
  },
  {
   "path": "body>main>section",
@@ -14803,7 +15152,7 @@
   "visibility": "visible",
   "rect": [
    0,
-   3081,
+   3119,
    1440,
    1375
   ]
@@ -14834,7 +15183,7 @@
   "visibility": "visible",
   "rect": [
    0,
-   3177,
+   3215,
    1440,
    1239
   ]
@@ -14865,7 +15214,7 @@
   "visibility": "visible",
   "rect": [
    40,
-   3177,
+   3215,
    595,
    106
   ]
@@ -14896,7 +15245,7 @@
   "visibility": "visible",
   "rect": [
    40,
-   3177,
+   3215,
    595,
    43
   ],
@@ -14928,7 +15277,7 @@
   "visibility": "visible",
   "rect": [
    40,
-   3232,
+   3269,
    595,
    51
   ],
@@ -14960,7 +15309,7 @@
   "visibility": "visible",
   "rect": [
    158,
-   3234,
+   3271,
    218,
    20
   ],
@@ -14992,7 +15341,7 @@
   "visibility": "visible",
   "rect": [
    40,
-   3323,
+   3361,
    1360,
    863
   ]
@@ -15023,7 +15372,7 @@
   "visibility": "visible",
   "rect": [
    40,
-   3323,
+   3361,
    779,
    863
   ]
@@ -15054,7 +15403,7 @@
   "visibility": "visible",
   "rect": [
    40,
-   3323,
+   3361,
    779,
    634
   ]
@@ -15085,7 +15434,7 @@
   "visibility": "visible",
   "rect": [
    29,
-   3312,
+   3350,
    24,
    24
   ],
@@ -15117,7 +15466,7 @@
   "visibility": "visible",
   "rect": [
    73,
-   3340,
+   3378,
    725,
    17
   ]
@@ -15148,7 +15497,7 @@
   "visibility": "visible",
   "rect": [
    73,
-   3340,
+   3378,
    70,
    17
   ],
@@ -15180,7 +15529,7 @@
   "visibility": "visible",
   "rect": [
    73,
-   3342,
+   3380,
    12,
    12
   ]
@@ -15211,7 +15560,7 @@
   "visibility": "visible",
   "rect": [
    159,
-   3340,
+   3378,
    142,
    17
   ],
@@ -15243,7 +15592,7 @@
   "visibility": "visible",
   "rect": [
    159,
-   3342,
+   3380,
    12,
    12
   ]
@@ -15274,7 +15623,7 @@
   "visibility": "visible",
   "rect": [
    318,
-   3340,
+   3378,
    121,
    17
   ],
@@ -15306,7 +15655,7 @@
   "visibility": "visible",
   "rect": [
    318,
-   3342,
+   3380,
    12,
    12
   ]
@@ -15337,7 +15686,7 @@
   "visibility": "visible",
   "rect": [
    455,
-   3340,
+   3378,
    49,
    17
   ],
@@ -15369,7 +15718,7 @@
   "visibility": "visible",
   "rect": [
    455,
-   3342,
+   3380,
    12,
    12
   ]
@@ -15400,7 +15749,7 @@
   "visibility": "visible",
   "rect": [
    519,
-   3340,
+   3378,
    128,
    17
   ],
@@ -15432,7 +15781,7 @@
   "visibility": "visible",
   "rect": [
    519,
-   3342,
+   3380,
    12,
    12
   ]
@@ -15463,7 +15812,7 @@
   "visibility": "visible",
   "rect": [
    663,
-   3340,
+   3378,
    128,
    17
   ],
@@ -15495,7 +15844,7 @@
   "visibility": "visible",
   "rect": [
    663,
-   3342,
+   3380,
    12,
    12
   ]
@@ -15526,7 +15875,7 @@
   "visibility": "visible",
   "rect": [
    61,
-   3372,
+   3410,
    737,
    564
   ]
@@ -15774,7 +16123,7 @@
   "visibility": "visible",
   "rect": [
    101,
-   3542,
+   3580,
    658,
    354
   ]
@@ -15805,7 +16154,7 @@
   "visibility": "visible",
   "rect": [
    101,
-   3542,
+   3580,
    658,
    354
   ]
@@ -15836,7 +16185,7 @@
   "visibility": "visible",
   "rect": [
    655,
-   3819,
+   3857,
    103,
    77
   ]
@@ -15867,7 +16216,7 @@
   "visibility": "visible",
   "rect": [
    101,
-   3594,
+   3631,
    554,
    303
   ]
@@ -15898,7 +16247,7 @@
   "visibility": "visible",
   "rect": [
    101,
-   3542,
+   3580,
    658,
    329
   ]
@@ -15929,7 +16278,7 @@
   "visibility": "visible",
   "rect": [
    147,
-   3565,
+   3603,
    114,
    57
   ]
@@ -15960,7 +16309,7 @@
   "visibility": "visible",
   "rect": [
    212,
-   3597,
+   3635,
    114,
    57
   ]
@@ -15991,7 +16340,7 @@
   "visibility": "visible",
   "rect": [
    276,
-   3630,
+   3667,
    114,
    57
   ]
@@ -16022,7 +16371,7 @@
   "visibility": "visible",
   "rect": [
    341,
-   3662,
+   3699,
    114,
    57
   ]
@@ -16053,7 +16402,7 @@
   "visibility": "visible",
   "rect": [
    405,
-   3694,
+   3732,
    114,
    57
   ]
@@ -16084,7 +16433,7 @@
   "visibility": "visible",
   "rect": [
    470,
-   3726,
+   3764,
    114,
    57
   ]
@@ -16115,7 +16464,7 @@
   "visibility": "visible",
   "rect": [
    534,
-   3759,
+   3796,
    114,
    57
   ]
@@ -16146,7 +16495,7 @@
   "visibility": "visible",
   "rect": [
    598,
-   3791,
+   3828,
    114,
    57
   ]
@@ -16177,7 +16526,7 @@
   "visibility": "visible",
   "rect": [
    148,
-   3618,
+   3655,
    10,
    31
   ],
@@ -16209,7 +16558,7 @@
   "visibility": "visible",
   "rect": [
    212,
-   3650,
+   3687,
    10,
    31
   ],
@@ -16241,7 +16590,7 @@
   "visibility": "visible",
   "rect": [
    277,
-   3682,
+   3720,
    10,
    31
   ],
@@ -16273,7 +16622,7 @@
   "visibility": "visible",
   "rect": [
    341,
-   3714,
+   3752,
    10,
    31
   ],
@@ -16305,7 +16654,7 @@
   "visibility": "visible",
   "rect": [
    405,
-   3746,
+   3784,
    10,
    31
   ],
@@ -16337,7 +16686,7 @@
   "visibility": "visible",
   "rect": [
    470,
-   3779,
+   3816,
    10,
    31
   ],
@@ -16369,7 +16718,7 @@
   "visibility": "visible",
   "rect": [
    534,
-   3811,
+   3848,
    10,
    31
   ],
@@ -16401,7 +16750,7 @@
   "visibility": "visible",
   "rect": [
    599,
-   3843,
+   3881,
    10,
    31
   ],
@@ -16433,7 +16782,7 @@
   "visibility": "visible",
   "rect": [
    121,
-   3593,
+   3630,
    207,
    103
   ],
@@ -16465,7 +16814,7 @@
   "visibility": "visible",
   "rect": [
    147,
-   3476,
+   3513,
    355,
    206
   ]
@@ -16496,7 +16845,7 @@
   "visibility": "visible",
   "rect": [
    147,
-   3529,
+   3567,
    114,
    88
   ]
@@ -16527,7 +16876,7 @@
   "visibility": "visible",
   "rect": [
    147,
-   3529,
+   3567,
    114,
    88
   ]
@@ -16558,7 +16907,7 @@
   "visibility": "visible",
   "rect": [
    204,
-   3557,
+   3595,
    46,
    59
   ]
@@ -16589,7 +16938,7 @@
   "visibility": "visible",
   "rect": [
    158,
-   3557,
+   3595,
    46,
    59
   ]
@@ -16620,7 +16969,7 @@
   "visibility": "visible",
   "rect": [
    158,
-   3534,
+   3572,
    93,
    46
   ]
@@ -16651,7 +17000,7 @@
   "visibility": "visible",
   "rect": [
    147,
-   3529,
+   3567,
    114,
    57
   ]
@@ -16682,7 +17031,7 @@
   "visibility": "visible",
   "rect": [
    409,
-   3476,
+   3513,
    93,
    138
   ]
@@ -16713,7 +17062,7 @@
   "visibility": "visible",
   "rect": [
    409,
-   3476,
+   3513,
    93,
    138
   ]
@@ -16744,7 +17093,7 @@
   "visibility": "visible",
   "rect": [
    455,
-   3499,
+   3537,
    36,
    115
   ]
@@ -16775,7 +17124,7 @@
   "visibility": "visible",
   "rect": [
    419,
-   3499,
+   3537,
    36,
    115
   ]
@@ -16806,7 +17155,7 @@
   "visibility": "visible",
   "rect": [
    419,
-   3481,
+   3518,
    72,
    36
   ]
@@ -16837,7 +17186,7 @@
   "visibility": "visible",
   "rect": [
    409,
-   3476,
+   3513,
    93,
    47
   ]
@@ -16868,7 +17217,7 @@
   "visibility": "visible",
   "rect": [
    212,
-   3561,
+   3599,
    114,
    88
   ]
@@ -16899,7 +17248,7 @@
   "visibility": "visible",
   "rect": [
    212,
-   3561,
+   3599,
    114,
    88
   ]
@@ -16930,7 +17279,7 @@
   "visibility": "visible",
   "rect": [
    269,
-   3590,
+   3627,
    46,
    59
   ]
@@ -16961,7 +17310,7 @@
   "visibility": "visible",
   "rect": [
    222,
-   3590,
+   3627,
    46,
    59
   ]
@@ -16992,7 +17341,7 @@
   "visibility": "visible",
   "rect": [
    222,
-   3566,
+   3604,
    93,
    46
   ]
@@ -17023,7 +17372,7 @@
   "visibility": "visible",
   "rect": [
    212,
-   3561,
+   3599,
    114,
    57
   ]
@@ -17054,7 +17403,7 @@
   "visibility": "visible",
   "rect": [
    276,
-   3593,
+   3631,
    114,
    88
   ]
@@ -17085,7 +17434,7 @@
   "visibility": "visible",
   "rect": [
    276,
-   3593,
+   3631,
    114,
    88
   ]
@@ -17116,7 +17465,7 @@
   "visibility": "visible",
   "rect": [
    333,
-   3622,
+   3659,
    46,
    59
   ]
@@ -17147,7 +17496,7 @@
   "visibility": "visible",
   "rect": [
    287,
-   3622,
+   3659,
    46,
    59
   ]
@@ -17178,7 +17527,7 @@
   "visibility": "visible",
   "rect": [
    287,
-   3599,
+   3636,
    93,
    46
   ]
@@ -17209,7 +17558,7 @@
   "visibility": "visible",
   "rect": [
    276,
-   3593,
+   3631,
    114,
    57
   ]
@@ -17240,7 +17589,7 @@
   "visibility": "visible",
   "rect": [
    204,
-   3561,
+   3599,
    0,
    0
   ]
@@ -17271,7 +17620,7 @@
   "visibility": "visible",
   "rect": [
    169,
-   3466,
+   3503,
    437,
    170
   ]
@@ -17302,7 +17651,7 @@
   "visibility": "visible",
   "rect": [
    169,
-   3540,
+   3577,
    71,
    36
   ]
@@ -17333,7 +17682,7 @@
   "visibility": "visible",
   "rect": [
    169,
-   3540,
+   3577,
    71,
    36
   ],
@@ -17365,7 +17714,7 @@
   "visibility": "visible",
   "rect": [
    504,
-   3466,
+   3503,
    102,
    32
   ]
@@ -17396,7 +17745,7 @@
   "visibility": "visible",
   "rect": [
    504,
-   3466,
+   3503,
    102,
    32
   ],
@@ -17428,7 +17777,7 @@
   "visibility": "visible",
   "rect": [
    233,
-   3572,
+   3609,
    71,
    36
   ]
@@ -17459,7 +17808,7 @@
   "visibility": "visible",
   "rect": [
    233,
-   3572,
+   3609,
    71,
    36
   ],
@@ -17491,7 +17840,7 @@
   "visibility": "visible",
   "rect": [
    304,
-   3607,
+   3645,
    57,
    29
   ]
@@ -17522,7 +17871,7 @@
   "visibility": "visible",
   "rect": [
    304,
-   3607,
+   3645,
    57,
    29
   ],
@@ -17554,7 +17903,7 @@
   "visibility": "visible",
   "rect": [
    40,
-   3977,
+   4015,
    779,
    209
   ]
@@ -17585,7 +17934,7 @@
   "visibility": "visible",
   "rect": [
    28,
-   3965,
+   4003,
    24,
    24
   ],
@@ -17617,7 +17966,7 @@
   "visibility": "visible",
   "rect": [
    40,
-   3977,
+   4015,
    779,
    209
   ]
@@ -17648,7 +17997,7 @@
   "visibility": "visible",
   "rect": [
    41,
-   3978,
+   4016,
    777,
    50
   ]
@@ -17679,7 +18028,7 @@
   "visibility": "visible",
   "rect": [
    57,
-   3995,
+   4033,
    97,
    18
   ],
@@ -17711,7 +18060,7 @@
   "visibility": "visible",
   "rect": [
    533,
-   3994,
+   4032,
    270,
    21
   ],
@@ -17743,7 +18092,7 @@
   "visibility": "visible",
   "rect": [
    564,
-   3994,
+   4031,
    198,
    20
   ],
@@ -17775,7 +18124,7 @@
   "visibility": "visible",
   "rect": [
    41,
-   4028,
+   4065,
    777,
    158
   ]
@@ -17806,7 +18155,7 @@
   "visibility": "visible",
   "rect": [
    41,
-   4028,
+   4065,
    777,
    158
   ]
@@ -17837,7 +18186,7 @@
   "visibility": "visible",
   "rect": [
    41,
-   4028,
+   4065,
    777,
    39
   ]
@@ -17868,7 +18217,7 @@
   "visibility": "visible",
   "rect": [
    41,
-   4028,
+   4065,
    777,
    39
   ]
@@ -17899,7 +18248,7 @@
   "visibility": "visible",
   "rect": [
    41,
-   4028,
+   4065,
    121,
    39
   ],
@@ -17931,7 +18280,7 @@
   "visibility": "visible",
   "rect": [
    162,
-   4028,
+   4065,
    108,
    39
   ],
@@ -17963,7 +18312,7 @@
   "visibility": "visible",
   "rect": [
    270,
-   4028,
+   4065,
    108,
    39
   ],
@@ -17995,7 +18344,7 @@
   "visibility": "visible",
   "rect": [
    379,
-   4028,
+   4065,
    268,
    39
   ],
@@ -18027,7 +18376,7 @@
   "visibility": "visible",
   "rect": [
    647,
-   4028,
+   4065,
    172,
    39
   ],
@@ -18059,7 +18408,7 @@
   "visibility": "visible",
   "rect": [
    41,
-   4067,
+   4104,
    777,
    119
   ]
@@ -18090,7 +18439,7 @@
   "visibility": "visible",
   "rect": [
    41,
-   4067,
+   4104,
    777,
    40
   ]
@@ -18121,7 +18470,7 @@
   "visibility": "visible",
   "rect": [
    41,
-   4067,
+   4104,
    121,
    40
   ],
@@ -18153,7 +18502,7 @@
   "visibility": "visible",
   "rect": [
    162,
-   4067,
+   4104,
    108,
    40
   ],
@@ -18185,7 +18534,7 @@
   "visibility": "visible",
   "rect": [
    270,
-   4067,
+   4104,
    108,
    40
   ],
@@ -18217,7 +18566,7 @@
   "visibility": "visible",
   "rect": [
    379,
-   4067,
+   4104,
    268,
    40
   ],
@@ -18249,7 +18598,7 @@
   "visibility": "visible",
   "rect": [
    647,
-   4067,
+   4104,
    172,
    40
   ]
@@ -18280,7 +18629,7 @@
   "visibility": "visible",
   "rect": [
    663,
-   4075,
+   4113,
    68,
    23
   ],
@@ -18312,7 +18661,7 @@
   "visibility": "visible",
   "rect": [
    41,
-   4106,
+   4144,
    777,
    40
   ]
@@ -18343,7 +18692,7 @@
   "visibility": "visible",
   "rect": [
    41,
-   4106,
+   4144,
    121,
    40
   ],
@@ -18375,7 +18724,7 @@
   "visibility": "visible",
   "rect": [
    162,
-   4106,
+   4144,
    108,
    40
   ],
@@ -18407,7 +18756,7 @@
   "visibility": "visible",
   "rect": [
    270,
-   4106,
+   4144,
    108,
    40
   ],
@@ -18439,7 +18788,7 @@
   "visibility": "visible",
   "rect": [
    379,
-   4106,
+   4144,
    268,
    40
   ],
@@ -18471,7 +18820,7 @@
   "visibility": "visible",
   "rect": [
    647,
-   4106,
+   4144,
    172,
    40
   ]
@@ -18502,7 +18851,7 @@
   "visibility": "visible",
   "rect": [
    663,
-   4115,
+   4152,
    68,
    23
   ],
@@ -18534,7 +18883,7 @@
   "visibility": "visible",
   "rect": [
    41,
-   4146,
+   4184,
    777,
    39
   ]
@@ -18565,7 +18914,7 @@
   "visibility": "visible",
   "rect": [
    41,
-   4146,
+   4184,
    121,
    39
   ],
@@ -18597,7 +18946,7 @@
   "visibility": "visible",
   "rect": [
    162,
-   4146,
+   4184,
    108,
    39
   ],
@@ -18629,7 +18978,7 @@
   "visibility": "visible",
   "rect": [
    270,
-   4146,
+   4184,
    108,
    39
   ],
@@ -18661,7 +19010,7 @@
   "visibility": "visible",
   "rect": [
    379,
-   4146,
+   4184,
    268,
    39
   ],
@@ -18693,7 +19042,7 @@
   "visibility": "visible",
   "rect": [
    647,
-   4146,
+   4184,
    172,
    39
   ]
@@ -18724,7 +19073,7 @@
   "visibility": "visible",
   "rect": [
    663,
-   4155,
+   4192,
    68,
    23
   ],
@@ -18756,7 +19105,7 @@
   "visibility": "visible",
   "rect": [
    843,
-   3323,
+   3361,
    557,
    431
   ]
@@ -18787,7 +19136,7 @@
   "visibility": "visible",
   "rect": [
    843,
-   3323,
+   3361,
    557,
    252
   ]
@@ -18818,7 +19167,7 @@
   "visibility": "visible",
   "rect": [
    832,
-   3312,
+   3350,
    24,
    24
   ],
@@ -18850,7 +19199,7 @@
   "visibility": "visible",
   "rect": [
    864,
-   3348,
+   3386,
    515,
    18
   ],
@@ -18882,7 +19231,7 @@
   "visibility": "visible",
   "rect": [
    864,
-   3378,
+   3416,
    515,
    23
   ],
@@ -18914,7 +19263,7 @@
   "visibility": "visible",
   "rect": [
    864,
-   3414,
+   3451,
    515,
    140
   ]
@@ -18945,7 +19294,7 @@
   "visibility": "visible",
   "rect": [
    864,
-   3414,
+   3451,
    515,
    77
   ],
@@ -18977,7 +19326,7 @@
   "visibility": "visible",
   "rect": [
    1009,
-   3441,
+   3479,
    102,
    20
   ],
@@ -19009,7 +19358,7 @@
   "visibility": "visible",
   "rect": [
    864,
-   3502,
+   3540,
    515,
    51
   ],
@@ -19041,7 +19390,7 @@
   "visibility": "visible",
   "rect": [
    843,
-   3595,
+   3632,
    557,
    160
   ]
@@ -19072,7 +19421,7 @@
   "visibility": "visible",
   "rect": [
    831,
-   3583,
+   3620,
    24,
    24
   ],
@@ -19104,7 +19453,7 @@
   "visibility": "visible",
   "rect": [
    843,
-   3595,
+   3632,
    557,
    160
   ]
@@ -19135,7 +19484,7 @@
   "visibility": "visible",
   "rect": [
    844,
-   3596,
+   3633,
    555,
    49
   ]
@@ -19166,7 +19515,7 @@
   "visibility": "visible",
   "rect": [
    860,
-   3614,
+   3652,
    30,
    11
   ],
@@ -19198,7 +19547,7 @@
   "visibility": "visible",
   "rect": [
    1313,
-   3604,
+   3641,
    70,
    32
   ]
@@ -19229,7 +19578,7 @@
   "visibility": "visible",
   "rect": [
    1322,
-   3613,
+   3650,
    14,
    14
   ]
@@ -19260,7 +19609,7 @@
   "visibility": "visible",
   "rect": [
    1325,
-   3615,
+   3653,
    8,
    8
   ]
@@ -19291,7 +19640,7 @@
   "visibility": "visible",
   "rect": [
    1344,
-   3614,
+   3652,
    30,
    11
   ],
@@ -19323,7 +19672,7 @@
   "visibility": "visible",
   "rect": [
    859,
-   3619,
+   3657,
    1,
    1
   ]
@@ -19354,7 +19703,7 @@
   "visibility": "visible",
   "rect": [
    844,
-   3645,
+   3682,
    555,
    109
   ]
@@ -19385,7 +19734,7 @@
   "visibility": "visible",
   "rect": [
    860,
-   3665,
+   3702,
    281,
    68
   ],
@@ -19417,7 +19766,7 @@
   "visibility": "visible",
   "rect": [
    860,
-   3665,
+   3702,
    94,
    17
   ],
@@ -19449,7 +19798,7 @@
   "visibility": "visible",
   "rect": [
    860,
-   3690,
+   3728,
    39,
    17
   ],
@@ -19481,7 +19830,7 @@
   "visibility": "visible",
   "rect": [
    860,
-   3716,
+   3753,
    47,
    17
   ],
@@ -19513,7 +19862,7 @@
   "visibility": "visible",
   "rect": [
    1094,
-   3716,
+   3753,
    47,
    17
   ],
@@ -19545,7 +19894,7 @@
   "visibility": "visible",
   "rect": [
    39,
-   3322,
+   3360,
    1,
    1
   ],
@@ -19577,7 +19926,7 @@
   "visibility": "visible",
   "rect": [
    40,
-   4234,
+   4272,
    1360,
    182
   ]
@@ -19608,7 +19957,7 @@
   "visibility": "visible",
   "rect": [
    40,
-   4259,
+   4297,
    322,
    157
   ]
@@ -19639,7 +19988,7 @@
   "visibility": "visible",
   "rect": [
    40,
-   4259,
+   4297,
    24,
    24
   ],
@@ -19671,7 +20020,7 @@
   "visibility": "visible",
   "rect": [
    40,
-   4291,
+   4329,
    322,
    21
   ],
@@ -19703,7 +20052,7 @@
   "visibility": "visible",
   "rect": [
    40,
-   4320,
+   4358,
    322,
    96
   ],
@@ -19735,7 +20084,7 @@
   "visibility": "visible",
   "rect": [
    386,
-   4259,
+   4297,
    322,
    157
   ]
@@ -19766,7 +20115,7 @@
   "visibility": "visible",
   "rect": [
    386,
-   4259,
+   4297,
    24,
    24
   ],
@@ -19798,7 +20147,7 @@
   "visibility": "visible",
   "rect": [
    386,
-   4291,
+   4329,
    322,
    21
   ],
@@ -19830,7 +20179,7 @@
   "visibility": "visible",
   "rect": [
    386,
-   4320,
+   4358,
    322,
    48
   ],
@@ -19862,7 +20211,7 @@
   "visibility": "visible",
   "rect": [
    732,
-   4259,
+   4297,
    322,
    157
   ]
@@ -19893,7 +20242,7 @@
   "visibility": "visible",
   "rect": [
    732,
-   4259,
+   4297,
    24,
    24
   ],
@@ -19925,7 +20274,7 @@
   "visibility": "visible",
   "rect": [
    732,
-   4291,
+   4329,
    322,
    21
   ],
@@ -19957,7 +20306,7 @@
   "visibility": "visible",
   "rect": [
    732,
-   4320,
+   4358,
    322,
    48
   ],
@@ -19989,7 +20338,7 @@
   "visibility": "visible",
   "rect": [
    1078,
-   4259,
+   4297,
    322,
    157
   ]
@@ -20020,7 +20369,7 @@
   "visibility": "visible",
   "rect": [
    1078,
-   4259,
+   4297,
    24,
    24
   ],
@@ -20052,7 +20401,7 @@
   "visibility": "visible",
   "rect": [
    1078,
-   4291,
+   4329,
    322,
    21
   ],
@@ -20084,7 +20433,7 @@
   "visibility": "visible",
   "rect": [
    1078,
-   4320,
+   4358,
    322,
    72
   ],
@@ -20116,7 +20465,7 @@
   "visibility": "visible",
   "rect": [
    -1,
-   4455,
+   4493,
    1,
    1
   ]
@@ -20147,7 +20496,7 @@
   "visibility": "visible",
   "rect": [
    0,
-   4552,
+   4590,
    1440,
    478
   ]
@@ -20178,7 +20527,7 @@
   "visibility": "visible",
   "rect": [
    0,
-   4553,
+   4591,
    1440,
    411
   ]
@@ -20209,7 +20558,7 @@
   "visibility": "visible",
   "rect": [
    40,
-   4601,
+   4639,
    286,
    331
   ]
@@ -20240,7 +20589,7 @@
   "visibility": "visible",
   "rect": [
    40,
-   4601,
+   4639,
    125,
    44
   ]
@@ -20271,7 +20620,7 @@
   "visibility": "visible",
   "rect": [
    40,
-   4611,
+   4649,
    24,
    24
   ]
@@ -20302,7 +20651,7 @@
   "visibility": "visible",
   "rect": [
    42,
-   4614,
+   4651,
    20,
    11
   ]
@@ -20333,7 +20682,7 @@
   "visibility": "visible",
   "rect": [
    42,
-   4619,
+   4657,
    10,
    14
   ]
@@ -20364,7 +20713,7 @@
   "visibility": "visible",
   "rect": [
    52,
-   4619,
+   4657,
    10,
    14
   ]
@@ -20395,7 +20744,7 @@
   "visibility": "visible",
   "rect": [
    76,
-   4616,
+   4653,
    89,
    15
   ],
@@ -20427,7 +20776,7 @@
   "visibility": "visible",
   "rect": [
    129,
-   4613,
+   4650,
    35,
    20
   ],
@@ -20459,7 +20808,7 @@
   "visibility": "visible",
   "rect": [
    40,
-   4657,
+   4695,
    286,
    45
   ],
@@ -20491,7 +20840,7 @@
   "visibility": "visible",
   "rect": [
    576,
-   4601,
+   4639,
    248,
    331
   ]
@@ -20522,7 +20871,7 @@
   "visibility": "visible",
   "rect": [
    576,
-   4601,
+   4639,
    248,
    15
   ],
@@ -20554,7 +20903,7 @@
   "visibility": "visible",
   "rect": [
    576,
-   4625,
+   4662,
    248,
    220
   ]
@@ -20585,7 +20934,7 @@
   "visibility": "visible",
   "rect": [
    576,
-   4625,
+   4662,
    248,
    44
   ]
@@ -20616,7 +20965,7 @@
   "visibility": "visible",
   "rect": [
    576,
-   4625,
+   4662,
    131,
    44
   ],
@@ -20648,7 +20997,7 @@
   "visibility": "visible",
   "rect": [
    576,
-   4669,
+   4706,
    248,
    44
   ]
@@ -20679,7 +21028,7 @@
   "visibility": "visible",
   "rect": [
    576,
-   4669,
+   4706,
    134,
    44
   ],
@@ -20711,7 +21060,7 @@
   "visibility": "visible",
   "rect": [
    576,
-   4713,
+   4750,
    248,
    44
   ]
@@ -20742,7 +21091,7 @@
   "visibility": "visible",
   "rect": [
    576,
-   4713,
+   4750,
    76,
    44
   ],
@@ -20774,7 +21123,7 @@
   "visibility": "visible",
   "rect": [
    576,
-   4757,
+   4794,
    248,
    44
   ]
@@ -20805,7 +21154,7 @@
   "visibility": "visible",
   "rect": [
    576,
-   4757,
+   4794,
    171,
    44
   ],
@@ -20837,7 +21186,7 @@
   "visibility": "visible",
   "rect": [
    576,
-   4801,
+   4838,
    248,
    44
   ]
@@ -20868,7 +21217,7 @@
   "visibility": "visible",
   "rect": [
    576,
-   4801,
+   4838,
    148,
    44
   ],
@@ -20900,7 +21249,7 @@
   "visibility": "visible",
   "rect": [
    864,
-   4601,
+   4639,
    248,
    331
   ]
@@ -20931,7 +21280,7 @@
   "visibility": "visible",
   "rect": [
    864,
-   4601,
+   4639,
    248,
    15
   ],
@@ -20963,7 +21312,7 @@
   "visibility": "visible",
   "rect": [
    864,
-   4625,
+   4662,
    248,
    132
   ]
@@ -20994,7 +21343,7 @@
   "visibility": "visible",
   "rect": [
    864,
-   4625,
+   4662,
    248,
    44
   ]
@@ -21025,7 +21374,7 @@
   "visibility": "visible",
   "rect": [
    864,
-   4625,
+   4662,
    124,
    44
   ],
@@ -21057,7 +21406,7 @@
   "visibility": "visible",
   "rect": [
    864,
-   4669,
+   4706,
    248,
    44
   ]
@@ -21088,7 +21437,7 @@
   "visibility": "visible",
   "rect": [
    864,
-   4669,
+   4706,
    69,
    44
   ],
@@ -21120,7 +21469,7 @@
   "visibility": "visible",
   "rect": [
    864,
-   4713,
+   4750,
    248,
    44
   ]
@@ -21151,7 +21500,7 @@
   "visibility": "visible",
   "rect": [
    864,
-   4713,
+   4750,
    94,
    44
   ],
@@ -21183,7 +21532,7 @@
   "visibility": "visible",
   "rect": [
    1152,
-   4601,
+   4639,
    248,
    331
   ]
@@ -21214,7 +21563,7 @@
   "visibility": "visible",
   "rect": [
    1152,
-   4601,
+   4639,
    248,
    15
   ],
@@ -21246,7 +21595,7 @@
   "visibility": "visible",
   "rect": [
    1152,
-   4625,
+   4662,
    248,
    308
   ]
@@ -21277,7 +21626,7 @@
   "visibility": "visible",
   "rect": [
    1152,
-   4625,
+   4662,
    248,
    44
   ]
@@ -21308,7 +21657,7 @@
   "visibility": "visible",
   "rect": [
    1152,
-   4625,
+   4662,
    127,
    44
   ],
@@ -21340,7 +21689,7 @@
   "visibility": "visible",
   "rect": [
    1266,
-   4640,
+   4678,
    13,
    13
   ]
@@ -21371,7 +21720,7 @@
   "visibility": "visible",
   "rect": [
    1268,
-   4642,
+   4680,
    9,
    9
   ]
@@ -21402,7 +21751,7 @@
   "visibility": "visible",
   "rect": [
    1152,
-   4669,
+   4706,
    248,
    44
   ]
@@ -21433,7 +21782,7 @@
   "visibility": "visible",
   "rect": [
    1152,
-   4669,
+   4706,
    140,
    44
   ],
@@ -21465,7 +21814,7 @@
   "visibility": "visible",
   "rect": [
    1279,
-   4684,
+   4722,
    13,
    13
   ]
@@ -21496,7 +21845,7 @@
   "visibility": "visible",
   "rect": [
    1281,
-   4686,
+   4724,
    9,
    9
   ]
@@ -21527,7 +21876,7 @@
   "visibility": "visible",
   "rect": [
    1152,
-   4713,
+   4750,
    248,
    44
   ]
@@ -21558,7 +21907,7 @@
   "visibility": "visible",
   "rect": [
    1152,
-   4713,
+   4750,
    116,
    44
   ],
@@ -21590,7 +21939,7 @@
   "visibility": "visible",
   "rect": [
    1255,
-   4728,
+   4766,
    13,
    13
   ]
@@ -21621,7 +21970,7 @@
   "visibility": "visible",
   "rect": [
    1258,
-   4730,
+   4768,
    9,
    9
   ]
@@ -21652,7 +22001,7 @@
   "visibility": "visible",
   "rect": [
    1152,
-   4757,
+   4794,
    248,
    44
   ]
@@ -21683,7 +22032,7 @@
   "visibility": "visible",
   "rect": [
    1152,
-   4757,
+   4794,
    89,
    44
   ],
@@ -21715,7 +22064,7 @@
   "visibility": "visible",
   "rect": [
    1228,
-   4772,
+   4810,
    13,
    13
   ]
@@ -21746,7 +22095,7 @@
   "visibility": "visible",
   "rect": [
    1230,
-   4774,
+   4812,
    9,
    9
   ]
@@ -21777,7 +22126,7 @@
   "visibility": "visible",
   "rect": [
    1152,
-   4801,
+   4838,
    248,
    44
   ]
@@ -21808,7 +22157,7 @@
   "visibility": "visible",
   "rect": [
    1152,
-   4801,
+   4838,
    127,
    44
   ],
@@ -21840,7 +22189,7 @@
   "visibility": "visible",
   "rect": [
    1266,
-   4816,
+   4854,
    13,
    13
   ]
@@ -21871,7 +22220,7 @@
   "visibility": "visible",
   "rect": [
    1268,
-   4818,
+   4856,
    9,
    9
   ]
@@ -21902,7 +22251,7 @@
   "visibility": "visible",
   "rect": [
    1152,
-   4845,
+   4882,
    248,
    44
   ]
@@ -21933,7 +22282,7 @@
   "visibility": "visible",
   "rect": [
    1152,
-   4845,
+   4882,
    131,
    44
   ],
@@ -21965,7 +22314,7 @@
   "visibility": "visible",
   "rect": [
    1270,
-   4860,
+   4898,
    13,
    13
   ]
@@ -21996,7 +22345,7 @@
   "visibility": "visible",
   "rect": [
    1272,
-   4862,
+   4900,
    9,
    9
   ]
@@ -22027,7 +22376,7 @@
   "visibility": "visible",
   "rect": [
    1152,
-   4889,
+   4926,
    248,
    44
   ]
@@ -22058,7 +22407,7 @@
   "visibility": "visible",
   "rect": [
    1152,
-   4889,
+   4926,
    150,
    44
   ],
@@ -22090,7 +22439,7 @@
   "visibility": "visible",
   "rect": [
    1289,
-   4904,
+   4942,
    13,
    13
   ]
@@ -22121,7 +22470,7 @@
   "visibility": "visible",
   "rect": [
    1292,
-   4906,
+   4944,
    9,
    9
   ]
@@ -22152,7 +22501,7 @@
   "visibility": "visible",
   "rect": [
    0,
-   4965,
+   5002,
    1440,
    66
   ]
@@ -22183,7 +22532,7 @@
   "visibility": "visible",
   "rect": [
    40,
-   4986,
+   5023,
    444,
    21
   ],
@@ -22215,7 +22564,7 @@
   "visibility": "visible",
   "rect": [
    1035,
-   4986,
+   5023,
    365,
    21
   ],
@@ -27225,6 +27574,1148 @@
    0
   ],
   "text": "4"
+ },
+ {
+  "path": "body>dialog>div>div",
+  "color": "rgb(25, 30, 37)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "none",
+  "border-top-color": "rgb(25, 30, 37)",
+  "border-right-color": "rgb(25, 30, 37)",
+  "border-bottom-color": "rgb(25, 30, 37)",
+  "border-left-color": "rgb(25, 30, 37)",
+  "border-top-width": "0px",
+  "border-radius": "0px",
+  "outline-color": "rgb(25, 30, 37)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "rgb(0, 0, 0)",
+  "stroke": "none",
+  "font-family": "\"IBM Plex Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+  "font-size": "16px",
+  "font-weight": "400",
+  "line-height": "25.6px",
+  "letter-spacing": "normal",
+  "text-transform": "none",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ {
+  "path": "body>dialog>div>div>div",
+  "color": "rgb(15, 118, 110)",
+  "background-color": "rgb(255, 255, 255)",
+  "background-image": "none",
+  "border-top-color": "rgb(15, 118, 110)",
+  "border-right-color": "rgb(15, 118, 110)",
+  "border-bottom-color": "rgb(15, 118, 110)",
+  "border-left-color": "rgb(15, 118, 110)",
+  "border-top-width": "0px",
+  "border-radius": "0px",
+  "outline-color": "rgb(15, 118, 110)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "rgb(0, 0, 0)",
+  "stroke": "none",
+  "font-family": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+  "font-size": "11px",
+  "font-weight": "500",
+  "line-height": "15.4px",
+  "letter-spacing": "0.66px",
+  "text-transform": "uppercase",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ {
+  "path": "body>dialog>div>div>div>span",
+  "color": "rgb(15, 118, 110)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "none",
+  "border-top-color": "rgb(15, 118, 110)",
+  "border-right-color": "rgb(15, 118, 110)",
+  "border-bottom-color": "rgb(15, 118, 110)",
+  "border-left-color": "rgb(15, 118, 110)",
+  "border-top-width": "0px",
+  "border-radius": "0px",
+  "outline-color": "rgb(15, 118, 110)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "rgb(0, 0, 0)",
+  "stroke": "none",
+  "font-family": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+  "font-size": "11px",
+  "font-weight": "500",
+  "line-height": "15.4px",
+  "letter-spacing": "0.66px",
+  "text-transform": "uppercase",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "text": "Observability"
+ },
+ {
+  "path": "body>dialog>div>div>div>span",
+  "color": "rgb(90, 100, 112)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "none",
+  "border-top-color": "rgb(90, 100, 112)",
+  "border-right-color": "rgb(90, 100, 112)",
+  "border-bottom-color": "rgb(90, 100, 112)",
+  "border-left-color": "rgb(90, 100, 112)",
+  "border-top-width": "0px",
+  "border-radius": "0px",
+  "outline-color": "rgb(90, 100, 112)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "rgb(0, 0, 0)",
+  "stroke": "none",
+  "font-family": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+  "font-size": "11px",
+  "font-weight": "500",
+  "line-height": "15.4px",
+  "letter-spacing": "normal",
+  "text-transform": "none",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "text": "29 lessons"
+ },
+ {
+  "path": "body>dialog>div>div>a",
+  "color": "rgb(25, 30, 37)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "none",
+  "border-top-color": "rgb(25, 30, 37)",
+  "border-right-color": "rgb(25, 30, 37)",
+  "border-bottom-color": "rgb(25, 30, 37)",
+  "border-left-color": "rgb(25, 30, 37)",
+  "border-top-width": "0px",
+  "border-radius": "3px",
+  "outline-color": "rgb(25, 30, 37)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "rgb(0, 0, 0)",
+  "stroke": "none",
+  "font-family": "\"IBM Plex Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+  "font-size": "16px",
+  "font-weight": "400",
+  "line-height": "25.6px",
+  "letter-spacing": "normal",
+  "text-transform": "none",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ {
+  "path": "body>dialog>div>div>a>span",
+  "color": "rgb(90, 100, 112)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "none",
+  "border-top-color": "rgb(90, 100, 112)",
+  "border-right-color": "rgb(90, 100, 112)",
+  "border-bottom-color": "rgb(90, 100, 112)",
+  "border-left-color": "rgb(90, 100, 112)",
+  "border-top-width": "0px",
+  "border-radius": "0px",
+  "outline-color": "rgb(90, 100, 112)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "rgb(0, 0, 0)",
+  "stroke": "none",
+  "font-family": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+  "font-size": "13px",
+  "font-weight": "500",
+  "line-height": "19.5px",
+  "letter-spacing": "normal",
+  "text-transform": "none",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "text": "01"
+ },
+ {
+  "path": "body>dialog>div>div>a>span",
+  "color": "rgb(25, 30, 37)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "none",
+  "border-top-color": "rgb(25, 30, 37)",
+  "border-right-color": "rgb(25, 30, 37)",
+  "border-bottom-color": "rgb(25, 30, 37)",
+  "border-left-color": "rgb(25, 30, 37)",
+  "border-top-width": "0px",
+  "border-radius": "0px",
+  "outline-color": "rgb(25, 30, 37)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "rgb(0, 0, 0)",
+  "stroke": "none",
+  "font-family": "\"IBM Plex Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+  "font-size": "16px",
+  "font-weight": "500",
+  "line-height": "22.4px",
+  "letter-spacing": "normal",
+  "text-transform": "none",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "text": "What to measure"
+ },
+ {
+  "path": "body>dialog>div>div>a>span",
+  "color": "rgb(90, 100, 112)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "none",
+  "border-top-color": "rgb(90, 100, 112)",
+  "border-right-color": "rgb(90, 100, 112)",
+  "border-bottom-color": "rgb(90, 100, 112)",
+  "border-left-color": "rgb(90, 100, 112)",
+  "border-top-width": "0px",
+  "border-radius": "0px",
+  "outline-color": "rgb(90, 100, 112)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "rgb(0, 0, 0)",
+  "stroke": "none",
+  "font-family": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+  "font-size": "13px",
+  "font-weight": "500",
+  "line-height": "19.5px",
+  "letter-spacing": "normal",
+  "text-transform": "none",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "text": "4"
+ },
+ {
+  "path": "body>dialog>div>div>a",
+  "color": "rgb(25, 30, 37)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "none",
+  "border-top-color": "rgb(25, 30, 37)",
+  "border-right-color": "rgb(25, 30, 37)",
+  "border-bottom-color": "rgb(25, 30, 37)",
+  "border-left-color": "rgb(25, 30, 37)",
+  "border-top-width": "0px",
+  "border-radius": "3px",
+  "outline-color": "rgb(25, 30, 37)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "rgb(0, 0, 0)",
+  "stroke": "none",
+  "font-family": "\"IBM Plex Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+  "font-size": "16px",
+  "font-weight": "400",
+  "line-height": "25.6px",
+  "letter-spacing": "normal",
+  "text-transform": "none",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ {
+  "path": "body>dialog>div>div>a>span",
+  "color": "rgb(90, 100, 112)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "none",
+  "border-top-color": "rgb(90, 100, 112)",
+  "border-right-color": "rgb(90, 100, 112)",
+  "border-bottom-color": "rgb(90, 100, 112)",
+  "border-left-color": "rgb(90, 100, 112)",
+  "border-top-width": "0px",
+  "border-radius": "0px",
+  "outline-color": "rgb(90, 100, 112)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "rgb(0, 0, 0)",
+  "stroke": "none",
+  "font-family": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+  "font-size": "13px",
+  "font-weight": "500",
+  "line-height": "19.5px",
+  "letter-spacing": "normal",
+  "text-transform": "none",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "text": "02"
+ },
+ {
+  "path": "body>dialog>div>div>a>span",
+  "color": "rgb(25, 30, 37)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "none",
+  "border-top-color": "rgb(25, 30, 37)",
+  "border-right-color": "rgb(25, 30, 37)",
+  "border-bottom-color": "rgb(25, 30, 37)",
+  "border-left-color": "rgb(25, 30, 37)",
+  "border-top-width": "0px",
+  "border-radius": "0px",
+  "outline-color": "rgb(25, 30, 37)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "rgb(0, 0, 0)",
+  "stroke": "none",
+  "font-family": "\"IBM Plex Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+  "font-size": "16px",
+  "font-weight": "500",
+  "line-height": "22.4px",
+  "letter-spacing": "normal",
+  "text-transform": "none",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "text": "Inside Prometheus"
+ },
+ {
+  "path": "body>dialog>div>div>a>span",
+  "color": "rgb(90, 100, 112)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "none",
+  "border-top-color": "rgb(90, 100, 112)",
+  "border-right-color": "rgb(90, 100, 112)",
+  "border-bottom-color": "rgb(90, 100, 112)",
+  "border-left-color": "rgb(90, 100, 112)",
+  "border-top-width": "0px",
+  "border-radius": "0px",
+  "outline-color": "rgb(90, 100, 112)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "rgb(0, 0, 0)",
+  "stroke": "none",
+  "font-family": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+  "font-size": "13px",
+  "font-weight": "500",
+  "line-height": "19.5px",
+  "letter-spacing": "normal",
+  "text-transform": "none",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "text": "4"
+ },
+ {
+  "path": "body>dialog>div>div>a",
+  "color": "rgb(25, 30, 37)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "none",
+  "border-top-color": "rgb(25, 30, 37)",
+  "border-right-color": "rgb(25, 30, 37)",
+  "border-bottom-color": "rgb(25, 30, 37)",
+  "border-left-color": "rgb(25, 30, 37)",
+  "border-top-width": "0px",
+  "border-radius": "3px",
+  "outline-color": "rgb(25, 30, 37)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "rgb(0, 0, 0)",
+  "stroke": "none",
+  "font-family": "\"IBM Plex Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+  "font-size": "16px",
+  "font-weight": "400",
+  "line-height": "25.6px",
+  "letter-spacing": "normal",
+  "text-transform": "none",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ {
+  "path": "body>dialog>div>div>a>span",
+  "color": "rgb(90, 100, 112)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "none",
+  "border-top-color": "rgb(90, 100, 112)",
+  "border-right-color": "rgb(90, 100, 112)",
+  "border-bottom-color": "rgb(90, 100, 112)",
+  "border-left-color": "rgb(90, 100, 112)",
+  "border-top-width": "0px",
+  "border-radius": "0px",
+  "outline-color": "rgb(90, 100, 112)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "rgb(0, 0, 0)",
+  "stroke": "none",
+  "font-family": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+  "font-size": "13px",
+  "font-weight": "500",
+  "line-height": "19.5px",
+  "letter-spacing": "normal",
+  "text-transform": "none",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "text": "03"
+ },
+ {
+  "path": "body>dialog>div>div>a>span",
+  "color": "rgb(25, 30, 37)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "none",
+  "border-top-color": "rgb(25, 30, 37)",
+  "border-right-color": "rgb(25, 30, 37)",
+  "border-bottom-color": "rgb(25, 30, 37)",
+  "border-left-color": "rgb(25, 30, 37)",
+  "border-top-width": "0px",
+  "border-radius": "0px",
+  "outline-color": "rgb(25, 30, 37)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "rgb(0, 0, 0)",
+  "stroke": "none",
+  "font-family": "\"IBM Plex Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+  "font-size": "16px",
+  "font-weight": "500",
+  "line-height": "22.4px",
+  "letter-spacing": "normal",
+  "text-transform": "none",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "text": "Latency"
+ },
+ {
+  "path": "body>dialog>div>div>a>span",
+  "color": "rgb(90, 100, 112)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "none",
+  "border-top-color": "rgb(90, 100, 112)",
+  "border-right-color": "rgb(90, 100, 112)",
+  "border-bottom-color": "rgb(90, 100, 112)",
+  "border-left-color": "rgb(90, 100, 112)",
+  "border-top-width": "0px",
+  "border-radius": "0px",
+  "outline-color": "rgb(90, 100, 112)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "rgb(0, 0, 0)",
+  "stroke": "none",
+  "font-family": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+  "font-size": "13px",
+  "font-weight": "500",
+  "line-height": "19.5px",
+  "letter-spacing": "normal",
+  "text-transform": "none",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "text": "4"
+ },
+ {
+  "path": "body>dialog>div>div>a",
+  "color": "rgb(25, 30, 37)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "none",
+  "border-top-color": "rgb(25, 30, 37)",
+  "border-right-color": "rgb(25, 30, 37)",
+  "border-bottom-color": "rgb(25, 30, 37)",
+  "border-left-color": "rgb(25, 30, 37)",
+  "border-top-width": "0px",
+  "border-radius": "3px",
+  "outline-color": "rgb(25, 30, 37)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "rgb(0, 0, 0)",
+  "stroke": "none",
+  "font-family": "\"IBM Plex Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+  "font-size": "16px",
+  "font-weight": "400",
+  "line-height": "25.6px",
+  "letter-spacing": "normal",
+  "text-transform": "none",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ {
+  "path": "body>dialog>div>div>a>span",
+  "color": "rgb(90, 100, 112)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "none",
+  "border-top-color": "rgb(90, 100, 112)",
+  "border-right-color": "rgb(90, 100, 112)",
+  "border-bottom-color": "rgb(90, 100, 112)",
+  "border-left-color": "rgb(90, 100, 112)",
+  "border-top-width": "0px",
+  "border-radius": "0px",
+  "outline-color": "rgb(90, 100, 112)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "rgb(0, 0, 0)",
+  "stroke": "none",
+  "font-family": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+  "font-size": "13px",
+  "font-weight": "500",
+  "line-height": "19.5px",
+  "letter-spacing": "normal",
+  "text-transform": "none",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "text": "04"
+ },
+ {
+  "path": "body>dialog>div>div>a>span",
+  "color": "rgb(25, 30, 37)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "none",
+  "border-top-color": "rgb(25, 30, 37)",
+  "border-right-color": "rgb(25, 30, 37)",
+  "border-bottom-color": "rgb(25, 30, 37)",
+  "border-left-color": "rgb(25, 30, 37)",
+  "border-top-width": "0px",
+  "border-radius": "0px",
+  "outline-color": "rgb(25, 30, 37)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "rgb(0, 0, 0)",
+  "stroke": "none",
+  "font-family": "\"IBM Plex Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+  "font-size": "16px",
+  "font-weight": "500",
+  "line-height": "22.4px",
+  "letter-spacing": "normal",
+  "text-transform": "none",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "text": "Logs"
+ },
+ {
+  "path": "body>dialog>div>div>a>span",
+  "color": "rgb(90, 100, 112)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "none",
+  "border-top-color": "rgb(90, 100, 112)",
+  "border-right-color": "rgb(90, 100, 112)",
+  "border-bottom-color": "rgb(90, 100, 112)",
+  "border-left-color": "rgb(90, 100, 112)",
+  "border-top-width": "0px",
+  "border-radius": "0px",
+  "outline-color": "rgb(90, 100, 112)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "rgb(0, 0, 0)",
+  "stroke": "none",
+  "font-family": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+  "font-size": "13px",
+  "font-weight": "500",
+  "line-height": "19.5px",
+  "letter-spacing": "normal",
+  "text-transform": "none",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "text": "3"
+ },
+ {
+  "path": "body>dialog>div>div>a",
+  "color": "rgb(25, 30, 37)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "none",
+  "border-top-color": "rgb(25, 30, 37)",
+  "border-right-color": "rgb(25, 30, 37)",
+  "border-bottom-color": "rgb(25, 30, 37)",
+  "border-left-color": "rgb(25, 30, 37)",
+  "border-top-width": "0px",
+  "border-radius": "3px",
+  "outline-color": "rgb(25, 30, 37)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "rgb(0, 0, 0)",
+  "stroke": "none",
+  "font-family": "\"IBM Plex Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+  "font-size": "16px",
+  "font-weight": "400",
+  "line-height": "25.6px",
+  "letter-spacing": "normal",
+  "text-transform": "none",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ {
+  "path": "body>dialog>div>div>a>span",
+  "color": "rgb(90, 100, 112)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "none",
+  "border-top-color": "rgb(90, 100, 112)",
+  "border-right-color": "rgb(90, 100, 112)",
+  "border-bottom-color": "rgb(90, 100, 112)",
+  "border-left-color": "rgb(90, 100, 112)",
+  "border-top-width": "0px",
+  "border-radius": "0px",
+  "outline-color": "rgb(90, 100, 112)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "rgb(0, 0, 0)",
+  "stroke": "none",
+  "font-family": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+  "font-size": "13px",
+  "font-weight": "500",
+  "line-height": "19.5px",
+  "letter-spacing": "normal",
+  "text-transform": "none",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "text": "05"
+ },
+ {
+  "path": "body>dialog>div>div>a>span",
+  "color": "rgb(25, 30, 37)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "none",
+  "border-top-color": "rgb(25, 30, 37)",
+  "border-right-color": "rgb(25, 30, 37)",
+  "border-bottom-color": "rgb(25, 30, 37)",
+  "border-left-color": "rgb(25, 30, 37)",
+  "border-top-width": "0px",
+  "border-radius": "0px",
+  "outline-color": "rgb(25, 30, 37)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "rgb(0, 0, 0)",
+  "stroke": "none",
+  "font-family": "\"IBM Plex Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+  "font-size": "16px",
+  "font-weight": "500",
+  "line-height": "22.4px",
+  "letter-spacing": "normal",
+  "text-transform": "none",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "text": "Traces"
+ },
+ {
+  "path": "body>dialog>div>div>a>span",
+  "color": "rgb(90, 100, 112)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "none",
+  "border-top-color": "rgb(90, 100, 112)",
+  "border-right-color": "rgb(90, 100, 112)",
+  "border-bottom-color": "rgb(90, 100, 112)",
+  "border-left-color": "rgb(90, 100, 112)",
+  "border-top-width": "0px",
+  "border-radius": "0px",
+  "outline-color": "rgb(90, 100, 112)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "rgb(0, 0, 0)",
+  "stroke": "none",
+  "font-family": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+  "font-size": "13px",
+  "font-weight": "500",
+  "line-height": "19.5px",
+  "letter-spacing": "normal",
+  "text-transform": "none",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "text": "4"
+ },
+ {
+  "path": "body>dialog>div>div>a",
+  "color": "rgb(25, 30, 37)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "none",
+  "border-top-color": "rgb(25, 30, 37)",
+  "border-right-color": "rgb(25, 30, 37)",
+  "border-bottom-color": "rgb(25, 30, 37)",
+  "border-left-color": "rgb(25, 30, 37)",
+  "border-top-width": "0px",
+  "border-radius": "3px",
+  "outline-color": "rgb(25, 30, 37)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "rgb(0, 0, 0)",
+  "stroke": "none",
+  "font-family": "\"IBM Plex Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+  "font-size": "16px",
+  "font-weight": "400",
+  "line-height": "25.6px",
+  "letter-spacing": "normal",
+  "text-transform": "none",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ {
+  "path": "body>dialog>div>div>a>span",
+  "color": "rgb(90, 100, 112)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "none",
+  "border-top-color": "rgb(90, 100, 112)",
+  "border-right-color": "rgb(90, 100, 112)",
+  "border-bottom-color": "rgb(90, 100, 112)",
+  "border-left-color": "rgb(90, 100, 112)",
+  "border-top-width": "0px",
+  "border-radius": "0px",
+  "outline-color": "rgb(90, 100, 112)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "rgb(0, 0, 0)",
+  "stroke": "none",
+  "font-family": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+  "font-size": "13px",
+  "font-weight": "500",
+  "line-height": "19.5px",
+  "letter-spacing": "normal",
+  "text-transform": "none",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "text": "06"
+ },
+ {
+  "path": "body>dialog>div>div>a>span",
+  "color": "rgb(25, 30, 37)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "none",
+  "border-top-color": "rgb(25, 30, 37)",
+  "border-right-color": "rgb(25, 30, 37)",
+  "border-bottom-color": "rgb(25, 30, 37)",
+  "border-left-color": "rgb(25, 30, 37)",
+  "border-top-width": "0px",
+  "border-radius": "0px",
+  "outline-color": "rgb(25, 30, 37)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "rgb(0, 0, 0)",
+  "stroke": "none",
+  "font-family": "\"IBM Plex Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+  "font-size": "16px",
+  "font-weight": "500",
+  "line-height": "22.4px",
+  "letter-spacing": "normal",
+  "text-transform": "none",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "text": "OpenTelemetry"
+ },
+ {
+  "path": "body>dialog>div>div>a>span",
+  "color": "rgb(90, 100, 112)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "none",
+  "border-top-color": "rgb(90, 100, 112)",
+  "border-right-color": "rgb(90, 100, 112)",
+  "border-bottom-color": "rgb(90, 100, 112)",
+  "border-left-color": "rgb(90, 100, 112)",
+  "border-top-width": "0px",
+  "border-radius": "0px",
+  "outline-color": "rgb(90, 100, 112)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "rgb(0, 0, 0)",
+  "stroke": "none",
+  "font-family": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+  "font-size": "13px",
+  "font-weight": "500",
+  "line-height": "19.5px",
+  "letter-spacing": "normal",
+  "text-transform": "none",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "text": "3"
+ },
+ {
+  "path": "body>dialog>div>div>a",
+  "color": "rgb(25, 30, 37)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "none",
+  "border-top-color": "rgb(25, 30, 37)",
+  "border-right-color": "rgb(25, 30, 37)",
+  "border-bottom-color": "rgb(25, 30, 37)",
+  "border-left-color": "rgb(25, 30, 37)",
+  "border-top-width": "0px",
+  "border-radius": "3px",
+  "outline-color": "rgb(25, 30, 37)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "rgb(0, 0, 0)",
+  "stroke": "none",
+  "font-family": "\"IBM Plex Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+  "font-size": "16px",
+  "font-weight": "400",
+  "line-height": "25.6px",
+  "letter-spacing": "normal",
+  "text-transform": "none",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ {
+  "path": "body>dialog>div>div>a>span",
+  "color": "rgb(90, 100, 112)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "none",
+  "border-top-color": "rgb(90, 100, 112)",
+  "border-right-color": "rgb(90, 100, 112)",
+  "border-bottom-color": "rgb(90, 100, 112)",
+  "border-left-color": "rgb(90, 100, 112)",
+  "border-top-width": "0px",
+  "border-radius": "0px",
+  "outline-color": "rgb(90, 100, 112)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "rgb(0, 0, 0)",
+  "stroke": "none",
+  "font-family": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+  "font-size": "13px",
+  "font-weight": "500",
+  "line-height": "19.5px",
+  "letter-spacing": "normal",
+  "text-transform": "none",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "text": "07"
+ },
+ {
+  "path": "body>dialog>div>div>a>span",
+  "color": "rgb(25, 30, 37)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "none",
+  "border-top-color": "rgb(25, 30, 37)",
+  "border-right-color": "rgb(25, 30, 37)",
+  "border-bottom-color": "rgb(25, 30, 37)",
+  "border-left-color": "rgb(25, 30, 37)",
+  "border-top-width": "0px",
+  "border-radius": "0px",
+  "outline-color": "rgb(25, 30, 37)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "rgb(0, 0, 0)",
+  "stroke": "none",
+  "font-family": "\"IBM Plex Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+  "font-size": "16px",
+  "font-weight": "500",
+  "line-height": "22.4px",
+  "letter-spacing": "normal",
+  "text-transform": "none",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "text": "Alerts"
+ },
+ {
+  "path": "body>dialog>div>div>a>span",
+  "color": "rgb(90, 100, 112)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "none",
+  "border-top-color": "rgb(90, 100, 112)",
+  "border-right-color": "rgb(90, 100, 112)",
+  "border-bottom-color": "rgb(90, 100, 112)",
+  "border-left-color": "rgb(90, 100, 112)",
+  "border-top-width": "0px",
+  "border-radius": "0px",
+  "outline-color": "rgb(90, 100, 112)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "rgb(0, 0, 0)",
+  "stroke": "none",
+  "font-family": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+  "font-size": "13px",
+  "font-weight": "500",
+  "line-height": "19.5px",
+  "letter-spacing": "normal",
+  "text-transform": "none",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "text": "4"
+ },
+ {
+  "path": "body>dialog>div>div>a",
+  "color": "rgb(25, 30, 37)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "none",
+  "border-top-color": "rgb(25, 30, 37)",
+  "border-right-color": "rgb(25, 30, 37)",
+  "border-bottom-color": "rgb(25, 30, 37)",
+  "border-left-color": "rgb(25, 30, 37)",
+  "border-top-width": "0px",
+  "border-radius": "3px",
+  "outline-color": "rgb(25, 30, 37)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "rgb(0, 0, 0)",
+  "stroke": "none",
+  "font-family": "\"IBM Plex Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+  "font-size": "16px",
+  "font-weight": "400",
+  "line-height": "25.6px",
+  "letter-spacing": "normal",
+  "text-transform": "none",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ {
+  "path": "body>dialog>div>div>a>span",
+  "color": "rgb(90, 100, 112)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "none",
+  "border-top-color": "rgb(90, 100, 112)",
+  "border-right-color": "rgb(90, 100, 112)",
+  "border-bottom-color": "rgb(90, 100, 112)",
+  "border-left-color": "rgb(90, 100, 112)",
+  "border-top-width": "0px",
+  "border-radius": "0px",
+  "outline-color": "rgb(90, 100, 112)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "rgb(0, 0, 0)",
+  "stroke": "none",
+  "font-family": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+  "font-size": "13px",
+  "font-weight": "500",
+  "line-height": "19.5px",
+  "letter-spacing": "normal",
+  "text-transform": "none",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "text": "08"
+ },
+ {
+  "path": "body>dialog>div>div>a>span",
+  "color": "rgb(25, 30, 37)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "none",
+  "border-top-color": "rgb(25, 30, 37)",
+  "border-right-color": "rgb(25, 30, 37)",
+  "border-bottom-color": "rgb(25, 30, 37)",
+  "border-left-color": "rgb(25, 30, 37)",
+  "border-top-width": "0px",
+  "border-radius": "0px",
+  "outline-color": "rgb(25, 30, 37)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "rgb(0, 0, 0)",
+  "stroke": "none",
+  "font-family": "\"IBM Plex Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+  "font-size": "16px",
+  "font-weight": "500",
+  "line-height": "22.4px",
+  "letter-spacing": "normal",
+  "text-transform": "none",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "text": "Putting it together"
+ },
+ {
+  "path": "body>dialog>div>div>a>span",
+  "color": "rgb(90, 100, 112)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "none",
+  "border-top-color": "rgb(90, 100, 112)",
+  "border-right-color": "rgb(90, 100, 112)",
+  "border-bottom-color": "rgb(90, 100, 112)",
+  "border-left-color": "rgb(90, 100, 112)",
+  "border-top-width": "0px",
+  "border-radius": "0px",
+  "outline-color": "rgb(90, 100, 112)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "rgb(0, 0, 0)",
+  "stroke": "none",
+  "font-family": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+  "font-size": "13px",
+  "font-weight": "500",
+  "line-height": "19.5px",
+  "letter-spacing": "normal",
+  "text-transform": "none",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "text": "3"
  },
  {
   "path": "body>dialog>p",

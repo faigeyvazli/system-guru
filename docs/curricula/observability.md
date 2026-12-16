@@ -1,6 +1,6 @@
 # Curriculum: Metrics, logs and traces
 
-Drafted 2026-12-16 as the plan for course 05; no lessons written yet. Same rules as the other courses: advanced
+Drafted 2026-12-16 as the plan for course 05; all 29 lessons written and published on 2026-12-16. Same rules as the other courses: advanced
 topics, plain language, a plain question or statement first and the technical term second. Every claim is checked
 against the Prometheus documentation or source (`github.com/prometheus/prometheus`), the OpenTelemetry
 specification and documentation, and the W3C Trace Context recommendation where a lesson needs it. Each lesson
@@ -14,10 +14,8 @@ The code panel shows shell commands (`curl localhost:9090/api/v1/query …`, `cu
 `promtool …`) unless a step sets its own language. PromQL queries run against a local Prometheus with default
 settings.
 
-The course is registered as planned in `src/courses/observability/` (`index.ts`, and `modules.ts` with every title
-below in `Module.planned`). Lessons will be files in `src/courses/observability/<slug>.ts`; a `lessons.ts` will list
-the reading order, and stage colours will come from a `kinds.ts`. When a lesson goes live, mark it here and remove its
-title from `Module.planned`; when the first one does, set the course's `status` to `live`.
+Lessons are files in `src/courses/observability/<slug>.ts`; `src/courses/observability/lessons.ts` lists the reading
+order and picks up every file. Stage colours come from `src/courses/observability/kinds.ts`.
 
 Status: `live` = published in `src/courses/observability/`, blank = not written yet.
 
@@ -25,70 +23,70 @@ Status: `live` = published in `src/courses/observability/`, blank = not written 
 
 | # | Title | Term | Slug | Status |
 |---|---|---|---|---|
-| 1 | Logs, metrics and traces answer different questions | the three signals | `three-signals` | |
-| 2 | What a metric really is | time series, labels, samples | `time-series` | |
-| 3 | A counter only goes up | counters, gauges | `counters-gauges` | |
-| 4 | Too many labels sink the database | cardinality | `cardinality` | |
+| 1 | Logs, metrics and traces answer different questions | the three signals | `three-signals` | live |
+| 2 | What a metric really is | time series, labels, samples | `time-series` | live |
+| 3 | A counter only goes up | counters, gauges | `counters-gauges` | live |
+| 4 | Too many labels sink the database | cardinality | `cardinality` | live |
 
 ## Module 02 — Inside Prometheus
 
 | # | Title | Term | Slug | Status |
 |---|---|---|---|---|
-| 5 | Prometheus asks, the app answers | scraping, the exposition format | `scraping` | |
-| 6 | Where the samples are stored | TSDB head block, WAL, compaction | `prometheus-tsdb` | |
-| 7 | What rate() does when a process restarts | `rate()`, counter resets, extrapolation | `rate-and-resets` | |
-| 8 | Saving a query ahead of time | recording rules | `recording-rules` | |
+| 5 | Prometheus asks, the app answers | scraping, the exposition format | `scraping` | live |
+| 6 | Where the samples are stored | TSDB head block, WAL, compaction | `prometheus-tsdb` | live |
+| 7 | What rate() does when a process restarts | `rate()`, counter resets, extrapolation | `rate-and-resets` | live |
+| 8 | Saving a query ahead of time | recording rules | `recording-rules` | live |
 
 ## Module 03 — Latency
 
 | # | Title | Term | Slug | Status |
 |---|---|---|---|---|
-| 9 | An average hides the slow requests | percentiles, tail latency | `averages-hide` | |
-| 10 | Buckets instead of every request | histograms, `histogram_quantile` | `histograms` | |
-| 11 | Histograms that choose their own buckets | native histograms | `native-histograms` | |
-| 12 | You cannot average percentiles | aggregating quantiles, summaries vs histograms | `aggregating-percentiles` | |
+| 9 | An average hides the slow requests | percentiles, tail latency | `averages-hide` | live |
+| 10 | Buckets instead of every request | histograms, `histogram_quantile` | `histograms` | live |
+| 11 | Histograms that choose their own buckets | native histograms | `native-histograms` | live |
+| 12 | You cannot average percentiles | aggregating quantiles, summaries vs histograms | `aggregating-percentiles` | live |
 
 ## Module 04 — Logs
 
 | # | Title | Term | Slug | Status |
 |---|---|---|---|---|
-| 13 | A log line a machine can read | structured logs | `structured-logs` | |
-| 14 | Finding one line in a billion | indexing labels vs indexing every word | `log-indexing` | |
-| 15 | Logs cost more than you think | log volume, sampling, retention | `log-volume` | |
+| 13 | A log line a machine can read | structured logs | `structured-logs` | live |
+| 14 | Finding one line in a billion | indexing labels vs indexing every word | `log-indexing` | live |
+| 15 | Logs cost more than you think | log volume, sampling, retention | `log-volume` | live |
 
 ## Module 05 — Traces
 
 | # | Title | Term | Slug | Status |
 |---|---|---|---|---|
-| 16 | One request, many services | traces, spans | `spans` | |
-| 17 | Passing the trace id along | context propagation, `traceparent` | `context-propagation` | |
-| 18 | Keeping one trace in a hundred | head sampling vs tail sampling | `trace-sampling` | |
-| 19 | From a slow point on a chart to its trace | exemplars | `exemplars` | |
+| 16 | One request, many services | traces, spans | `spans` | live |
+| 17 | Passing the trace id along | context propagation, `traceparent` | `context-propagation` | live |
+| 18 | Keeping one trace in a hundred | head sampling vs tail sampling | `trace-sampling` | live |
+| 19 | From a slow point on a chart to its trace | exemplars | `exemplars` | live |
 
 ## Module 06 — OpenTelemetry
 
 | # | Title | Term | Slug | Status |
 |---|---|---|---|---|
-| 20 | One API, many backends | OpenTelemetry API, SDK, exporters | `opentelemetry` | |
-| 21 | A pipeline between the app and storage | OpenTelemetry Collector | `otel-collector` | |
-| 22 | The same names everywhere | semantic conventions, resource attributes | `semantic-conventions` | |
+| 20 | One API, many backends | OpenTelemetry API, SDK, exporters | `opentelemetry` | live |
+| 21 | A pipeline between the app and storage | OpenTelemetry Collector | `otel-collector` | live |
+| 22 | The same names everywhere | semantic conventions, resource attributes | `semantic-conventions` | live |
 
 ## Module 07 — Alerts
 
 | # | Title | Term | Slug | Status |
 |---|---|---|---|---|
-| 23 | Alert on what users feel | alerting rules, `for` | `alerting-rules` | |
-| 24 | One page, not a hundred | Alertmanager grouping, inhibition, silences | `alertmanager` | |
-| 25 | How much failure is allowed | SLIs, SLOs, error budgets | `slos` | |
-| 26 | Spending the budget too fast | burn-rate alerts | `burn-rate-alerts` | |
+| 23 | Alert on what users feel | alerting rules, `for` | `alerting-rules` | live |
+| 24 | One page, not a hundred | Alertmanager grouping, inhibition, silences | `alertmanager` | live |
+| 25 | How much failure is allowed | SLIs, SLOs, error budgets | `slos` | live |
+| 26 | Spending the budget too fast | burn-rate alerts | `burn-rate-alerts` | live |
 
 ## Module 08 — Putting it together
 
 | # | Title | Term | Slug | Status |
 |---|---|---|---|---|
-| 27 | Four numbers for every service | RED and USE methods | `red-use` | |
-| 28 | Where the CPU time went | continuous profiling, flame graphs | `profiling` | |
-| 29 | When the monitoring itself goes quiet | meta-monitoring, `up`, `absent()` | `watching-the-watcher` | |
+| 27 | Four numbers for every service | RED and USE methods | `red-use` | live |
+| 28 | Where the CPU time went | continuous profiling, flame graphs | `profiling` | live |
+| 29 | When the monitoring itself goes quiet | meta-monitoring, `up`, `absent()` | `watching-the-watcher` | live |
 
 ## What the stage draws
 

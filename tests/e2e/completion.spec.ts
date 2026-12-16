@@ -73,7 +73,7 @@ test('the Courses menu lists every course with progress and closes with Esc', as
   await expect(panel.getByRole('link', { name: /Messages and events/ })).toHaveAttribute('href', '/messaging/');
   await expect(panel.getByRole('link', { name: /Redis inside/ })).toContainText('34 lessons');
   await expect(panel.getByRole('link', { name: /Containers and Kubernetes/ })).toContainText('32 lessons');
-  await expect(panel.getByRole('link', { name: /Metrics, logs and traces/ })).toContainText('In preparation');
+  await expect(panel.getByRole('link', { name: /Metrics, logs and traces/ })).toContainText('29 lessons');
   await page.keyboard.press('Escape');
   await expect(panel).toBeHidden();
   await expect(button).toBeFocused();

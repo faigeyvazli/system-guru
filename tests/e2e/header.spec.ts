@@ -11,12 +11,12 @@ const widths = [1440, 1200, 1101, 1100, 1025, 1024, 900, 800, 701, 700, 641, 640
 
 test('the header stays on one line at every width', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop', 'one project is enough: this test sets its own widths');
-  await seedProgress(page, { monitoring: { step: 1, total: 8 } });
+  await seedProgress(page, { 'observability/watching-the-watcher': { step: 1, total: 9 } });
   for (const width of widths) {
     await page.setViewportSize({ width, height: 800 });
     await page.goto('/observability/');
-    // The page's own words first: Observability has no lessons yet, so the CTA continues PostgreSQL lesson 47.
-    await expect(page.locator('.site-nav__cta')).toHaveText(/Continue\s+PostgreSQL\s+Lesson 47/);
+    // The page's own words first: saved progress in Observability lesson 29.
+    await expect(page.locator('.site-nav__cta')).toHaveText(/Continue\s+Observability\s+Lesson 29/);
     const r = await page.evaluate(() => {
       const nav = document.querySelector('.site-nav')!;
       const shown = [...nav.children].filter((c) => c.getBoundingClientRect().width > 0);

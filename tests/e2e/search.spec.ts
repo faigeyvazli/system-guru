@@ -13,16 +13,18 @@ test('opens from the header, lists modules for an empty query, and closes with E
   await openButton(page).click();
   await expect(page.getByRole('dialog', { name: 'Search lessons' })).toBeVisible();
   await expect(box(page)).toBeFocused();
-  // Every module of every live course, in one group per course: 9 PostgreSQL, 8 messaging, 8 Redis, 8 Kubernetes.
-  await expect(page.getByRole('option')).toHaveCount(33);
+  // Every module of every live course, in one group per course: 9 PostgreSQL, then 8 each for messaging, Redis,
+  // Kubernetes and Observability.
+  await expect(page.getByRole('option')).toHaveCount(41);
   const groups = page.getByRole('listbox').getByRole('group');
-  await expect(groups).toHaveCount(4);
+  await expect(groups).toHaveCount(5);
   await expect(groups.first()).toHaveAccessibleName(/^PostgreSQL/);
   await expect(groups.first().getByRole('option')).toHaveCount(9);
   await expect(groups.nth(1)).toHaveAccessibleName(/^Messaging/);
   await expect(groups.nth(2)).toHaveAccessibleName(/^Redis/);
   await expect(groups.nth(2).getByRole('option')).toHaveCount(8);
   await expect(groups.nth(3)).toHaveAccessibleName(/^Kubernetes/);
+  await expect(groups.nth(4)).toHaveAccessibleName(/^Observability/);
   await expect(page.getByRole('option').first()).toContainText('How data sits on disk');
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toBeHidden();

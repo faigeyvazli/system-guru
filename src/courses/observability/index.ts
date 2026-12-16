@@ -1,4 +1,5 @@
 import type { Course } from '../types';
+import { lessons } from './lessons';
 import { modules } from './modules';
 
 export const observability: Course = {
@@ -9,12 +10,12 @@ export const observability: Course = {
   brand: 'observability',
   summary:
     'How Prometheus stores and queries metrics, why an average hides slow requests, how a trace follows one request, and how to alert without noise, checked against Prometheus and OpenTelemetry.',
-  status: 'planned',
+  status: 'live',
   codeLang: 'shell',
   docs: [
     { label: 'Prometheus docs', href: 'https://prometheus.io/docs/' },
     { label: 'OpenTelemetry docs', href: 'https://opentelemetry.io/docs/' },
   ],
   modules,
-  lessons: [],
+  lessons,
 };

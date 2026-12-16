@@ -15,6 +15,7 @@ const pages = [
   { name: 'messaging', path: '/messaging/' },
   { name: 'redis', path: '/redis/' },
   { name: 'kubernetes', path: '/kubernetes/' },
+  { name: 'observability', path: '/observability/' },
 ];
 
 for (const p of pages) {

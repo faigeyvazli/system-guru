@@ -61,7 +61,7 @@ test('one panel per course: title link, every module, facts and progress', async
     'href',
     '/kubernetes/',
   );
-  await expect(panels.nth(4)).toContainText('29 lessons planned · 8 modules');
+  await expect(panels.nth(4)).toContainText(/29 lessons · 8 modules · about \d+(\.5)? hours/);
   await expect(panels.nth(4)).toContainText('Checked against Prometheus and OpenTelemetry');
 });
 
