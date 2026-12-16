@@ -1,6 +1,10 @@
 ---
-/** One lesson in a course list. The lessons page script fills in status from saved progress (data-progress-*). */
+/**
+ * One lesson in a course list: a link to the lesson (status from saved progress, data-progress-*) and a check button
+ * that marks it completed or undoes that.
+ */
 import Icon from '@/components/ui/Icon.astro';
+import MarkToggle from '@/components/ui/MarkToggle.astro';
 import { lessonHref, progressKey } from '@/courses';
 import type { CourseId, Lesson } from '@/courses/types';
 
@@ -13,7 +17,7 @@ interface Props {
 const { course, lesson: l, n } = Astro.props;
 ---
 
-<li>
+<li class="lessons__row">
   <a class="lessons__item" href={lessonHref(course, l.slug)} data-progress-item={progressKey(course, l.slug)}>
     <span class="lessons__num">
       <span class="lessons__n">{String(n).padStart(2, '0')}</span>
@@ -27,9 +31,22 @@ const { course, lesson: l, n } = Astro.props;
       {l.minutes} min
     </span>
   </a>
+  <MarkToggle
+    variant="icon"
+    items={[{ key: progressKey(course, l.slug), total: l.scene.steps.length }]}
+    what={`lesson ${n}`}
+    class="lessons__mark"
+  />
 </li>
 
 <style>
+  .lessons__row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-3);
+    align-items: center;
+    border-bottom: 1px solid var(--line);
+  }
   .lessons__item {
     display: grid;
     grid-template-columns: 3ch 1fr auto;
@@ -37,7 +54,6 @@ const { course, lesson: l, n } = Astro.props;
     align-items: baseline;
     min-height: 56px;
     padding: var(--space-3) 0;
-    border-bottom: 1px solid var(--line);
     text-decoration: none;
     transition:
       color var(--t-med),

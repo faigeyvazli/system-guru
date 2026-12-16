@@ -35,7 +35,7 @@ test('dialogs do not animate under reduced motion', async ({ page }) => {
   await expect(drawer).toBeVisible();
   expect(await drawer.evaluate((d) => d.getAnimations().length)).toBe(0);
   await page.keyboard.press('Escape');
-  await page.getByRole('button', { name: 'Search lessons' }).click();
+  await page.getByRole('banner').getByRole('button', { name: 'Search lessons' }).click();
   const search = page.getByRole('dialog', { name: 'Search lessons' });
   await expect(search).toBeVisible();
   expect(await search.evaluate((d) => d.getAnimations().length)).toBe(0);

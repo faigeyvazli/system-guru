@@ -1,5 +1,6 @@
 ---
 import Icon from '@/components/ui/Icon.astro';
+import MarkToggle from '@/components/ui/MarkToggle.astro';
 import { courseHref, lessonHref, progressKey } from '@/courses';
 import type { Course, Lesson, Module } from '@/courses/types';
 
@@ -34,12 +35,12 @@ const byTitle = new Map(course.lessons.map((l) => [l.title, l]));
     <p class="lede">{lesson.summary}</p>
     <div class="meta-row">
       <p class="meta-line">
-        {lesson.minutes} min · {lesson.versions}<span
-          class="meta-line__done"
-          data-lesson-done={progressKey(course.id, lesson.slug)}
-          hidden>{' · '}<Icon name="check" class="meta-line__check" /> Completed</span
-        >
+        {lesson.minutes} min · {lesson.versions}
       </p>
+      <MarkToggle
+        items={[{ key: progressKey(course.id, lesson.slug), total: lesson.scene.steps.length }]}
+        what="this lesson"
+      />
       {
         lesson.prerequisites.length > 0 && (
           <details class="prereq">
@@ -69,14 +70,6 @@ const byTitle = new Map(course.lessons.map((l) => [l.title, l]));
     </div>
   </div>
 </header>
-
-<script>
-  import { watchProgress } from '@/lib/progress';
-
-  // "Completed" appears once the last step has been shown, now or on an earlier visit.
-  const badge = document.querySelector<HTMLElement>('[data-lesson-done]');
-  if (badge) watchProgress((store) => (badge.hidden = !store[badge.dataset.lessonDone ?? '']?.done));
-</script>
 
 <style>
   /* Compact: crumbs, title, summary and one meta row, so the stage starts on the first screen. */
@@ -136,19 +129,6 @@ const byTitle = new Map(course.lessons.map((l) => [l.title, l]));
   .meta-line {
     font: 500 var(--step--1) / 1.5 var(--font-mono);
     color: var(--text-muted);
-  }
-  .meta-line__done {
-    color: var(--accent);
-    white-space: nowrap;
-  }
-  .meta-line__done[hidden] {
-    display: none;
-  }
-  .meta-line :global(.meta-line__check) {
-    display: inline-block;
-    width: 14px;
-    height: 14px;
-    vertical-align: -2px;
   }
 
   /* Prerequisites: closed by default, opening as a small panel under the meta row; the ones that are lessons link

@@ -60,7 +60,9 @@ const order = allLessons()
         [data-drawer-open],
         [data-sql-copy],
         [data-filter],
-        [data-continue-card] {
+        [data-continue-card],
+        [data-mark],
+        [data-courses-menu] {
           display: none !important;
         }
       </style></noscript
@@ -79,6 +81,8 @@ const order = allLessons()
     <main id="main">
       <slot />
     </main>
+    {/* Says what a "mark as completed" click did; mark-ui.ts writes to it. */}
+    <p id="mark-status" class="sr-only" role="status"></p>
     <SiteFooter />
     <SearchDialog />
   </body>

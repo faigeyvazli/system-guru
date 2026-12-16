@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { clearProgress, lessonProgress, PROGRESS_EVENT, readProgress, saveStep } from '@/lib/progress';
+import { clearProgress, lessonProgress, markDone, PROGRESS_EVENT, readProgress, saveStep } from '@/lib/progress';
 
 const KEY = 'system-guru:progress:v2';
 const LEGACY_KEY = 'postgres-guru:progress:v1';
@@ -117,5 +117,41 @@ describe('progress', () => {
     storage.setItem(LEGACY_KEY, '{not json');
     expect(readProgress()).toEqual({});
     expect(storage.data.has(LEGACY_KEY)).toBe(false);
+  });
+
+  it('marks unopened lessons done in one write, and undo forgets them again', () => {
+    markDone(
+      [
+        { key: 'postgres/wal', total: 8 },
+        { key: 'postgres/toast', total: 9 },
+      ],
+      true,
+    );
+    expect(events).toBe(1);
+    expect(lessonProgress('postgres/wal')).toMatchObject({ done: true, total: 8, marked: true });
+    markDone([{ key: 'postgres/wal', total: 8 }], false);
+    expect(lessonProgress('postgres/wal')).toBeUndefined();
+    expect(lessonProgress('postgres/toast')?.done).toBe(true);
+  });
+
+  it('keeps the place of a lesson you read when you mark it and undo it', () => {
+    saveStep('postgres/wal', 3, 8);
+    markDone([{ key: 'postgres/wal', total: 8 }], true);
+    expect(lessonProgress('postgres/wal')).toMatchObject({ step: 3, max: 3, done: true });
+    markDone([{ key: 'postgres/wal', total: 8 }], false);
+    expect(lessonProgress('postgres/wal')).toMatchObject({ step: 3, max: 3, done: false });
+  });
+
+  it('does not write when nothing changes, and reading a marked lesson makes it a read one', () => {
+    markDone([{ key: 'postgres/wal', total: 8 }], false);
+    expect(events).toBe(0);
+    markDone([{ key: 'postgres/wal', total: 8 }], true);
+    markDone([{ key: 'postgres/wal', total: 8 }], true);
+    expect(events).toBe(1);
+    saveStep('postgres/wal', 2, 8);
+    expect(lessonProgress('postgres/wal')).toMatchObject({ step: 2, done: true });
+    expect(lessonProgress('postgres/wal')?.marked).toBeUndefined();
+    markDone([{ key: 'postgres/wal', total: 8 }], false);
+    expect(lessonProgress('postgres/wal')).toMatchObject({ step: 2, done: false });
   });
 });

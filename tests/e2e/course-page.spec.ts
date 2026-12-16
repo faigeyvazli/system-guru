@@ -97,7 +97,7 @@ test('the messaging course lists its 8 modules and 32 lessons, numbered within t
   await expect(first).toContainText('01');
   await expect(page.locator('[data-progress-item]')).toHaveCount(32);
   await expect(page.locator('[data-filter]')).toBeVisible();
-  await expect(page.getByRole('link', { name: /Apache Kafka docs/ })).toBeVisible();
+  await expect(page.getByRole('main').getByRole('link', { name: /Apache Kafka docs/ })).toBeVisible();
 });
 
 test('a messaging lesson stays in its course: crumbs, pager and shell code', async ({ page }) => {

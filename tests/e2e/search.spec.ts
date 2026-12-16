@@ -1,7 +1,9 @@
 import { expect, test } from '@playwright/test';
 import { seedProgress } from './fixtures';
 
-const openButton = (page: import('@playwright/test').Page) => page.getByRole('button', { name: 'Search lessons' });
+// The header's button; the footer has a second one with the same name.
+const openButton = (page: import('@playwright/test').Page) =>
+  page.getByRole('banner').getByRole('button', { name: 'Search lessons' });
 const box = (page: import('@playwright/test').Page) => page.getByRole('combobox', { name: 'Search lessons' });
 
 test('opens from the header, lists modules for an empty query, and closes with Esc back to the button', async ({
@@ -308,5 +310,8 @@ test('the 404 page shows no guess when nothing matches', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('This page is not here');
   await page.waitForLoadState('networkidle');
   await expect(page.locator('[data-guess]')).toBeHidden();
-  await expect(page.getByRole('link', { name: /PostgreSQL internals/ })).toHaveAttribute('href', '/postgres/');
+  await expect(page.getByRole('main').getByRole('link', { name: /PostgreSQL internals/ })).toHaveAttribute(
+    'href',
+    '/postgres/',
+  );
 });

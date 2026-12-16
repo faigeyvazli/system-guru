@@ -5,6 +5,7 @@
  * you are through this module.
  */
 import Icon from '@/components/ui/Icon.astro';
+import MarkToggle from '@/components/ui/MarkToggle.astro';
 import { courseHref, lessonHref, progressKey } from '@/courses';
 import type { Course, Lesson, Module } from '@/courses/types';
 
@@ -24,7 +25,13 @@ const moduleKeys = course.lessons.filter((l) => l.module === lesson.module).map(
 <section class="wrap finish" aria-labelledby="takeaways-title">
   <div class="finish__panel">
     <div class="finish__keep">
-      <h2 id="takeaways-title">What to keep</h2>
+      <div class="finish__head">
+        <h2 id="takeaways-title">What to keep</h2>
+        <MarkToggle
+          items={[{ key: progressKey(course.id, lesson.slug), total: lesson.scene.steps.length }]}
+          what="this lesson"
+        />
+      </div>
       <ol>
         {lesson.takeaways.map((t) => <li>{t}</li>)}
       </ol>
@@ -116,6 +123,13 @@ const moduleKeys = course.lessons.filter((l) => l.module === lesson.module).map(
     border: 1px solid var(--line);
     border-radius: var(--r-2);
     background: var(--bg-raise);
+  }
+  .finish__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-5);
   }
   .finish__keep h2 {
     font-size: var(--step-2);

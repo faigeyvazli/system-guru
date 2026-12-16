@@ -4,6 +4,7 @@ import JumpBar from '@/components/course/JumpBar.astro';
 import LessonRow from '@/components/course/LessonRow.astro';
 import StatusFilter from '@/components/course/StatusFilter.astro';
 import Icon from '@/components/ui/Icon.astro';
+import MarkToggle from '@/components/ui/MarkToggle.astro';
 import { courses, lessonHref, progressKey } from '@/courses';
 import type { Course } from '@/courses/types';
 import { courseGroups } from '@/lib/course';
@@ -118,6 +119,16 @@ const plan = course.modules.map((m) => ({ ...m, titles: (m.planned ?? []).map((t
                 </p>
                 <h2>{g.title}</h2>
                 <p class="module__blurb">{g.blurb}</p>
+                <MarkToggle
+                  items={g.items.map(({ lesson }) => ({
+                    key: progressKey(course.id, lesson.slug),
+                    total: lesson.scene.steps.length,
+                  }))}
+                  what={`module ${g.number}`}
+                  off="Mark module as completed"
+                  on="Module completed · undo"
+                  class="module__mark"
+                />
               </div>
               <ul class="lessons__list">
                 {g.items.map(({ lesson, n }) => (
@@ -354,6 +365,9 @@ const plan = course.modules.map((m) => ({ ...m, titles: (m.planned ?? []).map((t
     color: var(--text-muted);
     font-size: 0.9375rem;
     max-width: 70ch;
+  }
+  .module__head :global(.module__mark) {
+    justify-self: start;
   }
   .lessons__list {
     list-style: none;

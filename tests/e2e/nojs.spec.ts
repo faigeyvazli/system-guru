@@ -11,6 +11,8 @@ const jsOnly = [
   '[data-continue-card]',
   '[data-play]',
   '.hero-stage',
+  '[data-mark]',
+  '[data-courses-menu]',
 ];
 const pages = ['/', '/postgres/', '/postgres/update-writes-new-row/', '/messaging/', '/no-such-page/'];
 

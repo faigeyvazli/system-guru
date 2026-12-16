@@ -57,6 +57,7 @@ src/
   lib/code.ts           highlightCode by language (sql, shell), the code panel's label and copy noun
   lib/progress.ts       Reading progress in localStorage, keyed "<course>/<slug>"; migrates Postgres Guru's v1 store
   lib/progress-ui.ts    mountProgressMarks: writes saved progress into the DOM (course page, drawer)
+  lib/mark-ui.ts        mountMarkToggles: the "mark as completed" buttons ([data-mark])
   lib/course.ts         courseGroups, lessonStatus, statusCounts, moduleProgress (pure course logic)
   lib/search.ts         buildSearchIndex(courses), searchLessons (ranked title > summary > step title > module),
                         groupByCourse, highlight, snippet
@@ -72,9 +73,9 @@ src/
                         slugs; picks up every <slug>.ts with import.meta.glob), kinds.ts (M: messaging names for
                         stage colours, legend()), <slug>.ts (one file per lesson)
   layouts/Base.astro    The HTML shell every page uses
-  components/layout/    SiteHeader, SiteFooter
+  components/layout/    SiteHeader (with the Courses menu), SiteFooter (site map)
   components/ui/        Icon, PlayButton, ThemeToggle (header button, aria-pressed = dark),
-                        SearchDialog (⌘K / Ctrl K combobox; mounted once in Base)
+                        SearchDialog (⌘K / Ctrl K combobox; mounted once in Base), MarkToggle
   components/home/      HeroStage + hero-scene.ts (the looping home visual: a heap page and a Kafka partition),
                         ContinueCard, CoursePanels, LessonAnatomy (a real lesson step, its four parts numbered)
   components/lesson/    LessonPlayer (stage + step text), Inspector, CodeBlock (code panel; its own script copies), StepList,
@@ -139,9 +140,20 @@ tests/
   both groups become `display: contents` and CSS `order` interleaves them, with the controls last so
   `position: sticky; bottom: 0` keeps them on screen while the player is. Tab order follows the DOM, not the
   screen; keep each group's own order sensible when adding to it.
-- **Header:** wordmark from `SITE`, Courses (`/#courses`), How it works, search, theme, Start/Continue. Steps down to
-  stay on one line: at ≤ 900px no "How it works" and search becomes an icon; at ≤ 640px no Courses link and no
-  wordmark.
+- **Header:** wordmark from `SITE`, a Courses menu (a disclosure button: each course with "N of M done" and a link to
+  all courses; the page's course is `aria-current`, and the button is underlined on course and lesson pages; Esc,
+  an outside click or focus leaving close it; without JavaScript a plain Courses link in `<noscript>`), How it
+  works, search, theme, Start/Continue. Steps down to stay on one line: at ≤ 900px no "How it works" and search
+  becomes an icon; at ≤ 640px no Courses menu and no wordmark.
+- **Footer:** a site map: wordmark and one line on the site; Courses (each course), Learn (How a lesson works, All
+  courses, Search lessons), Sources (every course's docs, once each); a base line on how lessons are checked and
+  that progress stays in this browser. Its "Search lessons" button repeats the header's, so tests find the header
+  one through `getByRole('banner')`.
+- **Mark as completed:** `MarkToggle` (text or icon) on the lesson header, the finish panel, every lesson row and
+  every module head; `mark-ui.ts` wires all `[data-mark]` buttons on a page and keeps them in step with saved
+  progress, and a polite `#mark-status` line (Base.astro) says what a click did. `markDone(items, done)` in
+  `progress.ts` writes once for a whole module; a lesson marked without being opened is stored with `marked: true`
+  and forgotten again on undo, one you opened keeps its place. Hidden without JavaScript.
 - **Search:** ⌘K / Ctrl K or the header bar (field-like, 212–264px; an icon at ≤ 900px) opens the dialog on every
   page, including 404. It indexes every live course. Empty field: the lesson in progress (`pickContinue` over the
   page's order) as a "Continue" group, then one group per course with its modules. Results: one group per course,

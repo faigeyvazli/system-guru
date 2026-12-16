@@ -1,0 +1,111 @@
+---
+/**
+ * Mark lessons as completed, or undo it. One lesson (the lesson page, a lesson row) or a whole module. Hidden without
+ * JavaScript (Base.astro), because progress lives in the browser. Behaviour: src/lib/mark-ui.ts.
+ *
+ * variant "text": a small button whose words say the state ("Mark as completed" / "Completed · undo").
+ * variant "icon": a 44px check button for a row; its name says what a click does.
+ */
+import Icon from './Icon.astro';
+import type { MarkItem } from '@/lib/progress';
+
+interface Props {
+  items: MarkItem[];
+  variant?: 'text' | 'icon';
+  /** Visible words, text variant. */
+  off?: string;
+  on?: string;
+  /** What it marks, for names and the status line: "this lesson", "lesson 3", "module 01". */
+  what: string;
+  class?: string;
+}
+const { items, variant = 'text', off = 'Mark as completed', on = 'Completed · undo', what, class: cls } = Astro.props;
+const ariaOff = `Mark ${what} as completed`;
+const ariaOn = `Mark ${what} as not completed`;
+---
+
+<button
+  type="button"
+  class:list={['mark', `mark--${variant}`, cls]}
+  data-mark={JSON.stringify(items)}
+  data-state="off"
+  data-off={variant === 'text' ? off : undefined}
+  data-on={variant === 'text' ? on : undefined}
+  data-aria-off={variant === 'icon' ? ariaOff : undefined}
+  data-aria-on={variant === 'icon' ? ariaOn : undefined}
+  aria-label={variant === 'icon' ? ariaOff : undefined}
+  data-said-on={`${what[0].toUpperCase()}${what.slice(1)} marked as completed.`}
+  data-said-off={`${what[0].toUpperCase()}${what.slice(1)} no longer marked as completed.`}
+>
+  <span class="mark__box" aria-hidden="true"><Icon name="check" class="mark__check" /></span>
+  {variant === 'text' && <span data-mark-label>{off}</span>}
+</button>
+
+<script>
+  import { mountMarkToggles } from '@/lib/mark-ui';
+  mountMarkToggles();
+</script>
+
+<style>
+  .mark {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    min-width: 44px;
+    border: 0;
+    background: none;
+    color: var(--text-2);
+    font: 500 var(--step--1) / 1.2 var(--font-mono);
+    cursor: pointer;
+    transition: color var(--t-fast);
+  }
+  .mark--text {
+    padding: 0 var(--space-2);
+    margin-inline: calc(-1 * var(--space-2));
+    border-radius: var(--r-1);
+  }
+  .mark--icon {
+    justify-content: center;
+    padding: 0;
+    border-radius: var(--r-1);
+  }
+  .mark:hover {
+    color: var(--text);
+  }
+  .mark:hover .mark__box {
+    border-color: var(--accent);
+  }
+  .mark:active {
+    transform: translateY(1px);
+  }
+  .mark__box {
+    display: inline-grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    flex: none;
+    border: 1.5px solid var(--line-strong);
+    border-radius: var(--r-1);
+    transition:
+      background-color var(--t-fast),
+      border-color var(--t-fast);
+  }
+  .mark__box :global(.mark__check) {
+    width: 12px;
+    height: 12px;
+    opacity: 0;
+    color: var(--accent-ink);
+    transition: opacity var(--t-fast);
+  }
+  .mark[data-state='on'] {
+    color: var(--accent);
+  }
+  .mark[data-state='on'] .mark__box {
+    border-color: var(--accent);
+    background: var(--accent);
+  }
+  .mark[data-state='on'] .mark__box :global(.mark__check) {
+    opacity: 1;
+  }
+</style>

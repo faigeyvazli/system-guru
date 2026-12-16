@@ -23,6 +23,8 @@ export interface LessonProgress {
   done: boolean;
   /** Last update, ms since epoch. */
   at: number;
+  /** Set when the reader marked the lesson done without opening it: undoing the mark forgets it again. */
+  marked?: boolean;
 }
 
 export type ProgressStore = Record<string, LessonProgress>;
@@ -92,6 +94,35 @@ export function saveStep(key: string, step: number, total: number) {
   if (prev && prev.step === step && prev.max === max && prev.done === done && prev.total === total) return;
   store[key] = { step, max, total, done, at: Date.now() };
   writeProgress(store);
+}
+
+/** A lesson to mark: its progress key and its step count. */
+export interface MarkItem {
+  key: string;
+  total: number;
+}
+
+/**
+ * Mark lessons done by hand, or undo that. One write and one event for all of them (a whole module at once).
+ * A lesson marked without being opened is forgotten again on undo; one the reader opened keeps its place.
+ */
+export function markDone(items: MarkItem[], done: boolean) {
+  const store = readProgress();
+  const at = Date.now();
+  let changed = false;
+  for (const { key, total } of items) {
+    const prev = store[key];
+    if (done) {
+      if (prev?.done || total < 1) continue;
+      store[key] = prev ? { ...prev, done: true, at } : { step: 0, max: 0, total, done: true, at, marked: true };
+    } else {
+      if (!prev?.done) continue;
+      if (prev.marked) delete store[key];
+      else store[key] = { ...prev, done: false, at };
+    }
+    changed = true;
+  }
+  if (changed) writeProgress(store);
 }
 
 /** Forget everything, or only the lessons whose keys start with `prefix` ("postgres/" for one course). */

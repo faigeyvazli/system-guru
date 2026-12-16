@@ -1,7 +1,7 @@
 ---
 import Icon from '@/components/ui/Icon.astro';
 import ThemeToggle from '@/components/ui/ThemeToggle.astro';
-import { courseById, lessonHref, liveCourses, withBase } from '@/courses';
+import { courseById, courseHref, courses, lessonHref, liveCourses, progressKey, withBase } from '@/courses';
 import type { CourseId } from '@/courses/types';
 import { SITE } from '@/site';
 
@@ -12,6 +12,7 @@ interface Props {
 const { course } = Astro.props;
 const start = (course && courseById.get(course)) || liveCourses[0];
 const first = start?.lessons[0];
+const menu = courses.map((c) => ({ course: c, keys: c.lessons.map((l) => progressKey(c.id, l.slug)) }));
 ---
 
 <header class="site-header">
@@ -25,7 +26,44 @@ const first = start?.lessons[0];
       <span class="brand__name">{SITE.wordmark[0]}<span>{SITE.wordmark[1]}</span></span>
     </a>
     <nav class="site-nav" aria-label="Main">
-      <a class="link" href={withBase('/#courses')}>Courses</a>
+      {/* A disclosure: the button shows or hides a small panel of courses. Without JavaScript, a plain link. */}
+      <div class="courses-menu" data-courses-menu>
+        <button
+          class="courses-menu__btn"
+          type="button"
+          aria-expanded="false"
+          aria-controls="courses-menu"
+          data-courses-toggle
+          data-active={course ? '' : undefined}
+        >
+          Courses <Icon name="chevron-down" class="courses-menu__chev" />
+        </button>
+        <div class="courses-menu__panel" id="courses-menu" hidden>
+          <ul class="courses-menu__list">
+            {
+              menu.map(({ course: c, keys }) => (
+                <li>
+                  <a
+                    class="courses-menu__item"
+                    href={courseHref(c.id)}
+                    aria-current={c.id === course ? 'true' : undefined}
+                  >
+                    <span class="courses-menu__num">{c.number}</span>
+                    <span class="courses-menu__name">{c.title}</span>
+                    <span class="courses-menu__progress" data-menu-progress={JSON.stringify(keys)}>
+                      {keys.length} lessons
+                    </span>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+          <a class="courses-menu__all" href={withBase('/#courses')}>
+            All courses <Icon name="arrow-right" />
+          </a>
+        </div>
+      </div>
+      <noscript><a class="link" href={withBase('/#courses')}>Courses</a></noscript>
       <a class="link site-nav__how" href={withBase('/#how')}>How it works</a>
       <button
         class="search-btn"
@@ -54,6 +92,45 @@ const first = start?.lessons[0];
     </nav>
   </div>
 </header>
+
+<script>
+  import { watchProgress } from '@/lib/progress';
+
+  const root = document.querySelector<HTMLElement>('[data-courses-menu]');
+  const button = root?.querySelector<HTMLButtonElement>('[data-courses-toggle]');
+  const panel = root?.querySelector<HTMLElement>('.courses-menu__panel');
+  if (root && button && panel) {
+    const set = (open: boolean, focusButton = false) => {
+      button.setAttribute('aria-expanded', String(open));
+      panel.hidden = !open;
+      if (!open && focusButton) button.focus();
+    };
+    button.addEventListener('click', () => set(button.getAttribute('aria-expanded') !== 'true'));
+    // Esc closes and returns to the button; a click elsewhere, or focus leaving the menu, closes it.
+    root.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !panel.hidden) {
+        e.stopPropagation();
+        set(false, true);
+      }
+    });
+    document.addEventListener('click', (e) => {
+      if (!panel.hidden && !root.contains(e.target as Node)) set(false);
+    });
+    root.addEventListener('focusout', (e) => {
+      if (!panel.hidden && !root.contains(e.relatedTarget as Node | null) && e.relatedTarget) set(false);
+    });
+
+    // Each course's progress: "12 of 47 done" once something is done, its lesson count before that.
+    const marks = [...panel.querySelectorAll<HTMLElement>('[data-menu-progress]')];
+    watchProgress((store) => {
+      for (const m of marks) {
+        const keys: string[] = JSON.parse(m.dataset.menuProgress ?? '[]');
+        const done = keys.filter((k) => store[k]?.done).length;
+        m.textContent = done ? `${done} of ${keys.length} done` : `${keys.length} lessons`;
+      }
+    });
+  }
+</script>
 
 <style>
   .site-header {
@@ -185,6 +262,112 @@ const first = start?.lessons[0];
     padding: 0 var(--space-4);
   }
 
+  /* Courses menu */
+  .courses-menu {
+    position: relative;
+  }
+  .courses-menu__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    min-height: 44px;
+    padding: 0 var(--space-1);
+    border: 0;
+    background: none;
+    color: var(--text);
+    font: inherit;
+    cursor: pointer;
+    transition: color var(--t-fast);
+  }
+  .courses-menu__btn:hover {
+    color: var(--accent);
+  }
+  .courses-menu__btn:active {
+    transform: translateY(1px);
+  }
+  /* On a course or lesson page, a short accent rule under "Courses" says where you are. */
+  .courses-menu__btn[data-active] {
+    box-shadow: inset 0 -2px 0 var(--accent);
+  }
+  .courses-menu__btn :global(.courses-menu__chev) {
+    width: 14px;
+    height: 14px;
+    transition: rotate var(--t-med) var(--ease-out);
+  }
+  .courses-menu__btn[aria-expanded='true'] :global(.courses-menu__chev) {
+    rotate: 180deg;
+  }
+  .courses-menu__panel {
+    position: absolute;
+    z-index: 60;
+    top: calc(100% + var(--space-2));
+    left: calc(-1 * var(--space-4));
+    width: 340px;
+    padding: var(--space-2);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-2);
+    background: var(--surface);
+  }
+  .courses-menu__panel[hidden] {
+    display: none;
+  }
+  .courses-menu__list {
+    display: grid;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .courses-menu__item {
+    display: grid;
+    grid-template-columns: 2.5ch minmax(0, 1fr);
+    gap: 2px var(--space-3);
+    min-height: 44px;
+    padding: var(--space-3);
+    border-radius: var(--r-1);
+    color: var(--text);
+    text-decoration: none;
+    transition: background-color var(--t-fast);
+  }
+  .courses-menu__item:hover {
+    background: var(--surface-2);
+  }
+  .courses-menu__item[aria-current] {
+    box-shadow: inset 2px 0 0 var(--accent);
+    background: var(--surface-2);
+  }
+  .courses-menu__num,
+  .courses-menu__progress {
+    font: 500 var(--step--1) / 1.5 var(--font-mono);
+    color: var(--text-muted);
+  }
+  .courses-menu__num {
+    color: var(--accent);
+  }
+  .courses-menu__name {
+    font-weight: 500;
+  }
+  .courses-menu__progress {
+    grid-column: 2;
+  }
+  .courses-menu__all {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    margin-top: var(--space-1);
+    padding: 0 var(--space-3);
+    border-top: 1px solid var(--line);
+    color: var(--accent);
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-decoration: none;
+  }
+  .courses-menu__all :global(svg) {
+    width: 14px;
+    height: 14px;
+  }
+
   /* The header steps down as space runs out, so it always stays on one line ("Continue lesson 47" is the widest CTA).
      ≤ 900px: "How it works" goes (it is in the footer) and search becomes a 44px icon.
      ≤ 640px: the Courses link goes too (footer and the home page have it) and the wordmark hides; the link keeps its
@@ -203,6 +386,8 @@ const first = start?.lessons[0];
   }
   @media (max-width: 640px) {
     .site-nav > .link,
+    .site-nav > noscript,
+    .courses-menu,
     .brand__name {
       display: none;
     }

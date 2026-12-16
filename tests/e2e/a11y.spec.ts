@@ -50,7 +50,7 @@ test('the play control has a name and a pressed state', async ({ page }) => {
 
 test('no serious accessibility problems with search open', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Search lessons' }).click();
+  await page.getByRole('banner').getByRole('button', { name: 'Search lessons' }).click();
   await page.getByRole('combobox', { name: 'Search lessons' }).fill('wal');
   const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(result.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id)).toEqual(

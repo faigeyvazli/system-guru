@@ -1,14 +1,77 @@
 ---
-import { withBase } from '@/courses/paths';
+/**
+ * The site map: what the site is, every course, the ways in (how a lesson works, search), every source the lessons
+ * are checked against, and a line on where progress is kept.
+ */
+import Icon from '@/components/ui/Icon.astro';
+import { courseHref, courses, withBase } from '@/courses';
+import { SITE } from '@/site';
+
+// Every course's documentation, once each, in course order.
+const sources = [...new Map(courses.flatMap((c) => c.docs).map((d) => [d.href, d])).values()];
 ---
 
 <footer class="site-footer">
-  <div class="wrap site-footer__inner">
+  <div class="wrap site-footer__grid">
+    <div class="site-footer__about">
+      <a class="site-footer__brand" href={withBase('/')} aria-label={`${SITE.wordmark.join('')}, home`}>
+        <svg class="site-footer__mark" viewBox="0 0 32 32" aria-hidden="true">
+          <path class="mark-top" d="M16 3 29 10.5 16 18 3 10.5Z"></path>
+          <path class="mark-left" d="M3 10.5 16 18v11L3 21.5Z"></path>
+          <path class="mark-right" d="M29 10.5 16 18v11l13-7.5Z"></path>
+        </svg>
+        <span class="site-footer__name">{SITE.wordmark[0]}<span>{SITE.wordmark[1]}</span></span>
+      </a>
+      <p>How the systems behind your app really work, one animated step at a time.</p>
+    </div>
+
+    <nav class="site-footer__col" aria-labelledby="footer-courses">
+      <h2 id="footer-courses">Courses</h2>
+      <ul>
+        {
+          courses.map((c) => (
+            <li>
+              <a class="link" href={courseHref(c.id)}>
+                {c.title}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <nav class="site-footer__col" aria-labelledby="footer-learn">
+      <h2 id="footer-learn">Learn</h2>
+      <ul>
+        <li><a class="link" href={withBase('/#how')}>How a lesson works</a></li>
+        <li><a class="link" href={withBase('/#courses')}>All courses</a></li>
+        <li>
+          <button class="site-footer__search" type="button" data-search-open aria-label="Search lessons">
+            Search lessons
+          </button>
+        </li>
+      </ul>
+    </nav>
+
+    <nav class="site-footer__col" aria-labelledby="footer-sources">
+      <h2 id="footer-sources">Sources</h2>
+      <ul>
+        {
+          sources.map((d) => (
+            <li>
+              <a class="link" href={d.href} rel="noopener">
+                {d.label} <Icon name="external" class="ext" />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
+
+  <div class="wrap site-footer__base">
     <p>Each lesson is checked against the official documentation and source it lists.</p>
-    <p class="site-footer__links">
-      <a class="link" href={withBase('/#courses')}>Courses</a>
-      <a class="link" href={withBase('/#how')}>How it works</a>
-    </p>
+    <p>Progress is saved in this browser only. No account, no tracking.</p>
   </div>
 </footer>
 
@@ -16,24 +79,124 @@ import { withBase } from '@/courses/paths';
   .site-footer {
     margin-top: var(--space-11);
     border-top: 1px solid var(--line);
+    background: var(--bg-raise);
     color: var(--text-muted);
     font-size: 0.875rem;
   }
-  .site-footer__inner {
+  .site-footer__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) repeat(3, minmax(0, 2fr));
+    gap: var(--space-8);
+    padding-block: var(--space-9) var(--space-7);
+  }
+
+  .site-footer__about {
+    display: grid;
+    gap: var(--space-3);
+    align-content: start;
+    max-width: 34ch;
+  }
+  .site-footer__about p {
+    color: var(--text-2);
+    line-height: 1.6;
+  }
+  .site-footer__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+    justify-self: start;
+    min-height: 44px;
+    color: var(--text);
+    text-decoration: none;
+  }
+  .site-footer__mark {
+    width: 24px;
+    height: 24px;
+    flex: none;
+  }
+  .mark-top {
+    fill: var(--kind-live-top);
+  }
+  .mark-left {
+    fill: var(--kind-live-left);
+  }
+  .mark-right {
+    fill: var(--kind-live-right);
+  }
+  .site-footer__name {
+    font: 600 0.9375rem/1 var(--font-mono);
+    letter-spacing: -0.01em;
+  }
+  .site-footer__name span {
+    color: var(--accent);
+  }
+
+  .site-footer__col h2 {
+    margin-bottom: var(--space-2);
+    font: 500 0.6875rem/1.4 var(--font-mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .site-footer__col ul {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .site-footer__col .link,
+  .site-footer__search {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    color: var(--text-2);
+  }
+  .site-footer__col :global(.ext) {
+    flex: none;
+    width: 13px;
+    height: 13px;
+    opacity: 0.7;
+  }
+  .site-footer__search {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    cursor: pointer;
+    transition: color var(--t-fast);
+  }
+  .site-footer__search:hover {
+    color: var(--text);
+  }
+  .site-footer__search:active {
+    transform: translateY(1px);
+  }
+
+  .site-footer__base {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
-    gap: var(--space-4);
-    padding-block: var(--space-7);
+    gap: var(--space-2) var(--space-6);
+    padding-block: var(--space-5) var(--space-6);
+    border-top: 1px solid var(--line);
+    font-size: var(--step--1);
   }
-  .site-footer__links {
-    display: flex;
-    gap: var(--space-6);
+
+  @media (max-width: 1023px) {
+    .site-footer__grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .site-footer__about {
+      grid-column: 1 / -1;
+      max-width: 52ch;
+    }
   }
-  .site-footer__links .link {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    color: var(--text-2);
+  @media (max-width: 640px) {
+    .site-footer__grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-6);
+      padding-top: var(--space-8);
+    }
   }
 </style>
