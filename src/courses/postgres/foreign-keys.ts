@@ -89,6 +89,18 @@ SELECT tgname, tgrelid::regclass FROM pg_trigger WHERE tgisinternal
       },
       {
         title: 'Inserting an order checks the customer',
+        ask: {
+          kind: 'choose',
+          prompt: 'A new order is inserted for customer c2. What does the foreign key check do to the c2 row?',
+          options: [
+            'Nothing: it only reads the row, with no lock',
+            'It locks the row <code>FOR KEY SHARE</code> until the transaction ends',
+            'It locks the row <code>FOR UPDATE</code> until the transaction ends',
+          ],
+          answer: 1,
+          explain:
+            'The internal trigger locks the referenced row <code>FOR KEY SHARE</code>, so nobody can delete or re-key it before this transaction ends.',
+        },
         body: `<p>A new order for c2 is inserted. At the end of the statement, the internal trigger on <code>orders</code> runs a query against <code>customers</code>: find the row with this id and lock it <code>FOR KEY SHARE</code>.</p>
 <p>The lock is the point. It stops another transaction from deleting c2, or changing its id, until this transaction ends. Without it, a concurrent delete could leave the new order pointing at nothing.</p>`,
         code: `INSERT INTO orders VALUES (6, 2, 40);
@@ -118,6 +130,15 @@ SELECT tgname, tgrelid::regclass FROM pg_trigger WHERE tgisinternal
       },
       {
         title: 'Key share lets most updates through',
+        ask: {
+          kind: 'choose',
+          prompt:
+            "Order 6's transaction is still open. Another session runs <code>UPDATE customers SET email = 'new@example.com' WHERE id = 2</code>. What happens?",
+          options: ['It waits until order 6 commits', 'It runs at once', 'It fails with an error'],
+          answer: 1,
+          explain:
+            'Changing the email takes <code>FOR NO KEY UPDATE</code>, which does not conflict with <code>FOR KEY SHARE</code>.',
+        },
         body: `<p><code>FOR KEY SHARE</code> is the weakest row lock. An <code>UPDATE</code> of c2's name or email takes <code>FOR NO KEY UPDATE</code>, which does not conflict with it, so it runs without waiting while orders are being inserted.</p>
 <p>Only a <code>DELETE</code> of c2, or an update of its key column, takes <code>FOR UPDATE</code> and has to wait. Before PostgreSQL 9.3 the check used a stronger lock, and busy parent rows were a classic source of waits and deadlocks.</p>`,
         code: `-- another session, while order 6's transaction is open:

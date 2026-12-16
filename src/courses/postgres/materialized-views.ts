@@ -146,6 +146,18 @@ SELECT total FROM daily_totals WHERE day = 'd3';  -- 20 (stale)`,
       },
       {
         title: 'REFRESH rebuilds, and blocks reads',
+        ask: {
+          kind: 'choose',
+          prompt:
+            'Another session runs <code>SELECT * FROM daily_totals</code> while a plain <code>REFRESH MATERIALIZED VIEW daily_totals</code> is running. What happens to the <code>SELECT</code>?',
+          options: [
+            'It reads the old rows until the refresh ends',
+            'It waits until the refresh ends',
+            'It reads a mix of old and new rows',
+          ],
+          answer: 1,
+          explain: 'A plain refresh swaps in a new data file under an ACCESS EXCLUSIVE lock, so readers wait.',
+        },
         body: `<p><code>REFRESH MATERIALIZED VIEW</code> runs the query into a brand-new data file and swaps it in for the old one. For that it takes an ACCESS EXCLUSIVE lock, the strongest mode.</p>
 <p>So while the refresh runs, every <code>SELECT</code> on <code>daily_totals</code> waits, and as the lock-queue lesson showed, new queries pile up behind it. A refresh that takes ten minutes makes the view unreadable for ten minutes.</p>`,
         code: `REFRESH MATERIALIZED VIEW daily_totals;
@@ -173,6 +185,19 @@ SELECT * FROM daily_totals;   -- in another session: waits`,
       },
       {
         title: 'CONCURRENTLY: change only the differences',
+        ask: {
+          kind: 'choose',
+          prompt:
+            'A new order raises day 2 from 45 to 50. What does <code>REFRESH MATERIALIZED VIEW CONCURRENTLY</code> do to the stored rows?',
+          options: [
+            'It rewrites every row into a new data file',
+            'It changes the 45 to 50 in place',
+            'It deletes the old day 2 row and inserts a new one',
+          ],
+          answer: 2,
+          explain:
+            'CONCURRENTLY applies only the differences as deletes and inserts, so the old day 2 row stays as a dead version.',
+        },
         body: `<p><code>REFRESH … CONCURRENTLY</code> computes the new result into a temporary table, compares it with the stored rows, and applies only the differences as <code>DELETE</code>s and <code>INSERT</code>s. It holds an EXCLUSIVE lock, which still lets <code>SELECT</code>s run.</p>
 <p>It needs a unique index on plain columns that covers every row, and it is slower when many rows change. Each change leaves a dead row version behind, so the view needs vacuuming like any table.</p>`,
         code: `INSERT INTO orders (day, total) VALUES ('d2', 5);

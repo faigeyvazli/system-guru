@@ -119,6 +119,14 @@ ON CONFLICT (path) DO UPDATE SET hits = page_hits.hits + EXCLUDED.hits;
       },
       {
         title: 'A conflict: update instead',
+        ask: {
+          kind: 'pick',
+          prompt:
+            'A hit for <code>/a</code> arrives, and <code>/a</code> already has 5 hits. Which heap row gets a new version?',
+          answer: 'ha',
+          explain:
+            'The conflicting row is locked and updated like any other update: its old version dies and a new version with 6 hits is written.',
+        },
         body: `<p>Next, a hit for <code>/a</code>. The pre-check finds <code>/a</code> in the index, so nothing is inserted. PostgreSQL locks the existing row, the same row lock an <code>UPDATE</code> takes, and runs the <code>DO UPDATE</code> on it.</p>
 <p>The row gets a new version with 6 hits, written like any update. The command tag still says <code>INSERT 0 1</code>: one row inserted or updated.</p>`,
         code: `INSERT INTO page_hits (path, hits) VALUES ('/a', 1)
@@ -169,6 +177,19 @@ ON CONFLICT (path) DO UPDATE SET hits = page_hits.hits + EXCLUDED.hits;
       },
       {
         title: 'The loser updates instead',
+        ask: {
+          kind: 'choose',
+          prompt:
+            "At the default isolation level, A commits its insert of <code>/d</code>. B backed out its own row and waited. What does B's statement do now?",
+          options: [
+            'It fails with a duplicate key error',
+            'It inserts a second <code>/d</code> row',
+            'It finds <code>/d</code> and updates it',
+          ],
+          answer: 2,
+          explain:
+            "B retries from the start, finds A's committed row, and takes the update path, so <code>/d</code> ends with 2 hits.",
+        },
         body: `<p>A commits. B retries from the start: the pre-check now finds <code>/d</code>, so B takes the update path and adds its hit. The result is one row with 2 hits, exactly as if the two statements had run one after the other.</p>
 <p>That is the guarantee the docs give for <code>ON CONFLICT DO UPDATE</code>: an atomic insert-or-update outcome, even under heavy concurrency, at the default isolation level. No retry loop in the application.</p>`,
         code: `-- A

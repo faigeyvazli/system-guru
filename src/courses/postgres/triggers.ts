@@ -92,6 +92,14 @@ VALUES (7, 20), (8, 35), (9, -5);
       },
       {
         title: 'Returning NULL skips the row',
+        ask: {
+          kind: 'pick',
+          prompt:
+            'A BEFORE row trigger, <code>skip_negative()</code>, returns <code>NULL</code> for any row with a negative total. Which incoming row of the earlier <code>INSERT</code> does it skip?',
+          answer: 'in3',
+          explain:
+            'Row 3 had a total of -5, so the trigger returned <code>NULL</code> and PostgreSQL skipped it without an error.',
+        },
         body: `<p>If a BEFORE row trigger returns <code>NULL</code> instead of a row, PostgreSQL skips that row: it is not written, and no error is raised. A validation trigger that rejects row 3, with a negative total, this way makes the statement report two rows, not three.</p>
 <p>That silence is the risk. If the caller must know, raise an error with <code>RAISE EXCEPTION</code> instead, which aborts the whole statement.</p>`,
         code: `CREATE FUNCTION skip_negative() RETURNS trigger LANGUAGE plpgsql AS $$
@@ -140,6 +148,18 @@ UPDATE orders SET status = 'archived';   -- 10 M rows → 10 M queued events`,
       },
       {
         title: 'One call for all rows',
+        ask: {
+          kind: 'choose',
+          prompt:
+            'One <code>INSERT</code> writes 4 orders. A <code>FOR EACH STATEMENT</code> AFTER trigger is on the table. How many times does its function run?',
+          options: [
+            '4 times, once for each row',
+            'Once for the whole statement',
+            'Once for each row, but only at commit',
+          ],
+          answer: 1,
+          explain: 'A statement-level trigger fires once per statement, however many rows it touched.',
+        },
         body: `<p>A <code>FOR EACH STATEMENT</code> trigger fires once per statement, however many rows it touched. Since PostgreSQL 10, an AFTER trigger can also declare <em>transition tables</em>: <code>REFERENCING NEW TABLE AS …</code> hands it every new row as a table it can query.</p>
 <p>That turns a million per-row calls into one set-based query, for example to keep a daily totals table current with a single <code>INSERT … ON CONFLICT</code>.</p>`,
         code: `CREATE TRIGGER orders_totals AFTER INSERT ON orders

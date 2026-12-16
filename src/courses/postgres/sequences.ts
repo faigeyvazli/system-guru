@@ -65,6 +65,15 @@ SELECT pg_get_serial_sequence('orders', 'id');  -- public.orders_id_seq`,
       },
       {
         title: 'nextval is never rolled back',
+        ask: {
+          kind: 'choose',
+          prompt:
+            'Session A takes id 4 and session B takes id 5. A rolls back and B commits. What id does the next insert get?',
+          options: ['4, because A gave it back', '6', '5, because the sequence went back to the last committed id'],
+          answer: 1,
+          explain:
+            'A value from <code>nextval()</code> is not reclaimed when its transaction aborts, so 4 stays a gap.',
+        },
         body: `<p>Sessions A and B insert at the same time: A gets 4, B gets 5. Then A rolls back. Its row disappears, but the sequence does not take 4 back. The next order gets 6, and 4 is a gap forever.</p>
 <p>This is deliberate. If a rollback could return a value, B would have to wait to see whether A commits before taking a number. Sequences never wait for anyone, so they stay fast under any load.</p>`,
         code: `-- A
@@ -110,6 +119,19 @@ SELECT last_value FROM orders_id_seq;     -- 6, though no row has id 6`,
       },
       {
         title: 'A crash can skip 32 values',
+        ask: {
+          kind: 'choose',
+          prompt:
+            'The server crashes after ids up to 10 were used. What can <code>nextval()</code> return after recovery?',
+          options: [
+            'Always 11, the next unused number',
+            'A number above 11, because some values are skipped',
+            '1, because the sequence starts again',
+          ],
+          answer: 1,
+          explain:
+            'A sequence logs its value 32 steps ahead, so after a crash it continues from the logged value and skips up to 32 numbers.',
+        },
         body: `<p>Writing a WAL record for every <code>nextval()</code> would be costly, so a sequence logs its value 32 steps ahead and then hands out the next 32 without logging. After a crash, recovery restores the logged value, so the sequence continues from there: up to 32 numbers are skipped.</p>
 <p>The same happens after failing over to a streaming replica, which replays those same WAL records. Values are never repeated, only skipped.</p>`,
         code: `-- server crashes after ids up to 10 were used
