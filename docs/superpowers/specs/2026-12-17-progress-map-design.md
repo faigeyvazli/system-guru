@@ -41,16 +41,17 @@ any server or account.
 - **Legend:** the five course names with their swatches, then a grey swatch for "none yet". **Caption** under the stage, in muted text: "Each block is
   a module. It rises as you finish its lessons."
 - **Motion:** the map draws at once on load (`go(0, { instant: true })`). When progress changes while the page is
-  open (another tab, or a reset), the scene gains a new step with the new heights and the stage goes to it, so
-  blocks glide and recolour with the stage's usual tween (zero length under reduced motion). No loop, no autoplay,
-  no ring pulse.
+  open (another tab, or a reset), the map replaces its single step and redraws. Heights change at once (the stage
+  tweens moves, not heights); a module that becomes started recolours with the stage's hop (zero length under
+  reduced motion). Updates that change nothing are skipped. No loop, no autoplay, no ring pulse.
 
 ## Use
 
 - **From 640px wide, every block is a link.** The stage's pick mode from part A gets a link variant:
-  `setPickable(true, { onPick, name, role: 'link' })` gives each block `role="link"`, `tabindex="0"` and an
+  `setPickable(true, { onPick, name, role: 'link', label })` gives each block `role="link"`, `tabindex="0"` and an
   `aria-label` such as "PostgreSQL · Module 03 · How the planner decides: 2 of 6 done" ("not started" when nothing
-  is saved). Enter opens it (links do not answer Space). The svg becomes a `group` named "Progress map".
+  is saved). Enter opens it (links do not answer Space). Cmd/Ctrl/Shift-click and middle-click (`auxclick`) open
+  it in a new tab. The svg becomes a `group` named "Progress map"; it gets `tabindex="-1"` only for buttons.
 - Hover and keyboard focus light the block's outline in `--accent`, as in pick mode; a press nudges it.
 - A click or Enter goes to `courseHref(course) + '#module-<number>'` (`module-03`: the anchor the course page's
   module sections and jump bar already use). Built with `withBase()` through `courseHref`, never a literal path.
@@ -62,15 +63,21 @@ any server or account.
 
 ## Code
 
-- `src/lib/map.ts` (new, pure, no DOM): `mapScene(courses, store): Scene` builds the floor, the legend and one step
-  of blocks; `moduleStats(module, store)` gives `{ done, lessons, started }`; `mapBlockName(...)` the
-  accessible name. Unit-tested in `tests/unit/map.test.ts`.
+- `src/lib/map.ts` (new, pure, no DOM): `mapCourses(liveCourses)` boils the courses down at build time to a compact
+  list (modules with their lesson keys, no lesson data); the page embeds it as JSON. `mapScene(data, store): Scene`
+  builds the floor, the legend and one step of blocks; `fullStore(data)` is a store with every lesson done, whose
+  scene gives the fixed viewBox frame; `mapSummary` the text for the picture-only map; `moduleHref`, `blockId`,
+  `moduleStats(module, store)` (`{ done, lessons, started }`) and `mapBlockName(...)` the link and the accessible
+  name. Unit-tested in `tests/unit/map.test.ts`.
 - `src/lib/iso/types.ts` and `iso.css`: the five course kinds; `labels.ts`: their legend words (course short names).
-- `src/lib/iso/stage.ts`: `setPickable` takes `role?: 'button' | 'link'` (default `button`), and only Enter
-  activates a link. Part A's behaviour is unchanged.
-- `src/components/course/CourseMap.astro` (new): the card, legend, caption and a script that builds the scene from
-  `readProgress()`, mounts `IsoStage`, turns on links from 640px (`matchMedia`, re-checked on change), and on
-  `watchProgress` appends a step and goes to it.
+- `src/lib/iso/stage.ts`: `setPickable` takes `PickOptions` `{ onPick(id, event), name, labelledBy?, label?, role? }`
+  with `role` `'button'` (default) or `'link'`. A link answers Enter, not Space; Cmd/Ctrl/Shift-click and
+  middle-click open a new tab. The svg gets `tabindex="-1"` only for buttons. `go()` keeps the pick attributes,
+  fresh names and focus on blocks across redraws. Part A's behaviour is unchanged.
+- `src/lib/map-ui.ts`: `mountCourseMap()` reads the embedded JSON, draws in the first `watchProgress` callback,
+  fixes the viewBox from `fullStore`, turns on links from 640px (`matchMedia`, re-checked on change), and on each
+  later callback replaces step 0 and calls `go(0)`, skipping updates that change no height or kind.
+- `src/components/course/CourseMap.astro` (new): the card, legend, caption, the JSON and the stage svg.
 - `src/pages/courses.astro`: renders `CourseMap` between the header and the panels.
 
 ## Tests

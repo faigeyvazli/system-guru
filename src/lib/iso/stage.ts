@@ -282,7 +282,6 @@ interface Node {
   s: Solid;
 }
 
-/** The svg's own role and name attributes, swapped while the reader picks a block. */
 /** What pick mode needs: see `setPickable`. */
 type PickOptions = {
   /** Called with the picked block's id and the click or key event (a link can open in a new tab on a modifier). */
@@ -296,6 +295,7 @@ type PickOptions = {
   role?: 'button' | 'link';
 };
 
+/** The svg's own role and name attributes, swapped while the reader picks a block. */
 const SVG_NAME_ATTRS = ['role', 'aria-label', 'aria-labelledby', 'tabindex'] as const;
 
 export class IsoStage {
@@ -616,10 +616,11 @@ export class IsoStage {
 
   /**
    * Focus the stage group itself while picking, so keyboard focus starts on no block (the first one may be the
-   * answer) and a screen reader reads the question; Tab then moves into the blocks. False when not picking.
+   * answer) and a screen reader reads the question; Tab then moves into the blocks. False unless picking with
+   * role `button`: in link mode the svg is not focusable.
    */
   focusStage(): boolean {
-    if (!this.onPick) return false;
+    if (!this.onPick || this.pickRole !== 'button') return false;
     this.svg.focus({ preventScroll: true });
     return true;
   }

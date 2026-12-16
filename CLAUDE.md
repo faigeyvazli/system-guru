@@ -30,7 +30,7 @@ theme and progress saved under the old `postgres-guru:` keys move over on first 
 npm run dev       # http://localhost:4321
 npm run build     # static site into dist/
 npm run check     # astro check (types + .astro diagnostics)
-npm test          # unit tests (Vitest): lesson-data checker, palette rules, theme, progress, course, search
+npm test          # unit tests (Vitest): lesson-data checker, palette rules, theme, progress, course, search, progress map
 npm run test:e2e  # Playwright: screenshots, computed styles, stage, accessibility, keys (builds first)
 npm run format    # Prettier, writes files
 npm run verify    # check + Prettier check + unit + end-to-end; must pass before calling work done
@@ -113,10 +113,11 @@ src/
                         links find /postgres/<slug>/), search, all courses, and a card per course
 tests/
   unit/                 Vitest: SQL and shell highlighters, progress, continue, theme, flat label size, lesson-data
-                        checker (per course, against docs/curricula), palette rules (palette.test.ts, maths in color.ts)
+                        checker (per course, against docs/curricula), palette rules (palette.test.ts, maths in color.ts), the progress
+                        map's scene builder (map.test.ts)
   e2e/                  Playwright: visual (screenshots), styles (computed-style JSON), stage states,
                         a11y (axe + keys), theme, header (14 widths), search, home, course-page, drawer,
-                        lesson-page, progress, questions; helpers.ts; fixtures.ts (seedProgress, seedLegacyProgress);
+                        lesson-page, progress, questions, map (map.spec.ts); helpers.ts; fixtures.ts (seedProgress, seedLegacyProgress);
                         baselines in __screenshots__/<project>/
 ```
 
@@ -145,8 +146,9 @@ tests/
   Built by `lib/map.ts` from a compact list embedded as JSON (lesson data never reaches the browser), mounted by
   `lib/map-ui.ts`, which fixes the viewBox to the "everything finished" frame so the map never moves. From 640px
   each block is a link to `/<course>/#module-NN` (stage pick mode, `role: 'link'`); below 640px it is a picture with
-  a text summary. When progress changes the map appends a step so blocks grow with the stage's own tween (it
-  replaces its single step on a real change and skips no-op updates). Hidden without JavaScript (`[data-map]` in
+  a text summary. When progress changes the map replaces its single step and redraws: heights change at once (the stage
+  tweens moves, not heights), a module that becomes started recolours with the stage's hop, and updates that change
+  nothing are skipped. Hidden without JavaScript (`[data-map]` in
   Base.astro). `tests/e2e/map.spec.ts` covers it.
 - **Course (live):** an overview header (summary, lessons / modules / hours, what it is checked against) beside a
   progress card ("2 of 47 done · 1 in progress", a bar, and one button: Start lesson 1, or Continue / Start lesson

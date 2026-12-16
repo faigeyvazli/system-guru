@@ -132,9 +132,10 @@ test('Tab from the heading reaches the first block', async ({ page }, info) => {
     h.setAttribute('tabindex', '-1');
     (h as HTMLElement).focus();
   });
-  for (let i = 0; i < 3; i++) await page.keyboard.press('Tab');
-  const link = stage(page).locator('[role=link]:focus');
-  await expect(link).toHaveCount(1);
+  const focused = stage(page).locator('[role=link]:focus');
+  for (let i = 0; i < 6 && !(await focused.count()); i++) await page.keyboard.press('Tab');
+  const first = await stage(page).locator('.iso-blocks [role=link]').first().getAttribute('data-id');
+  await expect(focused).toHaveAttribute('data-id', first!);
 });
 
 test('Ctrl-click opens the module in a new tab and leaves the map', async ({ page, context }, info) => {

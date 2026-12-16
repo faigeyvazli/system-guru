@@ -1,7 +1,8 @@
 /**
  * Mounts the progress map ([data-map], see CourseMap.astro): draws it with IsoStage, keeps the viewBox at the
  * "everything finished" frame so growing blocks never move the page, makes blocks links from 640px, and on every
- * progress change appends a step so blocks grow with the stage's own tween.
+ * progress change replaces its single step and redraws: heights change at once, a module that becomes started
+ * recolours with the stage's hop, and updates that change nothing are skipped.
  */
 import { IsoStage, sceneViewBox } from './iso/stage';
 import type { Scene } from './iso/types';
@@ -61,9 +62,10 @@ export function mountCourseMap() {
   // watchProgress calls back at once with the saved store, then on every change (this tab or another).
   watchProgress((next) => {
     store = next;
-    const step = mapScene(data, store).steps[0];
+    const built = mapScene(data, store);
+    const step = built.steps[0];
     if (!scene || !stage) {
-      scene = { ...mapScene(data, store) };
+      scene = built;
       stage = new IsoStage(svg, scene);
       svg.setAttribute('viewBox', sceneViewBox(mapScene(data, fullStore(data))));
       stage.go(0, { instant: true });
