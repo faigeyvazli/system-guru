@@ -191,6 +191,18 @@ FROM orders o JOIN customers c ON c.id = o.customer_id;
 -- Hash  ... Buckets: …  Batches: more than 1  Memory Usage: …
 
 RESET work_mem;`,
+        ask: {
+          kind: 'choose',
+          prompt: 'The hash table would not fit in its memory limit. What does PostgreSQL do?',
+          options: [
+            'It stops the query with an out of memory error',
+            'It writes some of the data to temporary files in batches',
+            'It drops the hash table and starts a nested loop from the beginning',
+          ],
+          answer: 1,
+          explain:
+            'The hash join splits both inputs into batches by hash value, keeps one batch in memory and joins the others later from temporary files.',
+        },
         blocks: [
           ...customers(),
           ...hashTable({ spilled: ['c2', 'c4'], focus: ['c2', 'c4'] }),
@@ -218,6 +230,18 @@ FROM orders o JOIN customers c ON c.id = o.customer_id;
 
 RESET enable_hashjoin;
 RESET enable_nestloop;`,
+        ask: {
+          kind: 'choose',
+          prompt: 'A merge join walks two lists at the same time. What must be true of both inputs first?',
+          options: [
+            'Both are sorted on the join key',
+            'Both fit in memory',
+            'Both have a primary key on the join column',
+          ],
+          answer: 0,
+          explain:
+            'It moves forward on the side with the smaller key, which only works if both inputs arrive in key order.',
+        },
         blocks: [...customers(CUSTOMERS), ...orders({ sorted: true, focus: [1, 2, 3, 4, 5, 6] })],
         links: [2, 6, 1, 4, 5, 3].map((n) => link(orderOf(n), `o${n}`)),
         rows: [

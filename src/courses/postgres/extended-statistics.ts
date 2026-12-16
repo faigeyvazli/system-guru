@@ -105,6 +105,14 @@ ANALYZE shipments;`,
 SELECT * FROM shipments WHERE city = 1 AND zone = 1;
 -- Seq Scan on shipments  (cost=... rows=1 ...)
 --   (actual rows=100.00 loops=1)`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'Each city and each zone is 1% of the 10,000 rows. What does the planner estimate for <code>city = 1 AND zone = 1</code>?',
+          options: ['100 rows', '1 row', '10,000 rows'],
+          answer: 1,
+          explain: 'It multiplies the two fractions, 1% × 1%, which is 0.01% of 10,000 rows: 1 row.',
+        },
         blocks: [...real([[1, 1]]), ...plan(independent, [[1, 1]])],
         rows: [q(SAME, '1', '100', false)],
       },
@@ -136,6 +144,15 @@ SELECT dependencies FROM pg_stats_ext WHERE statistics_name = 'shipments_dep';
 -- (PostgreSQL 19 prints this as JSON; 18 and earlier as {"1 => 2": 1.000000, ...})
 
 EXPLAIN SELECT * FROM shipments WHERE city = 1 AND zone = 1;  -- rows=100`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'After <code>CREATE STATISTICS … (dependencies) ON city, zone</code> and <code>ANALYZE</code>, what does the planner estimate for <code>city = 1 AND zone = 1</code>?',
+          options: ['1 row, as before', '100 rows', '10,000 rows'],
+          answer: 1,
+          explain:
+            'The planner now knows that city decides zone, so the second condition removes no rows and the estimate is the 100 rows for the city.',
+        },
         blocks: [...real([[1, 1]]), ...plan(dependent, [[1, 1]])],
         rows: [q(SAME, '100', '100', true)],
       },

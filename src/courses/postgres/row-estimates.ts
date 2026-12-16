@@ -168,6 +168,14 @@ FROM pg_stats WHERE tablename = 'tickets' AND attname = 'id';
 <p>That gives 0.255 × 1,000,000, about 255,000 rows. The real count is 254,999. The estimate is only as close as the sample, but it is close.</p>`,
         code: `EXPLAIN SELECT * FROM tickets WHERE id < 255000;
 -- rows=255000, or very close`,
+        ask: {
+          kind: 'pick',
+          prompt:
+            'The planner counts buckets for <code>id &lt; 255000</code>. Each histogram tile is labelled with the highest id it covers. Which tile holds the bucket that contains id 255,000?',
+          answer: 'hist1',
+          explain:
+            'Each tile is 20 buckets, and the tile labelled 400K covers ids from about 200,000 to 400,000, so the bucket around 255,000 sits there.',
+        },
         blocks: [...mcv(BEFORE), ...hist(HIST_1M, [0, 1]), ...heap(5, { focus: [0, 1] })],
         rows: [
           stat('full buckets', '25 of 100', '0.25'),
@@ -200,6 +208,19 @@ SELECT g, 'spam' FROM generate_series(1000001, 2000000) g;
 
 EXPLAIN SELECT * FROM tickets WHERE status = 'spam';
 -- rows=200000 or so, until the next ANALYZE`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            "A bot adds 1,000,000 spam tickets and nobody runs <code>ANALYZE</code>. What does the planner estimate for <code>status = 'spam'</code>?",
+          options: [
+            'About 100,000 rows, from the old row count',
+            'About 200,000 rows, the old frequency times the new table size',
+            'About 1,100,000 rows, the real count',
+          ],
+          answer: 1,
+          explain:
+            "The planner scales the row count to the table's new size but still uses the old frequency of 0.10, so it expects about 200,000 spam rows.",
+        },
         blocks: [...mcv(BEFORE, ['spam']), ...hist(), ...heap(10, { unseenFrom: 5, focus: [5, 6, 7, 8, 9] })],
         rows: [
           stat('rows, scaled by pages', '1,000,000 × 2', '≈ 2,000,000'),

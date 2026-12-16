@@ -141,6 +141,19 @@ SHOW random_page_cost; -- 4`,
 BEGIN;
 EXPLAIN (ANALYZE) DELETE FROM orders WHERE id <= 10;
 ROLLBACK;  -- the delete is undone`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'You run <code>EXPLAIN (ANALYZE) DELETE FROM orders WHERE id &lt;= 10</code> on its own, with no <code>BEGIN</code>. What happens to those orders?',
+          options: [
+            'They stay, because EXPLAIN only prints the plan',
+            'They are deleted, because ANALYZE runs the statement',
+            'They are deleted, but PostgreSQL rolls the change back after printing the plan',
+          ],
+          answer: 1,
+          explain:
+            '<code>EXPLAIN ANALYZE</code> really runs the statement, so a <code>DELETE</code> takes effect unless you roll it back.',
+        },
         blocks: nodes({ ran: true, focus: ['sort', 'loop', 'outer', 'inner'] }),
         links: flow,
         rows: ran(),
@@ -167,6 +180,14 @@ ROLLBACK;  -- the delete is undone`,
 --               (actual time=0.004..0.004 rows=1.00 loops=10)
 --               Index Cond: (id = o.customer_id)
 -- total: 10 × 1.00 rows, 10 × 0.004 ms`,
+        ask: {
+          kind: 'choose',
+          prompt: 'The customers scan shows <code>rows=1.00 loops=10</code>. How many rows did it return in all?',
+          options: ['1', '10', '100'],
+          answer: 1,
+          explain:
+            'With <code>loops</code> above 1, <code>rows</code> is an average per run, so the total is 1 × 10 = 10 rows.',
+        },
         blocks: nodes({ ran: true, focus: ['inner'], innerLabel: 'Index Scan · customers ×10' }),
         links: flow,
         rows: ran(['Index Scan on customers']),

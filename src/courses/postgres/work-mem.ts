@@ -84,6 +84,18 @@ SHOW hash_mem_multiplier;  -- 2 (hash tables may use work_mem × 2, since 15)`,
 <p>Then it empties memory, reads the next rows, and repeats. Temp files live under <code>base/pgsql_tmp</code> in the data directory, or in <code>temp_tablespaces</code> if set.</p>`,
         code: `EXPLAIN (ANALYZE) SELECT * FROM orders ORDER BY total;
 -- reading: memory full after the first 4 MB of rows → sort → write run 1`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'A sort has 10 million rows, about 600 MB, and <code>work_mem</code> is 4 MB. What does the Sort node do when memory is full?',
+          options: [
+            'It stops the query with an out of memory error',
+            'It sorts the rows it holds and writes them to a temporary file',
+            'It drops the rows that do not fit',
+          ],
+          answer: 1,
+          explain: 'The sort writes each full batch to disk as a sorted run, empties memory and reads on.',
+        },
         blocks: [...mem(4, 'new', true), ...runs(1, [1]), parent('next node')],
         links: [spill(1)],
         rows: [
@@ -99,6 +111,18 @@ SHOW hash_mem_multiplier;  -- 2 (hash tables may use work_mem × 2, since 15)`,
 --   Sort Key: total
 --   Sort Method: external merge  Disk: 612000kB
 --   (example numbers)`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'All the input is read and sits in sorted runs on disk. How does PostgreSQL return the rows in order?',
+          options: [
+            'It reads the runs side by side and always passes on the smallest next row',
+            'It reads run 1 to the end, then run 2, and so on',
+            'It loads every run back into memory and sorts all rows again',
+          ],
+          answer: 0,
+          explain: 'It merges the runs like sorted piles of cards, always taking the smallest next row from any run.',
+        },
         blocks: [...runs(4, [1, 2, 3, 4]), parent('next node', true)],
         links: flow(['run1', 'run2', 'run3', 'run4']),
         rows: [

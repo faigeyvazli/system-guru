@@ -110,6 +110,18 @@ CREATE EXTENSION pg_stat_statements;`,
 FROM pg_stat_statements
 WHERE query LIKE 'SELECT * FROM orders WHERE id%';
 -- 81537… | SELECT * FROM orders WHERE id = $1 | 4000000`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'The same user runs <code>WHERE id = 42</code> and <code>WHERE id = 43</code> in one database. How many entries does <code>pg_stat_statements</code> keep for them?',
+          options: [
+            'Two, one for each value',
+            'One, with the value replaced by <code>$1</code>',
+            'One for each time the statement ran',
+          ],
+          answer: 1,
+          explain: 'It groups statements that differ only in constants, so both runs count toward one entry.',
+        },
         blocks: bars(['q1'], ['q2', 'q3', 'q4', 'q5']),
         rows: [qrow('q1', 'live', 'grouped')],
       },
@@ -123,6 +135,12 @@ WHERE query LIKE 'SELECT * FROM orders WHERE id%';
 FROM pg_stat_statements
 ORDER BY total_exec_time DESC
 LIMIT 5;`,
+        ask: {
+          kind: 'pick',
+          prompt: 'Sort the statements by total time. Which one comes first?',
+          answer: 'q4',
+          explain: 'Its 50,000 calls at 40 ms each add up to 2,000 seconds, more than any other statement.',
+        },
         blocks: bars(['q4', 'q3'], ['q1', 'q2', 'q5']),
         rows: [qrow('q4', 'warning', '#1'), qrow('q3', 'warning', '#2'), qrow('q2'), qrow('q1'), qrow('q5')],
       },
