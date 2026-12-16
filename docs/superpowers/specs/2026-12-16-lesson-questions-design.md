@@ -58,14 +58,21 @@ in step n cannot be picked.
   `tabindex="0"` and an `aria-label` of "Block <label> on tile <k>" (the label, else the block id; the tile from
   the block's x and the floor's columns). It never names the block's colour, kind or state. Blocks answer hover
   and focus with an outline drawn in `--accent`, and Enter or Space picks. `IsoStage` gets
-  `setPickable(on, onPick, name)` so the player does not reach into the SVG; while picking, the svg is a named
-  `group` instead of one `img`.
+  `setPickable(on, { onPick, name, labelledBy })` so the player does not reach into the SVG; while picking, the
+  svg is a `group` named by the prompt (`aria-labelledby`) instead of one `img`, and its labels and arrows are
+  `aria-hidden` (each block's name already carries its label). The stage comes before the panel in the document,
+  so Tab from the prompt would never reach the blocks: with a mouse or keyboard, focus starts on the first block
+  and the hint reads "Click a block on the stage, or use Tab and Enter."; on touch screens (`pointer: coarse`) it
+  starts on the prompt and the hint reads "Tap a block on the stage."
 - **Answering.** A choice or a pick records the answer, removes the buttons, and calls `show(n)`. Above the step
   text a feedback line (`.feedback`, `tabindex="-1"`, focused so it is read out) reads "Right." or "Not quite: <the right
   answer>." followed by `explain`. For a pick, the right answer is named by its block label. The line stays until
   the reader leaves step n.
 - **Show me** calls `show(n)` with no feedback line and records nothing. Next, → or the play timer while a
-  question is open do the same.
+  question is open do the same. Play while a question is open does it too, then plays on from step n.
+- **Focus.** When a question closes while focus is in its panel or on a pickable block (Show me, → or ← with the
+  prompt focused), focus moves to Next, so it never falls back to the page; at the last step, where Next is
+  disabled, to Prev. An answer then moves it on to the feedback line.
 - **Leaving without answering.** Prev, the step bar, the step list, `#step-n` links and Esc (when focus is in the
   panel) close the question and go where they point. Only moving forward from n−1 to n asks. Re-entering step n
   that way asks again; the newest answer replaces the old one.

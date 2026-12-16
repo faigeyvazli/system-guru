@@ -81,7 +81,7 @@ UPDATE accounts SET balance = 180 WHERE id = 1;`,
           ],
           answer: 1,
           explain:
-            'PostgreSQL never changes a row version in place: it stamps the old one with <code>xmax</code> and writes a complete new version into free space.',
+            "PostgreSQL never overwrites a row's data in place: it stamps the old version with <code>xmax</code> and writes a complete new version into free space.",
         },
         blocks: [
           tup('t1', 1, 'expiring', '100'),
