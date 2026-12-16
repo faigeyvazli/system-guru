@@ -34,21 +34,46 @@ test('progress saved only for unknown lessons is ignored', async ({ page }) => {
   await expect(page.locator('[data-continue]').first()).toHaveAttribute('href', '/postgres/table-pages/');
 });
 
-test('one card per course links to its page, with progress', async ({ page }) => {
+test('one panel per course: title link, every module, facts and progress', async ({ page }) => {
   await seedProgress(page, { 'table-pages': { step: 7, total: 8, done: true } });
   await page.goto('/');
-  const cards = page.getByRole('list', { name: 'Courses' }).getByRole('listitem');
-  await expect(cards).toHaveCount(2);
-  const first = cards.first();
-  await expect(first.getByRole('link')).toHaveAttribute('href', '/postgres/');
-  await expect(first).toContainText('1 of 47 done');
-  await expect(first.locator('.mcard__bar')).toHaveAttribute('data-pct', /^[1-9]/);
-  // The bar is decorative; the link's name carries the progress in words, with no stray number.
-  await expect(first.getByRole('link')).toHaveAccessibleName(/1 of 47 done$/);
-  const second = cards.nth(1);
-  await expect(second.getByRole('link')).toHaveAttribute('href', '/messaging/');
-  await expect(second).not.toContainText('In preparation');
-  await expect(second).toContainText('32 lessons');
+  const panels = page.locator('.panel');
+  await expect(panels).toHaveCount(2);
+  const pg = panels.first();
+  await expect(pg.getByRole('heading', { level: 3 }).getByRole('link')).toHaveAttribute('href', '/postgres/');
+  await expect(pg.getByRole('list', { name: 'PostgreSQL modules' }).getByRole('link')).toHaveCount(9);
+  await expect(pg.getByRole('link', { name: /How data sits on disk/ })).toHaveAttribute('href', '/postgres/#module-01');
+  await expect(pg).toContainText('47 lessons · 9 modules');
+  await expect(pg).toContainText('1 of 47 done');
+  await expect(pg.locator('.panel__bar')).toHaveAttribute('data-pct', /^[1-9]/);
+  const msg = panels.nth(1);
+  await expect(msg.getByRole('heading', { level: 3 }).getByRole('link')).toHaveAttribute('href', '/messaging/');
+  await expect(msg.getByRole('list', { name: 'Messaging modules' }).getByRole('link')).toHaveCount(8);
+  await expect(msg).toContainText('32 lessons · 8 modules');
+  await expect(msg).toContainText('Not started');
+});
+
+test('modules read down the first column, then the second', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  const links = page.getByRole('list', { name: 'PostgreSQL modules' }).getByRole('link');
+  const box = async (i: number) => (await links.nth(i).boundingBox())!;
+  // 9 modules: 01–05 in the left column, 06–09 in the right.
+  expect((await box(1)).y).toBeGreaterThan((await box(0)).y);
+  expect((await box(5)).x).toBeGreaterThan((await box(4)).x);
+});
+
+test('the lesson anatomy shows a real step with its four parts', async ({ page }) => {
+  await page.goto('/');
+  const how = page.locator('#how');
+  await expect(how.getByRole('link', { name: 'Why UPDATE writes a new row' })).toHaveAttribute(
+    'href',
+    '/postgres/update-writes-new-row/',
+  );
+  await expect(how.locator('.anatomy__svg .iso-block').first()).toBeAttached();
+  await expect(how.getByRole('table')).toBeVisible();
+  await expect(how.getByRole('button', { name: 'Copy SQL' })).toBeVisible();
+  await expect(how.locator('.anatomy__parts > li')).toHaveCount(4);
 });
 
 test('the continue card names the course', async ({ page }) => {

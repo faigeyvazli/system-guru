@@ -1,0 +1,291 @@
+---
+/**
+ * One wide panel per course: what it covers, its size, every module (each a link to that module on the course
+ * page), what it is checked against, and saved progress. The progress bar is decorative; the count beside it says
+ * the same in words.
+ */
+import Icon from '@/components/ui/Icon.astro';
+import { courseHref, courses, progressKey } from '@/courses';
+import { courseGroups } from '@/lib/course';
+
+const panels = courses.map((c) => {
+  const live = c.status === 'live' && c.lessons.length > 0;
+  const groups = live ? courseGroups(c.lessons, c.modules) : c.modules.map((m) => ({ ...m, items: [] }));
+  const minutes = c.lessons.reduce((sum, l) => sum + l.minutes, 0);
+  return {
+    course: c,
+    live,
+    groups,
+    hours: Math.round(minutes / 30) / 2,
+    keys: c.lessons.map((l) => progressKey(c.id, l.slug)),
+  };
+});
+---
+
+<section class="wrap courses" id="courses" aria-labelledby="courses-title">
+  <div class="courses__head">
+    <h2 id="courses-title">The courses</h2>
+    <p class="courses__lede">
+      Each course is a sequence of short animated lessons. Start at the first, or open any module that answers your
+      question.
+    </p>
+  </div>
+  <ul class="courses__list" aria-label="Courses">
+    {
+      panels.map(({ course, live, groups, hours, keys }) => (
+        <li class="panel">
+          <div class="panel__main">
+            <p class="panel__kicker">
+              Course {course.number}
+              {!live && <span class="panel__soon">In preparation</span>}
+            </p>
+            <h3 class="panel__title">
+              <a class="panel__link" href={courseHref(course.id)}>
+                {course.title}
+              </a>
+            </h3>
+            <p class="panel__summary">{course.summary}</p>
+            <p class="panel__facts">
+              {live
+                ? `${keys.length} lessons · ${groups.length} modules · about ${hours} hours`
+                : `${groups.length} modules planned`}
+            </p>
+            <p class="panel__checked">
+              Checked against {course.docs.map((d) => d.label.replace(/ docs$/, '')).join(' and ')}
+            </p>
+            {live && (
+              <div class="panel__progress">
+                <span class="panel__count" data-panel-count={JSON.stringify(keys)}>
+                  Not started
+                </span>
+                <span class="panel__bar" aria-hidden="true" data-pct="0">
+                  <span />
+                </span>
+              </div>
+            )}
+            <a class="panel__open" href={courseHref(course.id)} aria-hidden="true" tabindex="-1">
+              Open the course <Icon name="arrow-right" />
+            </a>
+          </div>
+          <ol
+            class="panel__modules"
+            aria-label={`${course.short} modules`}
+            style={`--rows: ${Math.ceil(groups.length / 2)}`}
+          >
+            {groups.map((g) => (
+              <li>
+                <a class="panel__module" href={`${courseHref(course.id)}#module-${g.number}`}>
+                  <span class="panel__num">{g.number}</span>
+                  <span class="panel__mtitle">{g.title}</span>
+                  {live && <span class="panel__mcount">{g.items.length}</span>}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<script>
+  import { moduleProgress } from '@/lib/course';
+  import { watchProgress } from '@/lib/progress';
+
+  const counts = [...document.querySelectorAll<HTMLElement>('[data-panel-count]')];
+  watchProgress((store) => {
+    for (const c of counts) {
+      const keys: string[] = JSON.parse(c.dataset.panelCount ?? '[]');
+      const m = moduleProgress(keys, store);
+      c.textContent = m.done || m.started ? `${m.done} of ${m.total} done` : 'Not started';
+      const bar = c.parentElement?.querySelector<HTMLElement>('.panel__bar');
+      if (bar) {
+        const pct = Math.round(m.fraction * 100);
+        bar.dataset.pct = String(pct);
+        bar.style.setProperty('--pct', `${pct}%`);
+      }
+    }
+  });
+</script>
+
+<style>
+  .courses {
+    padding-block: var(--space-11) 0;
+  }
+  .courses__head {
+    display: grid;
+    gap: var(--space-3);
+    max-width: 60ch;
+  }
+  .courses__lede {
+    color: var(--text-2);
+  }
+  .courses__list {
+    list-style: none;
+    margin: var(--space-8) 0 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  .panel {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: var(--space-8);
+    padding: var(--space-7);
+    border: 1px solid var(--line);
+    border-radius: var(--r-2);
+    background: var(--bg-raise);
+    transition: border-color var(--t-med) var(--ease-out);
+  }
+  .panel:hover {
+    border-color: var(--line-strong);
+  }
+  .panel__main {
+    display: grid;
+    gap: var(--space-3);
+    align-content: start;
+  }
+  .panel__kicker {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    font: 500 var(--step--1) / 1.4 var(--font-mono);
+    color: var(--accent);
+  }
+  .panel__soon {
+    padding: 0 var(--space-2);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-1);
+    color: var(--text-muted);
+    font-size: 0.75rem;
+  }
+  .panel__title {
+    font-size: var(--step-2);
+    line-height: 1.2;
+  }
+  .panel__link {
+    color: var(--text);
+    text-decoration: none;
+  }
+  .panel__link:hover {
+    color: var(--accent);
+  }
+  .panel__summary {
+    color: var(--text-2);
+    max-width: 52ch;
+  }
+  .panel__facts,
+  .panel__checked {
+    font: 500 var(--step--1) / 1.5 var(--font-mono);
+    color: var(--text-muted);
+  }
+  .panel__facts {
+    margin-top: var(--space-2);
+    color: var(--text-2);
+  }
+  .panel__progress {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    margin-top: var(--space-2);
+  }
+  .panel__count {
+    font: 500 var(--step--1) / 1.4 var(--font-mono);
+    color: var(--text-muted);
+  }
+  .panel__bar {
+    flex: 1;
+    max-width: 160px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--line);
+    overflow: hidden;
+  }
+  .panel__bar > span {
+    display: block;
+    width: var(--pct, 0%);
+    height: 100%;
+    background: var(--accent);
+  }
+  /* For pointers: the title link is the one keyboard stop; this mirrors it at the end of the column. */
+  .panel__open {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    justify-self: start;
+    min-height: 44px;
+    margin-top: var(--space-2);
+    color: var(--accent);
+    font-weight: 500;
+    text-decoration: none;
+  }
+  .panel__open :global(svg) {
+    width: 16px;
+    height: 16px;
+    transition: transform var(--t-fast) var(--ease-out);
+  }
+  .panel__open:hover :global(svg) {
+    transform: translateX(3px);
+  }
+
+  .panel__modules {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    /* Read down the first column, then the second, like a book. */
+    grid-template-rows: repeat(var(--rows), auto);
+    grid-auto-flow: column;
+    gap: 0 var(--space-6);
+    align-content: start;
+  }
+  .panel__module {
+    display: grid;
+    grid-template-columns: 2.5ch minmax(0, 1fr) auto;
+    gap: var(--space-3);
+    align-items: baseline;
+    min-height: 44px;
+    padding: var(--space-2) 0;
+    border-bottom: 1px solid var(--line);
+    color: var(--text);
+    text-decoration: none;
+    transition: color var(--t-fast);
+  }
+  .panel__module:hover {
+    color: var(--accent);
+  }
+  .panel__module:active {
+    transform: translateY(1px);
+  }
+  .panel__num,
+  .panel__mcount {
+    font: 500 var(--step--1) / 1.5 var(--font-mono);
+    color: var(--text-muted);
+  }
+  .panel__mtitle {
+    line-height: 1.4;
+  }
+
+  @media (max-width: 1023px) {
+    .panel {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-6);
+    }
+  }
+  @media (max-width: 640px) {
+    .courses {
+      padding-top: var(--space-10);
+    }
+    .panel {
+      padding: var(--space-5);
+    }
+    .panel__modules {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: none;
+      grid-auto-flow: row;
+    }
+  }
+</style>

@@ -75,7 +75,8 @@ src/
   components/layout/    SiteHeader, SiteFooter
   components/ui/        Icon, PlayButton, ThemeToggle (header button, aria-pressed = dark),
                         SearchDialog (⌘K / Ctrl K combobox; mounted once in Base)
-  components/home/      HeroStage + hero-scene.ts (the looping home visual), ContinueCard, CourseGrid
+  components/home/      HeroStage + hero-scene.ts (the looping home visual: a heap page and a Kafka partition),
+                        ContinueCard, CoursePanels, LessonAnatomy (a real lesson step, its four parts numbered)
   components/lesson/    LessonPlayer (stage + step text), Inspector, CodeBlock (code panel; its own script copies), StepList,
                         LessonHeader (crumbs, Course button, meta, prerequisites), CourseDrawer, LessonEnd (pager)
   components/course/    LessonRow, JumpBar (sticky module bar), StatusFilter (chips + empty state),
@@ -100,10 +101,14 @@ tests/
 
 - **URLs:** `/` home, `/<course>/` course page, `/<course>/<slug>/` lesson. Course ids: `postgres`, `messaging`.
   Build every link with `courseHref` / `lessonHref`, never a literal path.
-- **Home:** hero (headline, lede, Start or Continue button, looping stage with a pause button); the continue card,
-  shown only when progress is saved (course, lesson, step reached, resume button; it picks across every course); the
-  course grid (`#courses`, 2 / 1 columns, each card links to its course page; a live card's progress bar is
-  decorative, `aria-hidden`; a planned course's card says "In preparation"); how a lesson works.
+- **Home:** hero (headline, lede, Start or Continue button, the lesson and course count, and a looping stage with a
+  pause button: steps 1–4 change a PostgreSQL heap page, 5–8 a Kafka partition); the continue card, shown only when
+  progress is saved (course, lesson, step reached, resume button; it picks across every course); the course panels
+  (`#courses`, one wide panel per course: title link, summary, lesson / module / hour counts, what it is checked
+  against, saved progress with a decorative `aria-hidden` bar, and every module as a link to its section, read down
+  the first column then the second; one column below 1024px); "How a lesson is built" (`#how`): step 2 of "Why UPDATE
+  writes a new row" drawn still by the same player, with the lesson page's own CodeBlock and Inspector, the four
+  parts numbered and explained below (in numbered order in one column below 1024px).
 - **Course (live):** header with counts and the docs it is checked against; a sticky jump bar of module numbers that tracks the current module (links to
   modules hidden by the filter are dimmed and `aria-disabled`); status filter chips (`aria-pressed`) with counts and
   an empty state with "Show all"; every module and its lessons with status; "Reset progress" clears this course

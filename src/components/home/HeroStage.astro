@@ -26,7 +26,8 @@ const { scene, interval = 3400 } = Astro.props;
     data-stage
     viewBox={sceneViewBox(scene)}
     role="img"
-    aria-label="Animated isometric heap page: a row is updated, the old version dies and VACUUM clears it."></svg>
+    aria-label="Animated isometric stage: on a PostgreSQL heap page a row is updated, the old version dies and VACUUM clears it; on a Kafka partition a producer appends a message and a consumer reads it by offset."
+  ></svg>
   <div class="hero-stage__bar">
     <PlayButton />
     <div class="hero-stage__caption">

@@ -1,0 +1,301 @@
+---
+/**
+ * "How a lesson is built": one real step of a real lesson (Why UPDATE writes a new row, step 2), laid out the way the
+ * lesson page lays it out, with the four parts numbered and explained. The stage is drawn by the same player, still
+ * (no autoplay, no keys); the code panel and the inspector are the lesson page's own components.
+ */
+import CodeBlock from '@/components/lesson/CodeBlock.astro';
+import Inspector from '@/components/lesson/Inspector.astro';
+import { courseById, lessonHref } from '@/courses';
+import { legendFor } from '@/lib/iso/labels';
+import { sceneJson, sceneViewBox } from '@/lib/iso/stage';
+
+const course = courseById.get('postgres')!;
+const lesson = course.lessons.find((l) => l.slug === 'update-writes-new-row')!;
+const STEP = 1;
+const step = lesson.scene.steps[STEP];
+const still = { ...lesson.scene, steps: [step] };
+const legend = legendFor(lesson.scene);
+const n = course.lessons.indexOf(lesson) + 1;
+
+const parts = [
+  {
+    title: 'The stage',
+    text: 'An isometric drawing of the real structure, here a heap page and its line pointers. Each step is a snapshot of what is stored; between steps the blocks move to the new state.',
+  },
+  {
+    title: 'The step',
+    text: 'One idea at a time, in plain words: every new term is defined where it first appears.',
+  },
+  {
+    title: 'The command',
+    text: 'The statement or shell command that produces this state, ready to paste into psql or a terminal.',
+  },
+  {
+    title: 'The inspector',
+    text: 'The same state as rows, the way the system’s own tools print it, so you can check the drawing against a real server.',
+  },
+];
+---
+
+<section class="anatomy" id="how" aria-labelledby="how-title">
+  <div class="wrap">
+    <div class="anatomy__head">
+      <h2 id="how-title">How a lesson is built</h2>
+      <p class="anatomy__lede">
+        A real step from <a class="link" href={lessonHref(course.id, lesson.slug)}>{lesson.title}</a>, lesson {n} of the PostgreSQL
+        course. Step through any lesson with the arrow keys, or let it play.
+      </p>
+    </div>
+
+    <figure class="anatomy__figure">
+      <div class="anatomy__visual">
+        <div class="anatomy__part anatomy__stage" data-player>
+          <span class="anatomy__mark" aria-hidden="true">1</span>
+          <script type="application/json" data-scene is:inline set:html={sceneJson(still)} />
+          <ul class="anatomy__legend" aria-label="Legend">
+            {
+              legend.map((l) => (
+                <li>
+                  <span class="swatch" data-kind={l.kind} />
+                  {l.label}
+                </li>
+              ))
+            }
+          </ul>
+          <svg
+            class="anatomy__svg"
+            data-stage
+            viewBox={sceneViewBox(still)}
+            role="img"
+            aria-label="Isometric heap page: the old row version is being replaced, the new version is not committed yet."
+          ></svg>
+        </div>
+        {
+          lesson.scene.inspector && (
+            <div class="anatomy__part">
+              <span class="anatomy__mark" aria-hidden="true">
+                4
+              </span>
+              <Inspector inspector={lesson.scene.inspector} rows={step.rows ?? []} />
+            </div>
+          )
+        }
+      </div>
+      <div class="anatomy__text">
+        <div class="anatomy__part anatomy__step">
+          <span class="anatomy__mark" aria-hidden="true">2</span>
+          <p class="anatomy__index">Step {STEP + 1} of {lesson.scene.steps.length}</p>
+          <h3 class="anatomy__title">{step.title}</h3>
+          <div class="anatomy__body" set:html={step.body} />
+        </div>
+        <div class="anatomy__part">
+          <span class="anatomy__mark" aria-hidden="true">3</span>
+          <CodeBlock code={step.code} lang={step.lang ?? course.codeLang} />
+        </div>
+      </div>
+      <figcaption class="sr-only">
+        One step of the lesson "{lesson.title}": the stage, the step text, the SQL and the inspector table.
+      </figcaption>
+    </figure>
+
+    <ol class="anatomy__parts">
+      {
+        parts.map((p, i) => (
+          <li>
+            <span class="anatomy__num" aria-hidden="true">
+              {i + 1}
+            </span>
+            <h3>{p.title}</h3>
+            <p>{p.text}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<script>
+  import { mountAllPlayers } from '@/lib/iso/player';
+  mountAllPlayers();
+</script>
+
+<style>
+  .anatomy {
+    padding-block: var(--space-11) var(--space-8);
+  }
+  .anatomy__head {
+    display: grid;
+    gap: var(--space-3);
+    max-width: 62ch;
+  }
+  .anatomy__lede {
+    color: var(--text-2);
+  }
+
+  .anatomy__figure {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: var(--space-6);
+    align-items: start;
+    margin: var(--space-8) 0 0;
+  }
+  .anatomy__visual,
+  .anatomy__text {
+    display: grid;
+    gap: var(--space-5);
+    min-width: 0;
+  }
+  .anatomy__part {
+    position: relative;
+    min-width: 0;
+  }
+  /* The number that ties a part to its explanation below. */
+  .anatomy__mark,
+  .anatomy__num {
+    display: inline-grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font: 600 0.75rem/1 var(--font-mono);
+  }
+  .anatomy__mark {
+    position: absolute;
+    z-index: 2;
+    top: calc(-1 * var(--space-3));
+    left: calc(-1 * var(--space-3));
+  }
+
+  .anatomy__stage {
+    border: 1px solid var(--line);
+    border-radius: var(--r-2);
+    background:
+      radial-gradient(ellipse 70% 60% at 50% 55%, color-mix(in srgb, var(--accent) 7%, transparent), transparent 70%),
+      radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--grid-dot) 12%, transparent) 1px, transparent 0) 0 0 /
+        22px 22px,
+      var(--bg-raise);
+    padding: var(--space-9) var(--space-5) var(--space-5);
+  }
+  .anatomy__legend {
+    position: absolute;
+    top: var(--space-4);
+    left: var(--space-7);
+    right: var(--space-5);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font: 500 0.75rem/1.4 var(--font-mono);
+    color: var(--text-muted);
+  }
+  .anatomy__legend li {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  .anatomy__svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .anatomy__step {
+    display: grid;
+    gap: var(--space-3);
+    padding: var(--space-6) var(--space-5) var(--space-5);
+    border: 1px solid var(--line);
+    border-radius: var(--r-2);
+  }
+  .anatomy__index {
+    font: 500 var(--step--1) / 1.4 var(--font-mono);
+    color: var(--accent);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .anatomy__title {
+    font-size: var(--step-1);
+  }
+  .anatomy__body {
+    display: grid;
+    gap: var(--space-3);
+    color: var(--text-2);
+  }
+  .anatomy__body :global(em) {
+    color: var(--text);
+    font-style: normal;
+    font-weight: 600;
+  }
+
+  .anatomy__parts {
+    list-style: none;
+    margin: var(--space-9) 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-6);
+    border-top: 1px solid var(--line);
+    padding-top: var(--space-6);
+  }
+  .anatomy__parts li {
+    display: grid;
+    gap: var(--space-2);
+    align-content: start;
+  }
+  .anatomy__parts h3 {
+    font-size: 1rem;
+  }
+  .anatomy__parts p {
+    color: var(--text-2);
+    font-size: 0.9375rem;
+  }
+
+  /* One column below 1024px: the parts in their numbered order (stage, step, command, inspector). */
+  @media (max-width: 1023px) {
+    .anatomy__figure {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .anatomy__visual,
+    .anatomy__text {
+      display: contents;
+    }
+    .anatomy__stage {
+      order: 1;
+    }
+    .anatomy__step {
+      order: 2;
+    }
+    .anatomy__text > .anatomy__part:last-child {
+      order: 3;
+    }
+    .anatomy__visual > .anatomy__part:last-child {
+      order: 4;
+    }
+    .anatomy__parts {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 640px) {
+    .anatomy {
+      padding-top: var(--space-10);
+    }
+    .anatomy__parts {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .anatomy__stage {
+      padding: var(--space-10) var(--space-2) var(--space-3);
+    }
+    .anatomy__legend {
+      left: var(--space-6);
+      right: var(--space-3);
+      gap: var(--space-1) var(--space-3);
+    }
+    .anatomy__mark {
+      left: calc(-1 * var(--space-2));
+    }
+  }
+</style>
