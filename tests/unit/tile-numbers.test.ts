@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { heroScene } from '@/components/home/hero-scene';
-import { allLessons } from '@/courses';
+import { allLessons, courses } from '@/courses';
+import { fullStore, mapCourses, mapScene } from '@/lib/map';
 import { faceNumberMarks, floorsOf, project, SLAB_H, solid, type ScreenPoint } from '@/lib/iso/stage';
 import type { Scene } from '@/lib/iso/types';
 
@@ -69,7 +70,13 @@ function coveredNumbers(scene: Scene) {
   return [...found];
 }
 
-const scenes: [string, Scene][] = [...lessons.map((l) => [l.slug, l.scene] as [string, Scene]), ['hero', heroScene]];
+const mapData = mapCourses(courses);
+const scenes: [string, Scene][] = [
+  ...lessons.map((l) => [l.slug, l.scene] as [string, Scene]),
+  ['hero', heroScene],
+  ['map, nothing done', mapScene(mapData, {})],
+  ['map, everything done', mapScene(mapData, fullStore(mapData))],
+];
 
 describe('tile numbers on the slab face', () => {
   it('numbers columns on the front face and, on multi-row floors, rows on the right face', () => {

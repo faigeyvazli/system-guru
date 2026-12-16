@@ -110,6 +110,17 @@ describe.each(themes)('%s theme', (theme) => {
     for (let i = 0; i < kinds.length; i++)
       for (let j = i + 1; j < kinds.length; j++) pairs.add(`${kinds[i]}|${kinds[j]}`);
   }
+  // The progress map draws all five course kinds and neutral in one scene.
+  const mapKinds = [
+    'course-postgres',
+    'course-messaging',
+    'course-redis',
+    'course-kubernetes',
+    'course-observability',
+    'neutral',
+  ].sort();
+  for (let i = 0; i < mapKinds.length; i++)
+    for (let j = i + 1; j < mapKinds.length; j++) pairs.add(`${mapKinds[i]}|${mapKinds[j]}`);
   it.each([...pairs].map((p) => p.split('|')))('%s and %s look different (ΔE ≥ 15)', (a, b) => {
     expect(deltaE(get(`--kind-${a}-top`, theme), get(`--kind-${b}-top`, theme))).toBeGreaterThanOrEqual(15);
   });
