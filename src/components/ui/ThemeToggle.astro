@@ -5,8 +5,9 @@
  *
  * The icons follow the theme in CSS, so they are right before any script runs. aria-pressed is set by
  * the inline script right after the button, so the button never ships a wrong state. Without JS the
- * toggle is hidden (a noscript style in Base.astro). The tooltip only mirrors the accessible name for
- * sighted users, so it is aria-hidden.
+ * toggle is hidden (a noscript style in Base.astro). The tooltip tells sighted users what a click does
+ * ("Switch to light theme" in dark, "Switch to dark theme" in light), chosen in CSS like the icons; screen
+ * readers get the same from the name and aria-pressed, so the tooltip is aria-hidden.
  *
  * Single instance only: it lives in SiteHeader, and the script's `querySelector` assumes one toggle.
  */
@@ -24,7 +25,11 @@ import Icon from './Icon.astro';
       b.setAttribute('aria-pressed', String(t === 'dark'));
     })(document.currentScript.previousElementSibling, document.documentElement.dataset);
   </script>
-  <span class="theme-toggle__tip" aria-hidden="true" data-testid="theme-tip">Dark theme</span>
+  <span class="theme-toggle__tip" aria-hidden="true" data-testid="theme-tip"
+    ><span class="theme-toggle__to-light">Switch to light theme</span><span class="theme-toggle__to-dark"
+      >Switch to dark theme</span
+    ></span
+  >
 </span>
 
 <script>
@@ -76,6 +81,24 @@ import Icon from './Icon.astro';
       display: block;
     }
     :global(:root:not([data-theme])) .theme-toggle :global(.theme-toggle__moon) {
+      display: none;
+    }
+  }
+  /* The tooltip offers the other theme, chosen the same way. */
+  .theme-toggle__to-dark {
+    display: none;
+  }
+  :global(:root[data-theme='light']) .theme-toggle__to-dark {
+    display: inline;
+  }
+  :global(:root[data-theme='light']) .theme-toggle__to-light {
+    display: none;
+  }
+  @media (prefers-color-scheme: light) {
+    :global(:root:not([data-theme])) .theme-toggle__to-dark {
+      display: inline;
+    }
+    :global(:root:not([data-theme])) .theme-toggle__to-light {
       display: none;
     }
   }

@@ -40,24 +40,37 @@ test('a saved choice is applied before first paint', async ({ page }) => {
   expect(order.boot).toBeLessThan(order.firstStyle);
 });
 
-test('the toggle is a 44px target with a tooltip on keyboard focus that Escape hides', async ({ page }) => {
+test('the toggle is a 44px target with a tooltip on keyboard focus that Escape hides', async ({ page }, info) => {
   await page.goto('/');
   const box = await toggle(page).boundingBox();
   expect(box?.width).toBeGreaterThanOrEqual(44);
   expect(box?.height).toBeGreaterThanOrEqual(44);
-  // The tooltip mirrors the name for sighted users only: no tooltip role, hidden from the a11y tree.
+  // The tooltip says what a click does, for sighted users only: no tooltip role, hidden from the a11y tree.
   const tip = page.getByTestId('theme-tip');
   await expect(tip).toHaveAttribute('aria-hidden', 'true');
   await expect(toggle(page)).not.toHaveAttribute('aria-describedby');
   await expect(tip).toHaveCSS('opacity', '0');
   await toggle(page).focus();
-  await expect(tip).toHaveText('Dark theme');
+  const light = info.project.name.endsWith('-light');
+  await expect(tip).toHaveText(light ? 'Switch to dark theme' : 'Switch to light theme', { useInnerText: true });
   await expect(tip).toHaveCSS('opacity', '1');
   await page.keyboard.press('Escape');
   await expect(tip).toHaveCSS('opacity', '0');
   await toggle(page).blur();
   await toggle(page).focus();
   await expect(tip).toHaveCSS('opacity', '1');
+});
+
+test('the tooltip offers the other theme and changes with each click', async ({ page }) => {
+  await page.goto('/');
+  const tip = page.getByTestId('theme-tip');
+  const pressed = async () => (await toggle(page).getAttribute('aria-pressed')) === 'true';
+  for (let i = 0; i < 2; i++) {
+    const dark = await pressed();
+    await expect(tip).toHaveText(dark ? 'Switch to light theme' : 'Switch to dark theme', { useInnerText: true });
+    await toggle(page).click();
+    await expect(toggle(page)).toHaveAttribute('aria-pressed', String(!dark));
+  }
 });
 
 test('the icon matches the theme before any script runs', async ({ browser }, info) => {

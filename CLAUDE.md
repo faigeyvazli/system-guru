@@ -274,8 +274,9 @@ The two design skills in `.claude/skills/` are the reference:
 Project-specific:
 
 - Themes follow the OS (light or dark); the header toggle saves a choice (`src/lib/theme.ts`). Dark is the
-  default design reference. The toggle's icons follow the theme in CSS, its tooltip is `aria-hidden` (it only
-  mirrors the name), and without JS it is hidden.
+  default design reference. The toggle's icons and its tooltip follow the theme in CSS; the tooltip says what a click
+  does ("Switch to light theme" in dark) and is `aria-hidden`, since the name "Dark theme" and `aria-pressed` say the
+  same to screen readers. Without JS the toggle is hidden.
   Every colour token is `light-dark(<light>, <dark>)` in `tokens.css` or `iso.css`. Never add a colour that
   exists in one theme only. Use the tokens; no raw hex in components except stage colours in `iso.css`.
 - `npm test` checks the palettes: text 4.5:1 on every surface, control borders 3:1, flat-label ink 4.5:1 on
