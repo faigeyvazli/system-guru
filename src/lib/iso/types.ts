@@ -84,8 +84,15 @@ export interface Floor {
   rows: number;
   /** Written on the floor plane along its front edge. */
   label?: string;
-  /** Print tile numbers. Default true. */
+  /**
+   * Print tile numbers on the slab's faces: columns on the front face and, on multi-row floors, rows on the
+   * right face. Default true.
+   */
   numbers?: boolean;
+  /** Column labels on the front face, one per column. Default 1, 2, 3, … */
+  colLabels?: string[];
+  /** Row labels on the right face (multi-row floors), one per row, back to front. Default 1, 2, 3, … */
+  rowLabels?: string[];
 }
 
 export interface Scene {

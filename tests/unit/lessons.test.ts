@@ -32,6 +32,13 @@ describe.each(lessons.map((l) => [l.slug, l] as const))('%s', (_slug, lesson) =>
     expect(modules.map((m) => m.id)).toContain(lesson.module);
   });
 
+  it('gives one label per column and per row where it labels a floor', () => {
+    for (const f of lesson.scene.floors ?? []) {
+      if (f.colLabels) expect(f.colLabels).toHaveLength(f.cols);
+      if (f.rowLabels) expect(f.rowLabels).toHaveLength(f.rows);
+    }
+  });
+
   it('has 6 to 10 steps', () => {
     expect(steps.length).toBeGreaterThanOrEqual(6);
     expect(steps.length).toBeLessThanOrEqual(10);

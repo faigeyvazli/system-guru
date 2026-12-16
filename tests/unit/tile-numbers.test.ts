@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { heroScene } from '@/components/home/hero-scene';
 import { lessons } from '@/lessons';
-import { faceNumberMarks, floorsOf, project, solid, type ScreenPoint } from '@/lib/iso/stage';
+import { faceNumberMarks, floorsOf, project, SLAB_H, solid, type ScreenPoint } from '@/lib/iso/stage';
 import type { Scene } from '@/lib/iso/types';
 
 /** Convex hull (monotone chain) of screen points. */
@@ -35,33 +35,33 @@ function overlaps(a: ScreenPoint[], b: ScreenPoint[]) {
   return true;
 }
 
-/** Everything that covers a face number: blocks and floor slabs in front of it (larger y). */
+/**
+ * Everything that covers a face number. Blocks are drawn after every floor, so any block whose screen shape
+ * overlaps a number covers it, whether it stands in front or behind. Floors are drawn in array order, so a
+ * later floor's slab covers an earlier floor's numbers.
+ */
 function coveredNumbers(scene: Scene) {
   const floors = floorsOf(scene);
   const marks = floors.flatMap((f, fi) => faceNumberMarks(f).map((m) => ({ ...m, fi })));
   const found = new Set<string>();
+  const box3 = (x: number, y: number, z: number, w: number, d: number, h: number) => {
+    const corners: ScreenPoint[] = [];
+    for (const dx of [0, w])
+      for (const dy of [0, d]) for (const dz of [0, h]) corners.push(project(x + dx, y + dy, z + dz));
+    return hull(corners);
+  };
   scene.steps.forEach((step, si) => {
     for (const b of step.blocks) {
       const s = solid(b);
-      const corners: ScreenPoint[] = [];
-      for (const dx of [0, s.w])
-        for (const dy of [0, s.d]) for (const dz of [0, s.h]) corners.push(project(s.x + dx, s.y + dy, s.z + dz));
-      const shape = hull(corners);
+      const shape = box3(s.x, s.y, s.z, s.w, s.d, s.h);
       for (const m of marks)
-        if (s.y >= m.faceY && overlaps(shape, m.box)) found.add(`step ${si + 1}: ${b.id} covers tile ${m.n}`);
+        if (overlaps(shape, m.box)) found.add(`step ${si + 1}: ${b.id} covers ${m.side} ${m.label} of floor ${m.fi}`);
     }
   });
   floors.forEach((g, gi) => {
-    const top = (
-      [
-        [g.x - 0.3, g.y - 0.3],
-        [g.x + g.cols + 0.3, g.y - 0.3],
-        [g.x + g.cols + 0.3, g.y + g.rows + 0.3],
-        [g.x - 0.3, g.y + g.rows + 0.3],
-      ] as const
-    ).map(([x, y]) => project(x, y, 0));
+    const slab = box3(g.x - 0.3, g.y - 0.3, -SLAB_H, g.cols + 0.6, g.rows + 0.6, SLAB_H);
     for (const m of marks)
-      if (m.fi !== gi && g.y - 0.3 >= m.faceY && overlaps(top, m.box)) found.add(`floor ${gi} covers tile ${m.n}`);
+      if (gi > m.fi && overlaps(slab, m.box)) found.add(`floor ${gi} covers ${m.side} ${m.label} of floor ${m.fi}`);
   });
   return [...found];
 }
@@ -69,10 +69,41 @@ function coveredNumbers(scene: Scene) {
 const scenes: [string, Scene][] = [...lessons.map((l) => [l.slug, l.scene] as [string, Scene]), ['hero', heroScene]];
 
 describe('tile numbers on the slab face', () => {
-  it('only single-row numbered floors print on the face', () => {
-    expect(faceNumberMarks({ x: 0, y: 0, cols: 3, rows: 1 })).toHaveLength(3);
-    expect(faceNumberMarks({ x: 0, y: 0, cols: 3, rows: 2 })).toHaveLength(0);
-    expect(faceNumberMarks({ x: 0, y: 0, cols: 3, rows: 1, numbers: false })).toHaveLength(0);
+  it('numbers columns on the front face and, on multi-row floors, rows on the right face', () => {
+    const sides = (f: Parameters<typeof faceNumberMarks>[0]) => faceNumberMarks(f).map((m) => `${m.side} ${m.label}`);
+    expect(sides({ x: 0, y: 0, cols: 3, rows: 1 })).toEqual(['front 1', 'front 2', 'front 3']);
+    expect(sides({ x: 0, y: 0, cols: 3, rows: 2 })).toEqual(['front 1', 'front 2', 'front 3', 'right 1', 'right 2']);
+    expect(sides({ x: 0, y: 0, cols: 3, rows: 2, numbers: false })).toEqual([]);
+    expect(sides({ x: 0, y: 0, cols: 2, rows: 2, colLabels: ['+0', '+1'], rowLabels: ['0', '2'] })).toEqual([
+      'front +0',
+      'front +1',
+      'right 0',
+      'right 2',
+    ]);
+  });
+
+  it('row-layout labels bytes by offset: row start plus column', () => {
+    const f = floorsOf(lessons.find((l) => l.slug === 'row-layout')!.scene)[0];
+    const marks = faceNumberMarks(f);
+    expect(marks.filter((m) => m.side === 'front').map((m) => m.label)).toEqual([
+      '+0',
+      '+1',
+      '+2',
+      '+3',
+      '+4',
+      '+5',
+      '+6',
+      '+7',
+    ]);
+    expect(marks.filter((m) => m.side === 'right').map((m) => m.label)).toEqual([
+      '0',
+      '8',
+      '16',
+      '24',
+      '32',
+      '40',
+      '48',
+    ]);
   });
 
   it.each(scenes)('%s: no block or floor covers a tile number', (_slug, scene) => {

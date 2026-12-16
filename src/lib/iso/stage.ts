@@ -102,26 +102,46 @@ export interface ScreenPoint {
   y: number;
 }
 
+/** One tile number printed on a slab face; `box` is its screen area for the coverage test. */
+export interface FaceMark {
+  side: 'front' | 'right';
+  label: string;
+  /** Text anchor: the middle of the label's baseline. */
+  at: ScreenPoint;
+  box: ScreenPoint[];
+}
+
 /**
- * Where a single-row floor prints its tile numbers: on the slab's front face, centred under each tile,
- * baseline 0.08 above the slab's bottom edge. `box` is the digits' screen area (about 7.5 px tall and
- * 6.8 px per digit, 10 px JetBrains Mono); `faceY` is the face's grid y. Multi-row floors return none and keep
- * their numbers inside the tiles.
+ * Where a floor prints its tile numbers. Columns go on the slab's front face, centred under each column; on
+ * multi-row floors, rows go on the slab's right face, centred beside each row. Both faces are in front of every
+ * block on the floor, so no block standing on it can cover them. Baselines sit 0.08 above the slab's bottom edge.
+ * The box is the label's screen area (about 7.5 px tall, 6.8 px per character, 10 px JetBrains Mono).
  */
-export function faceNumberMarks(f: Floor) {
-  if (f.numbers === false || f.rows !== 1) return [];
-  const faceY = f.y + f.rows + 0.3;
-  return Array.from({ length: f.cols }, (_, i) => {
-    const at = project(f.x + i + 0.5, faceY, -SLAB_H + 0.08);
-    const half = (String(i + 1).length * 6.8) / 2;
-    const box: ScreenPoint[] = [
-      { x: at.x - half, y: at.y - 7.5 },
-      { x: at.x + half, y: at.y - 7.5 },
-      { x: at.x + half, y: at.y },
-      { x: at.x - half, y: at.y },
-    ];
-    return { n: i + 1, at, faceY, box };
-  });
+export function faceNumberMarks(f: Floor): FaceMark[] {
+  if (f.numbers === false) return [];
+  const z = -SLAB_H + 0.08;
+  const mark = (side: FaceMark['side'], label: string, at: ScreenPoint): FaceMark => {
+    const half = (label.length * 6.8) / 2;
+    return {
+      side,
+      label,
+      at,
+      box: [
+        { x: at.x - half, y: at.y - 7.5 },
+        { x: at.x + half, y: at.y - 7.5 },
+        { x: at.x + half, y: at.y },
+        { x: at.x - half, y: at.y },
+      ],
+    };
+  };
+  const front = Array.from({ length: f.cols }, (_, i) =>
+    mark('front', f.colLabels?.[i] ?? String(i + 1), project(f.x + i + 0.5, f.y + f.rows + 0.3, z)),
+  );
+  if (f.rows === 1) return front;
+  const right = Array.from({ length: f.rows }, (_, j) =>
+    mark('right', f.rowLabels?.[j] ?? String(j + 1), project(f.x + f.cols + 0.3, f.y + j + 0.5, z)),
+  );
+  return [...front, ...right];
 }
 
 /** Fixed viewBox covering the floors and every block of every step, so nothing reframes. Pure: safe at build time. */
@@ -264,7 +284,6 @@ export class IsoStage {
       );
       g.append(slab);
 
-      let n = 1;
       for (let j = 0; j < f.rows; j++) {
         for (let i = 0; i < f.cols; i++) {
           const x = f.x + i,
@@ -280,22 +299,19 @@ export class IsoStage {
               ]),
             }),
           );
-          // Multi-row floors keep their numbers inside the tiles; single-row floors print them on the face below.
-          if (f.numbers === false || f.rows === 1) continue;
-          const t = el('text', { class: 'iso-slot', transform: plane(x + 0.08, y + 0.97) });
-          t.textContent = String(n++);
-          g.append(t);
         }
       }
-      // Single-row floors: tile numbers on the slab's front face, where no block can cover them.
+      // Tile numbers on the slab's faces, where no block on the floor can cover them. Text runs along the face:
+      // on the front face along the grid's +x axis, on the right face along its −y axis (so it is not mirrored);
+      // the text's y always runs straight down the screen.
       for (const m of faceNumberMarks(f)) {
+        const along = m.side === 'front' ? '0.8 0.4' : '0.8 -0.4';
         const t = el('text', {
           class: 'iso-slot',
           'text-anchor': 'middle',
-          // On the front face: x runs along the grid's x axis, y straight down the screen.
-          transform: `matrix(0.8 0.4 0 1 ${m.at.x.toFixed(1)} ${m.at.y.toFixed(1)})`,
+          transform: `matrix(${along} 0 1 ${m.at.x.toFixed(1)} ${m.at.y.toFixed(1)})`,
         });
-        t.textContent = String(m.n);
+        t.textContent = m.label;
         g.append(t);
       }
       if (f.label) {

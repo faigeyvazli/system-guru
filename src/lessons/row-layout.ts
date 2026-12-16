@@ -51,9 +51,18 @@ export const lesson: Lesson = {
   versions: 'PostgreSQL 14 to 19, on 64-bit machines',
   prerequisites: ['What a table really is'],
   scene: {
-    cols: W,
-    rows: ROWS,
-    floorLabel: 'one row version · 8 bytes per row of tiles',
+    floors: [
+      {
+        x: 0,
+        y: 0,
+        cols: W,
+        rows: ROWS,
+        label: 'one row version · byte offset = row + column',
+        // One tile per byte: rows start at offsets 0, 8, 16 … (one 8-byte word each), columns add 0–7.
+        colLabels: Array.from({ length: W }, (_, i) => `+${i}`),
+        rowLabels: Array.from({ length: ROWS }, (_, j) => String(j * W)),
+      },
+    ],
     legend: [
       { kind: 'header', label: 'tuple header' },
       { kind: 'live', label: 'column value' },

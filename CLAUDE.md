@@ -125,9 +125,10 @@ tests/
 - A scene can have several floors (`scene.floors`, e.g. a heap page and its TOAST table). Keep floors apart
   in y by at least 2 so blocks on the front floor do not cover the back one, and by 3 where a front floor's
   blocks stand in the columns of a numbered floor behind it.
-- Single-row floors print tile numbers on the slab's front face, under each tile (`faceNumberMarks` in
-  `stage.ts`); multi-row floors keep them inside the tiles. `npm test` (`tile-numbers.test.ts`) fails if any
-  block or floor in front covers a face number, in any step.
+- Floors number their tiles on the slab's faces (`faceNumberMarks` in `stage.ts`): columns on the front face,
+  and on multi-row floors rows on the right face, like a chessboard. `colLabels` / `rowLabels` replace the default
+  1, 2, 3 (`row-layout` labels byte offsets: rows 0, 8 … 48, columns +0 … +7). `npm test`
+  (`tile-numbers.test.ts`) fails if any block, or any floor drawn later, covers a face number in any step.
 - The table under the stage is per lesson: `scene.inspector.columns` plus `rows` on each step
   (`cells` in column order and a `state` for the pill).
 - Shared lesson helpers (`slot`, `tup`, `pillar`, `row`) live in `src/lessons/helpers.ts`.
