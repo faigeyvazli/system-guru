@@ -69,6 +69,9 @@ src/
   lib/course.ts         courseGroups, lessonStatus, statusCounts, moduleProgress (pure course logic)
   lib/search.ts         buildSearchIndex(courses), searchLessons (ranked title > summary > step title > module),
                         groupByCourse, highlight, snippet
+  lib/map.ts            The progress map's pure scene builder: mapCourses(liveCourses) (compact modules, built at build
+                        time), mapScene(data, store), names, hrefs, summary
+  lib/map-ui.ts         mountCourseMap(): draws the map with IsoStage, links, live updates
   lib/theme.ts          Saved theme choice (localStorage), data-theme, theme-color; the boot script in <head> uses it
   lib/continue.ts       Which lesson a "Continue lesson N" button opens
   courses/types.ts      Course (with `brand`, the header wordmark's word), Lesson, Module (with `planned` lesson
@@ -96,7 +99,7 @@ src/
   components/lesson/    LessonPlayer (stage + step text), Inspector, CodeBlock (code panel; its own script copies), StepList,
                         LessonHeader (crumbs, Course button, meta, prerequisites), CourseDrawer, LessonEnd (finish panel, score),
                         StaticQuestion (a question printed for the no-JS step list)
-  components/course/    CoursePanels (one wide panel per course, on /courses/), LessonRow, JumpBar (module outline / sticky number row), StatusFilter (chips + empty state),
+  components/course/    CourseMap (the progress map card on /courses/), CoursePanels (one wide panel per course, on /courses/), LessonRow, JumpBar (module outline / sticky number row), StatusFilter (chips + empty state),
                         CourseOutline (compact modules and lessons; used by the course drawer only)
   styles/               tokens.css, base.css, iso.css
   pages/index.astro     Home: hero, continue card, short course list, how a lesson works
@@ -129,11 +132,22 @@ tests/
   "How a lesson is built" (`#how`): step 2 of "Why UPDATE
   writes a new row" drawn still by the same player, with the lesson page's own CodeBlock and Inspector, the four
   parts numbered and explained below (in numbered order in one column below 1024px).
-- **All courses (`/courses/`):** a header (kicker, title, lede, totals: courses, lessons, modules, hours) and one
+- **All courses (`/courses/`):** a header (kicker, title, lede, totals: courses, lessons, modules, hours), the
+  progress map (`CourseMap`) and one
   wide panel per course (`CoursePanels`): title link, summary, lesson / module / hour counts, what it is checked
   against, saved progress with a decorative `aria-hidden` bar, and every module as a link to its section, read down
   the first column then the second; one column below 1024px. Every "All courses" link (header menu, footer, search,
   404, continue card fallback) points here, and the header's Courses button is marked on this page.
+- **Progress map (on `/courses/`, between the header and the panels):** a card with a legend (one entry per course,
+  and a grey "none yet"), an `IsoStage` and a caption. One block per module of every live course
+  (`mapCourses(liveCourses)`), on a floor of 9 columns: a block's column is its module number, its row is its
+  course; it is coloured by course and as tall as the share of that module's lessons the reader has finished.
+  Built by `lib/map.ts` from a compact list embedded as JSON (lesson data never reaches the browser), mounted by
+  `lib/map-ui.ts`, which fixes the viewBox to the "everything finished" frame so the map never moves. From 640px
+  each block is a link to `/<course>/#module-NN` (stage pick mode, `role: 'link'`); below 640px it is a picture with
+  a text summary. When progress changes the map appends a step so blocks grow with the stage's own tween (it
+  replaces its single step on a real change and skips no-op updates). Hidden without JavaScript (`[data-map]` in
+  Base.astro). `tests/e2e/map.spec.ts` covers it.
 - **Course (live):** an overview header (summary, lessons / modules / hours, what it is checked against) beside a
   progress card ("2 of 47 done · 1 in progress", a bar, and one button: Start lesson 1, or Continue / Start lesson
   N with its title, from `pickContinue` over this course). Below it, from 1024px, a sticky side outline of modules
@@ -225,11 +239,16 @@ tests/
   arrow whose ends are roughly one above the other bows to the right instead of arching up (`linkCurve` in
   `stage.ts`). `npm test` (`arrows.test.ts`) fails if an arrow runs over the label it starts or ends at.
 - A step's `ask` (a `Question`: `choose` with 2–4 options, or `pick` a block) belongs to the step it leads into: it is
-  asked while step n-1 is on stage, so a pick's answer is a block id of the previous step. `IsoStage.setPickable(on, { onPick, name, labelledBy })` makes every block a button (and the svg a labelled `group`); a block is named "Block
+  asked while step n-1 is on stage, so a pick's answer is a block id of the previous step. `IsoStage.setPickable(on, { onPick(id, event), name, labelledBy, label, role })` makes every block a button (and the svg a labelled `group`); a block is named "Block
   <label> on tile <n>" (or "on column c, row r", plus " of <floor>" on multi-floor scenes; `blockName`), never by kind or state, so the name cannot give the answer away.
+  `role: 'link'` (the progress map) makes the blocks links: Enter picks (not Space), Cmd/Ctrl/Shift-click and
+  middle-click (`auxclick`) pass the event to `onPick` so it can open a new tab, and the svg is not given
+  `tabindex -1` (only buttons need it, for `focusStage`); `label` names the group when no element does. `go()` keeps
+  focus on a focused block across redraws.
 - `kind` sets colour; the palette lives in `src/styles/iso.css` and default legend words in
   `src/lib/iso/labels.ts`. A new kind needs the `BlockKind` union, four `--kind-<kind>-top|left|right|on`
-  variables (each a `light-dark()` pair) and one `:is(.iso-block, .swatch)[data-kind=…]` rule in `iso.css`, and a word in `KIND_LABEL`.
+  variables (each a `light-dark()` pair; the five `course-*` kinds of the progress map copy the `--brand-<id>-top|left|right`
+  colours, and a palette test keeps them equal) and one `:is(.iso-block, .swatch)[data-kind=…]` rule in `iso.css`, and a word in `KIND_LABEL`.
   A lesson can override the legend with `scene.legend`.
 - A scene can have several floors (`scene.floors`, e.g. a heap page and its TOAST table). Keep floors apart
   in y by at least 2 so blocks on the front floor do not cover the back one, and by 3 where a front floor's
@@ -349,7 +368,7 @@ Project-specific:
   a new lesson, a new module. The `course` baseline (`/postgres/`) holds every PostgreSQL lesson title and
   summary, `messaging` (`/messaging/`) every messaging lesson title and summary, `redis` (`/redis/`) every Redis lesson title
   and summary, `kubernetes` (`/kubernetes/`) every Kubernetes lesson title and summary, `observability` (`/observability/`)
-  every Observability lesson title and summary, `home` the course list and lesson counts, `courses` (`/courses/`) the course panels, `lesson` and
+  every Observability lesson title and summary, `home` the course list and lesson counts, `courses` (`/courses/`) the progress map card and the course panels, `map` the map card alone with progress seeded, `lesson` and
   the first stage hold `update-writes-new-row`, and the stage snapshots also read `gist-exclusion`,
   `checkpoints`, `table-pages` and `vacuum-cleans-up`.
 - `question-choose` and `question-pick` are player screenshots of an open question (controls masked). Questions
