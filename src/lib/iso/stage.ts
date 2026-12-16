@@ -283,6 +283,19 @@ interface Node {
 }
 
 /** The svg's own role and name attributes, swapped while the reader picks a block. */
+/** What pick mode needs: see `setPickable`. */
+type PickOptions = {
+  /** Called with the picked block's id and the click or key event (a link can open in a new tab on a modifier). */
+  onPick: (id: string, event: MouseEvent | KeyboardEvent) => void;
+  name: (id: string) => string;
+  /** Id of an element naming the stage group (a question's prompt). */
+  labelledBy?: string;
+  /** Plain name for the stage group when there is no labelling element. Default "Stage: pick a block". */
+  label?: string;
+  /** button (default): Enter or Space picks. link: Enter only, as for any link. */
+  role?: 'button' | 'link';
+};
+
 const SVG_NAME_ATTRS = ['role', 'aria-label', 'aria-labelledby', 'tabindex'] as const;
 
 export class IsoStage {
@@ -298,7 +311,7 @@ export class IsoStage {
   private mq: MediaQueryList;
   current = -1;
   /** Set while the reader is asked to pick a block: called with the picked block's id. */
-  private onPick: ((id: string) => void) | null = null;
+  private onPick: PickOptions['onPick'] | null = null;
   private pickNamer: ((id: string) => string) | null = null;
   private pickRole: 'button' | 'link' = 'button';
   /** The svg's own role and name, put back when picking ends. */
@@ -332,14 +345,19 @@ export class IsoStage {
     // reaches the block under it.
     svg.addEventListener('click', (e) => {
       const id = this.pickedId(e.target);
-      if (this.onPick && id) this.onPick(id);
+      if (this.onPick && id) this.onPick(id, e);
+    });
+    // Middle-click opens a link in a new tab, as on any link.
+    svg.addEventListener('auxclick', (e) => {
+      const id = this.pickedId(e.target);
+      if (this.onPick && this.pickRole === 'link' && id && e.button === 1) this.onPick(id, e);
     });
     svg.addEventListener('keydown', (e) => {
       const id = this.pickedId(e.target);
       if (!this.onPick || !id || (e.key !== 'Enter' && e.key !== ' ')) return;
       if (e.key === ' ' && this.pickRole === 'link') return;
       e.preventDefault();
-      this.onPick(id);
+      this.onPick(id, e);
     });
   }
 
@@ -549,42 +567,19 @@ export class IsoStage {
   }
 
   /**
-   * Turn the blocks on stage into buttons (pick mode) or back. `name` gives each block's accessible name, which
+   * Turn the blocks on stage into buttons or links (pick mode) or back. `name` gives each block's accessible name, which
    * must not say its kind. The svg stops being one image while picking, so its blocks can be named: it becomes a
    * group named by the element `labelledBy` points at (the question), else "Stage: pick a block". Labels, arrows
    * and the floor are hidden from assistive tech meanwhile, since every block's name already carries its label.
    */
   setPickable(on: false): void;
-  setPickable(
-    on: true,
-    pick: {
-      onPick: (id: string) => void;
-      name: (id: string) => string;
-      /** Id of an element naming the stage group (a question's prompt). */
-      labelledBy?: string;
-      /** Plain name for the stage group when there is no labelling element. Default "Stage: pick a block". */
-      label?: string;
-      /** button (default): Enter or Space picks. link: Enter only, as for any link. */
-      role?: 'button' | 'link';
-    },
-  ): void;
-  setPickable(
-    on: boolean,
-    pick?: {
-      onPick: (id: string) => void;
-      name: (id: string) => string;
-      /** Id of an element naming the stage group (a question's prompt). */
-      labelledBy?: string;
-      /** Plain name for the stage group when there is no labelling element. Default "Stage: pick a block". */
-      label?: string;
-      /** button (default): Enter or Space picks. link: Enter only, as for any link. */
-      role?: 'button' | 'link';
-    },
-  ) {
+  setPickable(on: true, pick: PickOptions): void;
+  setPickable(on: boolean, pick?: PickOptions) {
     if (on && !this.onPick) {
       for (const attr of SVG_NAME_ATTRS) this.own[attr] = this.svg.getAttribute(attr);
       this.svg.setAttribute('role', 'group');
-      this.svg.setAttribute('tabindex', '-1');
+      // Only a question needs the group focusable (focusStage); on a map a click in empty space must not outline it.
+      if ((pick?.role ?? 'button') === 'button') this.svg.setAttribute('tabindex', '-1');
       if (pick?.labelledBy) {
         this.svg.removeAttribute('aria-label');
         this.svg.setAttribute('aria-labelledby', pick.labelledBy);
@@ -633,6 +628,7 @@ export class IsoStage {
     const step = this.scene.steps[index];
     if (!step) return;
     this.settle();
+    const focused = document.activeElement;
     const dur = opts.instant || this.reduced || this.current === -1 ? 0 : DURATION;
     const backwards = index < this.current;
     this.current = index;
@@ -723,6 +719,10 @@ export class IsoStage {
     const order = [...this.nodes.values()].sort((a, b) => depth(a.s) - depth(b.s));
     order.forEach((n) => this.blocksLayer.append(n.g));
     order.forEach((n) => this.labelsLayer.append(n.labelG));
+    // Re-appending drops focus from a focused block; put it back.
+    if (focused instanceof HTMLElement || focused instanceof SVGElement) {
+      if (this.svg.contains(focused) && document.activeElement !== focused) focused.focus({ preventScroll: true });
+    }
 
     this.drawLinks(step.links ?? [], next, dur);
     animations.forEach((run) => run());

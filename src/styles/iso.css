@@ -330,7 +330,7 @@
   }
 }
 
-/* Pick mode (a "click the block" question): every block is a button. Hover and keyboard focus light its ring in
+/* Pick mode (a "click the block" question): every block is a button (or a link, on the progress map). Hover and keyboard focus light its ring in
    the accent colour; a press nudges it down. */
 .iso.is-picking .iso-blocks .iso-block {
   cursor: pointer;
