@@ -57,6 +57,10 @@ src/
   lib/iso/player.ts     Wires a [data-player] element: step text, code, inspector, prev/next/play, hash, keys
                         (ignores arrow keys while a <dialog> is open; marks every [data-goto]: step list, step bar)
   lib/iso/labels.ts     Default legend words per block kind (KIND_LABEL)
+  lib/iso/question.ts   Lesson-question helpers: questionSteps, placeOf / blockName (how a block is named),
+                        answerHtml, feedbackHtml, and questionProblems (every rule `npm test` enforces)
+  lib/quiz.ts           Answers in localStorage ("<course>/<slug>" → step → right), scoreOf, scoreWords, quizOf,
+                        clearAnswers, watchQuiz
   lib/sql.ts            Tiny SQL highlighter (build time and browser)
   lib/code.ts           highlightCode by language (sql, shell), the code panel's label and copy noun
   lib/progress.ts       Reading progress in localStorage, keyed "<course>/<slug>"; migrates Postgres Guru's v1 store
@@ -90,7 +94,8 @@ src/
   components/home/      HeroStage + hero-scene.ts (the looping home visual: a heap page and a Kafka partition),
                         ContinueCard, CourseStrip (the short course list), LessonAnatomy (a real lesson step, its four parts numbered)
   components/lesson/    LessonPlayer (stage + step text), Inspector, CodeBlock (code panel; its own script copies), StepList,
-                        LessonHeader (crumbs, Course button, meta, prerequisites), CourseDrawer, LessonEnd (finish panel)
+                        LessonHeader (crumbs, Course button, meta, prerequisites), CourseDrawer, LessonEnd (finish panel, score),
+                        StaticQuestion (a question printed for the no-JS step list)
   components/course/    CoursePanels (one wide panel per course, on /courses/), LessonRow, JumpBar (module outline / sticky number row), StatusFilter (chips + empty state),
                         CourseOutline (compact modules and lessons; used by the course drawer only)
   styles/               tokens.css, base.css, iso.css
@@ -108,7 +113,7 @@ tests/
                         checker (per course, against docs/curricula), palette rules (palette.test.ts, maths in color.ts)
   e2e/                  Playwright: visual (screenshots), styles (computed-style JSON), stage states,
                         a11y (axe + keys), theme, header (14 widths), search, home, course-page, drawer,
-                        lesson-page, progress; helpers.ts; fixtures.ts (seedProgress, seedLegacyProgress);
+                        lesson-page, progress, questions; helpers.ts; fixtures.ts (seedProgress, seedLegacyProgress);
                         baselines in __screenshots__/<project>/
 ```
 
@@ -135,7 +140,9 @@ tests/
   (`JumpBar`: number, title, "done/total" drawn with CSS so each link's name stays "Module NN <title>"), marking the
   module in view and dimming (`aria-disabled`) modules the filter hid; below 1024px the same nav is the sticky row of
   numbers. Status filter chips (`aria-pressed`) with counts and an empty state with "Show all"; every module and its
-  lessons (one-line summaries, two on phones); "Reset progress" clears this course only. The filter is not stored.
+  lessons (one-line summaries, two on phones); "Reset progress" clears this course only, answers included. The filter
+  is not stored. A lesson with questions shows its score ("1/2 right", spoken "1 of 2 questions right") beside the
+  status mark once an answer is saved; the rows share their columns once any score shows.
 - **Course (planned):** for a course with `status: 'planned'` (none today; a new course starts here): header ("Course NN · In
   preparation"), the docs, every module with its planned lesson titles from `Module.planned`, numbered across the
   course. No filter or jump bar.
@@ -148,9 +155,21 @@ tests/
   and inspector, and the step text, code, controls and the step list folded in a `<details>` ("All N steps") at
   every width. Then the finish panel: what to keep beside the sources, a large "Next · Lesson N" card (after the
   last lesson, "End of the course" back to the course page), the previous lesson as a small link, and this module's
-  progress. "Continue" buttons on course and lesson pages stay in that course (`Base` gets `course`); elsewhere they
+  progress; when the lesson has questions and one is answered, a score line ("3 of 4 right · 1 skipped") and a
+  "Try again" button that clears this lesson's answers and opens step 1. "Continue" buttons on course and lesson pages stay in that course (`Base` gets `course`); elsewhere they
   span every course. Below 1024px the prev / play / next controls stay pinned to the bottom of the screen; focus
   scrolls clear of that bar.
+- **Lesson questions:** next to the step text, the player asks a question before a step plays (see "How the stage
+  works"). Next, → or autoplay into a step with `ask` shows a panel in the step text's place: kicker, prompt, answer
+  buttons (choose) or a hint to click a block on the stage (pick), and "Show me". An answer plays the step with a
+  feedback line above it ("Right." or "Not quite: <answer>." plus the explanation) that stays until the reader leaves
+  the step. Show me, Next while asking, → and the play timer play the step with no answer and no line; Play skips
+  too, then plays on. Prev, the step bar, the step list, `#step-N` links and Esc leave without answering. Focus
+  moves to the prompt (choose), to the stage svg (pick, fine pointers; tabindex -1, labelled by the prompt) or to the
+  prompt (pick, coarse pointers); when a question closes unanswered it goes to Next (Prev on the last step), after an
+  answer to the feedback line. Every question UI is built by script only when asked (a `<template data-question-tpl>`
+  in `LessonPlayer.astro` plus JS), so a page with no saved answers renders as before and no baseline moves; keep it
+  so. No questions without a slug (home page).
 - **Lesson on mobile, visual vs DOM order:** below 1024px the screen reads stage, step text, inspector, step list,
   controls. The DOM keeps the desktop grouping (`.player__visual`: stage, inspector; `.player__text`: step text
   and SQL, controls, step list), because the desktop layout is two columns of exactly those groups. Below 1024px
@@ -205,6 +224,9 @@ tests/
   block), so nothing covers one. Arrows are trimmed to start and end outside the flat labels at their ends, and an
   arrow whose ends are roughly one above the other bows to the right instead of arching up (`linkCurve` in
   `stage.ts`). `npm test` (`arrows.test.ts`) fails if an arrow runs over the label it starts or ends at.
+- A step's `ask` (a `Question`: `choose` with 2–4 options, or `pick` a block) belongs to the step it leads into: it is
+  asked while step n-1 is on stage, so a pick's answer is a block id of the previous step. `IsoStage.setPickable(on, { onPick, name, labelledBy })` makes every block a button (and the svg a labelled `group`); a block is named "Block
+  <label> on tile <n>" (`blockName`), never by kind or state, so the name cannot give the answer away.
 - `kind` sets colour; the palette lives in `src/styles/iso.css` and default legend words in
   `src/lib/iso/labels.ts`. A new kind needs the `BlockKind` union, four `--kind-<kind>-top|left|right|on`
   variables (each a `light-dark()` pair) and one `:is(.iso-block, .swatch)[data-kind=…]` rule in `iso.css`, and a word in `KIND_LABEL`.
@@ -259,6 +281,21 @@ template.
 inspector cells that match the columns, flat labels that fit, and per course a registry that matches the `live`
 rows of `docs/curricula/<course>.md`, planned titles that the plan lists, and a planned course with no lessons.
 
+**Questions.** All 47 PostgreSQL lessons ask about 2 each (other courses none yet; they follow one course at a time).
+`questionProblems` in `src/lib/iso/question.ts` fails `npm test` on: a question on step 1; empty prompt or
+explanation; markup other than `<code>`, exclamation marks, hype words; an explanation over 40 words or without a
+final full stop; choose with fewer than 2 or more than 4 options, repeated or empty options, an option ending in a
+full stop, or an answer outside the options; pick with options, an answer that is not a block of the previous step,
+two blocks there with the same name, or a block labelled with the legend word of the answer's state. Beyond the
+checker:
+
+- About 2 per lesson, one choose and one pick where the stage allows. Never on step 1, never two on one step; the
+  answer must be shown by step n, and the previous step's text must not already give it away.
+- Pick only when the answer is not obvious from colour or focus and block names are unique.
+- Aim for 3 options, the right one not noticeably longer. One explanation sentence, at most 40 words, ending with ".".
+- Check every answer against the docs for the lesson's version range; wrong options must be wrong across it.
+- Keep `update-writes-new-row` step 2 free of a question (`a11y.spec` presses → from step 1).
+
 ## Design rules
 
 The two design skills in `.claude/skills/` are the reference:
@@ -292,7 +329,7 @@ Project-specific:
   arrow keys while one is open. Dialogs slide or fade only when the reader has not asked for reduced motion.
 - Row and module progress marks go through `mountProgressMarks` (`data-progress-item`, `data-progress-label`,
   `data-module-done`, all holding `progressKey(course, slug)`); pages may summarise progress (counts, bars, the
-  continue card) from `watchProgress`. localStorage keys: `system-guru:theme`, `system-guru:progress:v2`.
+  continue card) from `watchProgress`. localStorage keys: `system-guru:theme`, `system-guru:progress:v2`, `system-guru:quiz:v1`.
 - Controls are at least 44px in both directions (the Copy SQL button has a 44px hit area).
 - Without JavaScript the site still reads: controls that need it are hidden (`<noscript><style>` in Base.astro and
   LessonPlayer), and a lesson prints every step (text, SQL, state table) in a `<noscript>` block with ids
@@ -315,6 +352,8 @@ Project-specific:
   every Observability lesson title and summary, `home` the course list and lesson counts, `courses` (`/courses/`) the course panels, `lesson` and
   the first stage hold `update-writes-new-row`, and the stage snapshots also read `gist-exclusion`,
   `checkpoints`, `table-pages` and `vacuum-cleans-up`.
+- `question-choose` and `question-pick` are player screenshots of an open question (controls masked). Questions
+  appear only after Next, so a baseline that moves with no saved answers is a bug, not a re-record.
 - For an intended change, review the diff first, then re-record only the affected snapshots by test title,
   e.g. `npx playwright test -g "same: (home|course)$" --update-snapshots` or
   `npx playwright test -g "same: checkpoints" --update-snapshots`. Name what changed in the commit.
