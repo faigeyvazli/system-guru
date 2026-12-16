@@ -119,7 +119,7 @@ export function mapScene(data: MapCourse[], store: ProgressStore): Scene {
         rowLabels: data.map((c) => ROW_LABEL[c.id]),
       },
     ],
-    legend: [...data.map((c) => ({ kind: KIND[c.id], label: c.short })), { kind: 'neutral', label: 'not started' }],
+    legend: [...data.map((c) => ({ kind: KIND[c.id], label: c.short })), { kind: 'neutral', label: 'none yet' }],
     steps: [{ title: 'Progress', body: '', blocks }],
   };
 }

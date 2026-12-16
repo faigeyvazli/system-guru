@@ -38,7 +38,7 @@ any server or account.
   tokens (already `light-dark()` pairs). `--kind-*-on` gets an ink that passes the flat-label test even though map
   blocks carry no labels. The palette tests run on them like on every kind: distinct from the floor in both themes,
   and ΔE ≥ 15 between each pair, since all five share one scene.
-- **Legend:** the five course names with their swatches, then a grey swatch for "not started". **Caption** under the stage, in muted text: "Each block is
+- **Legend:** the five course names with their swatches, then a grey swatch for "none yet". **Caption** under the stage, in muted text: "Each block is
   a module. It rises as you finish its lessons."
 - **Motion:** the map draws at once on load (`go(0, { instant: true })`). When progress changes while the page is
   open (another tab, or a reset), the scene gains a new step with the new heights and the stage goes to it, so

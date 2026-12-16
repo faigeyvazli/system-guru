@@ -4,6 +4,7 @@
  * progress change appends a step so blocks grow with the stage's own tween.
  */
 import { IsoStage, sceneViewBox } from './iso/stage';
+import type { Scene } from './iso/types';
 import {
   blockId,
   fullStore,
@@ -14,7 +15,7 @@ import {
   type MapCourse,
   type MapModule,
 } from './map';
-import { readProgress, watchProgress } from './progress';
+import { watchProgress, type ProgressStore } from './progress';
 
 export function mountCourseMap() {
   const root = document.querySelector<HTMLElement>('[data-map]');
@@ -25,14 +26,13 @@ export function mountCourseMap() {
     data.flatMap((c) => c.modules.map((m) => [blockId(c, m), { c, m }] as const)),
   );
 
-  let store = readProgress();
-  const scene = mapScene(data, store);
-  const stage = new IsoStage(svg, scene);
-  svg.setAttribute('viewBox', sceneViewBox(mapScene(data, fullStore(data))));
-  stage.go(0, { instant: true });
+  let store: ProgressStore = {};
+  let scene: Scene | undefined;
+  let stage: IsoStage | undefined;
 
   const wide = matchMedia('(min-width: 640px)');
   const links = () => {
+    if (!stage) return;
     if (wide.matches) {
       stage.setPickable(true, {
         role: 'link',
@@ -41,9 +41,14 @@ export function mountCourseMap() {
           const e = byId.get(id);
           return e ? mapBlockName(e.c, e.m, store) : id;
         },
-        onPick: (id) => {
+        onPick: (id, event) => {
           const e = byId.get(id);
-          if (e) location.assign(moduleHref(e.c, e.m));
+          if (!e) return;
+          const href = moduleHref(e.c, e.m);
+          const aside =
+            event.metaKey || event.ctrlKey || event.shiftKey || (event instanceof MouseEvent && event.button === 1);
+          if (aside) window.open(href, '_blank', 'noopener');
+          else location.assign(href);
         },
       });
     } else {
@@ -51,20 +56,27 @@ export function mountCourseMap() {
       svg.setAttribute('aria-label', mapSummary(data, store));
     }
   };
-  links();
   wide.addEventListener('change', links);
 
-  // watchProgress calls back at once with the store we already drew; only later changes add a step.
-  let first = true;
+  // watchProgress calls back at once with the saved store, then on every change (this tab or another).
   watchProgress((next) => {
-    if (first) {
-      first = false;
+    store = next;
+    const step = mapScene(data, store).steps[0];
+    if (!scene || !stage) {
+      scene = { ...mapScene(data, store) };
+      stage = new IsoStage(svg, scene);
+      svg.setAttribute('viewBox', sceneViewBox(mapScene(data, fullStore(data))));
+      stage.go(0, { instant: true });
+      links();
+      root.classList.add('is-ready');
       return;
     }
-    store = next;
-    scene.steps.push(mapScene(data, store).steps[0]);
-    stage.go(scene.steps.length - 1);
+    const current = scene.steps[0].blocks;
+    const same = step.blocks.every((b, i) => b.h === current[i]?.h && b.kind === current[i]?.kind);
     if (!wide.matches) svg.setAttribute('aria-label', mapSummary(data, store));
+    if (same) return;
+    // IsoStage.go diffs against the blocks it draws, not the previous step, so one step is enough.
+    scene.steps[0] = step;
+    stage.go(0);
   });
-  root.classList.add('is-ready');
 }

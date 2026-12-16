@@ -89,6 +89,9 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
     color: var(--text-muted);
   }
   @media (max-width: 520px) {
+    .map__legend {
+      gap: var(--space-1) var(--space-3);
+    }
     .map__card {
       padding: var(--space-4) var(--space-2);
     }
