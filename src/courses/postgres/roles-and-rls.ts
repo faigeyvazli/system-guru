@@ -91,6 +91,18 @@ WHERE table_name = 'invoices';`,
       },
       {
         title: 'Members inherit',
+        ask: {
+          kind: 'choose',
+          prompt:
+            'With default settings, ann is made a member of <code>reporting</code>, which can read <code>invoices</code>. She runs <code>SELECT</code> on it. What happens?',
+          options: [
+            'It fails until she runs <code>SET ROLE reporting</code>',
+            `It works: she uses the group's privileges directly`,
+            'It fails until <code>SELECT</code> is also granted to ann herself',
+          ],
+          answer: 1,
+          explain: `A member inherits the group's privileges by default, so ann needs no <code>SET ROLE</code> and no grant of her own.`,
+        },
         body: `<p><code>GRANT reporting TO ann</code> makes ann a member. With the default <code>INHERIT</code> option she uses the group's privileges directly, so she can read invoices; without it she would have to <code>SET ROLE reporting</code> first.</p>
 <p>Revoke the membership and her access is gone, with no per-table cleanup. PostgreSQL 16 made the inherit choice a property of each membership grant rather than only of the role.</p>`,
         code: `GRANT reporting TO ann;
@@ -154,6 +166,19 @@ SELECT count(*) FROM billing.invoices;   -- t1 rows only`,
       },
       {
         title: 'USING reads, WITH CHECK writes',
+        ask: {
+          kind: 'choose',
+          prompt:
+            'Row security is on and the policy has only a <code>USING</code> clause. The app, tenant t1, inserts a row for tenant t2. What happens?',
+          options: [
+            'The insert fails with a row-level security error',
+            'The row is stored but hidden from app',
+            'The row is stored with its tenant changed to t1',
+          ],
+          answer: 0,
+          explain:
+            'With no <code>WITH CHECK</code>, the <code>USING</code> condition also tests new rows, so a row for another tenant is rejected.',
+        },
         body: `<p>A policy's <code>USING</code> clause filters the rows a query can see, update or delete. <code>WITH CHECK</code> tests rows being written, so a tenant cannot insert a row for another tenant; when it is omitted, the <code>USING</code> condition is used for both.</p>
 <p>With row security enabled and no policy at all, the default is to deny: no rows are visible to anyone it applies to.</p>`,
         code: `-- as app, tenant t1

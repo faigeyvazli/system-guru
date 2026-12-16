@@ -95,6 +95,19 @@ SELECT reloptions FROM pg_class WHERE relname = 'orders';`,
       },
       {
         title: 'Insert-only tables need vacuum too',
+        ask: {
+          kind: 'choose',
+          prompt:
+            'The <code>events</code> table only ever gets inserts, so it never has dead rows. Does autovacuum ever start on it because of those inserts?',
+          options: [
+            'No, only dead rows start autovacuum, apart from wraparound protection',
+            'Yes, once enough rows have been inserted since the last vacuum',
+            'Yes, but only when someone runs <code>ANALYZE</code> on the table',
+          ],
+          answer: 1,
+          explain:
+            'An insert threshold, 1,000 plus a fraction of the row count, starts autovacuum so it can set the visibility map and freeze old rows.',
+        },
         body: `<p>An append-only <code>events</code> table never makes dead rows, so the dead-row rule never fires. But vacuum also sets the visibility map, which index-only scans rely on, and freezes old rows before wraparound forces it.</p>
 <p>Since PostgreSQL 13, inserts count too: <code>autovacuum_vacuum_insert_threshold</code>, 1,000, plus <code>autovacuum_vacuum_insert_scale_factor</code>, 0.2, times the row count. Lower it the same way for big append-only tables.</p>`,
         code: `ALTER TABLE events SET (autovacuum_vacuum_insert_scale_factor = 0.01);
@@ -134,6 +147,19 @@ FROM pg_stat_progress_vacuum;
       },
       {
         title: 'When vacuum runs but cannot clean',
+        ask: {
+          kind: 'choose',
+          prompt:
+            'A transaction has been open for six hours. Autovacuum runs. What does it do with a row version that died after that transaction began?',
+          options: [
+            'It removes it, because the row is already dead',
+            'It removes it after taking a brief lock on the table',
+            'It keeps it, since the old transaction may still see it',
+          ],
+          answer: 2,
+          explain:
+            'Vacuum may only remove versions that no running transaction could still see, so the oldest open snapshot holds every newer dead row in place.',
+        },
         body: `<p>Vacuum may only remove row versions that no running transaction could still see. One session left <code>idle in transaction</code> for six hours, a replication slot nobody reads, a forgotten prepared transaction, or a standby with <code>hot_standby_feedback</code> holds that line back.</p>
 <p>Autovacuum then runs on schedule and removes almost nothing. <code>log_autovacuum_min_duration</code> logs each run with the number of rows it removed and the ones it had to keep.</p>`,
         code: `-- the oldest snapshots holding vacuum back

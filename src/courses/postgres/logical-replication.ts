@@ -112,6 +112,19 @@ CREATE SUBSCRIPTION orders_sub
       },
       {
         title: 'Changes flow as row operations',
+        ask: {
+          kind: 'choose',
+          prompt:
+            'On the publisher, a transaction inserts a row into <code>orders</code> and then rolls back. What does the subscriber apply from it?',
+          options: [
+            'The insert, followed by a delete that undoes it',
+            'The insert, kept but marked as uncommitted',
+            'Nothing, because only committed changes are applied',
+          ],
+          answer: 2,
+          explain:
+            'Logical replication sends committed transactions in commit order, so a transaction that rolls back leaves no change on the subscriber.',
+        },
         body: `<p>The publisher's walsender decodes committed transactions from the WAL into row changes and sends them in commit order. On the subscriber, an apply worker turns each one into an ordinary insert, update or delete.</p>
 <p>Here row 4 is inserted, row 2 updated and row 3 deleted on the publisher. Uncommitted work is never sent: a transaction that rolls back produces no changes on the subscriber.</p>`,
         code: `-- publisher
@@ -153,6 +166,18 @@ ALTER TABLE orders ADD COLUMN note text;`,
       },
       {
         title: 'A conflict stops the stream',
+        ask: {
+          kind: 'choose',
+          prompt:
+            'The subscriber already has a row with id 5, and the publisher inserts its own id 5. What does the apply worker do?',
+          options: [
+            `It overwrites the subscriber's row with the new one`,
+            'It skips the insert and carries on with the next change',
+            'It raises an error and replication stops until someone resolves it',
+          ],
+          answer: 2,
+          explain: `The insert violates the subscriber's primary key, which is an error, so replication stops until a person fixes the data or skips the transaction.`,
+        },
         body: `<p>The subscriber is writable, so someone inserts a row with id 5 there directly. Then the publisher inserts its own id 5. Applying it violates the subscriber's primary key, the apply worker errors out, and replication stops until the conflict is resolved by hand.</p>
 <p>Meanwhile the slot on the publisher keeps every WAL file the subscriber has not confirmed, exactly as with physical slots. A stuck subscription can fill the publisher's disk.</p>`,
         code: `-- subscriber log

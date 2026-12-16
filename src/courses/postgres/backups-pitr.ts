@@ -130,6 +130,19 @@ SELECT now();  -- note the time: the target is just before this`,
       },
       {
         title: 'Point-in-time recovery',
+        ask: {
+          kind: 'choose',
+          prompt:
+            'The restore server replays archived WAL toward the target of 10:14:00. The bad <code>DELETE</code> committed at 10:15. What happens to it?',
+          options: [
+            'Recovery applies it, then rolls it back at the end',
+            'Recovery stops before it, so it is never applied',
+            'Recovery applies it and skips only the rows it deleted',
+          ],
+          answer: 1,
+          explain:
+            'Recovery replays WAL in order and stops at the first transaction that committed after the target, so the delete never happens on the restored server.',
+        },
         body: `<p>On a separate server, restore the base backup, set <code>restore_command</code> to fetch segments from the archive and <code>recovery_target_time</code> to 10:14:00, and create an empty <code>recovery.signal</code> file. Then start PostgreSQL.</p>
 <p>It replays the archived WAL in order, exactly as in crash recovery, and stops at the first transaction that committed after the target. The bad delete is never applied. This is <em>point-in-time recovery</em>.</p>`,
         code: `-- postgresql.conf on the restore server
@@ -146,6 +159,18 @@ touch $PGDATA/recovery.signal   # then start the server`,
       },
       {
         title: 'Pause, check, promote',
+        ask: {
+          kind: 'choose',
+          prompt: 'With default settings, what does the restore server do when recovery reaches the target time?',
+          options: [
+            'It pauses, so you can connect read-only and check the data',
+            'It promotes itself and starts accepting writes',
+            'It shuts down until you restart it',
+          ],
+          answer: 0,
+          explain:
+            'The default <code>recovery_target_action</code> is <code>pause</code>, which leaves the server up for read-only checks before you decide to promote.',
+        },
         body: `<p>When it reaches the target, recovery pauses by default (<code>recovery_target_action = 'pause'</code>), so you can connect read-only and check that the orders are back. If you need a later target, set it and restart; an earlier one means starting again from the base backup.</p>
 <p>Then promote the server. It starts a new timeline, so its WAL never mixes with the old server's, and the orders can be copied back to production or the restored server can take over.</p>`,
         code: `SELECT count(*) FROM orders;    -- the orders are back

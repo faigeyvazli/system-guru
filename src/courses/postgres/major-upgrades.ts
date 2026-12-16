@@ -107,6 +107,19 @@ pg_upgrade --check \\
       },
       {
         title: 'Copy or link',
+        ask: {
+          kind: 'choose',
+          prompt:
+            'You run <code>pg_upgrade --link</code>, start the new cluster and let the application write to it. Can you still start the old cluster?',
+          options: [
+            'Yes, it is unchanged because the upgrade only read from it',
+            'Yes, but only until the first checkpoint on the new cluster',
+            'No, the two clusters share data files that the new one has written to',
+          ],
+          answer: 2,
+          explain:
+            'Hard links make both clusters point at the same files, so once the new server writes to them the old cluster is unsafe to use.',
+        },
         body: `<p>By default <code>pg_upgrade</code> copies the data files, which needs twice the disk space and takes as long as copying 2 TB. With <code>--link</code> it creates hard links instead: both clusters point at the same files, and the upgrade takes minutes.</p>
 <p>The catch: once the new server starts and writes to those files, the old cluster can no longer be used. Take a backup first. <code>--clone</code> uses file cloning where the file system supports it, as fast as links without sharing writes.</p>`,
         code: `pg_upgrade --link \\
@@ -123,6 +136,19 @@ pg_upgrade --check \\
       },
       {
         title: 'Statistics after the upgrade',
+        ask: {
+          kind: 'choose',
+          prompt:
+            'You upgrade from PostgreSQL 16 to 17 with <code>pg_upgrade</code>. What planner statistics does the new cluster start with?',
+          options: [
+            'None: it needs <code>ANALYZE</code> before plans are reliable',
+            'All of them, copied from the old cluster',
+            'Only the statistics of tables with a primary key',
+          ],
+          answer: 0,
+          explain:
+            'Before PostgreSQL 18, <code>pg_upgrade</code> does not carry statistics across, so the planner has nothing until <code>ANALYZE</code> runs.',
+        },
         body: `<p>Before PostgreSQL 18, <code>pg_upgrade</code> did not carry planner statistics across. The new server started with none, and plans could be terrible until <code>ANALYZE</code> had run on every table.</p>
 <p>Upgrading to 18 or later keeps most statistics, though not all, extended statistics among them. The documented step is to run <code>vacuumdb</code> afterwards, and from 18 it can fill in only what is missing.</p>`,
         code: `# upgrading to 14–17: analyze everything, quickest first pass first

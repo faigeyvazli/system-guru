@@ -90,6 +90,19 @@ LIMIT 10;`,
       },
       {
         title: 'What sessions are waiting for',
+        ask: {
+          kind: 'choose',
+          prompt:
+            'A query is slow but the CPU is idle. Which columns of <code>pg_stat_activity</code> say what its session is waiting for?',
+          options: [
+            '<code>state</code> and <code>backend_type</code>',
+            '<code>wait_event_type</code> and <code>wait_event</code>',
+            '<code>xact_start</code> and <code>query_start</code>',
+          ],
+          answer: 1,
+          explain:
+            '<code>wait_event_type</code> and <code>wait_event</code> name the lock, disk read or client the session is waiting on.',
+        },
         body: `<p>When a query is slow but the CPU is idle, sessions are waiting. <code>wait_event_type</code> and <code>wait_event</code> in <code>pg_stat_activity</code> say for what: <code>Lock</code> for a heavyweight lock, <code>LWLock</code> for an internal lock, <code>IO</code> for disk, <code>Client</code> for the application to send or read data.</p>
 <p>Many sessions waiting on <code>Lock</code> means a lock queue, as in the ALTER TABLE lesson; <code>pg_blocking_pids()</code> finds its head.</p>`,
         code: `SELECT wait_event_type, wait_event, count(*)
@@ -106,6 +119,19 @@ GROUP BY 1, 2 ORDER BY 3 DESC;
       },
       {
         title: 'Tables: scans and dead rows',
+        ask: {
+          kind: 'choose',
+          prompt:
+            'Many queries read one large table in full, row after row, and its index scans stay near zero. What is the most likely cause?',
+          options: [
+            'No index fits the common queries',
+            'Autovacuum has fallen behind on that table',
+            'The statistics were reset a moment ago',
+          ],
+          answer: 0,
+          explain:
+            'A large table scanned in full again and again, with few index scans, usually means the queries lack an index.',
+        },
         body: `<p><code>pg_stat_user_tables</code> counts, per table, sequential scans and the rows they read, index scans, live and dead row versions, and when vacuum and analyze last ran.</p>
 <p>A large table with many <code>seq_scan</code> and a high <code>seq_tup_read</code> is probably missing an index. A high <code>n_dead_tup</code> with an old <code>last_autovacuum</code> means vacuum is falling behind. Both views reset with the other statistics, so judge them over a normal week.</p>`,
         code: `SELECT relname, seq_scan, seq_tup_read, idx_scan, n_dead_tup, last_autovacuum
