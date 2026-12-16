@@ -10,7 +10,7 @@ animation.
 
 ## 1. Pick the course and the slug
 
-Courses live in `src/courses/<course>/` (`postgres`, `messaging`, `redis`); each has `index.ts` (the `Course`),
+Courses live in `src/courses/<course>/` (`postgres`, `messaging`, `redis`, `kubernetes`); each has `index.ts` (the `Course`),
 `modules.ts`, and its plan in `docs/curricula/<course>.md`. Take the title, module and slug from that plan.
 
 Short, kebab-case, names the topic (`mvcc-tuple-versions`, `consumer-groups`). Slugs are unique within a course.
@@ -47,6 +47,8 @@ Lessons are listed in the order of the course's `lessons` array (`src/courses/po
 - Redis lessons use the names in `src/courses/redis/kinds.ts` (`R.key`, `R.value`, `R.ttl`, `R.pending`, `R.client`,
   `R.server`, `R.helper`…) and its `legend(...)`, the same way. Do not put `R.slot` with `R.replica`, or `R.marker` with
   `R.client`, in one lesson (ΔE < 15).
+- Kubernetes lessons use `src/courses/kubernetes/kinds.ts` (`K.pod`, `K.pending`, `K.ending`, `K.object`, `K.control`,
+  `K.client`…). Do not put `K.layer` with `K.address`, or `K.marker` with `K.client`, in one lesson.
 
 ## 4. Write the steps
 
@@ -106,7 +108,7 @@ should remember. Write 3–5 `takeaways` and 2–4 `further` links.
 ## 5. Register and check
 
 1. Add the lesson to its course's reading order (PostgreSQL: import it into `src/courses/postgres/lessons.ts`;
-   messaging and Redis: the file is picked up on its own, add its slug to `ORDER` in the course's `lessons.ts`) and
+   messaging, Redis and Kubernetes: the file is picked up on its own, add its slug to `ORDER` in the course's `lessons.ts`) and
    set its Status to `live` in
    `docs/curricula/<course>.md`. In a planned course, also take its title out of that module's `planned` list in
    `modules.ts`, and set the course's `status: 'live'` with its first lesson.

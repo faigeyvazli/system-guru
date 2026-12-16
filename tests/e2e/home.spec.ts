@@ -56,7 +56,7 @@ test('one panel per course: title link, every module, facts and progress', async
   await expect(redis).toContainText(/34 lessons · 8 modules · about \d+(\.5)? hours/);
   await expect(redis.getByRole('list', { name: 'Redis modules' }).getByRole('link')).toHaveCount(8);
   await expect(redis).toContainText('Not started');
-  await expect(panels.nth(3)).toContainText('32 lessons planned · 8 modules');
+  await expect(panels.nth(3)).toContainText(/32 lessons · 8 modules · about \d+(\.5)? hours/);
   await expect(panels.nth(3).getByRole('heading', { level: 3 }).getByRole('link')).toHaveAttribute(
     'href',
     '/kubernetes/',

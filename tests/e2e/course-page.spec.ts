@@ -145,13 +145,13 @@ test('the progress card starts at lesson 1 with nothing saved', async ({ page })
 
 test('a planned course lists its modules and planned lessons; Continue spans every course', async ({ page }) => {
   await seedProgress(page, { wal: { step: 3, total: 8 } });
-  await page.goto('/kubernetes/');
-  await expect(page.locator('.kicker')).toHaveText('Course 04 · In preparation');
-  await expect(page.getByText('32 lessons planned · 8 modules')).toBeVisible();
-  await expect(page.locator('.planned__item')).toHaveCount(32);
-  await expect(page.locator('#module-06')).toContainText('A stable address for pods that move');
+  await page.goto('/observability/');
+  await expect(page.locator('.kicker')).toHaveText('Course 05 · In preparation');
+  await expect(page.getByText('29 lessons planned · 8 modules')).toBeVisible();
+  await expect(page.locator('.planned__item')).toHaveCount(29);
+  await expect(page.locator('#module-06')).toContainText('A pipeline between the app and storage');
   await expect(page.getByRole('group', { name: 'Show lessons' })).toHaveCount(0);
-  // Nothing to start in Kubernetes yet, so the header continues the lesson in progress elsewhere.
+  // Nothing to start in Observability yet, so the header continues the lesson in progress elsewhere.
   await expect(page.getByRole('banner').locator('[data-continue]')).toHaveAttribute('href', '/postgres/wal/');
 });
 
@@ -165,6 +165,15 @@ test('the Redis course lists its 8 modules and 34 lessons, with shell code', asy
   await expect(page.locator('[data-progress-item]')).toHaveCount(34);
   await page.goto('/redis/event-loop/');
   await expect(page.getByRole('button', { name: 'Copy command' })).toBeVisible();
+});
+
+test('the Kubernetes course lists its 8 modules and 32 lessons', async ({ page }) => {
+  await page.goto('/kubernetes/');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Containers and Kubernetes');
+  await expect(page.locator('.kicker').first()).toHaveText('Course 04');
+  await expect(page.locator('[data-module]')).toHaveCount(8);
+  await expect(page.locator('[data-progress-item]').first()).toHaveAttribute('href', '/kubernetes/namespaces/');
+  await expect(page.locator('[data-progress-item]')).toHaveCount(32);
 });
 
 test('desktop: the module outline shows titles and per-module progress beside the lessons', async ({ page }, info) => {

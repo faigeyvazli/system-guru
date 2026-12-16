@@ -4,8 +4,9 @@ A static website of courses on how the systems behind an app work inside. Course
 (internals, MVCC, indexes, planner, WAL, locking, scaling); course 02 covers messaging (brokers,
 queues and logs, pub-sub, delivery guarantees, orchestration, real-time updates), checked against Kafka and
 RabbitMQ; course 03 (Redis inside) covers how Redis stores, expires, persists, replicates and shards keys, checked against
-Redis 7.2 to 8.10. Courses 04 (Containers and Kubernetes) and 05 (Metrics, logs and traces) are planned: their pages
-list the modules and lesson titles, no lessons yet. Every lesson is an **animated isometric stage** plus a step-by-step description, a row inspector and
+Redis 7.2 to 8.10; course 04 (Containers and Kubernetes) covers containers, the control plane, workloads, health,
+resources, networking, storage and operations, checked against Kubernetes 1.33 to 1.37. Course 05 (Metrics, logs and
+traces) is planned: its page lists the modules and lesson titles, no lessons yet. Every lesson is an **animated isometric stage** plus a step-by-step description, a row inspector and
 the SQL or command for each step. The site's name and storage prefix live in `src/site.ts` (it was Postgres Guru;
 theme and progress saved under the old `postgres-guru:` keys move over on first read).
 
@@ -77,7 +78,9 @@ src/
                         stage colours, legend()), <slug>.ts (one file per lesson)
   courses/redis/        index.ts (the Course, codeLang shell), modules.ts (eight modules), lessons.ts (ORDER of slugs;
                         picks up every <slug>.ts), kinds.ts (R: Redis names for stage colours, legend()), <slug>.ts
-  courses/kubernetes/, courses/observability/   index.ts (status 'planned'), modules.ts (modules with planned titles)
+  courses/kubernetes/   index.ts, modules.ts, lessons.ts (ORDER of slugs), kinds.ts (K: Kubernetes names for stage
+                        colours, legend()), <slug>.ts
+  courses/observability/   index.ts (status 'planned'), modules.ts (modules with planned titles)
   layouts/Base.astro    The HTML shell every page uses
   components/layout/    SiteHeader (with the Courses menu), SiteFooter (site map)
   components/ui/        Icon, PlayButton, ThemeToggle (header button, aria-pressed = dark),
@@ -108,7 +111,7 @@ tests/
 
 ## Pages
 
-- **URLs:** `/` home, `/<course>/` course page, `/<course>/<slug>/` lesson. Course ids: `postgres`, `messaging`, `redis`, and planned `kubernetes`, `observability`.
+- **URLs:** `/` home, `/<course>/` course page, `/<course>/<slug>/` lesson. Course ids: `postgres`, `messaging`, `redis`, `kubernetes`, and planned `observability`.
   Build every link with `courseHref` / `lessonHref`, never a literal path.
 - **Home:** hero (headline, lede, Start or Continue button, the lesson and course count, and a looping stage with a
   pause button: steps 1–4 change a PostgreSQL heap page, 5–8 a Kafka partition); the continue card, shown only when
@@ -125,7 +128,7 @@ tests/
   module in view and dimming (`aria-disabled`) modules the filter hid; below 1024px the same nav is the sticky row of
   numbers. Status filter chips (`aria-pressed`) with counts and an empty state with "Show all"; every module and its
   lessons (one-line summaries, two on phones); "Reset progress" clears this course only. The filter is not stored.
-- **Course (planned):** for a course with `status: 'planned'` (Kubernetes, Observability today): header ("Course NN · In
+- **Course (planned):** for a course with `status: 'planned'` (Observability today): header ("Course NN · In
   preparation"), the docs, every module with its planned lesson titles from `Module.planned`, numbered across the
   course. No filter or jump bar.
 - **Lesson:** a compact header so the stage starts on the first screen: crumbs (Course short name / Module / Lesson)
@@ -217,10 +220,11 @@ tests/
 ## Writing lessons
 
 Each course's plan is `docs/curricula/<course>.md` (PostgreSQL: 9 modules, 47 lessons; messaging: 8 modules,
-32 lessons; Redis: 8 modules, 34 lessons; Kubernetes: 8 modules, 32 lessons and Observability: 8 modules, 29 lessons, not
-written yet). Update its Status column when a lesson goes live; in a planned course also remove the title from
+32 lessons; Redis: 8 modules, 34 lessons; Kubernetes: 8 modules, 32 lessons; Observability: 8 modules, 29 lessons, not written
+yet). Update its Status column when a lesson goes live; in a planned course also remove the title from
 `Module.planned`. Messaging lessons draw with the names in `src/courses/messaging/kinds.ts` (`M.message`,
-`M.producer`…), Redis lessons with `src/courses/redis/kinds.ts` (`R.key`, `R.value`, `R.client`…), each with a
+`M.producer`…), Redis lessons with `src/courses/redis/kinds.ts` (`R.key`, `R.value`, `R.client`…), Kubernetes lessons with
+`src/courses/kubernetes/kinds.ts` (`K.pod`, `K.object`, `K.control`…), each with a
 `legend(...)`, never raw kind strings; keep legends short enough to fit two lines at 375px. Use the project skill `/new-lesson` (`.claude/skills/new-lesson/SKILL.md`), which holds a
 template.
 
@@ -298,7 +302,7 @@ Project-specific:
 - A diff means the change is visible. An intended change is redesign work or a content edit: lesson text,
   a new lesson, a new module. The `course` baseline (`/postgres/`) holds every PostgreSQL lesson title and
   summary, `messaging` (`/messaging/`) every messaging lesson title and summary, `redis` (`/redis/`) every Redis lesson title
-  and summary, `home` the course cards and lesson counts, `lesson` and
+  and summary, `kubernetes` (`/kubernetes/`) every Kubernetes lesson title and summary, `home` the course cards and lesson counts, `lesson` and
   the first stage hold `update-writes-new-row`, and the stage snapshots also read `gist-exclusion`,
   `checkpoints`, `table-pages` and `vacuum-cleans-up`.
 - For an intended change, review the diff first, then re-record only the affected snapshots by test title,

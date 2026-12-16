@@ -14,6 +14,7 @@ const pages = [
   { name: 'lesson', path: '/postgres/update-writes-new-row/' },
   { name: 'messaging', path: '/messaging/' },
   { name: 'redis', path: '/redis/' },
+  { name: 'kubernetes', path: '/kubernetes/' },
 ];
 
 for (const p of pages) {
