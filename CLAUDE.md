@@ -58,7 +58,8 @@ src/
   lib/progress.ts       Reading progress in localStorage, keyed "<course>/<slug>"; migrates Postgres Guru's v1 store
   lib/progress-ui.ts    mountProgressMarks: writes saved progress into the DOM (course page, drawer)
   lib/course.ts         courseGroups, lessonStatus, statusCounts, moduleProgress (pure course logic)
-  lib/search.ts         buildSearchIndex(courses), searchLessons: ranked title > summary > step title > module
+  lib/search.ts         buildSearchIndex(courses), searchLessons (ranked title > summary > step title > module),
+                        groupByCourse, highlight, snippet
   lib/theme.ts          Saved theme choice (localStorage), data-theme, theme-color; the boot script in <head> uses it
   lib/continue.ts       Which lesson a "Continue lesson N" button opens
   courses/types.ts      Course, Lesson, Module (with `planned` lesson titles), CourseId, CodeLang
@@ -124,8 +125,14 @@ tests/
 - **Header:** wordmark from `SITE`, Courses (`/#courses`), How it works, search, theme, Start/Continue. Steps down to
   stay on one line: at ≤ 900px no "How it works" and search becomes an icon; at ≤ 640px no Courses link and no
   wordmark.
-- **Search:** ⌘K / Ctrl K or the header button opens the dialog on every page, including 404. It indexes every live
-  course; once there is more than one, results and the empty-query module list name the course.
+- **Search:** ⌘K / Ctrl K or the header bar (field-like, 212–264px; an icon at ≤ 900px) opens the dialog on every
+  page, including 404. It indexes every live course. Empty field: the lesson in progress (`pickContinue` over the
+  page's order) as a "Continue" group, then one group per course with its modules. Results: one group per course,
+  the best-ranked course first (`groupByCourse`), matched words in `<mark>` (`highlight`), summary matches shown as a
+  snippet (`snippet`); all built with the DOM, never innerHTML. The listbox holds `role="group"` sections labelled by
+  their heading. Key hints and an "esc" key show on fine pointers above 640px; touch and narrow screens get an X.
+  "esc" and the header's ⌘K are drawn with `content: … / ''` so the buttons' names stay "Close search" and
+  "Search lessons" (axe label-in-name).
 
 ## How the stage works
 

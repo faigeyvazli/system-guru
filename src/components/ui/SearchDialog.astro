@@ -1,21 +1,26 @@
 ---
 /**
  * Site search. Mounted once in Base.astro. Any [data-search-open] button opens it; so does ⌘K / Ctrl K.
- * Combobox pattern: the input owns a listbox of options; arrows move aria-activedescendant; Enter opens.
+ * Combobox pattern: the input owns a listbox; options sit in one group per course (and a "Continue" group);
+ * arrows move aria-activedescendant across groups; Enter opens.
+ *
+ * Empty query: the lesson in progress (from saved progress, added in the browser), then every course with its
+ * modules (rendered here, so it works before the index arrives). A query: matching lessons grouped by course,
+ * the best course first, with the matched words marked.
  */
 import Icon from './Icon.astro';
 import { courseHref, liveCourses, withBase } from '@/courses';
 import { courseGroups } from '@/lib/course';
 
-// With an empty query the list shows every module of every live course. The course name joins the count only
-// once there is more than one course to tell apart.
-const many = liveCourses.length > 1;
-const groups = liveCourses.flatMap((course) =>
-  courseGroups(course.lessons, course.modules).map((g) => ({ ...g, course })),
-);
+const total = liveCourses.reduce((n, c) => n + c.lessons.length, 0);
+let i = 0;
+const groups = liveCourses.map((course) => ({
+  course,
+  modules: courseGroups(course.lessons, course.modules).map((g) => ({ ...g, id: `search-opt-m${i++}` })),
+}));
 ---
 
-<dialog class="search" aria-label="Search lessons" data-search data-many-courses={many ? '' : undefined}>
+<dialog class="search" aria-label="Search lessons" data-search>
   <form method="dialog" class="search__bar">
     <Icon name="search" class="search__icon" />
     <input
@@ -28,60 +33,137 @@ const groups = liveCourses.flatMap((course) =>
       aria-autocomplete="list"
       autocomplete="off"
       spellcheck="false"
-      placeholder="vacuum, B-tree, WAL…"
+      placeholder={`Search ${total} lessons…`}
       data-search-input
     />
-    <button class="icon-btn search__close" value="close" aria-label="Close search">
-      <Icon name="x" />
+    <button class="search__close" value="close" aria-label="Close search">
+      <kbd class="search__esc" aria-hidden="true"></kbd>
+      <Icon name="x" class="search__x" />
     </button>
   </form>
-  <ul class="search__results" id="search-results" role="listbox" aria-label="Results" data-search-results>
+  <div class="search__results" id="search-results" role="listbox" aria-label="Results" data-search-results>
     {
-      groups.map((g, i) => (
-        <li role="none">
-          <a
-            role="option"
-            id={`search-opt-m${i}`}
-            aria-selected="false"
-            href={`${courseHref(g.course.id)}#module-${g.number}`}
-            tabindex="-1"
-          >
-            <span class="search__num">Module {g.number}</span>
-            <span class="search__title">{g.title}</span>
-            <span class="search__meta">
-              {many ? `${g.course.short} · ` : ''}
-              {g.items.length} lessons
-            </span>
-          </a>
-        </li>
+      groups.map(({ course, modules }) => (
+        <div class="search__group" role="group" aria-labelledby={`search-g-${course.id}`} data-search-static>
+          <div class="search__head" id={`search-g-${course.id}`}>
+            <span>{course.short}</span>
+            <span class="search__count">{course.lessons.length} lessons</span>
+          </div>
+          {modules.map((g) => (
+            <a
+              role="option"
+              id={g.id}
+              aria-selected="false"
+              href={`${courseHref(course.id)}#module-${g.number}`}
+              tabindex="-1"
+            >
+              <span class="search__num">{g.number}</span>
+              <span class="search__title">{g.title}</span>
+              <span class="search__side">{g.items.length}</span>
+            </a>
+          ))}
+        </div>
       ))
     }
-  </ul>
+  </div>
   <p class="search__empty" data-search-note hidden>
     <span data-search-msg></span>{' '}
     <a class="link" href={withBase('/#courses')} data-search-all>All courses</a>
   </p>
+  <div class="search__foot" aria-hidden="true">
+    <span><kbd>↑</kbd><kbd>↓</kbd> move</span>
+    <span><kbd>enter</kbd> open</span>
+    <span><kbd>esc</kbd> close</span>
+  </div>
 </dialog>
 
 <script>
   import { withBase } from '@/courses/paths';
-  import { searchLessons, type SearchEntry } from '@/lib/search';
+  import { pickContinue, type OrderEntry } from '@/lib/continue';
+  import { readProgress } from '@/lib/progress';
+  import { groupByCourse, highlight, searchLessons, snippet, type SearchEntry, type SearchResult } from '@/lib/search';
 
   const dialog = document.querySelector<HTMLDialogElement>('[data-search]');
   const input = dialog?.querySelector<HTMLInputElement>('[data-search-input]');
-  const list = dialog?.querySelector<HTMLUListElement>('[data-search-results]');
+  const list = dialog?.querySelector<HTMLElement>('[data-search-results]');
   const note = dialog?.querySelector<HTMLElement>('[data-search-note]');
   const msg = note?.querySelector<HTMLElement>('[data-search-msg]');
   const all = note?.querySelector<HTMLElement>('[data-search-all]');
   if (dialog && input && list && note && msg && all) {
-    const many = dialog.hasAttribute('data-many-courses');
-    // The module list for an empty query is rendered at build time, so it works before the index arrives.
-    const moduleItems = [...list.children];
+    // The course groups for an empty query are rendered at build time, so they work before the index arrives.
+    const courseGroups = [...list.querySelectorAll<HTMLElement>('[data-search-static]')];
+    const order: Required<OrderEntry>[] = JSON.parse(document.getElementById('lesson-order')?.textContent ?? '[]');
     let index: SearchEntry[] | null = null;
     // One request at a time; a failed one is forgotten so the next open (or hover on the button) retries.
     let loading: Promise<void> | null = null;
     let opener: HTMLElement | null = null;
     let active = -1;
+
+    // Everything below is built with the DOM, not innerHTML: index text is always text.
+    const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string) => {
+      const e = document.createElement(tag);
+      if (cls) e.className = cls;
+      if (text !== undefined) e.textContent = text;
+      return e;
+    };
+    /** Text with the query's matches wrapped in <mark>. */
+    const marked = (cls: string, text: string, q: string) => {
+      const span = el('span', cls);
+      for (const s of highlight(text, q)) span.append(s.hit ? el('mark', undefined, s.text) : s.text);
+      return span;
+    };
+    const option = (id: string, href: string) => {
+      const a = el('a');
+      a.setAttribute('role', 'option');
+      a.id = id;
+      a.setAttribute('aria-selected', 'false');
+      a.setAttribute('href', href);
+      a.tabIndex = -1;
+      return a;
+    };
+    const group = (id: string, label: string, side: string) => {
+      const g = el('div', 'search__group');
+      g.setAttribute('role', 'group');
+      g.setAttribute('aria-labelledby', id);
+      const head = el('div', 'search__head');
+      head.id = id;
+      head.append(el('span', undefined, label), el('span', 'search__count', side));
+      g.append(head);
+      return g;
+    };
+
+    /** The lesson in progress, as its own group above the courses. None until something is saved. */
+    const continueGroup = () => {
+      const target = pickContinue(order, readProgress());
+      if (!target) return [];
+      const p = readProgress()[target.key];
+      const g = group('search-g-continue', 'Continue', p ? `Step ${p.step + 1} of ${p.total}` : 'Next up');
+      const a = option('search-opt-continue', target.href);
+      a.classList.add('search__continue');
+      a.append(
+        el('span', 'search__num', String(target.n).padStart(2, '0')),
+        el('span', 'search__title', target.title),
+        el('span', 'search__meta', target.course),
+      );
+      g.append(a);
+      return [g];
+    };
+
+    const resultRow = ({ entry, field, step }: SearchResult, i: number, q: string) => {
+      const a = option(`search-opt-${i}`, entry.href);
+      const module = `Module ${entry.module.number} · ${entry.module.title}`;
+      let meta: HTMLElement;
+      if (field === 'summary') meta = marked('search__meta', snippet(entry.summary, q), q);
+      else if (field === 'step' && step) meta = marked('search__meta', `Step: ${step}`, q);
+      else if (field === 'module') meta = marked('search__meta', module, q);
+      else meta = el('span', 'search__meta', module);
+      a.append(
+        el('span', 'search__num', String(entry.n).padStart(2, '0')),
+        marked('search__title', entry.title, q),
+        meta,
+      );
+      return a;
+    };
 
     const options = () => [...list.querySelectorAll<HTMLAnchorElement>('[role="option"]')];
     const setActive = (i: number, scroll = true) => {
@@ -94,50 +176,37 @@ const groups = liveCourses.flatMap((course) =>
         if (scroll) cur.scrollIntoView({ block: 'nearest' });
       } else input.removeAttribute('aria-activedescendant');
     };
-    // Built with the DOM, not innerHTML: index text is always text.
-    const row = ({ entry, field, step }: ReturnType<typeof searchLessons>[number], i: number) => {
-      const li = document.createElement('li');
-      li.setAttribute('role', 'none');
-      const a = document.createElement('a');
-      a.setAttribute('role', 'option');
-      a.id = `search-opt-${i}`;
-      a.setAttribute('aria-selected', 'false');
-      a.setAttribute('href', entry.href);
-      a.tabIndex = -1;
-      const where = `Module ${entry.module.number} · ${entry.module.title}`;
-      const meta = field === 'step' && step ? `Step: ${step}` : many ? `${entry.course.short} · ${where}` : where;
-      for (const [cls, text] of [
-        ['search__num', String(entry.n).padStart(2, '0')],
-        ['search__title', entry.title],
-        ['search__meta', meta],
-      ]) {
-        const span = document.createElement('span');
-        span.className = cls;
-        span.textContent = text;
-        a.append(span);
-      }
-      li.append(a);
-      return li;
-    };
     const render = () => {
       const q = input.value;
       let text = '';
       let link = true;
-      if (!q.trim()) list.replaceChildren(...moduleItems);
+      if (!q.trim()) list.replaceChildren(...continueGroup(), ...courseGroups);
       else if (index) {
         const results = searchLessons(index, q);
-        list.replaceChildren(...results.map(row));
+        let n = 0;
+        list.replaceChildren(
+          ...groupByCourse(results).map(({ course, results: rs }) => {
+            const g = group(
+              `search-g-r-${course.id}`,
+              course.short,
+              `${rs.length} ${rs.length === 1 ? 'lesson' : 'lessons'}`,
+            );
+            for (const r of rs) g.append(resultRow(r, n++, q));
+            return g;
+          }),
+        );
         if (!results.length) text = `No lesson matches “${q}”.`;
       } else {
         list.replaceChildren();
         text = loading ? 'Loading…' : 'Search is unavailable.';
         link = !loading;
       }
-      list.hidden = list.children.length === 0;
+      list.hidden = options().length === 0;
       input.setAttribute('aria-expanded', String(!list.hidden));
       note.hidden = !text;
       msg.textContent = text;
       all.hidden = !link;
+      list.scrollTop = 0;
       setActive(0);
     };
     const load = () => {
@@ -236,10 +305,11 @@ const groups = liveCourses.flatMap((course) =>
 
 <style>
   .search {
-    width: min(640px, calc(100vw - 2 * var(--gutter)));
-    max-height: min(560px, calc(100dvh - 2 * var(--space-9)));
-    margin: var(--space-11) auto auto;
+    width: min(680px, calc(100vw - 2 * var(--gutter)));
+    max-height: min(600px, calc(100dvh - 2 * var(--space-9)));
+    margin: var(--space-10) auto auto;
     padding: 0;
+    overflow: hidden;
     border: 1px solid var(--line-strong);
     border-radius: var(--r-2);
     background: var(--surface);
@@ -250,25 +320,28 @@ const groups = liveCourses.flatMap((course) =>
     flex-direction: column;
   }
   .search::backdrop {
-    background: color-mix(in srgb, var(--bg) 70%, transparent);
+    background: color-mix(in srgb, var(--bg) 78%, transparent);
+    backdrop-filter: blur(3px);
   }
+
+  /* The field */
   .search__bar {
     display: flex;
     align-items: center;
     gap: var(--space-3);
-    padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+    padding: var(--space-2) var(--space-2) var(--space-2) var(--space-5);
     border-bottom: 1px solid var(--line);
   }
   .search__bar :global(.search__icon) {
-    width: 18px;
-    height: 18px;
-    color: var(--text-muted);
+    width: 20px;
+    height: 20px;
+    color: var(--accent);
     flex: none;
   }
   .search__input {
     flex: 1;
     min-width: 0;
-    min-height: 44px;
+    min-height: 52px;
     border: 0;
     background: none;
     color: var(--text);
@@ -288,15 +361,85 @@ const groups = liveCourses.flatMap((course) =>
   .search__input::placeholder {
     color: var(--text-muted);
   }
+  .search__close {
+    display: inline-grid;
+    place-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 var(--space-2);
+    border: 0;
+    border-radius: var(--r-1);
+    background: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition:
+      color var(--t-fast),
+      background-color var(--t-fast);
+  }
+  .search__close:hover {
+    color: var(--text);
+    background: var(--surface-2);
+  }
+  .search__close:active {
+    transform: translateY(1px);
+  }
+  /* Drawn, not text: the button's name stays "Close search" (axe label-in-name). */
+  .search__esc::after {
+    content: 'esc' / '';
+  }
+  .search__close :global(.search__x) {
+    display: none;
+    width: 18px;
+    height: 18px;
+  }
+
+  /* Keys */
+  .search kbd {
+    display: inline-grid;
+    place-items: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 var(--space-1);
+    border: 1px solid var(--line-strong);
+    border-bottom-width: 2px;
+    border-radius: var(--r-1);
+    font: 500 0.6875rem/1 var(--font-mono);
+    color: var(--text-2);
+  }
+
+  /* The list */
   .search__results {
-    list-style: none;
-    margin: 0;
-    padding: var(--space-2);
+    flex: 1;
+    min-height: 0;
     overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0 var(--space-2) var(--space-2);
+  }
+  .search__results :global(.search__group) {
+    padding-top: var(--space-2);
+  }
+  .search__results :global(.search__head) {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-3);
+    background: var(--surface);
+    font: 500 0.6875rem/1.4 var(--font-mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .search__results :global(.search__count) {
+    color: var(--text-muted);
+    letter-spacing: 0;
+    text-transform: none;
   }
   .search__results :global(a[role='option']) {
     display: grid;
-    grid-template-columns: auto 1fr;
+    grid-template-columns: 2.5ch minmax(0, 1fr) auto;
     gap: 2px var(--space-3);
     align-items: baseline;
     min-height: 44px;
@@ -311,22 +454,74 @@ const groups = liveCourses.flatMap((course) =>
     box-shadow: inset 2px 0 0 var(--accent);
   }
   .search__results :global(.search__num) {
-    white-space: nowrap;
-    grid-row: span 2;
-    font: 500 var(--step--1) / 1.4 var(--font-mono);
+    font: 500 var(--step--1) / 1.5 var(--font-mono);
     color: var(--text-muted);
+  }
+  .search__results :global(a[aria-selected='true'] .search__num) {
+    color: var(--accent);
   }
   .search__results :global(.search__title) {
     font-weight: 500;
+    line-height: 1.4;
+  }
+  .search__results :global(.search__side) {
+    font: 500 var(--step--1) / 1.5 var(--font-mono);
+    color: var(--text-muted);
   }
   .search__results :global(.search__meta) {
+    grid-column: 2 / -1;
+    font-size: var(--step--1);
+    line-height: 1.45;
+    color: var(--text-muted);
+  }
+  .search__results :global(mark) {
+    padding: 0 1px;
+    border-radius: 2px;
+    background: color-mix(in srgb, var(--accent) 22%, transparent);
+    color: var(--text);
+  }
+  .search__results :global(.search__continue .search__title) {
+    font-weight: 600;
+  }
+
+  .search__empty {
+    padding: var(--space-7) var(--space-5);
+    color: var(--text-2);
+  }
+
+  /* Key hints, for keyboards only */
+  .search__foot {
+    display: flex;
+    gap: var(--space-5);
+    padding: var(--space-2) var(--space-5);
+    border-top: 1px solid var(--line);
     font-size: var(--step--1);
     color: var(--text-muted);
   }
-  .search__empty {
-    padding: var(--space-6) var(--space-4);
-    color: var(--text-2);
+  .search__foot span {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
   }
+
+  /* Touch screens and narrow windows: an X instead of "esc", no key hints, more of the list. */
+  @media (pointer: coarse), (max-width: 640px) {
+    .search {
+      margin-top: var(--space-5);
+      max-height: calc(100dvh - 2 * var(--space-5));
+    }
+    .search__close .search__esc,
+    .search__foot {
+      display: none;
+    }
+    .search__close :global(.search__x) {
+      display: block;
+    }
+    .search__bar {
+      padding-left: var(--space-4);
+    }
+  }
+
   @media (prefers-reduced-motion: no-preference) {
     .search[open] {
       animation: search-in var(--t-med) var(--ease-out);

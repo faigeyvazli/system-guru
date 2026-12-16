@@ -35,7 +35,7 @@ const first = start?.lessons[0];
         aria-keyshortcuts="Meta+K Control+K"
       >
         <Icon name="search" />
-        <span class="search-btn__label">Search</span>
+        <span class="search-btn__label">Search lessons</span>
         <span class="search-btn__kbd" data-kbd="⌘K" aria-hidden="true"></span>
       </button>
       <script is:inline>
@@ -119,14 +119,16 @@ const first = start?.lessons[0];
   .site-nav .link[aria-current='page'] {
     color: var(--accent);
   }
+  /* Looks like a field: icon, placeholder words, the shortcut at the far end. Icon-only at 900px and below. */
   .search-btn {
     display: inline-flex;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-start;
     gap: var(--space-2);
+    width: clamp(212px, 19vw, 264px);
     min-height: 44px;
     min-width: 44px;
-    padding: 0 var(--space-3);
+    padding: 0 var(--space-2) 0 var(--space-3);
     border: 1px solid var(--line-strong);
     border-radius: var(--r-2);
     background: var(--bg-raise);
@@ -150,15 +152,32 @@ const first = start?.lessons[0];
     height: 16px;
     flex: none;
   }
-  .search-btn__label,
+  .search-btn__label {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-align: left;
+    color: var(--text-muted);
+  }
+  /* The ellipsis is drawn, so the button's name stays exactly "Search lessons". */
+  .search-btn__label::after {
+    content: '…' / '';
+  }
   .search-btn__kbd {
+    display: inline-grid;
+    place-items: center;
+    height: 22px;
+    padding: 0 var(--space-1);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-1);
     color: var(--text-muted);
   }
   /* The shortcut is drawn, not text: the button's name stays "Search lessons" (axe label-in-name), and
      aria-keyshortcuts carries the shortcut. */
   .search-btn__kbd::after {
     content: attr(data-kbd) / '';
-    font: 500 0.75rem/1 var(--font-mono);
+    font: 500 0.6875rem/1 var(--font-mono);
   }
   .site-nav__cta {
     white-space: nowrap;
@@ -177,6 +196,7 @@ const first = start?.lessons[0];
       display: none;
     }
     .search-btn {
+      justify-content: center;
       width: 44px;
       padding: 0;
     }

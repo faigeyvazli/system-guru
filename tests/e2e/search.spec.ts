@@ -11,11 +11,14 @@ test('opens from the header, lists modules for an empty query, and closes with E
   await openButton(page).click();
   await expect(page.getByRole('dialog', { name: 'Search lessons' })).toBeVisible();
   await expect(box(page)).toBeFocused();
-  // Every module of every course: 9 PostgreSQL, then 8 messaging, each naming its course.
+  // Every module of every course, in one group per course: 9 PostgreSQL, then 8 messaging.
   await expect(page.getByRole('option')).toHaveCount(17);
-  await expect(page.getByRole('option').first()).toContainText('Module 01');
-  await expect(page.getByRole('option').first()).toContainText('PostgreSQL ·');
-  await expect(page.getByRole('option').nth(9)).toContainText('Messaging ·');
+  const groups = page.getByRole('listbox').getByRole('group');
+  await expect(groups).toHaveCount(2);
+  await expect(groups.first()).toHaveAccessibleName(/^PostgreSQL/);
+  await expect(groups.first().getByRole('option')).toHaveCount(9);
+  await expect(groups.nth(1)).toHaveAccessibleName(/^Messaging/);
+  await expect(page.getByRole('option').first()).toContainText('How data sits on disk');
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toBeHidden();
   await expect(openButton(page)).toBeFocused();
@@ -111,7 +114,7 @@ test('picking a module the filter hid shows all lessons again', async ({ page })
   await chips.getByRole('button', { name: /Done/ }).click();
   await expect(page.locator('#module-02')).toBeHidden();
   await openButton(page).click();
-  await page.getByRole('option', { name: /Module 02 Indexes/ }).click();
+  await page.getByRole('option', { name: /Indexes from the inside/ }).click();
   await expect(page.getByRole('dialog')).toBeHidden();
   await expect(page).toHaveURL(/#module-02$/);
   await expect(page.locator('#module-02')).toBeVisible();
@@ -264,4 +267,29 @@ test('keys inside the open dialog do not step the lesson behind it', async ({ pa
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toBeHidden();
   await expect(page.locator('[data-step-index]').first()).toHaveText('Step 1 of 8');
+});
+
+test('with saved progress, the lesson in progress comes first', async ({ page }) => {
+  await seedProgress(page, { 'messaging/consumer-groups': { step: 3, total: 8 } });
+  await page.goto('/');
+  await openButton(page).click();
+  const first = page.getByRole('listbox').getByRole('group').first();
+  await expect(first).toHaveAccessibleName(/^Continue/);
+  await expect(first.getByRole('option')).toHaveAttribute('href', '/messaging/consumer-groups/');
+  await expect(first).toContainText('Step 4 of 8');
+  await expect(page.getByRole('option').first()).toHaveAttribute('aria-selected', 'true');
+});
+
+test('results are grouped by course and the matched words are marked', async ({ page }) => {
+  await page.goto('/');
+  await openButton(page).click();
+  await box(page).fill('replica');
+  const groups = page.getByRole('listbox').getByRole('group');
+  await expect(groups).toHaveCount(2);
+  await expect(groups.first()).toHaveAccessibleName(/^PostgreSQL/);
+  await expect(groups.nth(1)).toHaveAccessibleName(/^Messaging/);
+  await expect(groups.nth(1).getByRole('option').first()).toHaveAttribute('href', '/messaging/replication-isr/');
+  const marks = page.getByRole('listbox').locator('mark');
+  expect(await marks.count()).toBeGreaterThan(3);
+  for (const t of await marks.allTextContents()) expect(t.toLowerCase()).toBe('replica');
 });
