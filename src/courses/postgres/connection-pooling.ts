@@ -148,7 +148,7 @@ ALTER SYSTEM SET idle_in_transaction_session_timeout = '5min';`,
         ask: {
           kind: 'choose',
           prompt:
-            'A session runs <code>BEGIN</code> and an <code>UPDATE</code>, then waits for its application without committing. What happens to the row locks it took?',
+            'With the default settings, a session runs <code>BEGIN</code> and an <code>UPDATE</code>, then waits for its application without committing. What happens to the row locks it took?',
           options: [
             'PostgreSQL releases them as soon as the UPDATE finishes',
             'The session keeps them until the transaction ends',

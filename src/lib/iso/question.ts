@@ -118,7 +118,7 @@ export function questionProblems(scene: Scene): string[] {
       if (typeof q.answer !== 'string' || !before.includes(q.answer))
         out.push(`${at}: the answer is not a block on the previous step's stage`);
     }
-    if (!/[.?]\s*$/.test(q.explain)) out.push(`${at}: the explanation does not end with a full stop`);
+    if (!/\.\s*$/.test(q.explain)) out.push(`${at}: the explanation does not end with a full stop`);
   });
   return out;
 }

@@ -55,8 +55,9 @@ in step n cannot be picked.
   prompt as the heading, then for choose one button per option, then a "Show me" button. Focus moves to the
   prompt heading (`tabindex="-1"`).
 - **Pick.** The stage turns every block of the current step into a button: the block's `<g>` gets `role="button"`,
-  `tabindex="0"` and an `aria-label` of "Block <label> on tile <k>" (the label, else the block id; the tile from
-  the block's x and the floor's columns). It never names the block's colour, kind or state. Blocks answer hover
+  `tabindex="0"` and an `aria-label` from `blockName()`: "Block <label>" (else the block id) plus where it stands, in the words the
+  floor prints (`placeOf()`: "on tile 3", "on column +8" with column labels, "on column 2, row 3" on multi-row floors,
+  and " of <floor label>" when the scene has several floors). It never names the block's colour, kind or state. Blocks answer hover
   and focus with an outline drawn in `--accent`, and Enter or Space picks. `IsoStage` gets
   `setPickable(on, { onPick, name, labelledBy })` so the player does not reach into the SVG; while picking, the
   svg is a `group` named by the prompt (`aria-labelledby`) instead of one `img`, and its labels and arrows are
@@ -112,8 +113,9 @@ and the `storage` event covers other tabs. The progress store is not touched.
   "3 of 4 right" with a "Try again" button. Try again clears this lesson's answers and opens step 1
   (`#step-1`). Unanswered questions count as not right; the line says "3 of 4 right · 1 skipped" when some were
   skipped.
-- **Course page** (`LessonRow`): lessons with questions show "3/4" in mono beside the status mark once any
-  answer is saved; the cell's accessible text is "3 of 4 questions right". "Reset progress" also calls
+- **Course page** (`LessonRow` marks rows with `data-quiz-item` / `data-questions`; the script in
+  `pages/[course]/index.astro` writes the score): lessons with questions show "3/4 right" in mono beside the status
+  mark once any answer is saved, and every row then shares the same columns; the cell's accessible text is "3 of 4 questions right". "Reset progress" also calls
   `clearAnswers(prefix)`.
 - The lesson's question steps are known at build time and written into the page as `data-questions` (a JSON
   array of step indexes, from `questionSteps`), so answers to questions since removed are not counted.
@@ -122,7 +124,7 @@ and the `storage` event covers other tabs. The progress store is not touched.
 
 In the `<noscript>` step list each step with `ask` prints, before its text, the question, the options as a list
 for choose, and a closed `<details>` "Answer" holding the right answer and `explain`. For pick, the printed form
-names the blocks to choose from as a list of their labels, since there is no stage.
+names the blocks to choose from as a list of their names (`blockName`), since there is no stage.
 
 ## Content
 
@@ -149,7 +151,7 @@ About 2 questions per PostgreSQL lesson, about 94 in all: where the stage allows
 - **End-to-end** (new `tests/e2e/questions.spec.ts`): Next on a step with a choose question shows the panel and
   not the step; a right answer plays the step with "Right."; a wrong answer names the right one; Show me plays
   the step with no feedback; a pick answered by keyboard (Tab to a block, Enter); Prev and the step bar skip the
-  question; autoplay stops at a question; the finish panel's score and Try again; the course page's "3/4" and
+  question; autoplay stops at a question; the finish panel's score and Try again; the course page's "3/4 right" and
   Reset progress clearing it; axe on an open question and on pick mode. `nojs.spec.ts` checks the printed
   question and its closed answer.
 - **Visual baselines.** Questions appear only after Next, so no baseline should move. If the course page or

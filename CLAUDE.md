@@ -226,7 +226,7 @@ tests/
   `stage.ts`). `npm test` (`arrows.test.ts`) fails if an arrow runs over the label it starts or ends at.
 - A step's `ask` (a `Question`: `choose` with 2–4 options, or `pick` a block) belongs to the step it leads into: it is
   asked while step n-1 is on stage, so a pick's answer is a block id of the previous step. `IsoStage.setPickable(on, { onPick, name, labelledBy })` makes every block a button (and the svg a labelled `group`); a block is named "Block
-  <label> on tile <n>" (`blockName`), never by kind or state, so the name cannot give the answer away.
+  <label> on tile <n>" (or "on column c, row r", plus " of <floor>" on multi-floor scenes; `blockName`), never by kind or state, so the name cannot give the answer away.
 - `kind` sets colour; the palette lives in `src/styles/iso.css` and default legend words in
   `src/lib/iso/labels.ts`. A new kind needs the `BlockKind` union, four `--kind-<kind>-top|left|right|on`
   variables (each a `light-dark()` pair) and one `:is(.iso-block, .swatch)[data-kind=…]` rule in `iso.css`, and a word in `KIND_LABEL`.

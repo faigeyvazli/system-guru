@@ -176,7 +176,7 @@ SHOW full_page_writes;  -- on`,
         ask: {
           kind: 'choose',
           prompt:
-            'Page 1 changes for the first time since the last checkpoint. What does PostgreSQL put into the WAL record?',
+            'With the default settings, page 1 changes for the first time since the last checkpoint. What does PostgreSQL put into the WAL record?',
           options: [
             'A short description of the change, as for every other change',
             'A short description of the change and a full copy of the page',
