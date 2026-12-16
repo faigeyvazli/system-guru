@@ -22,6 +22,11 @@ export type BlockKind =
   | 'future' // a marker for "in the future" (draw flat)
   | 'txn' // a transaction / session
   | 'snapshot' // a read-only snapshot
+  | 'course-postgres' // a module of a course on the progress map: the course's header cube colours
+  | 'course-messaging'
+  | 'course-redis'
+  | 'course-kubernetes'
+  | 'course-observability'
   | 'neutral';
 
 export interface Block {

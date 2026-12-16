@@ -15,6 +15,11 @@ export const KIND_LABEL: Record<BlockKind, string> = {
   future: 'the future',
   txn: 'session',
   snapshot: 'snapshot',
+  'course-postgres': 'PostgreSQL',
+  'course-messaging': 'Messaging',
+  'course-redis': 'Redis',
+  'course-kubernetes': 'Kubernetes',
+  'course-observability': 'Observability',
   neutral: 'other',
 };
 

@@ -70,6 +70,18 @@ describe('the palette parser', () => {
   });
 });
 
+describe('course kinds', () => {
+  // The map colours each course like its header cube: the kind tokens copy the brand tokens, and must not drift.
+  const COURSES = ['postgres', 'messaging', 'redis', 'kubernetes', 'observability'];
+  it.each(COURSES.flatMap((c) => ['top', 'left', 'right'].map((face) => [c, face])))(
+    '--kind-course-%s-%s matches the brand colour',
+    (course, face) => {
+      for (const theme of themes)
+        expect(get(`--kind-course-${course}-${face}`, theme)).toBe(get(`--brand-${course}-${face}`, theme));
+    },
+  );
+});
+
 describe.each(themes)('%s theme', (theme) => {
   it.each(PAIRS)('%s on %s reads at 4.5:1', (fg, bg) => {
     expect(contrast(get(fg, theme), get(bg, theme))).toBeGreaterThanOrEqual(4.5);

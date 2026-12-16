@@ -68,6 +68,27 @@
   --kind-neutral-left: light-dark(#a29e94, #3b3631);
   --kind-neutral-right: light-dark(#8c887e, #2d2a26);
   --kind-neutral-on: light-dark(#1c1917, #d6d3d1);
+  /* Course kinds (the progress map): each course's header cube colours, from --brand-* in tokens.css. */
+  --kind-course-postgres-top: light-dark(#5b8fc0, #7aa7d4);
+  --kind-course-postgres-left: light-dark(#336791, #4a80b4);
+  --kind-course-postgres-right: light-dark(#244c6c, #2a557c);
+  --kind-course-postgres-on: light-dark(#1c1917, #1c1917);
+  --kind-course-messaging-top: light-dark(#ff8a3d, #ffa366);
+  --kind-course-messaging-left: light-dark(#ff6600, #ff6600);
+  --kind-course-messaging-right: light-dark(#c24e00, #b34700);
+  --kind-course-messaging-on: light-dark(#1c1917, #1c1917);
+  --kind-course-redis-top: light-dark(#e8655c, #f0786f);
+  --kind-course-redis-left: light-dark(#dc382d, #dc382d);
+  --kind-course-redis-right: light-dark(#a82a22, #9c2820);
+  --kind-course-redis-on: light-dark(#1c1917, #1c1917);
+  --kind-course-kubernetes-top: light-dark(#5d8cec, #7ea3f0);
+  --kind-course-kubernetes-left: light-dark(#326ce5, #3f78ea);
+  --kind-course-kubernetes-right: light-dark(#2453b5, #2350ad);
+  --kind-course-kubernetes-on: light-dark(#1c1917, #1c1917);
+  --kind-course-observability-top: light-dark(#f8c040, #fbd060);
+  --kind-course-observability-left: light-dark(#f5a800, #f5a800);
+  --kind-course-observability-right: light-dark(#c08400, #a87500);
+  --kind-course-observability-on: light-dark(#1c1917, #1c1917);
 }
 
 .iso {
@@ -184,6 +205,36 @@
   --left: var(--kind-neutral-left);
   --right: var(--kind-neutral-right);
   --on-top: var(--kind-neutral-on);
+}
+:is(.iso-block, .swatch)[data-kind='course-postgres'] {
+  --top: var(--kind-course-postgres-top);
+  --left: var(--kind-course-postgres-left);
+  --right: var(--kind-course-postgres-right);
+  --on-top: var(--kind-course-postgres-on);
+}
+:is(.iso-block, .swatch)[data-kind='course-messaging'] {
+  --top: var(--kind-course-messaging-top);
+  --left: var(--kind-course-messaging-left);
+  --right: var(--kind-course-messaging-right);
+  --on-top: var(--kind-course-messaging-on);
+}
+:is(.iso-block, .swatch)[data-kind='course-redis'] {
+  --top: var(--kind-course-redis-top);
+  --left: var(--kind-course-redis-left);
+  --right: var(--kind-course-redis-right);
+  --on-top: var(--kind-course-redis-on);
+}
+:is(.iso-block, .swatch)[data-kind='course-kubernetes'] {
+  --top: var(--kind-course-kubernetes-top);
+  --left: var(--kind-course-kubernetes-left);
+  --right: var(--kind-course-kubernetes-right);
+  --on-top: var(--kind-course-kubernetes-on);
+}
+:is(.iso-block, .swatch)[data-kind='course-observability'] {
+  --top: var(--kind-course-observability-top);
+  --left: var(--kind-course-observability-left);
+  --right: var(--kind-course-observability-right);
+  --on-top: var(--kind-course-observability-on);
 }
 
 .iso-block {
