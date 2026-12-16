@@ -34,30 +34,31 @@ test('progress saved only for unknown lessons is ignored', async ({ page }) => {
   await expect(page.locator('[data-continue]').first()).toHaveAttribute('href', '/postgres/table-pages/');
 });
 
-test('one panel per course: title link, every module, facts and progress', async ({ page }) => {
+test('the courses page: one panel per course with title link, every module, facts and progress', async ({ page }) => {
   await seedProgress(page, { 'table-pages': { step: 7, total: 8, done: true } });
-  await page.goto('/');
+  await page.goto('/courses/');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Pick a system to look inside');
   const panels = page.locator('.panel');
   await expect(panels).toHaveCount(5);
   const pg = panels.first();
-  await expect(pg.getByRole('heading', { level: 3 }).getByRole('link')).toHaveAttribute('href', '/postgres/');
+  await expect(pg.getByRole('heading', { level: 2 }).getByRole('link')).toHaveAttribute('href', '/postgres/');
   await expect(pg.getByRole('list', { name: 'PostgreSQL modules' }).getByRole('link')).toHaveCount(9);
   await expect(pg.getByRole('link', { name: /How data sits on disk/ })).toHaveAttribute('href', '/postgres/#module-01');
   await expect(pg).toContainText('47 lessons · 9 modules');
   await expect(pg).toContainText('1 of 47 done');
   await expect(pg.locator('.panel__bar')).toHaveAttribute('data-pct', /^[1-9]/);
   const msg = panels.nth(1);
-  await expect(msg.getByRole('heading', { level: 3 }).getByRole('link')).toHaveAttribute('href', '/messaging/');
+  await expect(msg.getByRole('heading', { level: 2 }).getByRole('link')).toHaveAttribute('href', '/messaging/');
   await expect(msg.getByRole('list', { name: 'Messaging modules' }).getByRole('link')).toHaveCount(8);
   await expect(msg).toContainText('32 lessons · 8 modules');
   await expect(msg).toContainText('Not started');
   const redis = panels.nth(2);
-  await expect(redis.getByRole('heading', { level: 3 }).getByRole('link')).toHaveAttribute('href', '/redis/');
+  await expect(redis.getByRole('heading', { level: 2 }).getByRole('link')).toHaveAttribute('href', '/redis/');
   await expect(redis).toContainText(/34 lessons · 8 modules · about \d+(\.5)? hours/);
   await expect(redis.getByRole('list', { name: 'Redis modules' }).getByRole('link')).toHaveCount(8);
   await expect(redis).toContainText('Not started');
   await expect(panels.nth(3)).toContainText(/32 lessons · 8 modules · about \d+(\.5)? hours/);
-  await expect(panels.nth(3).getByRole('heading', { level: 3 }).getByRole('link')).toHaveAttribute(
+  await expect(panels.nth(3).getByRole('heading', { level: 2 }).getByRole('link')).toHaveAttribute(
     'href',
     '/kubernetes/',
   );
@@ -65,9 +66,23 @@ test('one panel per course: title link, every module, facts and progress', async
   await expect(panels.nth(4)).toContainText('Checked against Prometheus and OpenTelemetry');
 });
 
+test('the home page lists every course briefly and links to all courses', async ({ page }) => {
+  await seedProgress(page, { 'table-pages': { step: 7, total: 8, done: true } });
+  await page.goto('/');
+  const strip = page.locator('#courses');
+  await expect(strip.getByRole('heading', { level: 2 })).toHaveText('The courses');
+  const cards = strip.getByRole('list', { name: 'Courses' }).getByRole('link');
+  await expect(cards).toHaveCount(5);
+  await expect(cards.first()).toHaveAttribute('href', '/postgres/');
+  await expect(cards.first()).toContainText('47 lessons · 9 modules');
+  await expect(cards.first()).toContainText('1 of 47 done');
+  await expect(strip.getByRole('link', { name: 'All courses' })).toHaveAttribute('href', '/courses/');
+  await expect(page.locator('.panel')).toHaveCount(0);
+});
+
 test('modules read down the first column, then the second', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/');
+  await page.goto('/courses/');
   const links = page.getByRole('list', { name: 'PostgreSQL modules' }).getByRole('link');
   const box = async (i: number) => (await links.nth(i).boundingBox())!;
   // 9 modules: 01–05 in the left column, 06–09 in the right.

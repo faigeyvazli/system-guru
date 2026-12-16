@@ -7,7 +7,7 @@ import type { CourseId } from './types';
 /** The folder the site is served from, without a trailing slash: "" locally, "/system-guru" on GitHub Pages. */
 const BASE = (import.meta.env.BASE_URL ?? '/').replace(/\/+$/, '');
 
-/** A path inside the site ("/", "/#courses", "/search.json") as the browser must request it. */
+/** A path inside the site ("/", "/courses/", "/search.json") as the browser must request it. */
 export const withBase = (path: string) => `${BASE}${path}`;
 
 export const courseHref = (course: CourseId) => withBase(`/${course}/`);

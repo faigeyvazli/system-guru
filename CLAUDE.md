@@ -88,13 +88,14 @@ src/
   components/ui/        Icon, PlayButton, ThemeToggle (header button, aria-pressed = dark),
                         SearchDialog (⌘K / Ctrl K combobox; mounted once in Base), MarkToggle
   components/home/      HeroStage + hero-scene.ts (the looping home visual: a heap page and a Kafka partition),
-                        ContinueCard, CoursePanels, LessonAnatomy (a real lesson step, its four parts numbered)
+                        ContinueCard, CourseStrip (the short course list), LessonAnatomy (a real lesson step, its four parts numbered)
   components/lesson/    LessonPlayer (stage + step text), Inspector, CodeBlock (code panel; its own script copies), StepList,
                         LessonHeader (crumbs, Course button, meta, prerequisites), CourseDrawer, LessonEnd (finish panel)
-  components/course/    LessonRow, JumpBar (module outline / sticky number row), StatusFilter (chips + empty state),
+  components/course/    CoursePanels (one wide panel per course, on /courses/), LessonRow, JumpBar (module outline / sticky number row), StatusFilter (chips + empty state),
                         CourseOutline (compact modules and lessons; used by the course drawer only)
   styles/               tokens.css, base.css, iso.css
-  pages/index.astro     Home: hero, continue card, course grid, how a lesson works
+  pages/index.astro     Home: hero, continue card, short course list, how a lesson works
+  pages/courses.astro   All courses: header with totals, one panel per course
   pages/[course]/index.astro  Course page: live = jump bar, status filter, every module and lesson with saved
                               progress; planned = every module and its planned lessons
   pages/[course]/[slug].astro Lesson page, generated from every live course
@@ -113,16 +114,21 @@ tests/
 
 ## Pages
 
-- **URLs:** `/` home, `/<course>/` course page, `/<course>/<slug>/` lesson. Course ids: `postgres`, `messaging`, `redis`, `kubernetes`, `observability`.
+- **URLs:** `/` home, `/courses/` all courses, `/<course>/` course page, `/<course>/<slug>/` lesson. Course ids: `postgres`, `messaging`, `redis`, `kubernetes`, `observability`.
   Build every link with `courseHref` / `lessonHref`, never a literal path.
 - **Home:** hero (headline, lede, Start or Continue button, the lesson and course count, and a looping stage with a
   pause button: steps 1–4 change a PostgreSQL heap page, 5–8 a Kafka partition); the continue card, shown only when
-  progress is saved (course, lesson, step reached, resume button; it picks across every course); the course panels
-  (`#courses`, one wide panel per course: title link, summary, lesson / module / hour counts, what it is checked
-  against, saved progress with a decorative `aria-hidden` bar, and every module as a link to its section, read down
-  the first column then the second; one column below 1024px); "How a lesson is built" (`#how`): step 2 of "Why UPDATE
+  progress is saved (course, lesson, step reached, resume button; it picks across every course); the course list
+  (`#courses`, `CourseStrip`: one compact card per course with its number, title, lesson and module counts and saved
+  progress, and an "All courses" link to `/courses/`; five across, then three, two and one as the screen narrows);
+  "How a lesson is built" (`#how`): step 2 of "Why UPDATE
   writes a new row" drawn still by the same player, with the lesson page's own CodeBlock and Inspector, the four
   parts numbered and explained below (in numbered order in one column below 1024px).
+- **All courses (`/courses/`):** a header (kicker, title, lede, totals: courses, lessons, modules, hours) and one
+  wide panel per course (`CoursePanels`): title link, summary, lesson / module / hour counts, what it is checked
+  against, saved progress with a decorative `aria-hidden` bar, and every module as a link to its section, read down
+  the first column then the second; one column below 1024px. Every "All courses" link (header menu, footer, search,
+  404, continue card fallback) points here, and the header's Courses button is marked on this page.
 - **Course (live):** an overview header (summary, lessons / modules / hours, what it is checked against) beside a
   progress card ("2 of 47 done · 1 in progress", a bar, and one button: Start lesson 1, or Continue / Start lesson
   N with its title, from `pickContinue` over this course). Below it, from 1024px, a sticky side outline of modules
@@ -305,7 +311,7 @@ Project-specific:
   a new lesson, a new module. The `course` baseline (`/postgres/`) holds every PostgreSQL lesson title and
   summary, `messaging` (`/messaging/`) every messaging lesson title and summary, `redis` (`/redis/`) every Redis lesson title
   and summary, `kubernetes` (`/kubernetes/`) every Kubernetes lesson title and summary, `observability` (`/observability/`)
-  every Observability lesson title and summary, `home` the course cards and lesson counts, `lesson` and
+  every Observability lesson title and summary, `home` the course list and lesson counts, `courses` (`/courses/`) the course panels, `lesson` and
   the first stage hold `update-writes-new-row`, and the stage snapshots also read `gist-exclusion`,
   `checkpoints`, `table-pages` and `vacuum-cleans-up`.
 - For an intended change, review the diff first, then re-record only the affected snapshots by test title,

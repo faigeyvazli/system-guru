@@ -8,6 +8,7 @@ import { settle } from './helpers';
  */
 const pages = [
   { name: 'home', path: '/' },
+  { name: 'courses', path: '/courses/' },
   { name: 'course', path: '/postgres/' },
   { name: 'lesson', path: '/postgres/update-writes-new-row/' },
   { name: 'messaging', path: '/messaging/' },

@@ -12,6 +12,8 @@ interface Props {
 }
 const { course } = Astro.props;
 const page = course ? courseById.get(course) : undefined;
+// On /courses/ the Courses button is marked like on a course's pages.
+const onAllCourses = Astro.url.pathname.endsWith(withBase('/courses/'));
 // A planned course has nothing to start yet: the button then starts the first live course.
 const start = page?.lessons.length ? page : liveCourses[0];
 // On a course's pages the wordmark names it ("postgresguru") and the cube takes its colours.
@@ -46,7 +48,7 @@ const menu = courses.map((c) => ({
           aria-expanded="false"
           aria-controls="courses-menu"
           data-courses-toggle
-          data-active={course ? '' : undefined}
+          data-active={course || onAllCourses ? '' : undefined}
         >
           Courses <Icon name="chevron-down" class="courses-menu__chev" />
         </button>
@@ -74,12 +76,12 @@ const menu = courses.map((c) => ({
               ))
             }
           </ul>
-          <a class="courses-menu__all" href={withBase('/#courses')}>
+          <a class="courses-menu__all" href={withBase('/courses/')} aria-current={onAllCourses ? 'page' : undefined}>
             All courses <Icon name="arrow-right" />
           </a>
         </div>
       </div>
-      <noscript><a class="link" href={withBase('/#courses')}>Courses</a></noscript>
+      <noscript><a class="link" href={withBase('/courses/')}>Courses</a></noscript>
       <a class="link site-nav__how" href={withBase('/#how')}>How it works</a>
       <button
         class="search-btn"

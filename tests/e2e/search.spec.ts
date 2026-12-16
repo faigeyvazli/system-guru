@@ -204,7 +204,7 @@ test('a failed index says search is unavailable and the next open retries', asyn
   await box(page).fill('cleans up');
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByText('Search is unavailable.')).toBeVisible();
-  await expect(dialog.getByRole('link', { name: 'All courses' })).toHaveAttribute('href', '/#courses');
+  await expect(dialog.getByRole('link', { name: 'All courses' })).toHaveAttribute('href', '/courses/');
   await expect(page.getByText('No lesson matches')).toBeHidden();
   fail = false;
   const before = requests;
@@ -253,7 +253,7 @@ test('no match says so and links to the courses', async ({ page }) => {
   await expect(page.getByText('No lesson matches')).toBeVisible();
   await expect(page.getByRole('dialog').getByRole('link', { name: 'All courses' })).toHaveAttribute(
     'href',
-    '/#courses',
+    '/courses/',
   );
 });
 

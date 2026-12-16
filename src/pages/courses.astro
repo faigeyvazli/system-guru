@@ -1,0 +1,69 @@
+---
+/**
+ * All courses: a short header with the totals, then one wide panel per course (CoursePanels). The home page links
+ * here from its course list; the header menu, footer, search and 404 page link here as "All courses".
+ */
+import Base from '@/layouts/Base.astro';
+import CoursePanels from '@/components/course/CoursePanels.astro';
+import { courses, liveCourses } from '@/courses';
+
+const lessons = liveCourses.reduce((n, c) => n + c.lessons.length, 0);
+const modules = courses.reduce((n, c) => n + c.modules.length, 0);
+const minutes = liveCourses.reduce((n, c) => n + c.lessons.reduce((m, l) => m + l.minutes, 0), 0);
+// Rounded to the nearest hour.
+const hours = Math.round(minutes / 60);
+---
+
+<Base
+  title="All courses"
+  description={`Every course on how the systems behind an app work inside: ${courses.map((c) => c.title).join(', ')}.`}
+>
+  <header class="all-head">
+    <div class="wrap">
+      <p class="kicker">All courses</p>
+      <h1>Pick a system to look inside</h1>
+      <p class="lede">
+        Each course is a sequence of short animated lessons. Start at the first, or open any module that answers your
+        question.
+      </p>
+      <p class="all-head__facts">
+        {courses.length} courses · {lessons} lessons · {modules} modules · about {hours} hours
+      </p>
+    </div>
+  </header>
+
+  <section class="wrap all-list" id="courses" aria-label="Courses">
+    <CoursePanels />
+  </section>
+</Base>
+
+<style>
+  .all-head {
+    padding-block: var(--space-9) var(--space-8);
+    border-bottom: 1px solid var(--line);
+    background: radial-gradient(
+      ellipse 45% 80% at 85% 30%,
+      color-mix(in srgb, var(--accent) 7%, transparent),
+      transparent 70%
+    );
+  }
+  .all-head .wrap {
+    display: grid;
+    gap: var(--space-4);
+  }
+  .all-head__facts {
+    font: 500 var(--step--1) / 1.5 var(--font-mono);
+    color: var(--text-2);
+  }
+  .all-list {
+    padding-block: var(--space-8) var(--space-10);
+  }
+  @media (max-width: 640px) {
+    .all-head {
+      padding-block: var(--space-8) var(--space-7);
+    }
+    .all-head h1 {
+      font-size: var(--step-3);
+    }
+  }
+</style>

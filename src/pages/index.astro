@@ -2,7 +2,7 @@
 import Base from '@/layouts/Base.astro';
 import ContinueCard from '@/components/home/ContinueCard.astro';
 import HeroStage from '@/components/home/HeroStage.astro';
-import CoursePanels from '@/components/home/CoursePanels.astro';
+import CourseStrip from '@/components/home/CourseStrip.astro';
 import LessonAnatomy from '@/components/home/LessonAnatomy.astro';
 import ContinueWords from '@/components/ui/ContinueWords.astro';
 import Icon from '@/components/ui/Icon.astro';
@@ -60,7 +60,7 @@ const total = liveCourses.reduce((n, c) => n + c.lessons.length, 0);
   </section>
 
   <ContinueCard />
-  <CoursePanels />
+  <CourseStrip />
 
   <LessonAnatomy />
 </Base>

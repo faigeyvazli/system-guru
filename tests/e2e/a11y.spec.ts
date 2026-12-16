@@ -4,6 +4,7 @@ import { settle } from './helpers';
 
 const pages = [
   '/',
+  '/courses/',
   '/postgres/',
   '/postgres/update-writes-new-row/',
   '/messaging/',
