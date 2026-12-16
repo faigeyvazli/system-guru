@@ -65,7 +65,8 @@ src/
                         groupByCourse, highlight, snippet
   lib/theme.ts          Saved theme choice (localStorage), data-theme, theme-color; the boot script in <head> uses it
   lib/continue.ts       Which lesson a "Continue lesson N" button opens
-  courses/types.ts      Course, Lesson, Module (with `planned` lesson titles), CourseId, CodeLang
+  courses/types.ts      Course (with `brand`, the header wordmark's word), Lesson, Module (with `planned` lesson
+                        titles), CourseId, CodeLang
   courses/index.ts      courses (home order), courseById, liveCourses, allLessons()
   courses/paths.ts      courseHref, lessonHref, progressKey (no data imports, safe for browser scripts)
   courses/helpers.ts    slot / tup / pillar / row helpers for lesson files
@@ -145,13 +146,16 @@ tests/
   both groups become `display: contents` and CSS `order` interleaves them, with the controls last so
   `position: sticky; bottom: 0` keeps them on screen while the player is. Tab order follows the DOM, not the
   screen; keep each group's own order sensible when adding to it.
-- **Header:** wordmark from `SITE`, a Courses menu (a disclosure button: each course with "N of M done" and a link to
+- **Header:** wordmark from `SITE` ("systemguru"); on a course's own pages (course page and lessons) it names the
+  course from `Course.brand` ("postgresguru", "redisguru") and the cube takes the technology's colours
+  (`--brand-<id>-top|left|right` in `tokens.css`), still linking home. A Courses menu (a disclosure button: each course with "N of M done" and a link to
   all courses; the page's course is `aria-current`, and the button is underlined on course and lesson pages; Esc,
   an outside click or focus leaving close it; without JavaScript a plain Courses link in `<noscript>`), How it
   works, search, theme, and the Start / Continue button (`ContinueWords`): it names the course and the lesson it
   opens, "Start PostgreSQL | Lesson 1" or "Continue Messaging | Lesson 19". Steps down to stay on one line with the
   longest course name: at ≤ 1100px the button drops the lesson; at ≤ 1024px no "How it works" and search becomes an
-  icon; at ≤ 640px no Courses menu and no wordmark, and the button stacks a small "CONTINUE" above the course.
+  icon; at ≤ 700px no wordmark (the cube stays); at ≤ 640px no Courses menu, and the button stacks a small
+  "CONTINUE" above the course.
 - **Footer:** a site map: wordmark and one line on the site; Courses (each course), Learn (How a lesson works, All
   courses, Search lessons), Sources (every course's docs, once each); a base line on how lessons are checked and
   that progress stays in this browser. Its "Search lessons" button repeats the header's, so tests find the header
@@ -289,7 +293,8 @@ Project-specific:
   `desktop-light` and `mobile-light` in light. The stage spec runs on the two desktop projects only.
 - Boxes in the style JSON are measured relative to the walked root (stage snapshots relative to the stage), so
   stage snapshots do not move when the page layout around them changes.
-- `header.spec.ts` checks the header at 15 widths with the longest course name in the button, covering the sizes between the visual projects.
+- `header.spec.ts` checks the header at 16 widths on `/observability/` (the longest wordmark) with the longest course
+  name in the button, covering the sizes between the visual projects.
 - A diff means the change is visible. An intended change is redesign work or a content edit: lesson text,
   a new lesson, a new module. The `course` baseline (`/postgres/`) holds every PostgreSQL lesson title and
   summary, `messaging` (`/messaging/`) every messaging lesson title and summary, `redis` (`/redis/`) every Redis lesson title

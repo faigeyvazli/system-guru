@@ -40,6 +40,11 @@ export interface Course {
   title: string;
   /** Short name for crumbs, search results and the continue card: "PostgreSQL". */
   short: string;
+  /**
+   * The header wordmark's first word on this course's pages ("postgres" makes "postgresguru"). The cube beside it
+   * takes the course's colours, `--brand-<id>-top|left|right` in tokens.css.
+   */
+  brand: string;
   /** One or two sentences for the home card and the course page. */
   summary: string;
   /** live: lessons are published. planned: the course page shows the module plan only. */

@@ -7,6 +7,7 @@ export const messaging: Course = {
   number: '02',
   title: 'Messages and events',
   short: 'Messaging',
+  brand: 'messaging',
   summary:
     'Brokers, queues and logs, pub-sub, delivery guarantees, orchestration and real-time updates, checked against Kafka and RabbitMQ.',
   status: 'live',

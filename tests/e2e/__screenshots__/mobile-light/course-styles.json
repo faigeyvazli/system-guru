@@ -200,7 +200,7 @@
   "outline-color": "rgb(25, 30, 37)",
   "box-shadow": "none",
   "opacity": "1",
-  "fill": "rgb(45, 212, 191)",
+  "fill": "rgb(91, 143, 192)",
   "stroke": "none",
   "font-family": "\"IBM Plex Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
   "font-size": "16px",
@@ -231,7 +231,7 @@
   "outline-color": "rgb(25, 30, 37)",
   "box-shadow": "none",
   "opacity": "1",
-  "fill": "rgb(20, 184, 166)",
+  "fill": "rgb(51, 103, 145)",
   "stroke": "none",
   "font-family": "\"IBM Plex Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
   "font-size": "16px",
@@ -262,7 +262,7 @@
   "outline-color": "rgb(25, 30, 37)",
   "box-shadow": "none",
   "opacity": "1",
-  "fill": "rgb(13, 148, 136)",
+  "fill": "rgb(36, 76, 108)",
   "stroke": "none",
   "font-family": "\"IBM Plex Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
   "font-size": "16px",
@@ -309,7 +309,7 @@
    0,
    0
   ],
-  "text": "system"
+  "text": "postgres"
  },
  {
   "path": "body>header>div>a>span>span",

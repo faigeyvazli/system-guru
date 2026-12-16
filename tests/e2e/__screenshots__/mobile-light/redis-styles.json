@@ -200,7 +200,7 @@
   "outline-color": "rgb(25, 30, 37)",
   "box-shadow": "none",
   "opacity": "1",
-  "fill": "rgb(45, 212, 191)",
+  "fill": "rgb(232, 101, 92)",
   "stroke": "none",
   "font-family": "\"IBM Plex Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
   "font-size": "16px",
@@ -231,7 +231,7 @@
   "outline-color": "rgb(25, 30, 37)",
   "box-shadow": "none",
   "opacity": "1",
-  "fill": "rgb(20, 184, 166)",
+  "fill": "rgb(220, 56, 45)",
   "stroke": "none",
   "font-family": "\"IBM Plex Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
   "font-size": "16px",
@@ -262,7 +262,7 @@
   "outline-color": "rgb(25, 30, 37)",
   "box-shadow": "none",
   "opacity": "1",
-  "fill": "rgb(13, 148, 136)",
+  "fill": "rgb(168, 42, 34)",
   "stroke": "none",
   "font-family": "\"IBM Plex Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
   "font-size": "16px",
@@ -309,7 +309,7 @@
    0,
    0
   ],
-  "text": "system"
+  "text": "redis"
  },
  {
   "path": "body>header>div>a>span>span",

@@ -6,6 +6,7 @@ export const kubernetes: Course = {
   number: '04',
   title: 'Containers and Kubernetes',
   short: 'Kubernetes',
+  brand: 'kubernetes',
   summary:
     'What a container is, how the control plane turns a manifest into running pods, and how pods restart, scale, find each other and keep their data, checked against Kubernetes.',
   status: 'planned',

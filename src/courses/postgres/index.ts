@@ -7,6 +7,7 @@ export const postgres: Course = {
   number: '01',
   title: 'PostgreSQL internals',
   short: 'PostgreSQL',
+  brand: 'postgres',
   summary:
     'Pages, row versions, indexes, the planner, the WAL, locks and replicas: what the server writes for your query, one block at a time.',
   status: 'live',

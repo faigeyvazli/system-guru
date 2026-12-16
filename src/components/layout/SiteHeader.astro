@@ -14,6 +14,11 @@ const { course } = Astro.props;
 const page = course ? courseById.get(course) : undefined;
 // A planned course has nothing to start yet: the button then starts the first live course.
 const start = page?.lessons.length ? page : liveCourses[0];
+// On a course's pages the wordmark names it ("postgresguru") and the cube takes its colours.
+const wordmark = page ? [page.brand, SITE.wordmark[1]] : SITE.wordmark;
+const markColours = page
+  ? (['top', 'left', 'right'] as const).map((f) => `--mark-${f}: var(--brand-${page.id}-${f})`).join('; ')
+  : undefined;
 const first = start?.lessons[0];
 const menu = courses.map((c) => ({
   course: c,
@@ -24,13 +29,13 @@ const menu = courses.map((c) => ({
 
 <header class="site-header">
   <div class="wrap site-header__inner">
-    <a class="brand" href={withBase('/')} aria-label={`${SITE.wordmark.join('')}, home`}>
+    <a class="brand" href={withBase('/')} aria-label={`${wordmark.join('')}, home`} style={markColours}>
       <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true">
         <path class="brand__top" d="M16 3 29 10.5 16 18 3 10.5Z"></path>
         <path class="brand__left" d="M3 10.5 16 18v11L3 21.5Z"></path>
         <path class="brand__right" d="M29 10.5 16 18v11l13-7.5Z"></path>
       </svg>
-      <span class="brand__name">{SITE.wordmark[0]}<span>{SITE.wordmark[1]}</span></span>
+      <span class="brand__name">{wordmark[0]}<span>{wordmark[1]}</span></span>
     </a>
     <nav class="site-nav" aria-label="Main">
       {/* A disclosure: the button shows or hides a small panel of courses. Without JavaScript, a plain link. */}
@@ -161,6 +166,10 @@ const menu = courses.map((c) => ({
     gap: var(--space-4);
   }
   .brand {
+    /* The mark is a live tuple: it reads the stage's live-kind shades from iso.css, or a course's colours. */
+    --mark-top: var(--kind-live-top);
+    --mark-left: var(--kind-live-left);
+    --mark-right: var(--kind-live-right);
     display: inline-flex;
     align-items: center;
     gap: var(--space-3);
@@ -176,15 +185,14 @@ const menu = courses.map((c) => ({
   .brand:hover .brand__mark {
     transform: translateY(-2px);
   }
-  /* The mark is a live tuple: it reads the stage's live-kind shades from iso.css. */
   .brand__top {
-    fill: var(--kind-live-top);
+    fill: var(--mark-top);
   }
   .brand__left {
-    fill: var(--kind-live-left);
+    fill: var(--mark-left);
   }
   .brand__right {
-    fill: var(--kind-live-right);
+    fill: var(--mark-right);
   }
   .brand__name {
     font: 600 0.9375rem/1 var(--font-mono);
@@ -380,11 +388,12 @@ const menu = courses.map((c) => ({
   }
 
   /* The header steps down as space runs out, so it always stays on one line, even with the longest course name in
-     the CTA ("Continue Observability").
+     the wordmark ("observabilityguru") and in the CTA ("Continue Observability").
      ≤ 1100px: the CTA drops its lesson (ContinueWords).
      ≤ 1024px: "How it works" goes (it is in the footer) and search becomes a 44px icon.
-     ≤ 640px: the Courses link goes too (footer and the home page have it), the wordmark hides (the link keeps its
-     name through aria-label), and the CTA stacks its verb above the course. */
+     ≤ 700px: the wordmark hides; the cube stays and the link keeps its name through aria-label.
+     ≤ 640px: the Courses link goes too (footer and the home page have it), and the CTA stacks its verb above the
+     course. */
   @media (max-width: 1024px) {
     .site-nav > .site-nav__how,
     .search-btn__label,
@@ -397,15 +406,19 @@ const menu = courses.map((c) => ({
       padding: 0;
     }
   }
-  @media (max-width: 640px) {
-    .site-nav > .link,
-    .site-nav > noscript,
-    .courses-menu,
+  @media (max-width: 700px) {
     .brand__name {
       display: none;
     }
     .brand {
       min-width: 44px;
+    }
+  }
+  @media (max-width: 640px) {
+    .site-nav > .link,
+    .site-nav > noscript,
+    .courses-menu {
+      display: none;
     }
     .site-nav {
       gap: var(--space-3);
