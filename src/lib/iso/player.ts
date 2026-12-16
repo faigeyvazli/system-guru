@@ -32,6 +32,9 @@ import type { InspectorRow, Question, Scene } from './types';
  * data-code-lang (the course's code language, for steps without their own `lang`; default sql).
  */
 
+/** Numbers question prompts, so each has a unique id for the stage's aria-labelledby. */
+let promptIds = 0;
+
 export function mountPlayer(root: HTMLElement) {
   if (root.dataset.mounted) return;
   root.dataset.mounted = 'true';
@@ -100,7 +103,7 @@ export function mountPlayer(root: HTMLElement) {
   }
 
   function show(i: number, opts: { instant?: boolean; fromHash?: boolean } = {}) {
-    closeQuestion();
+    const refocus = closeQuestion();
     i = Math.max(0, Math.min(total - 1, i));
     if (i === current) return;
     root.querySelector('.feedback')?.remove();
@@ -120,6 +123,8 @@ export function mountPlayer(root: HTMLElement) {
     ui.sqlCopy?.setAttribute('aria-label', `Copy ${CODE_NOUN[lang]}`);
     if (ui.prev) ui.prev.disabled = i === 0 && !loop;
     if (ui.next) ui.next.disabled = i === total - 1 && !loop;
+    // A question that closed with focus left it on Next; at the last step Next is disabled, so Prev takes it.
+    if (refocus && ui.next?.disabled) ui.prev?.focus();
     ui.gotos.forEach((b) => {
       const on = Number(b.dataset.goto) === i;
       b.classList.toggle('is-current', on);
@@ -155,12 +160,20 @@ export function mountPlayer(root: HTMLElement) {
     else step(1);
   }
 
-  function closeQuestion() {
-    if (!asking) return;
+  /**
+   * Take the question down. When focus was in its panel or on a pickable block, both about to lose it, move focus
+   * to Next so the reader keeps their place. Returns whether it did.
+   */
+  function closeQuestion(): boolean {
+    if (!asking) return false;
+    const active = document.activeElement;
+    const hadFocus = !!active && (asking.panel.contains(active) || svg!.contains(active));
     asking.panel.remove();
     if (ui.narrative) ui.narrative.hidden = false;
     stage.setPickable(false);
     asking = null;
+    if (hadFocus) ui.next?.focus();
+    return hadFocus;
   }
 
   function skip() {
@@ -191,9 +204,12 @@ export function mountPlayer(root: HTMLElement) {
     if (!panel || !ui.narrative) return step(1);
     const $q = <T extends Element>(sel: string) => panel.querySelector<T>(sel)!;
     $q('[data-q-kicker]').textContent = `Question · before step ${n + 1}`;
-    $q('[data-q-prompt]').innerHTML = q.prompt;
+    const prompt = $q<HTMLElement>('[data-q-prompt]');
+    prompt.innerHTML = q.prompt;
+    prompt.id = `question-prompt-${++promptIds}`;
     const options = $q<HTMLOListElement>('[data-q-options]');
     const hint = $q<HTMLElement>('[data-q-hint]');
+    const touch = matchMedia('(pointer: coarse)').matches;
     if (q.kind === 'choose') {
       hint.remove();
       (q.options ?? []).forEach((html, i) => {
@@ -213,18 +229,26 @@ export function mountPlayer(root: HTMLElement) {
       });
     } else {
       options.remove();
-      hint.textContent = `${matchMedia('(pointer: coarse)').matches ? 'Tap' : 'Click'} a block on the stage.`;
+      hint.textContent = touch ? 'Tap a block on the stage.' : 'Click a block on the stage, or use Tab and Enter.';
       const before = new Map(scene.steps[n - 1].blocks.map((b) => [b.id, b]));
-      stage.setPickable(true, answer, (id) => {
-        const b = before.get(id);
-        return b ? blockName(scene, b) : id;
+      // The prompt names the stage while the reader picks.
+      stage.setPickable(true, {
+        onPick: answer,
+        name: (id) => {
+          const b = before.get(id);
+          return b ? blockName(scene, b) : id;
+        },
+        labelledBy: prompt.id,
       });
     }
     $q('[data-q-skip]').addEventListener('click', skip);
     ui.narrative.hidden = true;
     ui.narrative.before(panel);
     asking = { n, q, panel };
-    $q<HTMLElement>('[data-q-prompt]').focus();
+    // The stage comes before the panel in the document, so Tab from the prompt would never reach the blocks:
+    // with a mouse or keyboard start on the first block. On touch screens start on the prompt.
+    if (q.kind === 'pick' && !touch && stage.focusFirstPick()) return;
+    prompt.focus();
   }
 
   // Esc closes an open question and leaves the step where it was (in the panel or on a pickable block).
@@ -271,6 +295,11 @@ export function mountPlayer(root: HTMLElement) {
     forward();
   });
   ui.play?.addEventListener('click', () => {
+    // Play while a question is open: show its step without an answer, then play on from there.
+    if (asking) {
+      skip();
+      return setPlaying(true);
+    }
     if (!playing && !loop && current === total - 1) show(0);
     setPlaying(!playing);
   });

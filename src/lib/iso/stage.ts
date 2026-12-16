@@ -282,6 +282,9 @@ interface Node {
   s: Solid;
 }
 
+/** The svg's own role and name attributes, swapped while the reader picks a block. */
+const SVG_NAME_ATTRS = ['role', 'aria-label', 'aria-labelledby'] as const;
+
 export class IsoStage {
   readonly svg: SVGSVGElement;
   private scene: Scene;
@@ -298,8 +301,11 @@ export class IsoStage {
   private onPick: ((id: string) => void) | null = null;
   private pickNamer: ((id: string) => string) | null = null;
   /** The svg's own role and name, put back when picking ends. */
-  private ownRole: string | null = null;
-  private ownLabel: string | null = null;
+  private own: Record<(typeof SVG_NAME_ATTRS)[number], string | null> = {
+    role: null,
+    'aria-label': null,
+    'aria-labelledby': null,
+  };
 
   constructor(svg: SVGSVGElement, scene: Scene) {
     this.svg = svg;
@@ -323,11 +329,11 @@ export class IsoStage {
     // Pick mode: one listener for every block. Labels have pointer-events: none, so a click on a flat label
     // reaches the block under it.
     svg.addEventListener('click', (e) => {
-      const id = (e.target as Element).closest<SVGGElement>('.iso-blocks [data-id]')?.dataset.id;
+      const id = this.pickedId(e.target);
       if (this.onPick && id) this.onPick(id);
     });
     svg.addEventListener('keydown', (e) => {
-      const id = (e.target as Element).closest<SVGGElement>('.iso-blocks [data-id]')?.dataset.id;
+      const id = this.pickedId(e.target);
       if (!this.onPick || !id || (e.key !== 'Enter' && e.key !== ' ')) return;
       e.preventDefault();
       this.onPick(id);
@@ -532,29 +538,46 @@ export class IsoStage {
     this.leaving.clear();
   }
 
+  /** The id of the block on stage an event hit; undefined for anything else, such as a block still sinking out. */
+  private pickedId(target: EventTarget | null) {
+    const g = (target as Element | null)?.closest<SVGGElement>('.iso-blocks [data-id]');
+    const id = g?.dataset.id;
+    return id && this.nodes.get(id)?.g === g ? id : undefined;
+  }
+
   /**
    * Turn the blocks on stage into buttons (pick mode) or back. `name` gives each block's accessible name, which
-   * must not say its kind. The svg stops being one image while picking, so its blocks can be named.
+   * must not say its kind. The svg stops being one image while picking, so its blocks can be named: it becomes a
+   * group named by the element `labelledBy` points at (the question), else "Stage: pick a block". Labels, arrows
+   * and the floor are hidden from assistive tech meanwhile, since every block's name already carries its label.
    */
   setPickable(on: false): void;
-  setPickable(on: true, onPick: (id: string) => void, name: (id: string) => string): void;
-  setPickable(on: boolean, onPick?: (id: string) => void, name?: (id: string) => string) {
+  setPickable(
+    on: true,
+    pick: { onPick: (id: string) => void; name: (id: string) => string; labelledBy?: string },
+  ): void;
+  setPickable(on: boolean, pick?: { onPick: (id: string) => void; name: (id: string) => string; labelledBy?: string }) {
     if (on && !this.onPick) {
-      this.ownRole = this.svg.getAttribute('role');
-      this.ownLabel = this.svg.getAttribute('aria-label');
+      for (const attr of SVG_NAME_ATTRS) this.own[attr] = this.svg.getAttribute(attr);
       this.svg.setAttribute('role', 'group');
-      this.svg.setAttribute('aria-label', 'Stage: pick a block');
+      if (pick?.labelledBy) {
+        this.svg.removeAttribute('aria-label');
+        this.svg.setAttribute('aria-labelledby', pick.labelledBy);
+      } else {
+        this.svg.removeAttribute('aria-labelledby');
+        this.svg.setAttribute('aria-label', 'Stage: pick a block');
+      }
+      for (const layer of [this.linksLayer, this.labelsLayer]) layer.setAttribute('aria-hidden', 'true');
     } else if (!on && this.onPick) {
-      for (const [attr, v] of [
-        ['role', this.ownRole],
-        ['aria-label', this.ownLabel],
-      ] as const) {
+      for (const attr of SVG_NAME_ATTRS) {
+        const v = this.own[attr];
         if (v === null) this.svg.removeAttribute(attr);
         else this.svg.setAttribute(attr, v);
       }
+      for (const layer of [this.linksLayer, this.labelsLayer]) layer.removeAttribute('aria-hidden');
     }
-    this.onPick = on ? (onPick ?? null) : null;
-    this.pickNamer = on ? (name ?? null) : null;
+    this.onPick = on ? (pick?.onPick ?? null) : null;
+    this.pickNamer = on ? (pick?.name ?? null) : null;
     this.svg.classList.toggle('is-picking', on);
     for (const node of this.nodes.values()) {
       if (on) {
@@ -565,6 +588,13 @@ export class IsoStage {
         for (const attr of ['role', 'tabindex', 'aria-label']) node.g.removeAttribute(attr);
       }
     }
+  }
+
+  /** Focus the first pickable block in document (and so Tab) order. False when nothing is pickable. */
+  focusFirstPick(): boolean {
+    const g = this.blocksLayer.querySelector<SVGGElement>(':scope > [role="button"]');
+    g?.focus();
+    return !!g;
   }
 
   go(index: number, opts: { instant?: boolean } = {}) {

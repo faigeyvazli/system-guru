@@ -294,6 +294,10 @@
 .iso.is-picking .iso-blocks .iso-block:active .iso-body {
   transform: translateY(1px);
 }
+/* Arrows run over blocks: while picking, a click on one reaches the block below. */
+.iso.is-picking .iso-links {
+  pointer-events: none;
+}
 
 /* Links between blocks */
 .iso-link {

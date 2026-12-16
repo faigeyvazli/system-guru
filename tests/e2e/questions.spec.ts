@@ -10,11 +10,22 @@ const lesson = '/postgres/update-writes-new-row/';
 const open = async (page: Page, step: number) => {
   await page.goto(`${lesson}#step-${step}`);
   await expect(page.locator('.player')).toHaveClass(/\bis-ready\b/);
+  // A same-page hash change re-renders through hashchange: wait for it to land.
+  await expect(index(page)).toHaveText(`Step ${step} of 8`);
 };
 const index = (page: Page) => page.locator('[data-step-index]').first();
 const next = (page: Page) => page.getByRole('button', { name: /Next step/ });
 const panel = (page: Page) => page.locator('.question');
 const feedback = (page: Page) => page.locator('.feedback');
+const stage = (page: Page) => page.locator('svg[data-stage]');
+const coarse = (page: Page) => page.evaluate(() => matchMedia('(pointer: coarse)').matches);
+const focusedName = (page: Page) => page.evaluate(() => document.activeElement?.getAttribute('aria-label') ?? '');
+
+/** Tab (or Shift+Tab) through the page until the block called `name` has focus; no .focus() calls. */
+async function tabTo(page: Page, name: string, key: 'Tab' | 'Shift+Tab' = 'Tab') {
+  for (let i = 0; i < 40 && (await focusedName(page)) !== name; i++) await page.keyboard.press(key);
+  await expect(stage(page).getByRole('button', { name })).toBeFocused();
+}
 
 test('Next asks before a step with a question, and a right answer plays the step', async ({ page }) => {
   await open(page, 2);
@@ -62,6 +73,8 @@ test('Show me plays the step without feedback, and so does Next while asking', a
   await panel(page).getByRole('button', { name: 'Show me' }).click();
   await expect(index(page)).toHaveText('Step 3 of 8');
   await expect(feedback(page)).toHaveCount(0);
+  // The Show me button went with its panel: focus moves on to Next instead of falling to the page.
+  await expect(next(page)).toBeFocused();
 
   await open(page, 2);
   await next(page).click();
@@ -95,41 +108,117 @@ test('Prev, the step bar and Esc leave the question without answering', async ({
   await expect(panel(page)).toHaveCount(0);
 });
 
+test('→ while the prompt has focus plays the step and leaves focus on Next', async ({ page }) => {
+  await open(page, 2);
+  await next(page).click();
+  await expect(panel(page).getByRole('heading')).toBeFocused();
+  await page.keyboard.press('ArrowRight');
+  await expect(index(page)).toHaveText('Step 3 of 8');
+  await expect(panel(page)).toHaveCount(0);
+  await expect(next(page)).toBeFocused();
+});
+
 test('a link to a step opens it without asking', async ({ page }) => {
   await open(page, 3);
   await expect(index(page)).toHaveText('Step 3 of 8');
   await expect(panel(page)).toHaveCount(0);
 });
 
-test('a pick question turns the blocks into buttons, and Enter picks one', async ({ page }) => {
+test('a pick question turns the blocks into buttons, and Tab and Enter pick one', async ({ page }) => {
   await open(page, 4);
   await next(page).click();
-  await expect(panel(page)).toContainText(/(Click|Tap) a block on the stage\./);
-  const stage = page.locator('svg[data-stage]');
-  await expect(stage).toHaveAttribute('role', 'group');
-  const block = stage.getByRole('button', { name: 'Block 100 on tile 1' });
-  await block.focus();
+  const touch = await coarse(page);
+  await expect(panel(page)).toContainText(
+    touch ? 'Tap a block on the stage.' : 'Click a block on the stage, or use Tab and Enter.',
+  );
+  await expect(stage(page)).toHaveAttribute('role', 'group');
+  // The prompt names the stage while the reader picks.
+  const promptId = await panel(page).getByRole('heading').getAttribute('id');
+  expect(promptId).toBeTruthy();
+  await expect(stage(page)).toHaveAttribute('aria-labelledby', promptId!);
+  await expect(stage(page)).not.toHaveAttribute('aria-label');
+  const buttons = stage(page).getByRole('button');
+  if (touch) {
+    // On touch screens focus stays on the prompt; the blocks come before it, so Shift+Tab reaches them.
+    await expect(panel(page).getByRole('heading')).toBeFocused();
+    await tabTo(page, 'Block 100 on tile 1', 'Shift+Tab');
+  } else {
+    // With a mouse or keyboard the first block has focus, and Tab walks the others: on to the last, then back.
+    await expect(buttons.first()).toBeFocused();
+    const names = await buttons.evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')));
+    const at = names.indexOf('Block 100 on tile 1');
+    expect(at).toBeGreaterThanOrEqual(0);
+    for (let i = 0; i < names.length - 1; i++) await page.keyboard.press('Tab');
+    await expect(buttons.last()).toBeFocused();
+    for (let i = names.length - 1; i > at; i--) await page.keyboard.press('Shift+Tab');
+    await expect(stage(page).getByRole('button', { name: 'Block 100 on tile 1' })).toBeFocused();
+  }
   await page.keyboard.press('Enter');
   await expect(index(page)).toHaveText('Step 5 of 8');
   await expect(feedback(page)).toHaveAttribute('data-feedback', 'right');
-  await expect(stage).toHaveAttribute('role', 'img');
-  await expect(stage.getByRole('button')).toHaveCount(0);
+  await expect(stage(page)).toHaveAttribute('role', 'img');
+  await expect(stage(page)).not.toHaveAttribute('aria-labelledby');
+  await expect(stage(page)).toHaveAttribute('aria-label', /^Isometric drawing/);
+  await expect(buttons).toHaveCount(0);
+});
+
+test('while picking, only the blocks speak: labels and arrows are hidden from assistive tech', async ({ page }) => {
+  await open(page, 4);
+  await next(page).click();
+  for (const layer of ['.iso-labels', '.iso-links', '.iso-floor'])
+    await expect(stage(page).locator(layer).first()).toHaveAttribute('aria-hidden', 'true');
+  await page.keyboard.press('Escape');
+  for (const layer of ['.iso-labels', '.iso-links'])
+    await expect(stage(page).locator(layer)).not.toHaveAttribute('aria-hidden');
+  // Arrows lie over blocks; while picking they let clicks through to the block below.
+  await next(page).click();
+  await expect(stage(page).locator('.iso-links')).toHaveCSS('pointer-events', 'none');
+});
+
+test('← while a block has focus leaves focus on Next', async ({ page }) => {
+  await open(page, 4);
+  await next(page).click();
+  if (await coarse(page)) await tabTo(page, 'Block 100 on tile 1', 'Shift+Tab');
+  else await expect(stage(page).getByRole('button').first()).toBeFocused();
+  await page.keyboard.press('ArrowLeft');
+  await expect(index(page)).toHaveText('Step 3 of 8');
+  await expect(panel(page)).toHaveCount(0);
+  await expect(next(page)).toBeFocused();
 });
 
 test('a wrong pick names the right block', async ({ page }) => {
   await open(page, 4);
   await next(page).click();
-  await page.locator('svg[data-stage]').getByRole('button', { name: 'Block 180 on tile 4' }).click();
+  await stage(page).getByRole('button', { name: 'Block 180 on tile 4' }).click();
   await expect(feedback(page)).toContainText('Not quite: the answer is Block 100 on tile 1.');
 });
 
 test('playing stops at a question', async ({ page }) => {
-  test.slow();
   await open(page, 2);
   const play = page.locator('.player [data-play]');
   await play.click();
-  await expect(panel(page)).toBeVisible({ timeout: 10_000 });
+  // Run the play timer to its end instead of waiting 7 s.
+  await page.evaluate(() =>
+    document
+      .querySelector('.player [data-progress]')!
+      .getAnimations()
+      .forEach((a) => a.finish()),
+  );
+  await expect(panel(page)).toBeVisible();
   await expect(play).toHaveAttribute('aria-pressed', 'false');
+  await expect(index(page)).toHaveText('Step 2 of 8');
+});
+
+test('Play while a question is open shows the step and plays on', async ({ page }) => {
+  await open(page, 2);
+  await next(page).click();
+  await expect(panel(page)).toBeVisible();
+  const play = page.locator('.player [data-play]');
+  await play.click();
+  await expect(panel(page)).toHaveCount(0);
+  await expect(index(page)).toHaveText('Step 3 of 8');
+  await expect(feedback(page)).toHaveCount(0);
+  await expect(play).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('no serious accessibility problems with a question open', async ({ page }) => {
