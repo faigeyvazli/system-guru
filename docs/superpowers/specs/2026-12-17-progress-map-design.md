@@ -25,9 +25,10 @@ any server or account.
 - **Floor:** one floor, 9 columns × 5 rows. A row per course, in home order from back to front (PostgreSQL in the back row,
   Observability in the front row). A tile per
   module, module 01 in column 1. `colLabels` print `01`–`09` on the front face, `rowLabels` print short course names
-  on the right face (`PG`, `MSG`, `RDS`, `K8S`, `OBS`; checked by the floor-label size test). Courses with 8 modules
+  on the right face (`PG`, `MSG`, `RDS`, `K8S`, `OBS`). A block's column is its module number, so a module without
+  lessons would leave its tile empty rather than shift the rest; a test checks every module number fits the 9 columns. Courses with 8 modules
   leave tile 9 empty.
-- **Blocks:** one per module, id `m-<course>-<module id>`, no label (the legend and the floor say what they are).
+- **Blocks:** one per module, id `m-<course>-<module number>` (`m-postgres-03`), no label (the legend and the floor say what they are).
   - Not started (no lesson of the module has saved progress): kind `neutral`, flat (`h` 0.12).
   - Started: the course's kind (below), `h = 0.25 + 0.75 × done / lessons`, so a finished module is 1 unit tall. 1 unit
     is the most a block may rise without covering the block one row behind it on the same `x − y` diagonal.
@@ -37,7 +38,7 @@ any server or account.
   tokens (already `light-dark()` pairs). `--kind-*-on` gets an ink that passes the flat-label test even though map
   blocks carry no labels. The palette tests run on them like on every kind: distinct from the floor in both themes,
   and ΔE ≥ 15 between each pair, since all five share one scene.
-- **Legend:** the five course names with their swatches. **Caption** under the stage, in muted text: "Each block is
+- **Legend:** the five course names with their swatches, then a grey swatch for "not started". **Caption** under the stage, in muted text: "Each block is
   a module. It rises as you finish its lessons."
 - **Motion:** the map draws at once on load (`go(0, { instant: true })`). When progress changes while the page is
   open (another tab, or a reset), the scene gains a new step with the new heights and the stage goes to it, so

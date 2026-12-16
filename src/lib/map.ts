@@ -96,13 +96,14 @@ export function fullStore(data: MapCourse[]): ProgressStore {
  */
 export function mapScene(data: MapCourse[], store: ProgressStore): Scene {
   const blocks: Block[] = data.flatMap((c, row) =>
-    c.modules.map((m, col) => {
+    c.modules.map((m) => {
       const s = moduleStats(m, store);
       return {
         id: blockId(c, m),
-        x: col + 0.14,
+        // Column from the module number, so a module without lessons leaves its tile empty instead of shifting the rest.
+        x: Number(m.number) - 1 + 0.14,
         y: row + 0.14,
-        h: s.started ? 0.25 + (0.75 * s.done) / s.lessons : 0.12,
+        h: s.started ? 0.25 + (0.75 * s.done) / Math.max(1, s.lessons) : 0.12,
         kind: s.started ? KIND[c.id] : 'neutral',
       };
     }),
