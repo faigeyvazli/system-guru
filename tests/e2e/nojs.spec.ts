@@ -13,8 +13,9 @@ const jsOnly = [
   '.hero-stage',
   '[data-mark]',
   '[data-courses-menu]',
+  '[data-map]',
 ];
-const pages = ['/', '/postgres/', '/postgres/update-writes-new-row/', '/messaging/', '/no-such-page/'];
+const pages = ['/', '/postgres/', '/postgres/update-writes-new-row/', '/messaging/', '/courses/', '/no-such-page/'];
 
 for (const path of pages) {
   test(`no JS-only controls show without JavaScript: ${path}`, async ({ page }) => {
