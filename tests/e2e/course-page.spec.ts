@@ -113,3 +113,43 @@ test('a messaging lesson stays in its course: crumbs, pager and shell code', asy
   await expect(page.locator('[data-step-sql-label]').first()).toHaveText('shell');
   await expect(page.getByRole('button', { name: 'Copy command' }).first()).toBeAttached();
 });
+
+test('the progress card counts this course and continues where you left off', async ({ page }) => {
+  await seedProgress(page, {
+    'table-pages': { step: 7, total: 8, done: true },
+    'vacuum-cleans-up': { step: 3, total: 8 },
+    'messaging/pub-sub': { step: 1, total: 9 },
+  });
+  await page.goto('/postgres/');
+  const card = page.locator('[data-course-progress]');
+  await expect(card).toContainText('1 of 47 done · 1 in progress');
+  await expect(card.getByRole('link', { name: /Continue lesson 3/ })).toHaveAttribute(
+    'href',
+    '/postgres/vacuum-cleans-up/',
+  );
+  await expect(card).toContainText('Who cleans up old rows');
+});
+
+test('the progress card starts at lesson 1 with nothing saved', async ({ page }) => {
+  await page.goto('/messaging/');
+  const card = page.locator('[data-course-progress]');
+  await expect(card).toContainText('Not started');
+  await expect(card.getByRole('link', { name: /Start lesson 1/ })).toHaveAttribute(
+    'href',
+    '/messaging/call-or-message/',
+  );
+});
+
+test('desktop: the module outline shows titles and per-module progress beside the lessons', async ({ page }, info) => {
+  test.skip(!info.project.name.startsWith('desktop'), 'the outline is the desktop layout');
+  await seedProgress(page, { 'table-pages': { step: 7, total: 8, done: true } });
+  await page.goto('/postgres/');
+  const outline = page.getByRole('navigation', { name: 'Modules' });
+  const first = outline.getByRole('link', { name: 'Module 01 How data sits on disk' });
+  await expect(first).toBeVisible();
+  await expect(first.locator('.jump__count')).toHaveAttribute('data-n', '1/6');
+  // Beside the lessons, not above them.
+  const nav = (await outline.boundingBox())!;
+  const list = (await page.locator('#module-01').boundingBox())!;
+  expect(nav.x + nav.width).toBeLessThanOrEqual(list.x);
+});

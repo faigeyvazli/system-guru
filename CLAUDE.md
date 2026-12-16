@@ -79,7 +79,7 @@ src/
                         ContinueCard, CoursePanels, LessonAnatomy (a real lesson step, its four parts numbered)
   components/lesson/    LessonPlayer (stage + step text), Inspector, CodeBlock (code panel; its own script copies), StepList,
                         LessonHeader (crumbs, Course button, meta, prerequisites), CourseDrawer, LessonEnd (pager)
-  components/course/    LessonRow, JumpBar (sticky module bar), StatusFilter (chips + empty state),
+  components/course/    LessonRow, JumpBar (module outline / sticky number row), StatusFilter (chips + empty state),
                         CourseOutline (compact modules and lessons; used by the course drawer only)
   styles/               tokens.css, base.css, iso.css
   pages/index.astro     Home: hero, continue card, course grid, how a lesson works
@@ -109,10 +109,13 @@ tests/
   the first column then the second; one column below 1024px); "How a lesson is built" (`#how`): step 2 of "Why UPDATE
   writes a new row" drawn still by the same player, with the lesson page's own CodeBlock and Inspector, the four
   parts numbered and explained below (in numbered order in one column below 1024px).
-- **Course (live):** header with counts and the docs it is checked against; a sticky jump bar of module numbers that tracks the current module (links to
-  modules hidden by the filter are dimmed and `aria-disabled`); status filter chips (`aria-pressed`) with counts and
-  an empty state with "Show all"; every module and its lessons with status; "Reset progress" clears this course
-  only. The filter is not stored.
+- **Course (live):** an overview header (summary, lessons / modules / hours, what it is checked against) beside a
+  progress card ("2 of 47 done · 1 in progress", a bar, and one button: Start lesson 1, or Continue / Start lesson
+  N with its title, from `pickContinue` over this course). Below it, from 1024px, a sticky side outline of modules
+  (`JumpBar`: number, title, "done/total" drawn with CSS so each link's name stays "Module NN <title>"), marking the
+  module in view and dimming (`aria-disabled`) modules the filter hid; below 1024px the same nav is the sticky row of
+  numbers. Status filter chips (`aria-pressed`) with counts and an empty state with "Show all"; every module and its
+  lessons (one-line summaries, two on phones); "Reset progress" clears this course only. The filter is not stored.
 - **Course (planned):** for a future course with `status: 'planned'` (none today): header ("Course NN · In
   preparation"), the docs, every module with its planned lesson titles from `Module.planned`, numbered across the
   course. No filter or jump bar.

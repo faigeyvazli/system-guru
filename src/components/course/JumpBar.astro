@@ -1,13 +1,23 @@
 ---
-/** Sticky row of module numbers under the site header. Marks the module in view; dims modules the filter hid. */
+/**
+ * The course page's module navigation. One list, two layouts:
+ * - below 1024px: a sticky row of module numbers under the site header;
+ * - from 1024px: a sticky side outline with each module's number, title and progress ("2/6").
+ * It marks the module in view and dims modules the status filter hid. Each link's name is "Module 01 <title>",
+ * which contains everything visible in it; the count is drawn (CSS generated content) so it stays out of the name.
+ */
+import { progressKey } from '@/courses';
+import type { CourseId } from '@/courses/types';
 import type { CourseGroup } from '@/lib/course';
 interface Props {
+  course: CourseId;
   groups: CourseGroup[];
 }
-const { groups } = Astro.props;
+const { course, groups } = Astro.props;
 ---
 
 <nav class="jump" aria-label="Modules" data-jump>
+  <p class="jump__head" aria-hidden="true">Modules</p>
   <ol class="jump__list" data-jump-list>
     {
       groups.map((g) => (
@@ -19,7 +29,13 @@ const { groups } = Astro.props;
             aria-label={`Module ${g.number} ${g.title}`}
             data-jump-to={`module-${g.number}`}
           >
-            {g.number}
+            <span class="jump__num">{g.number}</span> <span class="jump__title">{g.title}</span>
+            <span
+              class="jump__count"
+              aria-hidden="true"
+              data-n={g.items.length}
+              data-jump-count={JSON.stringify(g.items.map((i) => progressKey(course, i.lesson.slug)))}
+            />
           </a>
         </li>
       ))
@@ -28,15 +44,18 @@ const { groups } = Astro.props;
 </nav>
 
 <script>
+  import { watchProgress } from '@/lib/progress';
+
   const list = document.querySelector<HTMLElement>('[data-jump-list]');
   const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-jump-to]')];
   const pairs = links
     .map((a) => ({ a, s: document.getElementById(a.dataset.jumpTo ?? '') }))
     .filter((p): p is { a: HTMLAnchorElement; s: HTMLElement } => p.s !== null);
 
-  // Scroll the bar's own list, never the page: scrollIntoView can move the document too.
+  // Scroll the bar's own list, never the page: scrollIntoView can move the document too. Only the row layout
+  // scrolls sideways; the outline layout fits.
   const keepInView = (a: HTMLElement) => {
-    if (!list) return;
+    if (!list || list.scrollWidth <= list.clientWidth) return;
     const l = list.getBoundingClientRect();
     const r = a.getBoundingClientRect();
     if (r.left < l.left || r.right > l.right) {
@@ -80,17 +99,35 @@ const { groups } = Astro.props;
     });
   }
   update();
+
+  // Per-module progress in the outline: "2/6" once something is done, the lesson count before that.
+  const counts = [...document.querySelectorAll<HTMLElement>('[data-jump-count]')];
+  watchProgress((store) => {
+    for (const c of counts) {
+      const keys: string[] = JSON.parse(c.dataset.jumpCount ?? '[]');
+      const done = keys.filter((k) => store[k]?.done).length;
+      c.dataset.n = done ? `${done}/${keys.length}` : String(keys.length);
+      c.toggleAttribute('data-complete', done === keys.length);
+    }
+  });
 </script>
 
 <style>
+  /* Below 1024px: a row of numbers, full width under the site header. */
   .jump {
     position: sticky;
     top: var(--header-h);
     z-index: 40;
+    margin-inline: calc(-1 * var(--gutter));
     background: color-mix(in srgb, var(--bg) 92%, transparent);
     /* Same treatment as the site header above it, so text scrolling under both reads the same. */
     backdrop-filter: saturate(140%) blur(10px);
-    border-bottom: 1px solid var(--line);
+    border-block: 1px solid var(--line);
+  }
+  .jump__head,
+  .jump__title,
+  .jump__count {
+    display: none;
   }
   .jump__list {
     display: flex;
@@ -130,5 +167,66 @@ const { groups } = Astro.props;
     background: none;
     text-decoration: line-through;
     cursor: default;
+  }
+
+  /* From 1024px: a side outline that stays in view beside the lessons. */
+  @media (min-width: 1024px) {
+    .jump {
+      top: calc(var(--header-h) + var(--space-6));
+      margin: 0;
+      background: none;
+      backdrop-filter: none;
+      border: 0;
+    }
+    .jump__head {
+      display: block;
+      padding: 0 var(--space-3) var(--space-3);
+      font: 500 0.6875rem/1.4 var(--font-mono);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .jump__list {
+      display: grid;
+      gap: 2px;
+      padding: 0;
+      overflow: visible;
+    }
+    .jump__link {
+      display: grid;
+      grid-template-columns: 2.5ch minmax(0, 1fr) auto;
+      gap: var(--space-3);
+      align-items: baseline;
+      place-items: initial;
+      padding: var(--space-3);
+      border-radius: var(--r-1);
+      font: 400 0.9375rem/1.35 var(--font-sans);
+      color: var(--text-2);
+    }
+    .jump__num,
+    .jump__count {
+      font: 500 var(--step--1) / 1.35 var(--font-mono);
+      color: var(--text-muted);
+    }
+    .jump__title,
+    .jump__count {
+      display: block;
+    }
+    /* Drawn, not text: each link's name stays "Module 01 <title>", which holds all its visible text (axe
+       label-in-name). */
+    .jump__count::after {
+      content: attr(data-n) / '';
+    }
+    .jump__count[data-complete] {
+      color: var(--accent);
+    }
+    .jump__link[aria-current] {
+      color: var(--text);
+      background: var(--surface-2);
+      box-shadow: inset 2px 0 0 var(--accent);
+    }
+    .jump__link[aria-current] .jump__num {
+      color: var(--accent);
+    }
   }
 </style>

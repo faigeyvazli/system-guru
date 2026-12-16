@@ -36,7 +36,7 @@ const { course, lesson: l, n } = Astro.props;
     gap: var(--space-4);
     align-items: baseline;
     min-height: 56px;
-    padding: var(--space-4) 0;
+    padding: var(--space-3) 0;
     border-bottom: 1px solid var(--line);
     text-decoration: none;
     transition:
@@ -56,14 +56,29 @@ const { course, lesson: l, n } = Astro.props;
     display: grid;
     gap: var(--space-1);
   }
+  .lessons__text {
+    min-width: 0;
+  }
   .lessons__title {
-    font-size: var(--step-1);
+    font-size: 1.0625rem;
     font-weight: 500;
   }
+  /* One line here; the whole summary is on the lesson page (and in the link's name). */
   .lessons__summary {
-    font-size: 0.9375rem;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
+    line-clamp: 1;
+    overflow: hidden;
+    font-size: 0.875rem;
     color: var(--text-muted);
-    max-width: 80ch;
+  }
+  /* One line is about 30 characters on a phone: give it two. */
+  @media (max-width: 640px) {
+    .lessons__summary {
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+    }
   }
   li:nth-child(1 of :not([hidden])) .lessons__item {
     padding-top: 0;
