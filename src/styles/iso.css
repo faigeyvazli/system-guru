@@ -12,7 +12,7 @@
   --stage-slab-left: light-dark(#dedad0, #0e131a);
   --stage-slab-right: light-dark(#d2cdc2, #0a0e13);
   --stage-tile: light-dark(#78705f, #8c96a5);
-  --stage-slot: light-dark(#655f53, #808a98);
+  --stage-slot: light-dark(#5a554b, #808a98);
   --stage-floor-label: light-dark(#5f5a50, #8a94a2);
   --stage-block-edge: light-dark(rgba(40, 32, 20, 0.35), rgba(6, 10, 18, 0.55));
 

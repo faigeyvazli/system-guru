@@ -280,14 +280,26 @@ export class IsoStage {
               ]),
             }),
           );
-          if (f.numbers === false) continue;
+          // Multi-row floors keep their numbers inside the tiles; single-row floors print them on the face below.
+          if (f.numbers === false || f.rows === 1) continue;
           const t = el('text', { class: 'iso-slot', transform: plane(x + 0.08, y + 0.97) });
           t.textContent = String(n++);
           g.append(t);
         }
       }
+      // Single-row floors: tile numbers on the slab's front face, where no block can cover them.
+      for (const m of faceNumberMarks(f)) {
+        const t = el('text', {
+          class: 'iso-slot',
+          'text-anchor': 'middle',
+          // On the front face: x runs along the grid's x axis, y straight down the screen.
+          transform: `matrix(0.8 0.4 0 1 ${m.at.x.toFixed(1)} ${m.at.y.toFixed(1)})`,
+        });
+        t.textContent = String(m.n);
+        g.append(t);
+      }
       if (f.label) {
-        const t = el('text', { class: 'iso-floor-label', transform: plane(f.x, f.y + f.rows + 0.27) });
+        const t = el('text', { class: 'iso-floor-label', transform: plane(f.x, f.y + f.rows + 0.22) });
         t.textContent = f.label;
         g.append(t);
       }

@@ -41,6 +41,8 @@ const PAIRS: [string, string][] = [
   ['--accent-ink', '--accent-hover'],
   ['--stage-floor-label', '--stage-slab-top'],
   ['--stage-slot', '--stage-slab-top'],
+  // Single-row floors print tile numbers on the slab's front face.
+  ['--stage-slot', '--stage-slab-left'],
 ];
 // expiring shares live's colours on purpose (it adds a dashed outline), so it is not a colour of its own.
 const KINDS = Object.keys(KIND_LABEL).filter((k) => k !== 'expiring');
