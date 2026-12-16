@@ -1,9 +1,10 @@
 import { messaging } from './messaging';
 import { postgres } from './postgres';
+import { redis } from './redis';
 import type { Course, CourseId, Lesson } from './types';
 
 /** Every course, in the order the home page lists them. */
-export const courses: Course[] = [postgres, messaging];
+export const courses: Course[] = [postgres, messaging, redis];
 
 export const courseById = new Map<CourseId, Course>(courses.map((c) => [c.id, c]));
 

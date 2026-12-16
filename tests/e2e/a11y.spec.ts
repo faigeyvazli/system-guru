@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { settle } from './helpers';
 
-const pages = ['/', '/postgres/', '/postgres/update-writes-new-row/', '/messaging/', '/no-such-page/'];
+const pages = ['/', '/postgres/', '/postgres/update-writes-new-row/', '/messaging/', '/redis/', '/no-such-page/'];
 
 for (const path of pages) {
   test(`no serious accessibility problems: ${path}`, async ({ page }) => {

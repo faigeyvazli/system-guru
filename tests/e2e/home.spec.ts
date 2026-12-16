@@ -38,7 +38,7 @@ test('one panel per course: title link, every module, facts and progress', async
   await seedProgress(page, { 'table-pages': { step: 7, total: 8, done: true } });
   await page.goto('/');
   const panels = page.locator('.panel');
-  await expect(panels).toHaveCount(2);
+  await expect(panels).toHaveCount(3);
   const pg = panels.first();
   await expect(pg.getByRole('heading', { level: 3 }).getByRole('link')).toHaveAttribute('href', '/postgres/');
   await expect(pg.getByRole('list', { name: 'PostgreSQL modules' }).getByRole('link')).toHaveCount(9);
@@ -51,6 +51,12 @@ test('one panel per course: title link, every module, facts and progress', async
   await expect(msg.getByRole('list', { name: 'Messaging modules' }).getByRole('link')).toHaveCount(8);
   await expect(msg).toContainText('32 lessons · 8 modules');
   await expect(msg).toContainText('Not started');
+  const redis = panels.nth(2);
+  await expect(redis.getByRole('heading', { level: 3 }).getByRole('link')).toHaveAttribute('href', '/redis/');
+  await expect(redis).toContainText('In preparation');
+  await expect(redis).toContainText('34 lessons planned · 8 modules');
+  await expect(redis.getByRole('list', { name: 'Redis modules' }).getByRole('link')).toHaveCount(8);
+  await expect(redis.locator('.panel__progress')).toHaveCount(0);
 });
 
 test('modules read down the first column, then the second', async ({ page }) => {

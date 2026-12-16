@@ -59,7 +59,7 @@ test('a module can be marked completed in one click, and undone', async ({ page 
   await expect(page.locator('[data-course-progress]')).toContainText('0 of 47 done · 1 in progress');
 });
 
-test('the Courses menu lists both courses with progress and closes with Esc', async ({ page }, info) => {
+test('the Courses menu lists every course with progress and closes with Esc', async ({ page }, info) => {
   test.skip(info.project.name.startsWith('mobile'), 'the menu is hidden at 640px and below');
   await seedProgress(page, { 'table-pages': { step: 7, total: 8, done: true } });
   await page.goto('/postgres/');
@@ -71,6 +71,7 @@ test('the Courses menu lists both courses with progress and closes with Esc', as
   await expect(panel.getByRole('link', { name: /PostgreSQL internals/ })).toHaveAttribute('aria-current', 'true');
   await expect(panel).toContainText('1 of 47 done');
   await expect(panel.getByRole('link', { name: /Messages and events/ })).toHaveAttribute('href', '/messaging/');
+  await expect(panel.getByRole('link', { name: /Redis inside/ })).toContainText('In preparation');
   await page.keyboard.press('Escape');
   await expect(panel).toBeHidden();
   await expect(button).toBeFocused();
@@ -83,9 +84,9 @@ test('the Courses menu lists both courses with progress and closes with Esc', as
 test('the footer maps the site: courses, ways in and sources', async ({ page }) => {
   await page.goto('/');
   const footer = page.getByRole('contentinfo');
-  await expect(footer.getByRole('navigation', { name: 'Courses' }).getByRole('link')).toHaveCount(2);
+  await expect(footer.getByRole('navigation', { name: 'Courses' }).getByRole('link')).toHaveCount(3);
   await expect(footer.getByRole('link', { name: 'How a lesson works' })).toHaveAttribute('href', '/#how');
-  await expect(footer.getByRole('navigation', { name: 'Sources' }).getByRole('link')).toHaveCount(3);
+  await expect(footer.getByRole('navigation', { name: 'Sources' }).getByRole('link')).toHaveCount(4);
   await footer.getByRole('button', { name: 'Search lessons' }).click();
   await expect(page.getByRole('dialog', { name: 'Search lessons' })).toBeVisible();
 });

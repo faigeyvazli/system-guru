@@ -25,8 +25,11 @@ const realSite = Astro.site !== undefined && !Astro.site.hostname.endsWith('.exa
 const canonical = realSite && !noindex ? new URL(Astro.url.pathname, Astro.site) : undefined;
 const fullTitle = title === SITE.name ? title : `${title} · ${SITE.name}`;
 // Reading order for the "Continue lesson N" buttons (see the script below) and the home page's continue card.
-const order = allLessons()
-  .filter((e) => !course || e.course.id === course)
+// A planned course has no lessons of its own, so its page continues across every course.
+const lessons = allLessons();
+const scoped = course && lessons.some((e) => e.course.id === course);
+const order = lessons
+  .filter((e) => !scoped || e.course.id === course)
   .map(({ course: c, lesson: l, n }) => ({
     key: progressKey(c.id, l.slug),
     href: lessonHref(c.id, l.slug),

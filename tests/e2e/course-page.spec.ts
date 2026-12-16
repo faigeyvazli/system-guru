@@ -143,6 +143,18 @@ test('the progress card starts at lesson 1 with nothing saved', async ({ page })
   );
 });
 
+test('a planned course lists its modules and planned lessons; Continue spans every course', async ({ page }) => {
+  await seedProgress(page, { wal: { step: 3, total: 8 } });
+  await page.goto('/redis/');
+  await expect(page.locator('.kicker')).toHaveText('Course 03 · In preparation');
+  await expect(page.getByText('34 lessons planned · 8 modules')).toBeVisible();
+  await expect(page.locator('.planned__item')).toHaveCount(34);
+  await expect(page.locator('#module-07')).toContainText('16,384 slots and a hash of your key');
+  await expect(page.getByRole('group', { name: 'Show lessons' })).toHaveCount(0);
+  // Nothing to start in Redis yet, so the header continues the lesson in progress elsewhere.
+  await expect(page.getByRole('banner').locator('[data-continue]')).toHaveAttribute('href', '/postgres/wal/');
+});
+
 test('desktop: the module outline shows titles and per-module progress beside the lessons', async ({ page }, info) => {
   test.skip(!info.project.name.startsWith('desktop'), 'the outline is the desktop layout');
   await seedProgress(page, { 'table-pages': { step: 7, total: 8, done: true } });

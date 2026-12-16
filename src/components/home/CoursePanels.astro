@@ -48,7 +48,7 @@ const panels = courses.map((c) => {
             <p class="panel__facts">
               {live
                 ? `${keys.length} lessons · ${groups.length} modules · about ${hours} hours`
-                : `${groups.length} modules planned`}
+                : `${groups.reduce((n, g) => n + (g.planned?.length ?? 0), 0)} lessons planned · ${groups.length} modules`}
             </p>
             <p class="panel__checked">
               Checked against {course.docs.map((d) => d.label.replace(/ docs$/, '')).join(' and ')}

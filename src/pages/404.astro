@@ -97,7 +97,9 @@ const scene: Scene = {
               <span class="course404__kicker">Course {c.number}</span>
               <span class="course404__name">{c.title}</span>
               <span class="course404__facts">
-                {c.lessons.length} lessons · {c.modules.length} modules
+                {c.lessons.length > 0
+                  ? `${c.lessons.length} lessons · ${c.modules.length} modules`
+                  : `In preparation · ${c.modules.length} modules`}
               </span>
               <Icon name="arrow-right" class="course404__arrow" />
             </a>

@@ -3,7 +3,7 @@
 A static website of courses on how the systems behind an app work inside. Course 01 teaches advanced PostgreSQL
 (internals, MVCC, indexes, planner, WAL, locking, scaling); course 02 covers messaging (brokers,
 queues and logs, pub-sub, delivery guarantees, orchestration, real-time updates), checked against Kafka and
-RabbitMQ. Every lesson is an **animated isometric stage** plus a step-by-step description, a row inspector and
+RabbitMQ; course 03 (Redis inside) is planned: its page lists the modules and lesson titles, no lessons yet. Every lesson is an **animated isometric stage** plus a step-by-step description, a row inspector and
 the SQL or command for each step. The site's name and storage prefix live in `src/site.ts` (it was Postgres Guru;
 theme and progress saved under the old `postgres-guru:` keys move over on first read).
 
@@ -72,6 +72,7 @@ src/
   courses/messaging/    index.ts (the Course, codeLang shell), modules.ts (eight modules), lessons.ts (ORDER of
                         slugs; picks up every <slug>.ts with import.meta.glob), kinds.ts (M: messaging names for
                         stage colours, legend()), <slug>.ts (one file per lesson)
+  courses/redis/        index.ts (the Course, status 'planned'), modules.ts (eight modules, each with its planned titles)
   layouts/Base.astro    The HTML shell every page uses
   components/layout/    SiteHeader (with the Courses menu), SiteFooter (site map)
   components/ui/        Icon, PlayButton, ThemeToggle (header button, aria-pressed = dark),
@@ -102,7 +103,7 @@ tests/
 
 ## Pages
 
-- **URLs:** `/` home, `/<course>/` course page, `/<course>/<slug>/` lesson. Course ids: `postgres`, `messaging`.
+- **URLs:** `/` home, `/<course>/` course page, `/<course>/<slug>/` lesson. Course ids: `postgres`, `messaging`, `redis` (planned).
   Build every link with `courseHref` / `lessonHref`, never a literal path.
 - **Home:** hero (headline, lede, Start or Continue button, the lesson and course count, and a looping stage with a
   pause button: steps 1–4 change a PostgreSQL heap page, 5–8 a Kafka partition); the continue card, shown only when
@@ -119,7 +120,7 @@ tests/
   module in view and dimming (`aria-disabled`) modules the filter hid; below 1024px the same nav is the sticky row of
   numbers. Status filter chips (`aria-pressed`) with counts and an empty state with "Show all"; every module and its
   lessons (one-line summaries, two on phones); "Reset progress" clears this course only. The filter is not stored.
-- **Course (planned):** for a future course with `status: 'planned'` (none today): header ("Course NN · In
+- **Course (planned):** for a course with `status: 'planned'` (Redis today): header ("Course NN · In
   preparation"), the docs, every module with its planned lesson titles from `Module.planned`, numbered across the
   course. No filter or jump bar.
 - **Lesson:** a compact header so the stage starts on the first screen: crumbs (Course short name / Module / Lesson)
@@ -206,7 +207,7 @@ tests/
 ## Writing lessons
 
 Each course's plan is `docs/curricula/<course>.md` (PostgreSQL: 9 modules, 47 lessons; messaging: 8 modules,
-32 lessons). Update its Status column when a lesson goes live; in a planned course also remove the title from
+32 lessons; Redis: 8 modules, 34 lessons, none written). Update its Status column when a lesson goes live; in a planned course also remove the title from
 `Module.planned`. Messaging lessons draw with the names in `src/courses/messaging/kinds.ts` (`M.message`,
 `M.producer`…) and a `legend(...)`, never raw kind strings; keep legends short enough to fit two lines at 375px. Use the project skill `/new-lesson` (`.claude/skills/new-lesson/SKILL.md`), which holds a
 template.

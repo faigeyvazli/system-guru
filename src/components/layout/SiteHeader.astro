@@ -10,9 +10,15 @@ interface Props {
   course?: CourseId;
 }
 const { course } = Astro.props;
-const start = (course && courseById.get(course)) || liveCourses[0];
+const page = course ? courseById.get(course) : undefined;
+// A planned course has nothing to start yet: the button then starts the first live course.
+const start = page?.lessons.length ? page : liveCourses[0];
 const first = start?.lessons[0];
-const menu = courses.map((c) => ({ course: c, keys: c.lessons.map((l) => progressKey(c.id, l.slug)) }));
+const menu = courses.map((c) => ({
+  course: c,
+  keys: c.lessons.map((l) => progressKey(c.id, l.slug)),
+  live: c.status === 'live' && c.lessons.length > 0,
+}));
 ---
 
 <header class="site-header">
@@ -41,7 +47,7 @@ const menu = courses.map((c) => ({ course: c, keys: c.lessons.map((l) => progres
         <div class="courses-menu__panel" id="courses-menu" hidden>
           <ul class="courses-menu__list">
             {
-              menu.map(({ course: c, keys }) => (
+              menu.map(({ course: c, keys, live }) => (
                 <li>
                   <a
                     class="courses-menu__item"
@@ -50,9 +56,13 @@ const menu = courses.map((c) => ({ course: c, keys: c.lessons.map((l) => progres
                   >
                     <span class="courses-menu__num">{c.number}</span>
                     <span class="courses-menu__name">{c.title}</span>
-                    <span class="courses-menu__progress" data-menu-progress={JSON.stringify(keys)}>
-                      {keys.length} lessons
-                    </span>
+                    {live ? (
+                      <span class="courses-menu__progress" data-menu-progress={JSON.stringify(keys)}>
+                        {keys.length} lessons
+                      </span>
+                    ) : (
+                      <span class="courses-menu__progress">In preparation</span>
+                    )}
                   </a>
                 </li>
               ))
