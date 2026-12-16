@@ -6,7 +6,7 @@ import {
   isRight,
   questionProblems,
   questionSteps,
-  tileOf,
+  placeOf,
 } from '@/lib/iso/question';
 import type { Question, Scene } from '@/lib/iso/types';
 
@@ -27,15 +27,58 @@ const scene = (asks: (Question | undefined)[]): Scene => ({
 });
 
 describe('naming blocks', () => {
-  it('numbers tiles row by row on a default floor', () => {
-    expect(tileOf(scene([]), { x: 0.14, y: 0.14 })).toBe(1);
-    expect(tileOf(scene([]), { x: 3.14, y: 0.14 })).toBe(4);
+  it('says tile N on a single-row floor', () => {
+    expect(placeOf(scene([]), { x: 0.14, y: 0.14 })).toBe('tile 1');
+    expect(placeOf(scene([]), { x: 3.14, y: 0.14 })).toBe('tile 4');
   });
 
-  it('gives no tile off the floor or on a floor with its own labels', () => {
-    expect(tileOf(scene([]), { x: 2.2, y: -1.7 })).toBeUndefined();
-    const labelled: Scene = { floors: [{ x: 0, y: 0, cols: 2, rows: 1, colLabels: ['+0', '+1'] }], steps: [] };
-    expect(tileOf(labelled, { x: 0.14, y: 0.14 })).toBeUndefined();
+  it('gives no place off every floor', () => {
+    expect(placeOf(scene([]), { x: 2.2, y: -1.7 })).toBeUndefined();
+  });
+
+  it('uses the column labels of a single-row floor', () => {
+    const s: Scene = { floors: [{ x: 0, y: 0, cols: 2, rows: 1, colLabels: ['+0', '+8'] }], steps: [] };
+    expect(placeOf(s, { x: 1.2, y: 0.14 })).toBe('column +8');
+  });
+
+  it('says column and row on a multi-row floor, rows counted back to front as printed', () => {
+    const s: Scene = { floors: [{ x: 0, y: 0, cols: 3, rows: 2 }], steps: [] };
+    expect(placeOf(s, { x: 2.1, y: 0.1 })).toBe('column 3, row 1');
+    expect(placeOf(s, { x: 0.1, y: 1.1 })).toBe('column 1, row 2');
+  });
+
+  it('uses rowLabels and colLabels on a multi-row floor', () => {
+    const s: Scene = {
+      floors: [{ x: 0, y: 0, cols: 2, rows: 2, colLabels: ['a', 'b'], rowLabels: ['r0', 'r1'] }],
+      steps: [],
+    };
+    expect(placeOf(s, { x: 1.1, y: 1.1 })).toBe('column b, row r1');
+  });
+
+  it('gives no position words when the floor prints no numbers', () => {
+    const one: Scene = { floors: [{ x: 0, y: 0, cols: 2, rows: 1, numbers: false }], steps: [] };
+    expect(placeOf(one, { x: 0.1, y: 0.1 })).toBeUndefined();
+    const two: Scene = {
+      floors: [
+        { x: 0, y: 0, cols: 2, rows: 1, numbers: false, label: 'heap' },
+        { x: 0, y: 4, cols: 2, rows: 1, label: 'toast' },
+      ],
+      steps: [],
+    };
+    expect(placeOf(two, { x: 0.1, y: 0.1 })).toBe('heap');
+    expect(blockName(two, { id: 'a', x: 0.1, y: 0.1 })).toBe('Block a on heap');
+  });
+
+  it('adds the floor label when the scene has several floors', () => {
+    const two: Scene = {
+      floors: [
+        { x: 0, y: 0, cols: 4, rows: 1, label: 'heap' },
+        { x: 0, y: 4, cols: 4, rows: 1, label: 'toast' },
+      ],
+      steps: [],
+    };
+    expect(placeOf(two, { x: 2.1, y: 4.1 })).toBe('tile 3 of toast');
+    expect(placeOf(two, { x: 0.1, y: 0.1 })).toBe('tile 1 of heap');
   });
 
   it('names a block by its label and tile, never its kind', () => {
@@ -94,7 +137,35 @@ describe('questionProblems', () => {
     expect(questionProblems(scene([undefined, one]))).toContain('step 2: a choose question needs 2 to 4 options');
     expect(questionProblems(scene([undefined, out]))).toContain('step 2: the answer is not one of the options');
     expect(questionProblems(scene([undefined, dup]))).toContain('step 2: options repeat');
-    expect(questionProblems(scene([undefined, stop]))).toContain('step 2: options do not end with a full stop');
+    expect(questionProblems(scene([undefined, stop]))).toContain('step 2: an option ends with a full stop');
+  });
+
+  it('rejects empty options', () => {
+    const empty = { ...choose, options: ['Fine', '  '] };
+    expect(questionProblems(scene([undefined, empty]))).toContain('step 2: an option is empty');
+  });
+
+  it('rejects an explanation without a full stop', () => {
+    const bare = { ...choose, explain: 'It stamps xmax' };
+    expect(questionProblems(scene([undefined, bare]))).toContain(
+      'step 2: the explanation does not end with a full stop',
+    );
+    const ask = { ...choose, explain: 'Why is that so?' };
+    expect(questionProblems(scene([undefined, ask]))).toEqual([]);
+  });
+
+  it("rejects a pick when blocks on the previous step's stage share a name", () => {
+    const twins: Scene = {
+      cols: 8,
+      rows: 1,
+      steps: [
+        { title: 't', body: '', blocks: [b('a', 0.14, '100'), b('c', 0.14, '100')] },
+        { title: 't', body: '', blocks: [], ask: { ...pick, answer: 'a' } },
+      ],
+    };
+    expect(questionProblems(twins)).toContain(
+      "step 2: blocks on the previous step's stage share a name: Block 100 on tile 1",
+    );
   });
 
   it("rejects a pick whose block is not on the previous step's stage", () => {

@@ -12,31 +12,37 @@ export const LETTERS = ['A', 'B', 'C', 'D'];
 export const questionSteps = (scene: Scene) => scene.steps.flatMap((s, i) => (s.ask ? [i] : []));
 
 /**
- * The tile (1-based, row by row) a block stands on, as the floor's face numbers show it. Undefined off every floor,
- * and on floors that print their own labels or no numbers.
+ * Where a block stands, in the words the stage prints on its floor: "tile 3" on a single-row floor, "column +8" with
+ * column labels, "column 2, row 3" on a multi-row floor (rows count back to front, as the right face prints them),
+ * and " of <floor label>" when the scene has several floors. Undefined off every floor, or when nothing is printed.
  */
-export function tileOf(scene: Scene, b: Pick<Block, 'x' | 'y'>): number | undefined {
-  for (const f of floorsOf(scene)) {
+export function placeOf(scene: Scene, b: Pick<Block, 'x' | 'y'>): string | undefined {
+  const floors = floorsOf(scene);
+  for (const f of floors) {
     const col = Math.floor(b.x - f.x);
     const row = Math.floor(b.y - f.y);
     if (col < 0 || row < 0 || col >= f.cols || row >= f.rows) continue;
-    if (f.numbers === false || f.colLabels || f.rowLabels) return undefined;
-    return row * f.cols + col + 1;
+    const of = floors.length > 1 && f.label ? f.label : undefined;
+    if (f.numbers === false) return of;
+    const c = f.colLabels?.[col] ?? String(col + 1);
+    const r = f.rowLabels?.[row] ?? String(row + 1);
+    const at = f.rows > 1 ? `column ${c}, row ${r}` : f.colLabels ? `column ${c}` : `tile ${c}`;
+    return of ? `${at} of ${of}` : at;
   }
   return undefined;
 }
 
-/** What a pickable block is called: its label (else its id) and its tile. Never its kind, which is the answer. */
+/** What a pickable block is called: its label (else its id) and its place. Never its kind, which is the answer. */
 export function blockName(scene: Scene, b: Pick<Block, 'id' | 'x' | 'y' | 'label'>) {
-  const tile = tileOf(scene, b);
-  return `Block ${b.label || b.id}${tile ? ` on tile ${tile}` : ''}`;
+  const place = placeOf(scene, b);
+  return `Block ${b.label || b.id}${place ? ` on ${place}` : ''}`;
 }
 
 const escapeHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 export const isRight = (q: Question, value: number | string) => value === q.answer;
 
-/** The right answer as HTML: "B: <option>" or the block's name. `n` is the step the question leads into. */
+/** The right answer as HTML: "B: <option>" or the block's name. `n` is the 0-based index of the step the question leads into. */
 export function answerHtml(q: Question, scene: Scene, n: number): string {
   if (q.kind === 'choose') {
     const i = Number(q.answer);
@@ -46,7 +52,7 @@ export function answerHtml(q: Question, scene: Scene, n: number): string {
   return escapeHtml(b ? blockName(scene, b) : String(q.answer));
 }
 
-/** The line shown above the step after an answer. */
+/** The line shown above the step after an answer. `n` is the 0-based index of the step the question leads into. */
 export const feedbackHtml = (q: Question, right: boolean, scene: Scene, n: number) =>
   right ? `Right. ${q.explain}` : `Not quite: the answer is ${answerHtml(q, scene, n)}. ${q.explain}`;
 
@@ -79,16 +85,27 @@ export function questionProblems(scene: Scene): string[] {
       const opts = q.options ?? [];
       if (opts.length < 2 || opts.length > 4) out.push(`${at}: a choose question needs 2 to 4 options`);
       if (new Set(opts).size !== opts.length) out.push(`${at}: options repeat`);
-      if (opts.some((o) => /\.\s*$/.test(o))) out.push(`${at}: options do not end with a full stop`);
+      if (opts.some((o) => !o.trim())) out.push(`${at}: an option is empty`);
+      if (opts.some((o) => /\.\s*$/.test(o))) out.push(`${at}: an option ends with a full stop`);
       const a = q.answer;
       if (typeof a !== 'number' || !Number.isInteger(a) || a < 0 || a >= opts.length)
         out.push(`${at}: the answer is not one of the options`);
     } else {
       if (q.options) out.push(`${at}: a pick question has no options`);
-      const before = scene.steps[i - 1]?.blocks.map((b) => b.id) ?? [];
+      const prev = scene.steps[i - 1]?.blocks ?? [];
+      const before = prev.map((b) => b.id);
+      const seen = new Set<string>();
+      const repeated = new Set<string>();
+      for (const blk of prev) {
+        const name = blockName(scene, blk);
+        if (seen.has(name)) repeated.add(name);
+        seen.add(name);
+      }
+      for (const name of repeated) out.push(`${at}: blocks on the previous step's stage share a name: ${name}`);
       if (typeof q.answer !== 'string' || !before.includes(q.answer))
         out.push(`${at}: the answer is not a block on the previous step's stage`);
     }
+    if (!/[.?]\s*$/.test(q.explain)) out.push(`${at}: the explanation does not end with a full stop`);
   });
   return out;
 }
