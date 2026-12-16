@@ -91,6 +91,13 @@ VALUES (1, 42, '2026-12-15 10:00');   -- goes to events_2026_12
 
 INSERT INTO events (id, user_id, created_at) VALUES (2, 42, '2027-03-01');
 -- ERROR: no partition of relation "events" found for row`,
+        ask: {
+          kind: 'pick',
+          prompt: 'A new row arrives with <code>created_at = 2026-12-15 10:00</code>. Which partition receives it?',
+          answer: 'p-Dec',
+          explain:
+            "An insert goes to the one partition whose range contains the row's key, and 15 December falls in the December range.",
+        },
         blocks: [parent(), ...parts(SIX, { Dec: 'read' })],
         links: [route('Dec')],
         rows: [partRow('Nov', 'live'), partRow('Dec', 'read', '100 M rows + 1')],
@@ -104,6 +111,19 @@ WHERE created_at >= '2026-11-01' AND created_at < '2026-12-01';
 -- Aggregate
 --   -> ... Scan on events_2026_11 events
 --   (no other partition appears)`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'A query asks only for November rows, with a condition on <code>created_at</code>. How many partitions does the plan read?',
+          options: [
+            'All six, because the index lives on the parent',
+            'One: November',
+            'Two: November and the month after it',
+          ],
+          answer: 1,
+          explain:
+            "The planner compares the <code>WHERE</code> clause with each partition's range and leaves out every partition that cannot contain a match.",
+        },
         blocks: [parent(), ...parts(SIX, { Nov: 'read' }, 'pruned')],
         rows: SIX.map((m) => partRow(m, m === 'Nov' ? 'read' : 'pruned')),
       },

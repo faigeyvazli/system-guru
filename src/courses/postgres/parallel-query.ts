@@ -104,6 +104,19 @@ EXPLAIN SELECT count(*) FROM logs WHERE status = 500;
         code: `-- each process repeatedly asks for the next pages:
 -- leader: 1, 5, 9   worker 1: 2, 4, 7   worker 2: 3, 6, 8
 SHOW parallel_leader_participation;  -- on`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'Three processes run a <code>Parallel Seq Scan</code> of nine tiles. How is the table divided among them?',
+          options: [
+            'Into three fixed thirds, one for each process',
+            'Each process takes the next unread pages when it needs more',
+            'Every process reads the whole table and the results are merged',
+          ],
+          answer: 1,
+          explain:
+            'Pages are handed out on request, so each page is read once and a process that falls behind simply takes fewer.',
+        },
         blocks: [proc('L'), proc('W1'), proc('W2'), ...table(SHARED, [7, 8, 9])],
         links: reads([
           ['L', 9],
@@ -122,6 +135,17 @@ SHOW parallel_leader_participation;  -- on`,
 --        Workers Launched: 2
 --        -> Partial Aggregate (actual ... rows=1 loops=3)
 --             -> Parallel Seq Scan on logs (actual ... rows=100000 loops=3)`,
+        ask: {
+          kind: 'choose',
+          prompt: 'Each process has counted its own matching rows. How does the query end up with one total?',
+          options: [
+            'Each worker sends its partial count to the leader, which adds them up',
+            'Each worker adds its count to one total kept in shared memory',
+            'The workers pass their counts along in turn, and the last one finishes the total',
+          ],
+          answer: 0,
+          explain: 'Gather hands the partial counts to the leader, and the Finalize Aggregate node adds them up there.',
+        },
         blocks: [proc('L', true), proc('W1'), proc('W2'), ...table(SHARED)],
         links: [
           { id: 'W1-L', from: 'W1', to: 'L', kind: 'points' },

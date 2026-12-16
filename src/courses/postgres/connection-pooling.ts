@@ -145,6 +145,19 @@ FROM pg_stat_activity WHERE state = 'idle in transaction'
 ORDER BY xact_start;
 
 ALTER SYSTEM SET idle_in_transaction_session_timeout = '5min';`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'A session runs <code>BEGIN</code> and an <code>UPDATE</code>, then waits for its application without committing. What happens to the row locks it took?',
+          options: [
+            'PostgreSQL releases them as soon as the UPDATE finishes',
+            'The session keeps them until the transaction ends',
+            'PostgreSQL releases them once the session has been idle for a while',
+          ],
+          answer: 1,
+          explain:
+            'Locks last until the end of the transaction, so a session that is idle in transaction keeps blocking others.',
+        },
         blocks: [
           postmaster(),
           ...backends(['active', 'idle', 'idletx', 'active', 'idle', 'idle', 'idle', 'idle'], [3]),
@@ -167,6 +180,19 @@ shop = host=10.0.0.5 dbname=shop
 pool_mode = transaction
 default_pool_size = 20
 max_client_conn = 1000`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'A pooler lets 3 backends serve 8 mostly idle clients, and each client can still run <code>BEGIN</code> … <code>COMMIT</code>. How long does a client hold a backend?',
+          options: [
+            'For one transaction at a time',
+            'For as long as it stays connected',
+            'For one statement at a time',
+          ],
+          answer: 0,
+          explain:
+            'In transaction mode the pooler hands the server connection back when the transaction ends, so a few backends can serve many clients.',
+        },
         blocks: [postmaster(), pooler(true), ...backends(['active', 'active', 'idle']), ...clients(N)],
         links: [...toPooler([1, 2, 3, 4, 5, 6, 7, 8]), ...poolTo([1, 2])],
         rows: [
