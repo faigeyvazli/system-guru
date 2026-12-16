@@ -4,8 +4,14 @@
  */
 import type { CourseId } from './types';
 
-export const courseHref = (course: CourseId) => `/${course}/`;
-export const lessonHref = (course: CourseId, slug: string) => `/${course}/${slug}/`;
+/** The folder the site is served from, without a trailing slash: "" locally, "/system-guru" on GitHub Pages. */
+const BASE = (import.meta.env.BASE_URL ?? '/').replace(/\/+$/, '');
+
+/** A path inside the site ("/", "/#courses", "/search.json") as the browser must request it. */
+export const withBase = (path: string) => `${BASE}${path}`;
+
+export const courseHref = (course: CourseId) => withBase(`/${course}/`);
+export const lessonHref = (course: CourseId, slug: string) => withBase(`/${course}/${slug}/`);
 
 /**
  * The key a lesson's progress is saved under. Slugs are unique within a course only, so the course is part

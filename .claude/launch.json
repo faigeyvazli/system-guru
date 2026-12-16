@@ -6,6 +6,15 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev"],
       "port": 4321
+    },
+    {
+      "name": "pages-preview",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": [
+        "-c",
+        "SITE_URL=https://faigeyvazli.github.io BASE_PATH=/system-guru npm run build && BASE_PATH=/system-guru npx astro preview --port 4323 --ignore-lock"
+      ],
+      "port": 4323
     }
   ]
 }

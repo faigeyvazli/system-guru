@@ -4,7 +4,7 @@
  * Combobox pattern: the input owns a listbox of options; arrows move aria-activedescendant; Enter opens.
  */
 import Icon from './Icon.astro';
-import { courseHref, liveCourses } from '@/courses';
+import { courseHref, liveCourses, withBase } from '@/courses';
 import { courseGroups } from '@/lib/course';
 
 // With an empty query the list shows every module of every live course. The course name joins the count only
@@ -59,11 +59,12 @@ const groups = liveCourses.flatMap((course) =>
   </ul>
   <p class="search__empty" data-search-note hidden>
     <span data-search-msg></span>{' '}
-    <a class="link" href="/#courses" data-search-all>All courses</a>
+    <a class="link" href={withBase('/#courses')} data-search-all>All courses</a>
   </p>
 </dialog>
 
 <script>
+  import { withBase } from '@/courses/paths';
   import { searchLessons, type SearchEntry } from '@/lib/search';
 
   const dialog = document.querySelector<HTMLDialogElement>('[data-search]');
@@ -141,7 +142,7 @@ const groups = liveCourses.flatMap((course) =>
     };
     const load = () => {
       if (index || loading) return;
-      loading = fetch('/search.json')
+      loading = fetch(withBase('/search.json'))
         .then((res) => {
           if (!res.ok) throw new Error(`search.json: ${res.status}`);
           return res.json();

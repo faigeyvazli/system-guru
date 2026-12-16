@@ -35,8 +35,13 @@ npm run verify    # check + Prettier check + unit + end-to-end; must pass before
 A fresh clone needs Playwright's browser once, before `npm run test:e2e` or `npm run verify`:
 `npx playwright install chromium`.
 
-Before publishing, set `site` in `astro.config.mjs` to the real domain; canonical links and the sitemap use it.
-While it is the `*.example` placeholder, pages get no canonical link.
+Publishing: `.github/workflows/pages.yml` builds and deploys to GitHub Pages on every push to `main`
+(https://faigeyvazli.github.io/system-guru/). It sets `SITE_URL` and `BASE_PATH` from the Pages settings;
+`astro.config.mjs` reads them for `site` and `base`. Locally both are unset: the site runs at `/` and `site` stays
+the `*.example` placeholder, so pages get no canonical link. Because the site may live in a subfolder, every
+internal link and fetch goes through `withBase()` (or `courseHref` / `lessonHref`) in `src/courses/paths.ts`;
+never write a root-relative `/…` path. The `pages-preview` configuration in `.claude/launch.json` builds and
+serves the `/system-guru/` version at http://localhost:4323/system-guru/.
 
 ## Layout
 

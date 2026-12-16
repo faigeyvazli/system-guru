@@ -10,7 +10,7 @@ export const courseById = new Map<CourseId, Course>(courses.map((c) => [c.id, c]
 /** Courses with published lessons. */
 export const liveCourses = courses.filter((c) => c.status === 'live' && c.lessons.length > 0);
 
-export { courseHref, lessonHref, progressKey } from './paths';
+export { courseHref, lessonHref, progressKey, withBase } from './paths';
 
 export interface CourseLesson {
   course: Course;

@@ -4,6 +4,7 @@
  * reads "Resume", or "Start" when the lesson has no entry yet (everything before it is done).
  */
 import Icon from '@/components/ui/Icon.astro';
+import { withBase } from '@/courses';
 ---
 
 <section class="wrap continue" aria-label="Continue reading" data-continue-card hidden>
@@ -13,7 +14,7 @@ import Icon from '@/components/ui/Icon.astro';
       <p class="continue__title" data-cc-title></p>
       <p class="continue__meta" data-cc-meta></p>
     </div>
-    <a class="btn btn--primary" data-cc-link href="/#courses"
+    <a class="btn btn--primary" data-cc-link href={withBase('/#courses')}
       ><span data-cc-action>Resume</span> <Icon name="arrow-right" /></a
     >
   </div>

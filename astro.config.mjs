@@ -9,8 +9,11 @@ import sitemap from '@astrojs/sitemap';
 // metric-matched fallback ("<family> fallback: Courier New" / "Arial") sits right after the family, so
 // glyphs outside the latin subset (the ← → keys, stage arrows, ≈) would render in Courier New or Arial
 // instead of Menlo or the system font.
+// SITE_URL and BASE_PATH are set by the GitHub Pages workflow (.github/workflows/pages.yml): the site is served
+// from https://faigeyvazli.github.io/system-guru/. Locally and in tests both are unset, so it runs at /.
 export default defineConfig({
-  site: 'https://system-guru.example',
+  site: process.env.SITE_URL ?? 'https://system-guru.example',
+  base: process.env.BASE_PATH ?? '/',
   output: 'static',
   integrations: [sitemap()],
   fonts: [
