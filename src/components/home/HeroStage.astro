@@ -11,6 +11,14 @@ interface Props {
 const { scene, interval = 3400 } = Astro.props;
 ---
 
+{/* The stage is drawn by JavaScript; without it the drawing would be empty and the play button dead. */}
+<noscript
+  ><style is:inline>
+    .hero-stage {
+      display: none !important;
+    }
+  </style></noscript
+>
 <div class="hero-stage" data-player data-autoplay data-loop data-interval={interval}>
   <script type="application/json" data-scene is:inline set:html={sceneJson(scene)} />
   <svg

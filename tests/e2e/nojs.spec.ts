@@ -3,7 +3,15 @@ import { expect, test } from '@playwright/test';
 /** Without JavaScript, controls that need it are hidden, and the lesson's step list still shows. */
 test.use({ javaScriptEnabled: false });
 
-const jsOnly = ['[data-search-open]', '[data-drawer-open]', '[data-sql-copy]', '[data-filter]', '[data-continue-card]'];
+const jsOnly = [
+  '[data-search-open]',
+  '[data-drawer-open]',
+  '[data-sql-copy]',
+  '[data-filter]',
+  '[data-continue-card]',
+  '[data-play]',
+  '.hero-stage',
+];
 const pages = ['/', '/lessons/', '/lessons/update-writes-new-row/', '/no-such-page/'];
 
 for (const path of pages) {

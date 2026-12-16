@@ -1237,9 +1237,9 @@
   "visibility": "visible",
   "rect": [
    333,
-   256,
+   254,
    309,
-   200
+   203
   ]
  },
  {
@@ -1267,8 +1267,8 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   379,
-   256,
+   373,
+   254,
    81,
    40
   ]
@@ -1298,8 +1298,8 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   379,
-   256,
+   373,
+   254,
    81,
    40
   ]
@@ -1329,8 +1329,8 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   419,
-   277,
+   414,
+   274,
    33,
    20
   ]
@@ -1360,8 +1360,8 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   386,
-   277,
+   381,
+   274,
    33,
    20
   ]
@@ -1391,8 +1391,8 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   386,
-   260,
+   381,
+   257,
    66,
    33
   ]
@@ -1422,8 +1422,8 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   379,
-   256,
+   373,
+   254,
    81,
    40
   ]
@@ -1453,8 +1453,8 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   396,
-   265,
+   390,
+   262,
    46,
    23
   ],

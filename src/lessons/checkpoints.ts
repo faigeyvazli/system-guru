@@ -11,6 +11,11 @@ import type { Lesson } from './types';
 
 const BUF_Y = 0;
 const WAL_Y = 3;
+/**
+ * The redo point is a flat marker, and the record after it (UPD, a full-height block) is drawn in front of it.
+ * Shifting the marker a little left inside its tile keeps the UPD block from covering the end of "REDO".
+ */
+const REDO_SHIFT = 0.12;
 const FILE_X = 6;
 const FILE_Y = 6;
 
@@ -38,7 +43,10 @@ const W = {
 type RecId = keyof typeof W;
 
 const wal = (ids: RecId[], focus: RecId[] = []): Block[] =>
-  ids.map((id) => tup(id, W[id].tile, W[id].kind, W[id].label, { y0: WAL_Y, focus: focus.includes(id) }));
+  ids.map((id) => {
+    const b = tup(id, W[id].tile, W[id].kind, W[id].label, { y0: WAL_Y, focus: focus.includes(id) });
+    return id === 'redo' ? { ...b, x: b.x - REDO_SHIFT } : b;
+  });
 
 const link = (from: string, to: string, kind: Link['kind'] = 'points'): Link => ({ id: `${from}-${to}`, from, to, kind });
 
