@@ -1,7 +1,7 @@
 # System Guru
 
 A static website of courses on how the systems behind an app work inside. Course 01 teaches advanced PostgreSQL
-(internals, MVCC, indexes, planner, WAL, locking, scaling); course 02, in preparation, covers messaging (brokers,
+(internals, MVCC, indexes, planner, WAL, locking, scaling); course 02 covers messaging (brokers,
 queues and logs, pub-sub, delivery guarantees, orchestration, real-time updates), checked against Kafka and
 RabbitMQ. Every lesson is an **animated isometric stage** plus a step-by-step description, a row inspector and
 the SQL or command for each step. The site's name and storage prefix live in `src/site.ts` (it was Postgres Guru;
@@ -67,7 +67,9 @@ src/
   courses/helpers.ts    slot / tup / pillar / row helpers for lesson files
   courses/postgres/     index.ts (the Course), modules.ts (nine modules), lessons.ts (registry, reading order),
                         <slug>.ts (one file per lesson, data only)
-  courses/messaging/    index.ts (planned Course, codeLang shell), modules.ts (eight modules, planned titles)
+  courses/messaging/    index.ts (the Course, codeLang shell), modules.ts (eight modules), lessons.ts (ORDER of
+                        slugs; picks up every <slug>.ts with import.meta.glob), kinds.ts (M: messaging names for
+                        stage colours, legend()), <slug>.ts (one file per lesson)
   layouts/Base.astro    The HTML shell every page uses
   components/layout/    SiteHeader, SiteFooter
   components/ui/        Icon, PlayButton, ThemeToggle (header button, aria-pressed = dark),
@@ -100,13 +102,14 @@ tests/
 - **Home:** hero (headline, lede, Start or Continue button, looping stage with a pause button); the continue card,
   shown only when progress is saved (course, lesson, step reached, resume button; it picks across every course); the
   course grid (`#courses`, 2 / 1 columns, each card links to its course page; a live card's progress bar is
-  decorative, `aria-hidden`; a planned card says "In preparation"); how a lesson works.
+  decorative, `aria-hidden`; a planned course's card says "In preparation"); how a lesson works.
 - **Course (live):** header with counts and the docs it is checked against; a sticky jump bar of module numbers that tracks the current module (links to
   modules hidden by the filter are dimmed and `aria-disabled`); status filter chips (`aria-pressed`) with counts and
   an empty state with "Show all"; every module and its lessons with status; "Reset progress" clears this course
   only. The filter is not stored.
-- **Course (planned):** header ("Course 02 · In preparation"), the docs, every module with its planned lesson titles
-  from `Module.planned`, numbered across the course. No filter or jump bar.
+- **Course (planned):** for a future course with `status: 'planned'` (none today): header ("Course NN · In
+  preparation"), the docs, every module with its planned lesson titles from `Module.planned`, numbered across the
+  course. No filter or jump bar.
 - **Lesson:** header (crumbs Course short name / Module / Lesson, Course button that opens the drawer, title, summary, meta line, a prerequisite
   disclosure whose entries link to a lesson when their text equals its title); the player; the end (what to keep,
   sources, previous / next pager within the course). "Continue" buttons on course and lesson pages stay in that
@@ -167,8 +170,9 @@ tests/
 ## Writing lessons
 
 Each course's plan is `docs/curricula/<course>.md` (PostgreSQL: 9 modules, 47 lessons; messaging: 8 modules,
-32 planned lessons, a draft not yet reviewed). Update its Status column when a lesson goes live; in a planned course
-also remove the title from `Module.planned`. Use the project skill `/new-lesson` (`.claude/skills/new-lesson/SKILL.md`), which holds a
+32 lessons). Update its Status column when a lesson goes live; in a planned course also remove the title from
+`Module.planned`. Messaging lessons draw with the names in `src/courses/messaging/kinds.ts` (`M.message`,
+`M.producer`…) and a `legend(...)`, never raw kind strings; keep legends short enough to fit two lines at 375px. Use the project skill `/new-lesson` (`.claude/skills/new-lesson/SKILL.md`), which holds a
 template.
 
 **Advanced topics, plain language.** The reader writes SQL every day but has never looked inside PostgreSQL.
@@ -243,7 +247,7 @@ Project-specific:
 - `header.spec.ts` checks the header at 14 widths, covering the sizes between the visual projects.
 - A diff means the change is visible. An intended change is redesign work or a content edit: lesson text,
   a new lesson, a new module. The `course` baseline (`/postgres/`) holds every PostgreSQL lesson title and
-  summary, `messaging` (`/messaging/`) the messaging plan, `home` the course cards and lesson counts, `lesson` and
+  summary, `messaging` (`/messaging/`) every messaging lesson title and summary, `home` the course cards and lesson counts, `lesson` and
   the first stage hold `update-writes-new-row`, and the stage snapshots also read `gist-exclusion`,
   `checkpoints`, `table-pages` and `vacuum-cleans-up`.
 - For an intended change, review the diff first, then re-record only the affected snapshots by test title,

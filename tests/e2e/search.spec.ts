@@ -11,8 +11,11 @@ test('opens from the header, lists modules for an empty query, and closes with E
   await openButton(page).click();
   await expect(page.getByRole('dialog', { name: 'Search lessons' })).toBeVisible();
   await expect(box(page)).toBeFocused();
-  await expect(page.getByRole('option')).toHaveCount(9);
+  // Every module of every course: 9 PostgreSQL, then 8 messaging, each naming its course.
+  await expect(page.getByRole('option')).toHaveCount(17);
   await expect(page.getByRole('option').first()).toContainText('Module 01');
+  await expect(page.getByRole('option').first()).toContainText('PostgreSQL ·');
+  await expect(page.getByRole('option').nth(9)).toContainText('Messaging ·');
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toBeHidden();
   await expect(openButton(page)).toBeFocused();
@@ -108,7 +111,7 @@ test('picking a module the filter hid shows all lessons again', async ({ page })
   await chips.getByRole('button', { name: /Done/ }).click();
   await expect(page.locator('#module-02')).toBeHidden();
   await openButton(page).click();
-  await page.getByRole('option', { name: /Module 02/ }).click();
+  await page.getByRole('option', { name: /Module 02 Indexes/ }).click();
   await expect(page.getByRole('dialog')).toBeHidden();
   await expect(page).toHaveURL(/#module-02$/);
   await expect(page.locator('#module-02')).toBeVisible();

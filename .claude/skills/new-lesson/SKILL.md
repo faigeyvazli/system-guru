@@ -41,8 +41,9 @@ Lessons are listed in the order of the course's `lessons` array (`src/courses/po
 - Give every physical thing one stable `id` for the whole lesson.
 - Put actors (sessions, backends, the checkpointer) as tall pillars off the floor, behind it (negative y).
 - Use links for relations: `ctid` (chains), `points` (pointers), `sees` (visibility).
-- The first messaging lessons need kinds the PostgreSQL palette lacks (producer, broker, partition, message,
-  consumer, offset). Add them the way above; any two kinds that share a lesson must stay ΔE ≥ 15 apart.
+- Messaging lessons use the names in `src/courses/messaging/kinds.ts` (`M.message`, `M.inflight`, `M.producer`,
+  `M.consumer`, `M.broker`, `M.offset`…), which map onto the existing colours, and a `legend(...)` with words that fit
+  the lesson. Do not put `M.offset` with `M.replica`, or `M.marker` with `M.producer`, in one lesson (ΔE < 15).
 
 ## 4. Write the steps
 
@@ -101,7 +102,9 @@ should remember. Write 3–5 `takeaways` and 2–4 `further` links.
 
 ## 5. Register and check
 
-1. Import the lesson into its course's `lessons` in reading order and set its Status to `live` in
+1. Add the lesson to its course's reading order (PostgreSQL: import it into `src/courses/postgres/lessons.ts`;
+   messaging: the file is picked up on its own, add its slug to `ORDER` in `src/courses/messaging/lessons.ts`) and
+   set its Status to `live` in
    `docs/curricula/<course>.md`. In a planned course, also take its title out of that module's `planned` list in
    `modules.ts`, and set the course's `status: 'live'` with its first lesson.
    The lesson then appears in search (`/search.json`), the Course drawer, the course page and the home

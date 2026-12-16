@@ -47,8 +47,8 @@ test('one card per course links to its page, with progress', async ({ page }) =>
   await expect(first.getByRole('link')).toHaveAccessibleName(/1 of 47 done$/);
   const second = cards.nth(1);
   await expect(second.getByRole('link')).toHaveAttribute('href', '/messaging/');
-  await expect(second).toContainText('In preparation');
-  await expect(second).toContainText('32 lessons planned in 8 modules');
+  await expect(second).not.toContainText('In preparation');
+  await expect(second).toContainText('32 lessons');
 });
 
 test('the continue card names the course', async ({ page }) => {

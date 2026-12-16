@@ -4,7 +4,7 @@ How the systems behind an app work inside, taught with animated isometric diagra
 what the system actually does, with the SQL or command for every step. Courses:
 
 - **01 PostgreSQL internals** (live): heap pages, tuple versions, index pages, the planner, WAL, locks, replicas.
-- **02 Messages and events** (in preparation): brokers, queues and logs, pub-sub, delivery guarantees,
+- **02 Messages and events** (live): brokers, queues and logs, pub-sub, delivery guarantees,
   orchestration and real-time updates, checked against Kafka and RabbitMQ.
 
 ```bash
