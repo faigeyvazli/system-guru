@@ -1,0 +1,79 @@
+---
+/**
+ * A step's question in the no-JavaScript step list: the prompt, the choices (or, for a pick question, the blocks to
+ * pick from, since there is no stage), and the answer folded in a disclosure.
+ */
+import { answerHtml, blockName } from '@/lib/iso/question';
+import type { Question, Scene } from '@/lib/iso/types';
+
+interface Props {
+  q: Question;
+  scene: Scene;
+  /** 0-based index of the step the question leads into. */
+  n: number;
+}
+const { q, scene, n } = Astro.props;
+const before = scene.steps[n - 1]?.blocks ?? [];
+---
+
+<div class="static-q">
+  <p class="static-q__kicker">Question · before step {n + 1}</p>
+  <p class="static-q__prompt" set:html={q.prompt} />
+  {
+    q.kind === 'choose' ? (
+      <ol class="static-q__options" type="A">
+        {(q.options ?? []).map((o) => (
+          <li set:html={o} />
+        ))}
+      </ol>
+    ) : (
+      <>
+        <p>Pick one of these blocks on the stage:</p>
+        <ul class="static-q__options">
+          {before.map((b) => (
+            <li>{blockName(scene, b)}</li>
+          ))}
+        </ul>
+      </>
+    )
+  }
+  <details class="static-q__answer">
+    <summary>Answer</summary>
+    <p set:html={`${answerHtml(q, scene, n)}. ${q.explain}`} />
+  </details>
+</div>
+
+<style>
+  .static-q {
+    display: grid;
+    gap: var(--space-2);
+    padding: var(--space-4);
+    border: 1px solid var(--line);
+    border-radius: var(--r-2);
+    background: var(--surface);
+  }
+  .static-q__kicker {
+    font: 500 var(--step--1) / 1.4 var(--font-mono);
+    color: var(--accent);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .static-q__prompt {
+    font-weight: 500;
+    color: var(--text);
+  }
+  .static-q__options {
+    display: grid;
+    gap: var(--space-1);
+    margin: 0;
+    padding-left: var(--space-6);
+    color: var(--text-2);
+  }
+  .static-q__answer summary {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    color: var(--text-2);
+  }
+</style>

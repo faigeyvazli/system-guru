@@ -2,6 +2,7 @@
 import Inspector from '@/components/lesson/Inspector.astro';
 import CodeBlock from '@/components/lesson/CodeBlock.astro';
 import StepList from '@/components/lesson/StepList.astro';
+import StaticQuestion from '@/components/lesson/StaticQuestion.astro';
 import Icon from '@/components/ui/Icon.astro';
 import PlayButton from '@/components/ui/PlayButton.astro';
 import { legendFor } from '@/lib/iso/labels';
@@ -149,6 +150,7 @@ const legend = legendFor(scene);
               <p class="step-index">
                 Step {i + 1} of {total}
               </p>
+              {s.ask && <StaticQuestion q={s.ask} scene={scene} n={i} />}
               <h3 class="static-step__title">{s.title}</h3>
               <div class="step-body" set:html={s.body} />
               <CodeBlock code={s.code} lang={lang(s)} />

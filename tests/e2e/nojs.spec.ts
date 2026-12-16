@@ -62,3 +62,20 @@ test('without JavaScript the interactive narrative and controls are hidden', asy
     await expect(page.locator(selector).first(), selector).toBeHidden();
   }
 });
+
+test('without JavaScript a step with a question prints it, with the answer folded', async ({ page }) => {
+  await page.goto('/postgres/update-writes-new-row/');
+  const q = page.locator('#step-3 .static-q');
+  await expect(q).toContainText('What happens on the page?');
+  await expect(q.getByRole('listitem')).toHaveCount(3);
+  const answer = q.locator('details');
+  await expect(answer).not.toHaveAttribute('open', '');
+  await answer.locator('summary').click();
+  await expect(answer).toContainText('B: The old version gets xmax = 741');
+
+  const pick = page.locator('#step-5 .static-q');
+  await expect(pick.getByRole('listitem').filter({ hasText: 'Block 100 on tile 1' })).toHaveCount(1);
+  await pick.locator('summary').click();
+  await expect(pick.locator('details')).toContainText('Block 100 on tile 1');
+  await expect(page.locator('#step-2 .static-q')).toHaveCount(0);
+});
