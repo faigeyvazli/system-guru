@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { settle } from './helpers';
+import { seedProgress } from './fixtures';
 
 /**
  * Screenshot baseline taken before the Phase 1 restructure. Phase 1 must not change these pages.
@@ -53,3 +54,16 @@ for (const q of [
     });
   });
 }
+
+test('looks the same: map', async ({ page }) => {
+  await seedProgress(page, {
+    'update-writes-new-row': { step: 7, total: 8, done: true },
+    'table-pages': { step: 5, total: 6, done: true },
+    'btree-levels': { step: 3, total: 8 },
+    'messaging/consumer-groups': { step: 7, total: 8, done: true },
+  });
+  await page.goto('/courses/');
+  await expect(page.locator('[data-map]')).toHaveClass(/\bis-ready\b/);
+  await settle(page);
+  await expect(page.locator('[data-map]')).toHaveScreenshot('map.png');
+});
