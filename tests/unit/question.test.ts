@@ -168,26 +168,31 @@ describe('questionProblems', () => {
     );
   });
 
-  it('rejects a pick when a block on the stage is labelled with a legend word', () => {
+  it("rejects a pick when a block label names the answer's state", () => {
+    const dead = { ...b('t1', 0.14, '100'), kind: 'dead' as const };
     const labelled = (label: string, legend?: Scene['legend']): Scene => ({
       cols: 8,
       rows: 1,
       legend,
       steps: [
         { title: 't', body: '', blocks: [b('t1', 0.14, '100'), b('t4', 3.14, label)] },
-        { title: 't', body: '', blocks: [], ask: pick },
+        { title: 't', body: '', blocks: [dead, b('t4', 3.14, label)], ask: pick },
       ],
     });
-    // A default legend word (KIND_LABEL), in any case.
-    expect(questionProblems(labelled('Dead'))).toContain('step 2: a block label names a kind: Dead');
-    // A word from the scene's own legend.
-    const legend = [{ kind: 'txn' as const, label: 'writing session' }];
-    expect(questionProblems(labelled('writing session', legend))).toContain(
-      'step 2: a block label names a kind: writing session',
+    // The answer turns dead in the step: a block labelled "dead" (any case) gives it away.
+    expect(questionProblems(labelled('Dead'))).toContain("step 2: a block label names the answer's state: Dead");
+    // A word from the scene's own legend for that kind.
+    const legend = [
+      { kind: 'dead' as const, label: 'writing session' },
+      { kind: 'live' as const, label: 'live' },
+    ];
+    expect(questionProblems(labelled(' Writing Session ', legend))).toContain(
+      "step 2: a block label names the answer's state:  Writing Session ",
     );
-    // Numbers and names are fine.
+    // Words for other kinds, numbers and names are fine.
+    expect(questionProblems(labelled('producer'))).toEqual([]);
+    expect(questionProblems(labelled('live'))).toEqual([]);
     expect(questionProblems(labelled('180', legend))).toEqual([]);
-    expect(questionProblems(labelled('A', legend))).toEqual([]);
   });
 
   it("rejects a pick whose block is not on the previous step's stage", () => {

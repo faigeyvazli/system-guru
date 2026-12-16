@@ -598,7 +598,7 @@ export class IsoStage {
    */
   focusStage(): boolean {
     if (!this.onPick) return false;
-    this.svg.focus();
+    this.svg.focus({ preventScroll: true });
     return true;
   }
 

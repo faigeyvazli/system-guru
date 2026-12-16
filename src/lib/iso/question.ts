@@ -1,4 +1,4 @@
-import { KIND_LABEL, legendFor } from './labels';
+import { legendFor } from './labels';
 import { floorsOf } from './stage';
 import type { Block, Question, Scene } from './types';
 
@@ -103,13 +103,18 @@ export function questionProblems(scene: Scene): string[] {
         seen.add(name);
       }
       for (const name of repeated) out.push(`${at}: blocks on the previous step's stage share a name: ${name}`);
-      // A block labelled "dead" would give the answer away: its name carries its label.
-      const kindWords = new Set(
-        [...legendFor(scene).map((l) => l.label), ...Object.values(KIND_LABEL)].map((w) => w.trim().toLowerCase()),
-      );
-      for (const blk of prev)
-        if (blk.label && kindWords.has(blk.label.trim().toLowerCase()))
-          out.push(`${at}: a block label names a kind: ${blk.label}`);
+      // A block labelled with the word for the answer's state (the legend word of its kind in step n, else n-1)
+      // would give the answer away. Words for other kinds are fine: actors are often labelled with their own.
+      const answerKind = (scene.steps[i].blocks.find((x) => x.id === q.answer) ?? prev.find((x) => x.id === q.answer))
+        ?.kind;
+      const word = legendFor(scene)
+        .find((l) => l.kind === answerKind)
+        ?.label.trim()
+        .toLowerCase();
+      if (word)
+        for (const blk of prev)
+          if (blk.label && blk.label.trim().toLowerCase() === word)
+            out.push(`${at}: a block label names the answer's state: ${blk.label}`);
       if (typeof q.answer !== 'string' || !before.includes(q.answer))
         out.push(`${at}: the answer is not a block on the previous step's stage`);
     }

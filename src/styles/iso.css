@@ -294,13 +294,14 @@
 .iso.is-picking .iso-blocks .iso-block:active .iso-body {
   transform: translateY(1px);
 }
-/* Arrows run over blocks: while picking, a click on one reaches the block below. */
+/* The stage group takes focus while a pick question is open. */
 .iso.is-picking:focus {
   outline: 2px solid var(--accent);
   outline-offset: 4px;
   border-radius: var(--r-1);
 }
 
+/* Arrows run over blocks: while picking, a click on one reaches the block below. */
 .iso.is-picking .iso-links {
   pointer-events: none;
 }

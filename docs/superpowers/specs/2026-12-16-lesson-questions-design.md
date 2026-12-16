@@ -74,8 +74,8 @@ in step n cannot be picked.
 - **Focus.** When a question closes while focus is in its panel or on a pickable block (Show me, → or ← with the
   prompt focused), focus moves to Next, so it never falls back to the page; at the last step, where Next is
   disabled, to Prev. An answer then moves it on to the feedback line.
-- **Leaving without answering.** Prev, the step bar, the step list, `#step-n` links and Esc (when focus is in the
-  panel) close the question and go where they point. Only moving forward from n−1 to n asks. Re-entering step n
+- **Leaving without answering.** Prev, the step bar, the step list, `#step-n` links and Esc (pressed anywhere in the
+  player: the panel, a focused block or the stage) close the question and go where they point. Only moving forward from n−1 to n asks. Re-entering step n
   that way asks again; the newest answer replaces the old one.
 - **Without a slug** (the home page's player, the "How a lesson is built" still), questions are never asked.
   Only lessons ship with `ask`, so this is a guard, not a feature.
@@ -140,7 +140,9 @@ About 2 questions per PostgreSQL lesson, about 94 in all: where the stage allows
 - **Lesson-data checker** (`tests/unit/lessons.test.ts`), for every course: no `ask` on step 1; choose has 2–4
   options and an answer index inside them; pick has no options and its answer is a block id present in the
   previous step; options are unique and end without a full stop; prompt, options and explain use only `<code>`
-  as markup, no exclamation marks and no hype words; explain is at most 40 words. The rules live in
+  as markup, no exclamation marks and no hype words; explain is at most 40 words; a pick's previous stage has no block labelled with the legend word of the
+  answer block's kind (in step n, else n−1), so a label cannot name the answer's state, while actors labelled
+  "producer" or "client" are fine. The rules live in
   `questionProblems()` in `src/lib/iso/question.ts`, which `tests/unit/question.test.ts` tests directly.
 - **Unit** (`tests/unit/quiz.test.ts`): save and read, latest answer wins, score counts, clearing one lesson and
   one course, bad stored data ignored.
