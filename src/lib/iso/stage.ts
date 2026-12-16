@@ -102,6 +102,81 @@ export interface ScreenPoint {
   y: number;
 }
 
+/**
+ * The screen area of a block's flat label (blocks under 1 unit tall print it on the top face), with a 3 px margin,
+ * as four corners. Null for blocks without a label or with an upright one. The label is centred on the top face
+ * (dominant-baseline: central); JetBrains Mono advances 0.6 em, and capitals stand about 0.72 em tall.
+ */
+export function flatLabelArea(s: Solid): ScreenPoint[] | null {
+  if (!s.label || s.h >= 1) return null;
+  const size = flatLabelSize(s.w, s.label.length);
+  const c = project(s.x + s.w / 2, s.y + s.d / 2, s.z + s.h);
+  // Local text units, before the label's matrix(0.8 0.4 -0.8 0.4): half width and half height plus the margin.
+  const hw = (s.label.length * 0.6 * size) / 2 + 3;
+  const hh = 0.36 * size + 3;
+  return [
+    [-hw, -hh],
+    [hw, -hh],
+    [hw, hh],
+    [-hw, hh],
+  ].map(([lx, ly]) => ({ x: c.x + 0.8 * lx - 0.8 * ly, y: c.y + 0.4 * lx + 0.4 * ly }));
+}
+
+/** Point inside a convex polygon (either winding). */
+function insideConvex(p: ScreenPoint, poly: ScreenPoint[]) {
+  let sign = 0;
+  for (let i = 0; i < poly.length; i++) {
+    const a = poly[i];
+    const b = poly[(i + 1) % poly.length];
+    const c = (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x);
+    if (c === 0) continue;
+    if (sign === 0) sign = Math.sign(c);
+    else if (Math.sign(c) !== sign) return false;
+  }
+  return true;
+}
+
+/**
+ * The curve an arrow is drawn along, from block a's top face to block b's: a quadratic Bézier that rises above
+ * both ends. It starts where it leaves a's flat label and ends where it would enter b's, so neither label is
+ * drawn over (the 3 px margin of flatLabelArea leaves room for the arrowhead's tip). Without a flat label it
+ * starts at the face's centre and ends just short of it, so the arrowhead lands on the face.
+ * Returned as start, control and end points (screen space).
+ */
+export function linkCurve(a: Solid, b: Solid) {
+  const p0 = project(a.x + a.w / 2, a.y + a.d / 2, a.z + a.h);
+  p0.y -= 2;
+  const p2 = project(b.x + b.w / 2, b.y + b.d / 2, b.z + b.h);
+  const dx = p2.x - p0.x;
+  const dy = p2.y - p0.y;
+  // Most arrows arch up between their ends. When the ends are roughly one above the other, an arch would climb
+  // straight up out of the source and come back down through a label, so the arrow bows out to the right instead.
+  const steep = Math.abs(dx) < Math.abs(dy) * 0.5;
+  const p1 = steep
+    ? { x: (p0.x + p2.x) / 2 + Math.max(48, Math.abs(dy) * 0.6), y: (p0.y + p2.y) / 2 }
+    : { x: (p0.x + p2.x) / 2, y: Math.min(p0.y, p2.y) - (30 + Math.hypot(dx, dy) * 0.22) };
+  const at = (t: number): ScreenPoint => ({
+    x: (1 - t) * (1 - t) * p0.x + 2 * (1 - t) * t * p1.x + t * t * p2.x,
+    y: (1 - t) * (1 - t) * p0.y + 2 * (1 - t) * t * p1.y + t * t * p2.y,
+  });
+  const STEPS = 400;
+  let t0 = 0;
+  const from = flatLabelArea(a);
+  if (from) while (t0 < 0.5 && insideConvex(at(t0), from)) t0 += 1 / STEPS;
+  let t1 = 0.92;
+  const to = flatLabelArea(b);
+  if (to) {
+    t1 = 1;
+    while (t1 > 0.5 && insideConvex(at(t1), to)) t1 -= 1 / STEPS;
+  }
+  // The part of the curve between t0 and t1 is itself a quadratic; its control point is the blossom at (t0, t1).
+  const control = {
+    x: (1 - t0) * (1 - t1) * p0.x + ((1 - t0) * t1 + t0 * (1 - t1)) * p1.x + t0 * t1 * p2.x,
+    y: (1 - t0) * (1 - t1) * p0.y + ((1 - t0) * t1 + t0 * (1 - t1)) * p1.y + t0 * t1 * p2.y,
+  };
+  return { start: at(t0), control, end: at(t1) };
+}
+
 /** One tile number printed on a slab face; `box` is its screen area for the coverage test. */
 export interface FaceMark {
   side: 'front' | 'right';
@@ -181,6 +256,8 @@ export const sceneJson = (scene: Scene) => JSON.stringify(scene).replace(/</g, '
 
 interface Node {
   g: SVGGElement;
+  /** The block's label, in the labels layer above every block and arrow; moves with `g`. */
+  labelG: SVGGElement;
   body: SVGGElement;
   top: SVGPolygonElement;
   left: SVGPolygonElement;
@@ -195,6 +272,7 @@ export class IsoStage {
   private scene: Scene;
   private blocksLayer: SVGGElement;
   private linksLayer: SVGGElement;
+  private labelsLayer: SVGGElement;
   private nodes = new Map<string, Node>();
   private links = new Map<string, SVGPathElement>();
   private leaving = new Set<Element>();
@@ -217,7 +295,9 @@ export class IsoStage {
     svg.append(this.defs(), this.floor());
     this.blocksLayer = el('g', { class: 'iso-blocks' });
     this.linksLayer = el('g', { class: 'iso-links' });
-    svg.append(this.blocksLayer, this.linksLayer);
+    // Labels sit above every block and arrow, so neither can cover one. Each label moves with its block.
+    this.labelsLayer = el('g', { class: 'iso-labels' });
+    svg.append(this.blocksLayer, this.linksLayer, this.labelsLayer);
   }
 
   private defs() {
@@ -332,8 +412,12 @@ export class IsoStage {
     const ring = el('polygon', { class: 'iso-ring' });
     const label = el('text', { class: 'iso-label', 'text-anchor': 'middle', 'dominant-baseline': 'central' });
     body.append(right, left, top, ring);
-    g.append(body, label);
-    const node: Node = { g, body, top, left, right, ring, label, s };
+    g.append(body);
+    // Same class and data-kind as the block, so the label reads the kind's colours (--label, --on-top).
+    const labelG = el('g', { class: 'iso-block iso-block-label', 'data-id': s.id });
+    labelG.append(label);
+    this.labelsLayer.append(labelG);
+    const node: Node = { g, labelG, body, top, left, right, ring, label, s };
     this.shape(node, s);
     return node;
   }
@@ -399,6 +483,7 @@ export class IsoStage {
     node.label.textContent = s.label ?? '';
     node.g.dataset.kind = s.kind;
     node.g.classList.toggle('is-focus', s.focus);
+    node.labelG.dataset.kind = s.kind;
   }
 
   /** Finish anything still moving so a fast click never leaves a block mid-air. */
@@ -426,23 +511,25 @@ export class IsoStage {
     for (const [id, node] of this.nodes) {
       if (next.has(id)) continue;
       this.nodes.delete(id);
-      this.leaving.add(node.g);
+      for (const part of [node.g, node.labelG]) this.leaving.add(part);
       if (dur === 0) {
-        node.g.remove();
+        for (const part of [node.g, node.labelG]) part.remove();
         continue;
       }
       animations.push(() => {
-        const a = node.g.animate(
-          [
-            { transform: translate(node.s), opacity: 1 },
-            { transform: translate(node.s, backwards ? -36 : 14), opacity: 0 },
-          ],
-          { duration: dur * 0.7, easing: EASE, fill: 'forwards' },
-        );
-        a.onfinish = () => {
-          node.g.remove();
-          this.leaving.delete(node.g);
-        };
+        for (const part of [node.g, node.labelG]) {
+          const a = part.animate(
+            [
+              { transform: translate(node.s), opacity: 1 },
+              { transform: translate(node.s, backwards ? -36 : 14), opacity: 0 },
+            ],
+            { duration: dur * 0.7, easing: EASE, fill: 'forwards' },
+          );
+          a.onfinish = () => {
+            part.remove();
+            this.leaving.delete(part);
+          };
+        }
       });
     }
 
@@ -452,19 +539,21 @@ export class IsoStage {
       const node = this.nodes.get(s.id);
       if (!node) {
         const fresh = this.build(s);
-        fresh.g.style.transform = translate(s);
+        for (const part of [fresh.g, fresh.labelG]) part.style.transform = translate(s);
         this.nodes.set(s.id, fresh);
         if (dur > 0) {
           const delay = dur * 0.25 + entering++ * 70;
-          animations.push(() =>
-            fresh.g.animate(
-              [
-                { transform: translate(s, backwards ? 14 : -44), opacity: 0 },
-                { transform: translate(s), opacity: 1 },
-              ],
-              { duration: dur, delay, easing: EASE, fill: 'backwards' },
-            ),
-          );
+          animations.push(() => {
+            for (const part of [fresh.g, fresh.labelG]) {
+              part.animate(
+                [
+                  { transform: translate(s, backwards ? 14 : -44), opacity: 0 },
+                  { transform: translate(s), opacity: 1 },
+                ],
+                { duration: dur, delay, easing: EASE, fill: 'backwards' },
+              );
+            }
+          });
         }
         continue;
       }
@@ -473,15 +562,17 @@ export class IsoStage {
       const recoloured = prev.kind !== s.kind;
       node.s = s;
       this.shape(node, s);
-      node.g.style.transform = translate(s);
+      for (const part of [node.g, node.labelG]) part.style.transform = translate(s);
       if (dur === 0) continue;
       if (moved) {
-        animations.push(() =>
-          node.g.animate([{ transform: translate(prev) }, { transform: translate(s) }], {
-            duration: dur,
-            easing: EASE,
-          }),
-        );
+        animations.push(() => {
+          for (const part of [node.g, node.labelG]) {
+            part.animate([{ transform: translate(prev) }, { transform: translate(s) }], {
+              duration: dur,
+              easing: EASE,
+            });
+          }
+        });
       }
       if (recoloured) {
         animations.push(() =>
@@ -494,7 +585,9 @@ export class IsoStage {
     }
 
     // Painter's order: back to front. Re-append before animating.
-    [...this.nodes.values()].sort((a, b) => depth(a.s) - depth(b.s)).forEach((n) => this.blocksLayer.append(n.g));
+    const order = [...this.nodes.values()].sort((a, b) => depth(a.s) - depth(b.s));
+    order.forEach((n) => this.blocksLayer.append(n.g));
+    order.forEach((n) => this.labelsLayer.append(n.labelG));
 
     this.drawLinks(step.links ?? [], next, dur);
     animations.forEach((run) => run());
@@ -554,15 +647,8 @@ export class IsoStage {
 
   /** A quadratic arc from the top face of `a` to the top face of `b`, lifted so it clears the blocks. */
   private curve(a: Solid, b: Solid) {
-    const p = project(a.x + a.w / 2, a.y + a.d / 2, a.z + a.h);
-    const q = project(b.x + b.w / 2, b.y + b.d / 2, b.z + b.h);
-    const lift = 30 + Math.hypot(q.x - p.x, q.y - p.y) * 0.22;
-    const mx = (p.x + q.x) / 2;
-    const my = Math.min(p.y, q.y) - lift;
-    // Pull the end in a little so the arrowhead lands on the face, not past it.
-    const t = 0.92;
-    const ex = (1 - t) * (1 - t) * p.x + 2 * (1 - t) * t * mx + t * t * q.x;
-    const ey = (1 - t) * (1 - t) * p.y + 2 * (1 - t) * t * my + t * t * q.y;
-    return `M${p.x.toFixed(1)},${(p.y - 2).toFixed(1)} Q${mx.toFixed(1)},${my.toFixed(1)} ${ex.toFixed(1)},${ey.toFixed(1)}`;
+    const { start, control, end } = linkCurve(a, b);
+    const f = (p: ScreenPoint) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`;
+    return `M${f(start)} Q${f(control)} ${f(end)}`;
   }
 }

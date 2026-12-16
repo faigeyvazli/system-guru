@@ -128,3 +128,20 @@ test('a step link shows that step in place and updates the address', async ({ pa
   // With JavaScript the static step sections are not in the page, so nothing scrolls away.
   await expect(page.locator('[data-static-steps]')).toHaveCount(0);
 });
+
+test('labels sit above blocks and arrows, so neither covers one', async ({ page }) => {
+  await page.goto('/lessons/update-writes-new-row/#step-4');
+  const layers = await page.evaluate(() => {
+    const svg = document.querySelector('[data-stage]')!;
+    const kids = [...svg.children].map((c) => c.getAttribute('class') ?? c.tagName);
+    const labels = [...svg.querySelectorAll('text.iso-label')];
+    return {
+      order: kids.filter((k) => /iso-(blocks|links|labels)/.test(k)),
+      labels: labels.length,
+      inLabelsLayer: labels.filter((l) => l.closest('.iso-labels')).length,
+    };
+  });
+  expect(layers.order).toEqual(['iso-blocks', 'iso-links', 'iso-labels']);
+  expect(layers.labels).toBeGreaterThan(0);
+  expect(layers.inLabelsLayer).toBe(layers.labels);
+});

@@ -118,6 +118,10 @@ tests/
   important directly behind a block on that diagonal. A single row of slots never occludes.
 - `Link` kinds: `ctid` (amber, a tuple chain), `points` (sky, pointer/redirect), `sees` (sky, dashed and
   flowing, which version a snapshot sees).
+- Block labels are drawn in their own layer above every block and arrow (`.iso-labels`, moving with their
+  block), so nothing covers one. Arrows are trimmed to start and end outside the flat labels at their ends, and an
+  arrow whose ends are roughly one above the other bows to the right instead of arching up (`linkCurve` in
+  `stage.ts`). `npm test` (`arrows.test.ts`) fails if an arrow runs over the label it starts or ends at.
 - `kind` sets colour; the palette lives in `src/styles/iso.css` and default legend words in
   `src/lib/iso/labels.ts`. A new kind needs the `BlockKind` union, four `--kind-<kind>-top|left|right|on`
   variables (each a `light-dark()` pair) and one `:is(.iso-block, .swatch)[data-kind=…]` rule in `iso.css`, and a word in `KIND_LABEL`.
