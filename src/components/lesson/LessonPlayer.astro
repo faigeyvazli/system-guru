@@ -150,8 +150,8 @@ const legend = legendFor(scene);
               <p class="step-index">
                 Step {i + 1} of {total}
               </p>
-              {s.ask && <StaticQuestion q={s.ask} scene={scene} n={i} />}
               <h3 class="static-step__title">{s.title}</h3>
+              {s.ask && <StaticQuestion q={s.ask} scene={scene} n={i} />}
               <div class="step-body" set:html={s.body} />
               <CodeBlock code={s.code} lang={lang(s)} />
               {scene.inspector && <Inspector inspector={scene.inspector} rows={s.rows ?? []} />}

@@ -66,15 +66,27 @@ test('without JavaScript the interactive narrative and controls are hidden', asy
 test('without JavaScript a step with a question prints it, with the answer folded', async ({ page }) => {
   await page.goto('/postgres/update-writes-new-row/');
   const q = page.locator('#step-3 .static-q');
-  await expect(q).toContainText('What happens on the page?');
-  await expect(q.getByRole('listitem')).toHaveCount(3);
+  // The question is a heading inside its step, after the step's own title.
+  await expect(q.getByRole('heading', { level: 4 })).toContainText('What happens on the page?');
+  await expect(q.getByRole('heading', { level: 4 })).not.toContainText('step 3');
+  const options = q.getByRole('listitem');
+  await expect(options).toHaveCount(3);
+  // Letters are printed text, so "B: ..." in the answer refers to something that was read out.
+  await expect(options.nth(1)).toHaveText(/^B: /);
   const answer = q.locator('details');
   await expect(answer).not.toHaveAttribute('open', '');
   await answer.locator('summary').click();
   await expect(answer).toContainText('B: The old version gets xmax = 741');
 
+  // Step 5 asks which block, from the blocks of step 4: t1-t4, txA and snapB.
   const pick = page.locator('#step-5 .static-q');
-  await expect(pick.getByRole('listitem').filter({ hasText: 'Block 100 on tile 1' })).toHaveCount(1);
+  await expect(pick).toContainText('Choose one of these blocks:');
+  const items = pick.locator('ul.static-q__options').getByRole('listitem');
+  await expect(items).toHaveCount(6);
+  await expect(items.filter({ hasText: 'Block 100 on tile 1' })).toHaveCount(1);
+  // No item names a state (the legend words give the answer away).
+  for (const word of ['dead', 'visible', 'being replaced'])
+    await expect(items.filter({ hasText: word })).toHaveCount(0);
   await pick.locator('summary').click();
   await expect(pick.locator('details')).toContainText('Block 100 on tile 1');
   await expect(page.locator('#step-2 .static-q')).toHaveCount(0);

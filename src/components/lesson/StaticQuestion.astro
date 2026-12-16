@@ -3,7 +3,8 @@
  * A step's question in the no-JavaScript step list: the prompt, the choices (or, for a pick question, the blocks to
  * pick from, since there is no stage), and the answer folded in a disclosure.
  */
-import { answerHtml, blockName } from '@/lib/iso/question';
+import Icon from '@/components/ui/Icon.astro';
+import { answerHtml, blockName, LETTERS } from '@/lib/iso/question';
 import type { Question, Scene } from '@/lib/iso/types';
 
 interface Props {
@@ -17,18 +18,23 @@ const before = scene.steps[n - 1]?.blocks ?? [];
 ---
 
 <div class="static-q">
-  <p class="static-q__kicker">Question · before step {n + 1}</p>
-  <p class="static-q__prompt" set:html={q.prompt} />
+  <h4 class="static-q__head">
+    <span class="static-q__kicker">Question</span>
+    <span class="static-q__prompt" set:html={q.prompt} />
+  </h4>
   {
     q.kind === 'choose' ? (
-      <ol class="static-q__options" type="A">
-        {(q.options ?? []).map((o) => (
-          <li set:html={o} />
+      <ul class="static-q__options static-q__options--lettered">
+        {(q.options ?? []).map((o, i) => (
+          <li>
+            <span class="static-q__letter">{LETTERS[i]}: </span>
+            <span set:html={o} />
+          </li>
         ))}
-      </ol>
+      </ul>
     ) : (
       <>
-        <p>Pick one of these blocks on the stage:</p>
+        <p>Choose one of these blocks:</p>
         <ul class="static-q__options">
           {before.map((b) => (
             <li>{blockName(scene, b)}</li>
@@ -38,7 +44,9 @@ const before = scene.steps[n - 1]?.blocks ?? [];
     )
   }
   <details class="static-q__answer">
-    <summary>Answer</summary>
+    <summary>
+      Answer <Icon name="chevron-down" class="static-q__chev" />
+    </summary>
     <p set:html={`${answerHtml(q, scene, n)}. ${q.explain}`} />
   </details>
 </div>
@@ -51,6 +59,12 @@ const before = scene.steps[n - 1]?.blocks ?? [];
     border: 1px solid var(--line);
     border-radius: var(--r-2);
     background: var(--surface);
+  }
+  .static-q__head {
+    display: grid;
+    gap: var(--space-1);
+    margin: 0;
+    font: inherit;
   }
   .static-q__kicker {
     font: 500 var(--step--1) / 1.4 var(--font-mono);
@@ -69,11 +83,54 @@ const before = scene.steps[n - 1]?.blocks ?? [];
     padding-left: var(--space-6);
     color: var(--text-2);
   }
+  .static-q__options--lettered {
+    list-style: none;
+    padding-left: 0;
+  }
+  .static-q__letter {
+    font-family: var(--font-mono);
+    font-weight: 500;
+    color: var(--text);
+  }
   .static-q__answer summary {
-    min-height: 44px;
     display: flex;
     align-items: center;
-    cursor: pointer;
+    justify-content: space-between;
+    gap: var(--space-2);
+    min-height: 44px;
+    padding: 0 var(--space-1);
+    border-radius: var(--r-1);
+    font: 500 var(--step--1) / 1.4 var(--font-mono);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
     color: var(--text-2);
+    cursor: pointer;
+    list-style: none;
+    transition:
+      background-color var(--t-med) var(--ease-out),
+      color var(--t-med) var(--ease-out);
+  }
+  .static-q__answer summary::-webkit-details-marker {
+    display: none;
+  }
+  .static-q__answer summary:hover {
+    background: var(--surface-2);
+    color: var(--text);
+  }
+  .static-q__answer summary:active {
+    background: var(--line);
+  }
+  .static-q__answer summary :global(.static-q__chev) {
+    width: 16px;
+    height: 16px;
+    transition: rotate var(--t-med) var(--ease-out);
+  }
+  .static-q__answer[open] summary :global(.static-q__chev) {
+    rotate: 180deg;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .static-q__answer summary :global(.static-q__chev) {
+      transition: none;
+    }
   }
 </style>
