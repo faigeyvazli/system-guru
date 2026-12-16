@@ -106,6 +106,15 @@ SELECT balance FROM accounts WHERE id = 1;  -- 150
 UPDATE accounts SET balance = 200 WHERE id = 1;
 -- session A
 SELECT balance FROM accounts WHERE id = 1;  -- still 150`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'Session A begins a REPEATABLE READ transaction and reads the balance: 150. Session B then sets it to 200 and commits. A reads the balance again. What does A get?',
+          options: ['150, the same as before', '200, the new committed value', 'An error, because the row changed'],
+          answer: 0,
+          explain:
+            'A REPEATABLE READ transaction keeps the snapshot from its first statement, so a repeated read gives the same answer even after B commits.',
+        },
         blocks: [
           acc(1, 'dead', '100'),
           acc(2, 'dead', '150', true),
@@ -202,6 +211,19 @@ COMMIT;
 --        dependencies among transactions
 
 SELECT mode, count(*) FROM pg_locks WHERE mode = 'SIReadLock' GROUP BY 1;`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'Alice and Bob each count the doctors on call and take themselves off, in two SERIALIZABLE transactions. What happens?',
+          options: [
+            'Both commit, as at REPEATABLE READ',
+            'One commits and the other fails with a serialization failure',
+            'The second one waits for the first to commit, then both succeed',
+          ],
+          answer: 1,
+          explain:
+            'SERIALIZABLE finds that no one-at-a-time order gives this result, so it rolls one transaction back with SQLSTATE 40001 and the application retries it.',
+        },
         blocks: [
           acc(5, 'live', '210'),
           doc(1, 'dead', 'on'),

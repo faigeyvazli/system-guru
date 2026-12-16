@@ -111,6 +111,19 @@ SELECT xmin FROM t WHERE v = 'b';  -- 742: the subtransaction's id`,
 INSERT INTO t VALUES ('d');   -- subxid 744
 RELEASE SAVEPOINT s2;          -- d is "subcommitted", not yet visible to others
 COMMIT;                        -- 741 and all its subxids commit together`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'A subtransaction inserts row d, then runs <code>RELEASE SAVEPOINT s2</code>. Can other sessions see d now?',
+          options: [
+            'Yes, releasing the savepoint commits d',
+            'No, only after the top-level transaction commits',
+            'Yes, but only after the next statement',
+          ],
+          answer: 1,
+          explain:
+            'A released subtransaction is only subcommitted: its rows become visible to others when the top-level transaction commits, and vanish if it rolls back.',
+        },
         blocks: [
           txn('xid 741', true),
           ...rowsOn([
@@ -183,6 +196,19 @@ END $$;`,
 SELECT name, blks_hit, blks_read
 FROM pg_stat_slru
 WHERE name ILIKE 'subtrans%';`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'One transaction gets its 65th subxid, and the 64-slot cache is full. What changes for other sessions?',
+          options: [
+            'The 65th subtransaction fails with an error',
+            'They look up its subxids in <code>pg_subtrans</code> instead of memory',
+            'Nothing: the cache grows to hold it',
+          ],
+          answer: 1,
+          explain:
+            'Past 64 cached subxids, other sessions must look up subxids in <code>pg_subtrans</code> on disk, and the extra I/O slows them down.',
+        },
         blocks: [
           txn('xid 741', true),
           ...rowsOn([

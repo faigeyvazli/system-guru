@@ -113,6 +113,14 @@ WHERE pid = <pid of B> AND NOT granted;
 -- transactionid | 741 | ShareLock | f
 
 SELECT pg_blocking_pids(<pid of B>);  -- {<pid of A>}`,
+        ask: {
+          kind: 'pick',
+          prompt:
+            'Session B runs an <code>UPDATE</code> on row 1 while A holds the lock, and B hangs. What is B waiting for?',
+          answer: 'sA',
+          explain:
+            'B waits for transaction 741 to end, not for the row itself, so it wakes when A commits or rolls back.',
+        },
         blocks: [t(1, 'expiring', '100'), BASE.t2, BASE.t3, session('A'), session('B', { waiting: true, focus: true })],
         links: [waitsFor('B', 'A')],
         rows: [
@@ -155,6 +163,15 @@ INSERT INTO transfers VALUES (2, 50);  -- locks account 2 FOR KEY SHARE
 
 -- another session: does not wait
 UPDATE accounts SET balance = balance + 1 WHERE id = 2;`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'Session C inserts a <code>transfers</code> row that points at account 2 through a foreign key, and has not committed. Another session runs <code>UPDATE accounts SET balance = balance + 1 WHERE id = 2</code>. What happens?',
+          options: ['The UPDATE waits until C commits', 'The UPDATE runs at once', 'The UPDATE fails with an error'],
+          answer: 1,
+          explain:
+            'The foreign key check takes only <code>FOR KEY SHARE</code>, the weakest strength, and a plain <code>UPDATE</code> of a non-key column does not conflict with it.',
+        },
         blocks: [
           t(1, 'dead', '100'),
           t(2, 'expiring', '250', true),

@@ -104,6 +104,12 @@ UPDATE accounts SET balance = balance - 20 WHERE id = 2;`,
 <p>The arrow on the stage is an edge in the <em>waits-for graph</em>: A waits for B. <code>pg_locks</code> shows it as A's ungranted ShareLock on transaction 742.</p>`,
         code: `-- session A
 UPDATE accounts SET balance = balance + 10 WHERE id = 2;  -- hangs`,
+        ask: {
+          kind: 'pick',
+          prompt: 'A runs its second <code>UPDATE</code>, on account 2. Which session does A wait for?',
+          answer: 'sB',
+          explain: 'A finds the transaction id of B in <code>xmax</code> and waits for transaction 742 to end.',
+        },
         blocks: [
           t(1, 'expiring', '100'),
           t(2, 'expiring', '250'),
@@ -171,6 +177,18 @@ WHERE wait_event_type = 'Lock';
 
 -- session B: the UPDATE returns
 COMMIT;`,
+        ask: {
+          kind: 'choose',
+          prompt: 'The check finds the cycle between A and B. What does PostgreSQL do?',
+          options: [
+            'It cancels both transactions',
+            'It cancels one transaction and lets the other finish',
+            'It keeps both waiting until someone cancels one by hand',
+          ],
+          answer: 1,
+          explain:
+            'PostgreSQL aborts one transaction in the cycle, which releases its locks, so the other can go on and finish.',
+        },
         blocks: [
           t(1, 'dead', '100'),
           t(2, 'dead', '250'),

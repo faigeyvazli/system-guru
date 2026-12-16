@@ -117,6 +117,19 @@ ALTER TABLE orders ADD COLUMN note text;  -- hangs`,
 SELECT * FROM orders WHERE id = 42;          -- hangs
 SELECT count(*) FROM orders;                 -- hangs
 INSERT INTO orders (customer_id) VALUES (7); -- hangs`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'A holds ACCESS SHARE, and the migration M waits for ACCESS EXCLUSIVE. Now sessions C, D and E run ordinary queries. What happens to them?',
+          options: [
+            'They run at once, because they do not conflict with A',
+            'They wait in the queue behind M',
+            'They fail with an error because a migration is waiting',
+          ],
+          answer: 1,
+          explain:
+            'Ordinary queries conflict with the ACCESS EXCLUSIVE lock M is waiting for, so they queue behind M even though A alone would let them run.',
+        },
         blocks: [holds('A', 1), waits('M', 1), waits('C', 2, true), waits('D', 3, true), waits('E', 4, true)],
         links: [blockedBy('M', 'A'), blockedBy('C', 'M'), blockedBy('D', 'M'), blockedBy('E', 'M')],
         rows: [granted('A'), waiting('M'), waiting('C'), waiting('D'), waiting('E')],
@@ -148,6 +161,13 @@ COMMIT;
 
 -- session M
 -- ALTER TABLE   (returns almost at once)`,
+        ask: {
+          kind: 'pick',
+          prompt: 'Session A commits and releases its lock. Which session is granted its lock first?',
+          answer: 'sM',
+          explain:
+            'The queue is checked from the front, and M arrived first, so it gets ACCESS EXCLUSIVE before C, D and E, which conflict with it.',
+        },
         blocks: [holds('M', 1, true), waits('C', 2), waits('D', 3), waits('E', 4)],
         links: [blockedBy('C', 'M'), blockedBy('D', 'M'), blockedBy('E', 'M')],
         rows: [granted('M'), waiting('C'), waiting('D'), waiting('E')],
