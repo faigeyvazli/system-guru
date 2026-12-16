@@ -101,6 +101,13 @@ FROM pg_toast.pg_toast_24610;  -- 0..4: 1996, 5: 220`,
         title: 'Reading the value glues it back',
         body: `<p>When a query asks for <code>body</code>, PostgreSQL follows the pointer, finds the six chunks through the TOAST table's index, and joins them back into one value.</p>
 <p>A query that never mentions <code>body</code> never touches the TOAST table. That is why <code>SELECT id, title</code> can be much faster than <code>SELECT *</code> on a table full of large text or jsonb.</p>`,
+        ask: {
+          kind: 'pick',
+          prompt: 'A query asks for the <code>body</code> of row 4. Which block does PostgreSQL read first?',
+          answer: 'r4',
+          explain:
+            'Row 4 holds the 18-byte TOAST pointer, and PostgreSQL follows it to the six chunks in the TOAST table.',
+        },
         code: `SELECT id, title FROM docs;               -- heap page only
 SELECT length(body) FROM docs WHERE id = 4;  -- heap + 6 chunks`,
         blocks: [r1, r2, r3(), r4('live', true), ...chunks()],
@@ -114,6 +121,19 @@ SELECT length(body) FROM docs WHERE id = 4;  -- heap + 6 chunks`,
         title: 'Updating another column reuses the chunks',
         body: `<p>Changing the title writes a new row version at pointer 5, as every UPDATE does. But the 10 KB body did not change, so the new version copies only the 18-byte pointer.</p>
 <p>Both versions point at the same six chunks. Nothing in the TOAST table is rewritten. Once VACUUM removes the old version, the chunks still belong to the new one.</p>`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            '<code>UPDATE docs SET title = ... WHERE id = 4</code> changes only the title. What happens to the six chunks of the 10 KB body?',
+          options: [
+            'PostgreSQL copies them into six new chunks',
+            'PostgreSQL deletes them and writes them again',
+            'They stay, and the new row version points at them',
+          ],
+          answer: 2,
+          explain:
+            'The body did not change, so the new row version copies only its 18-byte TOAST pointer and shares the existing chunks.',
+        },
         code: `UPDATE docs SET title = 'random v2' WHERE id = 4;`,
         blocks: [r1, r2, r3(), r4('dead'), heapRow('r5', 5, 'live', '4', true), ...chunks()],
         links: [toChunks('r4'), toChunks('r5')],

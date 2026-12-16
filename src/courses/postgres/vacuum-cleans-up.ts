@@ -99,6 +99,19 @@ FROM pg_stat_user_tables WHERE relname = 'accounts';
         title: 'An open transaction blocks cleanup',
         body: `<p>VACUUM may only remove a version that no running transaction could still need. Session D opened a REPEATABLE READ transaction before these updates and has sat idle ever since. Its snapshot can still see version <code>(0,1)</code>.</p>
 <p>So VACUUM runs and removes nothing. PostgreSQL keeps every version deleted after the oldest open snapshot, in every table. One forgotten open transaction can stop cleanup across the whole database.</p>`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'Session D ran a query in a REPEATABLE READ transaction before the three updates and is still open. <code>VACUUM accounts</code> runs. How many dead versions does it remove?',
+          options: [
+            'All three',
+            'Two: the ones session D cannot see',
+            'None: every version deleted after D began must stay',
+          ],
+          answer: 2,
+          explain:
+            'VACUUM keeps every version deleted after the oldest open snapshot began, so one idle transaction holds back all three.',
+        },
         code: `-- session D, opened earlier and left idle
 BEGIN ISOLATION LEVEL REPEATABLE READ;
 SELECT count(*) FROM accounts;
@@ -125,6 +138,14 @@ VACUUM accounts;  -- removes 0 dead versions`,
         title: 'VACUUM removes what no one can see',
         body: `<p>Session D finishes, and VACUUM runs again. The dead versions at pointers 4 and 5 are removed, and those pointers become free to reuse.</p>
 <p>Pointer 1 cannot simply vanish, because the index still points to <code>(0,1)</code>. Its row data is removed, and the pointer becomes a <em>redirect</em>: 4 bytes that say "the live version is at (0,6)". The index keeps working without being touched.</p>`,
+        ask: {
+          kind: 'pick',
+          prompt:
+            'Session D commits and VACUUM runs again. Which pointer cannot be freed, because the primary-key index still points to it?',
+          answer: 't1',
+          explain:
+            'The index entry names <code>(0,1)</code>, so that pointer stays as a redirect to the live version instead of becoming free.',
+        },
         code: `-- session D
 COMMIT;
 

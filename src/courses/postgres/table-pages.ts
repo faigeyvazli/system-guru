@@ -80,6 +80,18 @@ FROM page_header(get_raw_page('notes', 0));
         title: 'Pointers grow forward, rows grow back',
         body: `<p>Right after the header comes an array of <em>line pointers</em>. Each is 4 bytes and says where one row starts and how long it is. The array grows from the start of the page toward the end.</p>
 <p>The rows themselves are packed from the end of the page toward the start. Free space is the gap in the middle, and the page is full when the two sides meet.</p>`,
+        ask: {
+          kind: 'choose',
+          prompt: 'Two more rows are inserted into page 0. What happens to <code>lower</code> and <code>upper</code>?',
+          options: [
+            '<code>lower</code> goes up and <code>upper</code> goes down',
+            'Both go up, because the page holds more bytes',
+            '<code>upper</code> stays at 8160 and only <code>lower</code> moves',
+          ],
+          answer: 0,
+          explain:
+            'Each new row adds a pointer at the start of free space and its data at the end, so free space shrinks from both sides.',
+        },
         code: `INSERT INTO notes VALUES (2, 'hello'), (3, 'hey');
 
 SELECT lower, upper
@@ -121,6 +133,18 @@ FROM heap_page_items(get_raw_page('notes', 0));
         title: 'A full page means a new page',
         body: `<p>Keep inserting and the pointers and the rows grow toward each other. Rows like row 1 take 36 bytes each, 32 plus a pointer, so page 0 ends up holding 226 of them.</p>
 <p>When the next row does not fit, PostgreSQL puts it on another page with room, which it looks up in the <em>free space map</em>, or adds a new 8 KB page to the end of the file. A table grows one page at a time.</p>`,
+        ask: {
+          kind: 'choose',
+          prompt: 'Page 0 is full and one more row is inserted. What does PostgreSQL do?',
+          options: [
+            'It puts the row on another page, or adds a new 8 KB page to the file',
+            'It stretches page 0 beyond 8 KB',
+            'It overwrites the oldest row on page 0',
+          ],
+          answer: 0,
+          explain:
+            'A page never grows past its fixed size, 8 KB by default, so the row goes to another page with room or to a new page at the end of the file.',
+        },
         code: `INSERT INTO notes
 SELECT g, 'hi' FROM generate_series(4, 300) g;
 

@@ -143,6 +143,19 @@ WHERE typname IN ('bool', 'int2', 'int4', 'int8', 'timestamptz', 'text');
         title: 'Padding fills the gap',
         body: `<p><code>created_at</code> is 8 bytes and must start on a multiple of 8. The next free byte is data byte 1, so PostgreSQL skips 7 bytes and writes the timestamp at byte 8. Those 7 bytes are <em>padding</em>: stored on disk, cached in memory, and never used.</p>
 <p>Nothing is wrong with the value; the order of the columns made the gap.</p>`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            '<code>is_active</code> took data byte 0. <code>created_at</code> is a <code>timestamptz</code>. Where does it start?',
+          options: [
+            'At data byte 1, right after <code>is_active</code>',
+            'At data byte 4, the middle of the first word',
+            'At data byte 8, after 7 bytes of padding',
+          ],
+          answer: 2,
+          explain:
+            'A <code>timestamptz</code> is 8-byte aligned, so it starts at the next multiple of 8 and the bytes in between stay as padding.',
+        },
         code: `-- data bytes 1 to 7: padding
 -- created_at at data bytes 8 to 15`,
         blocks: [header(), span(BAD.active), span({ ...BAD.pad1, focus: true }), span({ ...BAD.created, focus: true })],
@@ -172,6 +185,14 @@ WHERE typname IN ('bool', 'int2', 'int4', 'int8', 'timestamptz', 'text');
         title: 'Biggest alignment first',
         body: `<p>Declare the same columns from the strictest alignment to the loosest: the two 8-byte values first, then <code>smallint</code>, then <code>boolean</code>. Every value now starts on its boundary without any gap: 8 + 8 + 2 + 1 = 19 bytes of data.</p>
 <p>The row takes 43 bytes, and the next row in the page still starts on an 8-byte boundary, so it occupies 48 instead of 56. That is one row in seven saved.</p>`,
+        ask: {
+          kind: 'pick',
+          prompt:
+            'The columns are declared again, from the strictest alignment to the loosest. Which block ends up last in the data area?',
+          answer: 'active',
+          explain:
+            'Columns now run from strictest to loosest alignment, so the 1-byte <code>boolean</code> comes last and follows <code>smallint</code> without a gap.',
+        },
         code: `CREATE TABLE events (
   id         bigint,
   created_at timestamptz,

@@ -99,6 +99,19 @@ SELECT xmin, * FROM t;  -- 100 | A`,
         title: 'Go too far and an old row looks new',
         body: `<p>Suppose nothing else happened. Once the counter is more than 2<sup>31</sup> ids, about 2.1 billion, past row A, A's <code>xmin</code> falls into the future half of the ring.</p>
 <p>Every query would then believe A was written by a transaction that has not happened yet, and A would disappear from every result. This is <em>transaction id wraparound</em>. PostgreSQL makes sure it never gets this far, as the next steps show.</p>`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'The counter keeps moving until it is more than 2.1 billion ids past row A, and nothing freezes A. What do queries see?',
+          options: [
+            'Row A, as before, because its <code>xmin</code> never changes',
+            'Row A is missing, because its <code>xmin</code> now counts as the future',
+            'An error on every query that reads row A',
+          ],
+          answer: 1,
+          explain:
+            'Ids are compared around the ring, so once A is more than half the ring behind, its <code>xmin</code> lands in the future half.',
+        },
         blocks: [...clock(8), rowOn('A', 0, 'dead', 'A', true)],
         rows: [row(['A', fmt(A), `> ${fmt(xidAt(8) - A)}`], 'warning', 'looks new')],
       },
@@ -126,6 +139,14 @@ FROM pg_class WHERE relname = 't';
         title: 'Autovacuum steps in at 200 million',
         body: `<p>When a table's <code>age(relfrozenxid)</code> passes <code>autovacuum_freeze_max_age</code>, 200 million by default, autovacuum runs a vacuum on it to prevent wraparound. It does this even if autovacuum is turned off.</p>
 <p>This table is at 268 million, so that vacuum runs and freezes row B. The table's age drops back down, far from the 2.1 billion limit.</p>`,
+        ask: {
+          kind: 'pick',
+          prompt:
+            "The table's <code>age(relfrozenxid)</code> has passed <code>autovacuum_freeze_max_age</code>, so autovacuum starts a freezing vacuum. Which row does it freeze?",
+          answer: 'B',
+          explain:
+            'Row A is already frozen, so B is the only row whose <code>xmin</code> still counts against the table age.',
+        },
         code: `SHOW autovacuum_freeze_max_age;  -- 200000000
 
 SELECT relname, last_autovacuum
