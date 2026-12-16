@@ -1,8 +1,43 @@
 ---
+/**
+ * Not found. A still stage says it the site's way: the address points at a dead row version. Below the message, a
+ * guess at the lesson the address meant (matched by its last path segment against the search index, so an old
+ * Postgres Guru /lessons/<slug>/ link finds /postgres/<slug>/), search, and both courses.
+ */
 import Base from '@/layouts/Base.astro';
 import Icon from '@/components/ui/Icon.astro';
-import { withBase } from '@/courses';
+import { courseHref, courses, withBase } from '@/courses';
+import { sceneJson, sceneViewBox } from '@/lib/iso/stage';
+import type { Block, Scene } from '@/lib/iso/types';
 import { SITE } from '@/site';
+
+const tile = (id: string, slot: number, kind: Block['kind'], label: string, focus = false): Block => ({
+  id,
+  x: slot - 1 + 0.14,
+  y: 0.14,
+  kind,
+  label,
+  focus,
+});
+const scene: Scene = {
+  cols: 5,
+  rows: 1,
+  floorLabel: 'site · page 0',
+  steps: [
+    {
+      title: 'The address points at a dead row',
+      body: '',
+      blocks: [
+        tile('home', 1, 'live', 'home'),
+        tile('pg', 2, 'live', 'pg'),
+        tile('msg', 3, 'live', 'msg'),
+        tile('gone', 4, 'dead', '404', true),
+        { id: 'you', x: 2.2, y: -1.7, w: 0.56, d: 0.56, h: 1.3, kind: 'snapshot', label: 'you' },
+      ],
+      links: [{ id: 'l', from: 'you', to: 'gone', kind: 'sees' }],
+    },
+  ],
+};
 ---
 
 <Base
@@ -11,31 +46,286 @@ import { SITE } from '@/site';
   noindex
 >
   <section class="wrap notfound">
-    <p class="kicker">404</p>
-    <h1>This page is not here</h1>
-    <p class="lede">The address may be old or mistyped. Every course and its lessons start from the home page.</p>
-    <p class="notfound__actions">
-      <a class="btn btn--primary" href={withBase('/#courses')}>All courses <Icon name="arrow-right" /></a>
-      <button class="btn btn--ghost" type="button" data-search-open aria-label="Search lessons"
-        ><Icon name="search" /> Search</button
+    <div class="notfound__copy">
+      <p class="kicker">404 · Page not found</p>
+      <h1>This page is not here</h1>
+      <p class="lede">
+        The address points at something that is gone, like a dead row version: it may be old or mistyped. The lessons
+        are all still here.
+      </p>
+
+      <div class="guess" data-guess hidden>
+        <p class="guess__label">Did you mean</p>
+        <ul class="guess__list" data-guess-list></ul>
+      </div>
+
+      <p class="notfound__actions">
+        <button class="btn btn--primary" type="button" data-search-open aria-label="Search lessons"
+          ><Icon name="search" /> Search lessons</button
+        >
+        <a class="btn btn--ghost" href={withBase('/#courses')}>All courses <Icon name="arrow-right" /></a>
+      </p>
+    </div>
+
+    <figure class="notfound__stage" data-player>
+      <noscript
+        ><style is:inline>
+          .notfound__stage {
+            display: none !important;
+          }
+        </style></noscript
       >
-    </p>
+      <script type="application/json" data-scene is:inline set:html={sceneJson(scene)} />
+      <svg
+        class="notfound__svg"
+        data-stage
+        viewBox={sceneViewBox(scene)}
+        role="img"
+        aria-label="Isometric page of four row versions: three live ones, and a dead one labelled 404 that a reader points at."
+      ></svg>
+      <figcaption>A dead row version: something points at it, but nothing is there any more.</figcaption>
+    </figure>
+  </section>
+
+  <section class="wrap courses404" aria-labelledby="courses404-title">
+    <h2 id="courses404-title" class="courses404__title">Start from a course</h2>
+    <ul class="courses404__list">
+      {
+        courses.map((c) => (
+          <li>
+            <a class="course404" href={courseHref(c.id)}>
+              <span class="course404__kicker">Course {c.number}</span>
+              <span class="course404__name">{c.title}</span>
+              <span class="course404__facts">
+                {c.lessons.length} lessons · {c.modules.length} modules
+              </span>
+              <Icon name="arrow-right" class="course404__arrow" />
+            </a>
+          </li>
+        ))
+      }
+    </ul>
   </section>
 </Base>
+
+<script>
+  import { withBase } from '@/courses/paths';
+  import { mountAllPlayers } from '@/lib/iso/player';
+  import type { SearchEntry } from '@/lib/search';
+
+  mountAllPlayers();
+
+  // A guess from the address: the lesson whose slug is the last path segment, else up to three lessons whose slug
+  // and that segment contain one another. Built with the DOM: index text is always text.
+  const box = document.querySelector<HTMLElement>('[data-guess]');
+  const list = box?.querySelector<HTMLElement>('[data-guess-list]');
+  const seg = decodeURIComponent(location.pathname.replace(/\/+$/, '').split('/').pop() ?? '').toLowerCase();
+  if (box && list && /^[a-z0-9-]{3,}$/.test(seg)) {
+    fetch(withBase('/search.json'))
+      .then((r) => (r.ok ? r.json() : []))
+      .then((index: SearchEntry[]) => {
+        const exact = index.filter((e) => e.slug === seg);
+        const near = index.filter(
+          (e) => e.slug !== seg && seg.length >= 4 && (e.slug.includes(seg) || seg.includes(e.slug)),
+        );
+        const picks = [...exact, ...near].slice(0, 3);
+        if (!picks.length) return;
+        list.replaceChildren(
+          ...picks.map((e) => {
+            const li = document.createElement('li');
+            const a = document.createElement('a');
+            a.className = 'guess__link';
+            a.href = e.href;
+            const title = document.createElement('span');
+            title.className = 'guess__title';
+            title.textContent = e.title;
+            const meta = document.createElement('span');
+            meta.className = 'guess__meta';
+            meta.textContent = `${e.course.short} · Lesson ${e.n}`;
+            a.append(title, meta);
+            li.append(a);
+            return li;
+          }),
+        );
+        box.hidden = false;
+      })
+      .catch(() => {});
+  }
+</script>
 
 <style>
   .notfound {
     display: grid;
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    gap: var(--space-9);
+    align-items: center;
+    padding-block: var(--space-10) var(--space-8);
+  }
+  .notfound__copy {
+    display: grid;
     gap: var(--space-4);
     justify-items: start;
-    padding-block: var(--space-11) var(--space-9);
+  }
+  .notfound h1 {
+    font-size: var(--step-4);
+    line-height: 1.05;
+  }
+  .notfound .lede {
+    max-width: 52ch;
   }
   .notfound__actions {
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-3);
+    margin-top: var(--space-2);
   }
-  .notfound h1 {
-    font-size: var(--step-3);
+
+  .guess {
+    display: grid;
+    gap: var(--space-2);
+    width: 100%;
+    max-width: 520px;
+    padding: var(--space-4) var(--space-5);
+    border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line));
+    border-radius: var(--r-2);
+    background: var(--bg-raise);
+  }
+  .guess[hidden] {
+    display: none;
+  }
+  .guess__label {
+    font: 500 0.6875rem/1.4 var(--font-mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .guess__list {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .guess__list :global(.guess__link) {
+    display: grid;
+    gap: 2px;
+    min-height: 44px;
+    padding: var(--space-2) 0;
+    color: var(--text);
+    text-decoration: none;
+  }
+  .guess__list :global(.guess__link:hover .guess__title) {
+    color: var(--accent);
+  }
+  .guess__list :global(.guess__title) {
+    font-weight: 500;
+  }
+  .guess__list :global(.guess__meta) {
+    font: 500 var(--step--1) / 1.4 var(--font-mono);
+    color: var(--text-muted);
+  }
+
+  .notfound__stage {
+    margin: 0;
+    padding: var(--space-6) var(--space-5) var(--space-5);
+    border: 1px solid var(--line);
+    border-radius: var(--r-2);
+    background:
+      radial-gradient(ellipse 70% 60% at 50% 55%, color-mix(in srgb, var(--danger) 6%, transparent), transparent 70%),
+      radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--grid-dot) 12%, transparent) 1px, transparent 0) 0 0 /
+        22px 22px,
+      var(--bg-raise);
+  }
+  .notfound__svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .notfound__stage figcaption {
+    margin-top: var(--space-3);
+    font-size: var(--step--1);
+    color: var(--text-muted);
+  }
+
+  .courses404 {
+    padding-bottom: var(--space-8);
+  }
+  .courses404__title {
+    font: 500 0.6875rem/1.4 var(--font-mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .courses404__list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+    margin: var(--space-3) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .course404 {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2px var(--space-4);
+    align-items: center;
+    padding: var(--space-5) var(--space-6);
+    border: 1px solid var(--line);
+    border-radius: var(--r-2);
+    background: var(--bg-raise);
+    color: var(--text);
+    text-decoration: none;
+    transition:
+      transform var(--t-fast) var(--ease-out),
+      border-color var(--t-med) var(--ease-out);
+  }
+  .course404:hover {
+    border-color: var(--line-strong);
+    transform: translateY(-1px);
+  }
+  .course404:active {
+    transform: translateY(1px);
+  }
+  .course404 > span {
+    grid-column: 1;
+  }
+  .course404__kicker,
+  .course404__facts {
+    font: 500 var(--step--1) / 1.4 var(--font-mono);
+    color: var(--text-muted);
+  }
+  .course404__kicker {
+    color: var(--accent);
+  }
+  .course404__name {
+    font-size: var(--step-1);
+    font-weight: 600;
+  }
+  .course404 :global(.course404__arrow) {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    width: 20px;
+    height: 20px;
+    color: var(--accent);
+  }
+
+  @media (max-width: 1023px) {
+    .notfound {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-7);
+    }
+  }
+  @media (max-width: 640px) {
+    .notfound {
+      padding-top: var(--space-8);
+    }
+    .notfound h1 {
+      font-size: var(--step-3);
+    }
+    .notfound__actions .btn {
+      flex: 1 1 100%;
+    }
+    .courses404__list {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 </style>

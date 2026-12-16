@@ -293,3 +293,20 @@ test('results are grouped by course and the matched words are marked', async ({ 
   expect(await marks.count()).toBeGreaterThan(3);
   for (const t of await marks.allTextContents()) expect(t.toLowerCase()).toBe('replica');
 });
+
+test('the 404 page guesses the lesson an old address meant', async ({ page }) => {
+  // Postgres Guru served lessons at /lessons/<slug>/; the slug finds the lesson in its course now.
+  const response = await page.goto('/lessons/wal/');
+  expect(response?.status()).toBe(404);
+  const guess = page.locator('[data-guess]');
+  await expect(guess).toBeVisible();
+  await expect(guess.getByRole('link', { name: /Write the diary first/ })).toHaveAttribute('href', '/postgres/wal/');
+});
+
+test('the 404 page shows no guess when nothing matches', async ({ page }) => {
+  await page.goto('/no-such-page/');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('This page is not here');
+  await page.waitForLoadState('networkidle');
+  await expect(page.locator('[data-guess]')).toBeHidden();
+  await expect(page.getByRole('link', { name: /PostgreSQL internals/ })).toHaveAttribute('href', '/postgres/');
+});

@@ -87,7 +87,9 @@ src/
                               progress; planned = every module and its planned lessons
   pages/[course]/[slug].astro Lesson page, generated from every live course
   pages/search.json.ts  Static search index, fetched the first time the dialog opens
-  pages/404.astro       Not-found page (title, a link to the courses, search)
+  pages/404.astro       Not-found page: a still stage (a reader pointing at a dead row labelled 404), a guess at the
+                        lesson the address meant (its last segment against search.json, so old /lessons/<slug>/
+                        links find /postgres/<slug>/), search, all courses, and a card per course
 tests/
   unit/                 Vitest: SQL and shell highlighters, progress, continue, theme, flat label size, lesson-data
                         checker (per course, against docs/curricula), palette rules (palette.test.ts, maths in color.ts)
