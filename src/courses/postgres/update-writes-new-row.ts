@@ -70,6 +70,19 @@ SELECT pg_current_xact_id();  -- 741`,
 <p>The old version also stores the address of the new one, so anyone who lands on the old version can follow the chain. Notice the row's address changed from <code>(0,1)</code> to <code>(0,4)</code>.</p>`,
         code: `-- session A
 UPDATE accounts SET balance = 180 WHERE id = 1;`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'Session A runs <code>UPDATE accounts SET balance = 180 WHERE id = 1</code>. What happens on the page?',
+          options: [
+            'PostgreSQL overwrites 100 with 180 in the same row version',
+            'The old version gets <code>xmax = 741</code> and a new version with 180 is written',
+            'The old version is erased and the new one takes its place at pointer 1',
+          ],
+          answer: 1,
+          explain:
+            'PostgreSQL never changes a row version in place: it stamps the old one with <code>xmax</code> and writes a complete new version into free space.',
+        },
         blocks: [
           tup('t1', 1, 'expiring', '100'),
           t2,
@@ -123,6 +136,13 @@ COMMIT;
 
 -- session B, next query
 SELECT balance FROM accounts WHERE id = 1;  -- 180`,
+        ask: {
+          kind: 'pick',
+          prompt: 'Session A commits. Which row version can no new snapshot see after that?',
+          answer: 't1',
+          explain:
+            'Once 741 has committed, the version it stamped with <code>xmax</code> is dead, and new snapshots read 180 at pointer 4 instead.',
+        },
         blocks: [
           tup('t1', 1, 'dead', '100', { focus: true }),
           t2,
