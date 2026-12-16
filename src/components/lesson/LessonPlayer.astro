@@ -1,17 +1,20 @@
 ---
 import Inspector from '@/components/lesson/Inspector.astro';
-import SqlBlock from '@/components/lesson/SqlBlock.astro';
+import CodeBlock from '@/components/lesson/CodeBlock.astro';
 import StepList from '@/components/lesson/StepList.astro';
 import Icon from '@/components/ui/Icon.astro';
 import PlayButton from '@/components/ui/PlayButton.astro';
 import { legendFor } from '@/lib/iso/labels';
 import { sceneJson, sceneViewBox } from '@/lib/iso/stage';
-import type { Lesson } from '@/lessons/types';
+import { progressKey } from '@/courses';
+import type { Course, Lesson } from '@/courses/types';
 
 interface Props {
+  course: Course;
   lesson: Lesson;
 }
-const { lesson } = Astro.props;
+const { course, lesson } = Astro.props;
+const lang = (s: { lang?: Course['codeLang'] }) => s.lang ?? course.codeLang;
 const { scene } = lesson;
 const first = scene.steps[0];
 const total = scene.steps.length;
@@ -19,7 +22,14 @@ const total = scene.steps.length;
 const legend = legendFor(scene);
 ---
 
-<section class="player" data-player data-hash data-lesson={lesson.slug} aria-label="Lesson walkthrough">
+<section
+  class="player"
+  data-player
+  data-hash
+  data-lesson={progressKey(course.id, lesson.slug)}
+  data-code-lang={course.codeLang}
+  aria-label="Lesson walkthrough"
+>
   <script type="application/json" data-scene is:inline set:html={sceneJson(scene)} />
 
   <div class="player__visual">
@@ -42,7 +52,7 @@ const legend = legendFor(scene);
         aria-label="Isometric drawing of the current step. The table below lists the same state as text."></svg>
       <noscript
         ><p class="stage-noscript">
-          The animated stage needs JavaScript. Every step is listed with its text, SQL and state table.
+          The animated stage needs JavaScript. Every step is listed with its text, code and state table.
         </p></noscript
       >
     </div>
@@ -55,7 +65,7 @@ const legend = legendFor(scene);
       <p class="step-index" data-step-index aria-live="polite">Step 1 of {total}</p>
       <h2 class="step-title" data-step-title>{first.title}</h2>
       <div class="step-body" data-step-body set:html={first.body} />
-      <SqlBlock sql={first.sql} />
+      <CodeBlock code={first.code} lang={lang(first)} />
     </div>
 
     <div class="controls">
@@ -95,7 +105,7 @@ const legend = legendFor(scene);
               </p>
               <h3 class="static-step__title">{s.title}</h3>
               <div class="step-body" set:html={s.body} />
-              <SqlBlock sql={s.sql} />
+              <CodeBlock code={s.code} lang={lang(s)} />
               {scene.inspector && <Inspector inspector={scene.inspector} rows={s.rows ?? []} />}
             </li>
           ))

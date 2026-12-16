@@ -1,0 +1,172 @@
+---
+/** One card per course, each linking to its course page, with a progress bar from saved progress. */
+import { courseHref, courses, progressKey } from '@/courses';
+
+const cards = courses.map((c) => {
+  const live = c.status === 'live' && c.lessons.length > 0;
+  const planned = c.modules.reduce((sum, m) => sum + (m.planned?.length ?? 0), 0);
+  return {
+    course: c,
+    live,
+    modules: live ? new Set(c.lessons.map((l) => l.module)).size : c.modules.length,
+    keys: c.lessons.map((l) => progressKey(c.id, l.slug)),
+    planned,
+  };
+});
+---
+
+<section class="wrap modules" id="courses" aria-labelledby="courses-title">
+  <h2 id="courses-title">The courses</h2>
+  <ul class="modules__grid" aria-label="Courses">
+    {
+      cards.map(({ course, live, modules, keys, planned }) => (
+        <li class="mcard">
+          <a class="mcard__link" href={courseHref(course.id)}>
+            <span class="mcard__num">
+              Course {course.number}
+              {!live && <span class="mcard__soon">In preparation</span>}
+            </span>
+            <span class="mcard__title">{course.title}</span>
+            <span class="mcard__blurb">{course.summary}</span>
+            <span class="mcard__foot">
+              {live ? (
+                <>
+                  <span class="mcard__count" data-mcard-count={JSON.stringify(keys)}>
+                    {keys.length} lessons
+                  </span>
+                  {/* Decorative: the count beside it says the same in words, so the link name stays clean. */}
+                  <span class="mcard__bar" aria-hidden="true" data-pct="0">
+                    <span />
+                  </span>
+                </>
+              ) : (
+                <span class="mcard__count">
+                  {planned} lessons planned in {modules} modules
+                </span>
+              )}
+            </span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<script>
+  import { moduleProgress } from '@/lib/course';
+  import { watchProgress } from '@/lib/progress';
+
+  const cards = [...document.querySelectorAll<HTMLElement>('[data-mcard-count]')];
+  watchProgress((store) => {
+    for (const c of cards) {
+      const keys: string[] = JSON.parse(c.dataset.mcardCount ?? '[]');
+      const m = moduleProgress(keys, store);
+      c.textContent = m.done || m.started ? `${m.done} of ${m.total} done` : `${m.total} lessons`;
+      const bar = c.parentElement?.querySelector<HTMLElement>('.mcard__bar');
+      if (bar) {
+        const pct = Math.round(m.fraction * 100);
+        bar.dataset.pct = String(pct);
+        bar.style.setProperty('--pct', `${pct}%`);
+      }
+    }
+  });
+</script>
+
+<style>
+  .modules {
+    padding-block: var(--space-11) 0;
+  }
+  .modules__grid {
+    list-style: none;
+    margin: var(--space-8) 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+  .mcard {
+    display: grid;
+  }
+  .mcard__link {
+    display: grid;
+    grid-template-rows: auto auto 1fr auto;
+    gap: var(--space-2);
+    height: 100%;
+    padding: var(--space-6);
+    border: 1px solid var(--line);
+    border-radius: var(--r-2);
+    background: var(--bg-raise);
+    color: var(--text);
+    text-decoration: none;
+    transition:
+      transform var(--t-fast) var(--ease-out),
+      background-color var(--t-med) var(--ease-out),
+      border-color var(--t-med) var(--ease-out);
+  }
+  .mcard__link:hover {
+    border-color: var(--line-strong);
+    background: var(--surface);
+    transform: translateY(-1px);
+  }
+  .mcard__link:active {
+    transform: translateY(1px);
+  }
+  .mcard__num,
+  .mcard__count {
+    font: 500 var(--step--1)/1.4 var(--font-mono);
+  }
+  .mcard__num {
+    color: var(--accent);
+  }
+  .mcard__count {
+    color: var(--text-muted);
+  }
+  .mcard__soon {
+    margin-left: var(--space-3);
+    padding: var(--space-1) var(--space-2);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-1);
+    color: var(--text-muted);
+    font-size: 0.75rem;
+  }
+  .mcard__title {
+    font-size: var(--step-1);
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .mcard__blurb {
+    color: var(--text-2);
+    font-size: 0.9375rem;
+  }
+  .mcard__foot {
+    align-self: end;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin-top: var(--space-2);
+  }
+  .mcard__bar {
+    flex: none;
+    width: 64px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--line);
+    overflow: hidden;
+  }
+  .mcard__bar > span {
+    display: block;
+    width: var(--pct, 0%);
+    height: 100%;
+    background: var(--accent);
+  }
+
+  @media (max-width: 760px) {
+    .modules {
+      padding-top: var(--space-10);
+    }
+    .modules__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

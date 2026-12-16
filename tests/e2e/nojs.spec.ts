@@ -12,7 +12,7 @@ const jsOnly = [
   '[data-play]',
   '.hero-stage',
 ];
-const pages = ['/', '/lessons/', '/lessons/update-writes-new-row/', '/no-such-page/'];
+const pages = ['/', '/postgres/', '/postgres/update-writes-new-row/', '/messaging/', '/no-such-page/'];
 
 for (const path of pages) {
   test(`no JS-only controls show without JavaScript: ${path}`, async ({ page }) => {
@@ -27,13 +27,13 @@ for (const path of pages) {
 }
 
 test('the step list shows without JavaScript', async ({ page }) => {
-  await page.goto('/lessons/update-writes-new-row/');
+  await page.goto('/postgres/update-writes-new-row/');
   await expect(page.locator('.steps__btn')).toHaveCount(8);
   for (const button of await page.locator('.steps__btn').all()) await expect(button).toBeVisible();
 });
 
 test('without JavaScript each step entry is a link to its own section with the full step', async ({ page }) => {
-  await page.goto('/lessons/update-writes-new-row/');
+  await page.goto('/postgres/update-writes-new-row/');
   const links = page.getByRole('list', { name: 'All steps' }).getByRole('link');
   await expect(links).toHaveCount(8);
   await expect(links.nth(2)).toHaveAttribute('href', '#step-3');
@@ -45,7 +45,7 @@ test('without JavaScript each step entry is a link to its own section with the f
 });
 
 test('without JavaScript every step is readable: title, text, SQL and the state table', async ({ page }) => {
-  await page.goto('/lessons/update-writes-new-row/');
+  await page.goto('/postgres/update-writes-new-row/');
   const steps = page.locator('[data-static-steps] > li');
   await expect(steps).toHaveCount(8);
   await expect(steps.first()).toContainText('Every row has two stamps');
@@ -55,7 +55,7 @@ test('without JavaScript every step is readable: title, text, SQL and the state 
 });
 
 test('without JavaScript the interactive narrative and controls are hidden', async ({ page }) => {
-  await page.goto('/lessons/update-writes-new-row/');
+  await page.goto('/postgres/update-writes-new-row/');
   for (const selector of ['[data-narrative]', '.controls', '.kbd-hint', '.player__visual .inspector']) {
     await expect(page.locator(selector).first(), selector).toBeHidden();
   }

@@ -21,18 +21,18 @@ test('the toggle switches theme, says which is on, and is remembered', async ({ 
     'content',
     now === 'light' ? '#f7f6f2' : '#0b0f14',
   );
-  await page.goto('/lessons/');
+  await page.goto('/postgres/');
   await expect(page.locator('html')).toHaveAttribute('data-theme', now);
 });
 
 test('a saved choice is applied before first paint', async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('postgres-guru:theme', 'light'));
+  await page.addInitScript(() => localStorage.setItem('system-guru:theme', 'light'));
   await page.goto('/');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   // No flash: the boot script sits in <head> before every stylesheet, so it runs before the first paint.
   const order = await page.evaluate(() => {
     const nodes = [...document.head.querySelectorAll('script:not([src]):not([type]), link[rel="stylesheet"], style')];
-    const boot = nodes.findIndex((n) => n.tagName === 'SCRIPT' && n.textContent?.includes('postgres-guru:theme'));
+    const boot = nodes.findIndex((n) => n.tagName === 'SCRIPT' && n.textContent?.includes('system-guru:theme'));
     const firstStyle = nodes.findIndex((n) => n.tagName !== 'SCRIPT');
     return { boot, firstStyle };
   });
@@ -110,7 +110,7 @@ test('a choice made in another tab applies here', async ({ page, context }, info
   const startsDark = !info.project.name.endsWith('-light');
   const other = startsDark ? 'light' : 'dark';
   const second = await context.newPage();
-  await second.goto('/lessons/');
+  await second.goto('/postgres/');
   await toggle(second).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', other);
   await expect(toggle(page)).toHaveAttribute('aria-pressed', String(!startsDark));

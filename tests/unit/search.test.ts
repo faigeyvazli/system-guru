@@ -1,16 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import { buildSearchIndex, searchLessons } from '@/lib/search';
-import { lessons } from '@/lessons';
-import { modules } from '@/lessons/modules';
+import { liveCourses } from '@/courses';
+import { postgres } from '@/courses/postgres';
 
-const index = buildSearchIndex(lessons, modules);
+const index = buildSearchIndex(liveCourses);
+const { lessons } = postgres;
 
 describe('buildSearchIndex', () => {
   it('has one entry per lesson, in reading order, with module and step titles', () => {
-    expect(index).toHaveLength(lessons.length);
+    expect(index).toHaveLength(liveCourses.reduce((n, c) => n + c.lessons.length, 0));
     expect(index[0]).toMatchObject({
       n: 1,
       slug: lessons[0].slug,
+      href: `/postgres/${lessons[0].slug}/`,
+      course: { id: 'postgres', short: 'PostgreSQL' },
       title: lessons[0].title,
       summary: lessons[0].summary,
       module: { number: '01' },
@@ -20,6 +23,12 @@ describe('buildSearchIndex', () => {
 });
 
 describe('searchLessons', () => {
+  it('keeps index order (course, then lesson) among equal matches across courses', () => {
+    const a = { ...index[1], slug: 'x', course: { id: 'messaging', short: 'Messaging' }, n: 1 };
+    const results = searchLessons([index[1], a], index[1].title);
+    expect(results.map((r) => r.entry.course.id)).toEqual(['postgres', 'messaging']);
+  });
+
   it('returns nothing for an empty or blank query', () => {
     expect(searchLessons(index, '')).toEqual([]);
     expect(searchLessons(index, '   ')).toEqual([]);

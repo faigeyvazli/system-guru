@@ -1,5 +1,5 @@
 import { lessonProgress, saveStep } from '../progress';
-import { highlightSql } from '../sql';
+import { CODE_LABEL, CODE_NOUN, highlightCode } from '../code';
 import { STATE_LABEL } from './labels';
 import { IsoStage } from './stage';
 import type { InspectorRow, Scene } from './types';
@@ -13,8 +13,10 @@ import type { InspectorRow, Scene } from './types';
  *   data-step-index       "Step 3 of 8"
  *   data-step-title       step heading
  *   data-step-body        step HTML
- *   data-step-sql         <code> for the step's SQL
- *   data-step-sql-wrap    hidden when a step has no SQL
+ *   data-step-sql         <code> for the step's statement or command
+ *   data-step-sql-label   the code panel's language word ("psql", "shell")
+ *   data-step-sql-wrap    hidden when a step has no code
+ *   data-sql-copy         the copy button: its name says what it copies
  *   data-prev / data-next buttons
  *   data-play             play/pause toggle (aria-pressed)
  *   data-progress         element whose scaleX shows autoplay progress
@@ -23,7 +25,8 @@ import type { InspectorRow, Scene } from './types';
  *   data-steps-fold       <details> around the step list: open at 1024px and up, folded below
  *
  * Root options: data-autoplay, data-loop, data-interval (ms), data-hash (sync #step-n),
- * data-lesson="slug" (save the step in localStorage and resume there; see ../progress).
+ * data-lesson="<course>/<slug>" (save the step in localStorage and resume there; see ../progress),
+ * data-code-lang (the course's code language, for steps without their own `lang`; default sql).
  */
 
 export function mountPlayer(root: HTMLElement) {
@@ -48,6 +51,8 @@ export function mountPlayer(root: HTMLElement) {
     body: $<HTMLElement>('[data-step-body]'),
     sql: $<HTMLElement>('[data-step-sql]'),
     sqlWrap: $<HTMLElement>('[data-step-sql-wrap]'),
+    sqlLabel: $<HTMLElement>('[data-step-sql-label]'),
+    sqlCopy: $<HTMLElement>('[data-sql-copy]'),
     prev: $<HTMLButtonElement>('[data-prev]'),
     next: $<HTMLButtonElement>('[data-next]'),
     play: $<HTMLButtonElement>('[data-play]'),
@@ -100,8 +105,11 @@ export function mountPlayer(root: HTMLElement) {
     if (ui.index) ui.index.textContent = `Step ${i + 1} of ${total}`;
     if (ui.title) ui.title.textContent = step.title;
     if (ui.body) ui.body.innerHTML = step.body;
-    if (ui.sql) ui.sql.innerHTML = step.sql ? highlightSql(step.sql) : '';
-    if (ui.sqlWrap) ui.sqlWrap.hidden = !step.sql;
+    const lang = step.lang ?? (root.dataset.codeLang === 'shell' ? 'shell' : 'sql');
+    if (ui.sql) ui.sql.innerHTML = step.code ? highlightCode(step.code, lang) : '';
+    if (ui.sqlWrap) ui.sqlWrap.hidden = !step.code;
+    if (ui.sqlLabel) ui.sqlLabel.textContent = CODE_LABEL[lang];
+    ui.sqlCopy?.setAttribute('aria-label', `Copy ${CODE_NOUN[lang]}`);
     if (ui.prev) ui.prev.disabled = i === 0 && !loop;
     if (ui.next) ui.next.disabled = i === total - 1 && !loop;
     ui.gotos.forEach((b) => {

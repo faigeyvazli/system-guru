@@ -10,8 +10,9 @@ import { collectStyles, settle } from './helpers';
  */
 const pages = [
   { name: 'home', path: '/' },
-  { name: 'lessons', path: '/lessons/' },
-  { name: 'lesson', path: '/lessons/update-writes-new-row/' },
+  { name: 'course', path: '/postgres/' },
+  { name: 'lesson', path: '/postgres/update-writes-new-row/' },
+  { name: 'messaging', path: '/messaging/' },
 ];
 
 for (const p of pages) {

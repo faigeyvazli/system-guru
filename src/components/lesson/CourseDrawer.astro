@@ -1,11 +1,13 @@
 ---
 import Icon from '@/components/ui/Icon.astro';
 import CourseOutline from '@/components/course/CourseOutline.astro';
+import type { Course } from '@/courses/types';
 
 interface Props {
+  course: Course;
   current: string;
 }
-const { current } = Astro.props;
+const { course, current } = Astro.props;
 ---
 
 <dialog class="drawer" aria-label="Course" data-drawer>
@@ -15,7 +17,7 @@ const { current } = Astro.props;
       <form method="dialog"><button class="icon-btn" aria-label="Close course outline"><Icon name="x" /></button></form>
     </div>
     <div class="drawer__body" data-drawer-body>
-      <CourseOutline current={current} />
+      <CourseOutline course={course} current={current} />
     </div>
   </div>
 </dialog>

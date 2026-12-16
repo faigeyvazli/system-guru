@@ -10,7 +10,7 @@ import sitemap from '@astrojs/sitemap';
 // glyphs outside the latin subset (the ← → keys, stage arrows, ≈) would render in Courier New or Arial
 // instead of Menlo or the system font.
 export default defineConfig({
-  site: 'https://postgres-guru.example',
+  site: 'https://system-guru.example',
   output: 'static',
   integrations: [sitemap()],
   fonts: [

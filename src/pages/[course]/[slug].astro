@@ -1,0 +1,38 @@
+---
+import Base from '@/layouts/Base.astro';
+import CourseDrawer from '@/components/lesson/CourseDrawer.astro';
+import LessonEnd from '@/components/lesson/LessonEnd.astro';
+import LessonHeader from '@/components/lesson/LessonHeader.astro';
+import LessonPlayer from '@/components/lesson/LessonPlayer.astro';
+import { liveCourses } from '@/courses';
+import type { Course, Lesson } from '@/courses/types';
+
+export function getStaticPaths() {
+  return liveCourses.flatMap((course) =>
+    course.lessons.map((lesson) => ({ params: { course: course.id, slug: lesson.slug }, props: { course, lesson } })),
+  );
+}
+
+interface Props {
+  course: Course;
+  lesson: Lesson;
+}
+const { course, lesson } = Astro.props;
+const { lessons } = course;
+const pos = lessons.findIndex((l) => l.slug === lesson.slug);
+---
+
+<Base title={lesson.title} description={lesson.summary} course={course.id}>
+  <LessonHeader course={course} lesson={lesson} n={pos + 1} mod={course.modules.find((m) => m.id === lesson.module)} />
+  <div class="wrap lesson-body">
+    <LessonPlayer course={course} lesson={lesson} />
+  </div>
+  <LessonEnd course={course.id} lesson={lesson} prev={lessons[pos - 1]} nextUp={lessons[pos + 1]} />
+  <CourseDrawer course={course} current={lesson.slug} />
+</Base>
+
+<style>
+  .lesson-body {
+    padding-bottom: var(--space-6);
+  }
+</style>

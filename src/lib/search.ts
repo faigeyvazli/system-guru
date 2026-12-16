@@ -1,8 +1,12 @@
-import type { Lesson, Module } from '@/lessons/types';
+import { lessonHref } from '@/courses/paths';
+import type { Course } from '@/courses/types';
 
 export interface SearchEntry {
+  /** 1-based lesson number within its course. */
   n: number;
   slug: string;
+  href: string;
+  course: { id: string; short: string };
   title: string;
   summary: string;
   steps: string[];
@@ -18,22 +22,27 @@ export interface SearchResult {
 
 const FIELDS: SearchField[] = ['title', 'summary', 'step', 'module'];
 
-export function buildSearchIndex(lessons: Lesson[], modules: Module[]): SearchEntry[] {
-  const byId = new Map(modules.map((m) => [m.id, m]));
-  return lessons.map((l, i) => {
-    const m = byId.get(l.module);
-    return {
-      n: i + 1,
-      slug: l.slug,
-      title: l.title,
-      summary: l.summary,
-      steps: l.scene.steps.map((s) => s.title),
-      module: { number: m?.number ?? '', title: m?.title ?? '' },
-    };
+/** One entry per published lesson, course by course in reading order. */
+export function buildSearchIndex(courses: Course[]): SearchEntry[] {
+  return courses.flatMap((c) => {
+    const byId = new Map(c.modules.map((m) => [m.id, m]));
+    return c.lessons.map((l, i) => {
+      const m = byId.get(l.module);
+      return {
+        n: i + 1,
+        slug: l.slug,
+        href: lessonHref(c.id, l.slug),
+        course: { id: c.id, short: c.short },
+        title: l.title,
+        summary: l.summary,
+        steps: l.scene.steps.map((s) => s.title),
+        module: { number: m?.number ?? '', title: m?.title ?? '' },
+      };
+    });
   });
 }
 
-/** Case-insensitive substring search. Each lesson appears once, under its best field; ties keep reading order. */
+/** Case-insensitive substring search. Each lesson appears once, under its best field; ties keep index order (course, then lesson). */
 export function searchLessons(index: SearchEntry[], query: string): SearchResult[] {
   const q = query.trim().toLowerCase();
   if (!q) return [];
@@ -48,5 +57,6 @@ export function searchLessons(index: SearchEntry[], query: string): SearchResult
       else if (has(entry.module.title)) results.push({ entry, field: 'module' });
     }
   }
-  return results.sort((a, b) => FIELDS.indexOf(a.field) - FIELDS.indexOf(b.field) || a.entry.n - b.entry.n);
+  // Array sort is stable, so equal fields keep the index's order.
+  return results.sort((a, b) => FIELDS.indexOf(a.field) - FIELDS.indexOf(b.field));
 }

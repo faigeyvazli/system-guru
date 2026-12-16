@@ -1,19 +1,20 @@
 ---
 import Base from '@/layouts/Base.astro';
 import Icon from '@/components/ui/Icon.astro';
+import { SITE } from '@/site';
 ---
 
 <Base
   title="Page not found"
-  description="This page does not exist. Every Postgres Guru lesson is listed on the lessons page."
+  description={`This page does not exist. Every ${SITE.name} course is listed on the home page.`}
   noindex
 >
   <section class="wrap notfound">
     <p class="kicker">404</p>
     <h1>This page is not here</h1>
-    <p class="lede">The address may be old or mistyped. Every lesson is listed on the lessons page.</p>
+    <p class="lede">The address may be old or mistyped. Every course and its lessons start from the home page.</p>
     <p class="notfound__actions">
-      <a class="btn btn--primary" href="/lessons/">All lessons <Icon name="arrow-right" /></a>
+      <a class="btn btn--primary" href="/#courses">All courses <Icon name="arrow-right" /></a>
       <button class="btn btn--ghost" type="button" data-search-open aria-label="Search lessons"
         ><Icon name="search" /> Search</button
       >

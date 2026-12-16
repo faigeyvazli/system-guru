@@ -1,14 +1,17 @@
 /**
  * Reading progress, kept in localStorage on the reader's device. Nothing leaves the browser.
  *
- * One entry per lesson slug: the step last shown (to resume), the furthest step reached, the step
- * count when it was saved, and whether the lesson is done. A lesson is done once its last step has
- * been shown; it stays done after that. Every write dispatches PROGRESS_EVENT on window so open
- * pages can update, and the storage event covers other tabs.
+ * One entry per lesson, keyed "<course>/<slug>" (see progressKey in src/courses): the step last shown (to
+ * resume), the furthest step reached, the step count when it was saved, and whether the lesson is done. A
+ * lesson is done once its last step has been shown; it stays done after that. Every write dispatches
+ * PROGRESS_EVENT on window so open pages can update, and the storage event covers other tabs.
  */
+import { SITE } from '../site';
 
-const KEY = 'postgres-guru:progress:v1';
-export const PROGRESS_EVENT = 'postgres-guru:progress';
+const KEY = `${SITE.storagePrefix}:progress:v2`;
+/** Postgres Guru's store: keyed by bare slug, every lesson a PostgreSQL one. Moved to KEY on first read. */
+const LEGACY_KEY = `${SITE.legacyStoragePrefix}:progress:v1`;
+export const PROGRESS_EVENT = `${SITE.storagePrefix}:progress`;
 
 export interface LessonProgress {
   /** 0-based step shown last. */
@@ -33,16 +36,34 @@ const isEntry = (v: unknown): v is LessonProgress => {
   return total > 0 && step >= 0 && max >= 0 && step < total;
 };
 
+const parseStore = (raw: string, prefix = ''): ProgressStore => {
+  const parsed: unknown = JSON.parse(raw);
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
+  const out: ProgressStore = {};
+  for (const [key, entry] of Object.entries(parsed)) if (isEntry(entry)) out[prefix + key] = entry;
+  return out;
+};
+
+/** Move Postgres Guru's progress to the current key, once. Returns what was moved, or undefined. */
+function migrateLegacy(): string | undefined {
+  const old = localStorage.getItem(LEGACY_KEY);
+  if (!old) return undefined;
+  let moved = '{}';
+  try {
+    moved = JSON.stringify(parseStore(old, 'postgres/'));
+  } catch {
+    // Unreadable old data: start fresh.
+  }
+  localStorage.setItem(KEY, moved);
+  localStorage.removeItem(LEGACY_KEY);
+  return moved;
+}
+
 /** All saved progress. Empty when storage is unavailable (private mode, blocked) or the data is not ours. */
 export function readProgress(): ProgressStore {
   try {
-    const raw = localStorage.getItem(KEY);
-    if (!raw) return {};
-    const parsed: unknown = JSON.parse(raw);
-    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
-    const out: ProgressStore = {};
-    for (const [slug, entry] of Object.entries(parsed)) if (isEntry(entry)) out[slug] = entry;
-    return out;
+    const raw = localStorage.getItem(KEY) ?? migrateLegacy();
+    return raw ? parseStore(raw) : {};
   } catch {
     return {};
   }
@@ -57,23 +78,30 @@ function writeProgress(store: ProgressStore) {
   window.dispatchEvent(new CustomEvent(PROGRESS_EVENT));
 }
 
-export const lessonProgress = (slug: string): LessonProgress | undefined => readProgress()[slug];
+export const lessonProgress = (key: string): LessonProgress | undefined => readProgress()[key];
 
-/** Record that step `step` (0-based) of `total` is on screen. Reaching the last step marks the lesson done. */
-export function saveStep(slug: string, step: number, total: number) {
+/**
+ * Record that step `step` (0-based) of `total` is on screen in the lesson saved under `key` ("<course>/<slug>").
+ * Reaching the last step marks the lesson done.
+ */
+export function saveStep(key: string, step: number, total: number) {
   const store = readProgress();
-  const prev = store[slug];
+  const prev = store[key];
   const done = (prev?.done ?? false) || step >= total - 1;
   const max = Math.max(prev?.max ?? 0, step);
   if (prev && prev.step === step && prev.max === max && prev.done === done && prev.total === total) return;
-  store[slug] = { step, max, total, done, at: Date.now() };
+  store[key] = { step, max, total, done, at: Date.now() };
   writeProgress(store);
 }
 
-/** Forget everything. */
-export function clearProgress() {
+/** Forget everything, or only the lessons whose keys start with `prefix` ("postgres/" for one course). */
+export function clearProgress(prefix?: string) {
   try {
-    localStorage.removeItem(KEY);
+    if (prefix === undefined) localStorage.removeItem(KEY);
+    else {
+      const kept = Object.fromEntries(Object.entries(readProgress()).filter(([k]) => !k.startsWith(prefix)));
+      localStorage.setItem(KEY, JSON.stringify(kept));
+    }
   } catch {
     // nothing to clear
   }

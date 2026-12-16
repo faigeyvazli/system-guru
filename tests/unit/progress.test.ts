@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { clearProgress, lessonProgress, PROGRESS_EVENT, readProgress, saveStep } from '@/lib/progress';
 
-const KEY = 'postgres-guru:progress:v1';
+const KEY = 'system-guru:progress:v2';
+const LEGACY_KEY = 'postgres-guru:progress:v1';
 
 function fakeStorage() {
   const data = new Map<string, string>();
@@ -85,9 +86,36 @@ describe('progress', () => {
   });
 
   it('clears everything', () => {
-    saveStep('wal', 3, 8);
+    saveStep('postgres/wal', 3, 8);
     clearProgress();
     expect(readProgress()).toEqual({});
     expect(events).toBe(2);
+  });
+
+  it('clears one course only', () => {
+    saveStep('postgres/wal', 3, 8);
+    saveStep('messaging/pub-sub', 1, 8);
+    clearProgress('postgres/');
+    expect(Object.keys(readProgress())).toEqual(['messaging/pub-sub']);
+  });
+
+  it('moves Postgres Guru progress under the postgres course, once', () => {
+    const ok = { step: 1, max: 1, total: 6, done: false, at: 1 };
+    storage.setItem(LEGACY_KEY, JSON.stringify({ wal: ok, bad: { step: 'x' } }));
+    expect(readProgress()).toEqual({ 'postgres/wal': ok });
+    expect(storage.data.has(LEGACY_KEY)).toBe(false);
+    expect(JSON.parse(storage.data.get(KEY) ?? '{}')).toEqual({ 'postgres/wal': ok });
+  });
+
+  it('prefers current progress over an old store', () => {
+    saveStep('postgres/toast', 2, 8);
+    storage.setItem(LEGACY_KEY, JSON.stringify({ wal: { step: 1, max: 1, total: 6, done: false, at: 1 } }));
+    expect(Object.keys(readProgress())).toEqual(['postgres/toast']);
+  });
+
+  it('starts fresh from an unreadable old store', () => {
+    storage.setItem(LEGACY_KEY, '{not json');
+    expect(readProgress()).toEqual({});
+    expect(storage.data.has(LEGACY_KEY)).toBe(false);
   });
 });

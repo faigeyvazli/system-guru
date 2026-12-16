@@ -1,8 +1,11 @@
-# Postgres Guru
+# System Guru
 
-A static website that teaches advanced PostgreSQL (internals, MVCC, indexes, planner, WAL, locking, scaling).
-Every lesson is an **animated isometric stage** plus a step-by-step description, a tuple/row inspector and
-the SQL for each step.
+A static website of courses on how the systems behind an app work inside. Course 01 teaches advanced PostgreSQL
+(internals, MVCC, indexes, planner, WAL, locking, scaling); course 02, in preparation, covers messaging (brokers,
+queues and logs, pub-sub, delivery guarantees, orchestration, real-time updates), checked against Kafka and
+RabbitMQ. Every lesson is an **animated isometric stage** plus a step-by-step description, a row inspector and
+the SQL or command for each step. The site's name and storage prefix live in `src/site.ts` (it was Postgres Guru;
+theme and progress saved under the old `postgres-guru:` keys move over on first read).
 
 ## Stack
 
@@ -41,56 +44,68 @@ While it is the `*.example` placeholder, pages get no canonical link.
 src/
   lib/iso/types.ts      Scene / Floor / Step / Block / Link / InspectorRow — the lesson data model
   lib/iso/stage.ts      IsoStage: SVG isometric renderer, diffs steps by block id, WAAPI tweens; flat label sizing
-  lib/iso/player.ts     Wires a [data-player] element: step text, SQL, inspector, prev/next/play, hash, keys
+  site.ts               SITE: name, wordmark, localStorage prefix (and the legacy one migrated from)
+  lib/iso/player.ts     Wires a [data-player] element: step text, code, inspector, prev/next/play, hash, keys
                         (ignores arrow keys while a <dialog> is open; syncs the step-list <details> at 1024px)
   lib/iso/labels.ts     Default legend words per block kind (KIND_LABEL)
   lib/sql.ts            Tiny SQL highlighter (build time and browser)
-  lib/progress.ts       Reading progress in localStorage
-  lib/progress-ui.ts    mountProgressMarks: writes saved progress into the DOM (lessons page, drawer, home cards)
+  lib/code.ts           highlightCode by language (sql, shell), the code panel's label and copy noun
+  lib/progress.ts       Reading progress in localStorage, keyed "<course>/<slug>"; migrates Postgres Guru's v1 store
+  lib/progress-ui.ts    mountProgressMarks: writes saved progress into the DOM (course page, drawer)
   lib/course.ts         courseGroups, lessonStatus, statusCounts, moduleProgress (pure course logic)
-  lib/search.ts         buildSearchIndex, searchLessons: ranked title > summary > step title > module
+  lib/search.ts         buildSearchIndex(courses), searchLessons: ranked title > summary > step title > module
   lib/theme.ts          Saved theme choice (localStorage), data-theme, theme-color; the boot script in <head> uses it
   lib/continue.ts       Which lesson a "Continue lesson N" button opens
-  lessons/types.ts      Lesson and Module types
-  lessons/modules.ts    The nine modules, in reading order; the lessons page shows a module once it has a lesson
-  lessons/helpers.ts    slot / tup / pillar / row helpers for lesson files
-  lessons/index.ts      Lesson registry, in reading order
-  lessons/<slug>.ts     One file per lesson (data only)
+  courses/types.ts      Course, Lesson, Module (with `planned` lesson titles), CourseId, CodeLang
+  courses/index.ts      courses (home order), courseById, liveCourses, allLessons()
+  courses/paths.ts      courseHref, lessonHref, progressKey (no data imports, safe for browser scripts)
+  courses/helpers.ts    slot / tup / pillar / row helpers for lesson files
+  courses/postgres/     index.ts (the Course), modules.ts (nine modules), lessons.ts (registry, reading order),
+                        <slug>.ts (one file per lesson, data only)
+  courses/messaging/    index.ts (planned Course, codeLang shell), modules.ts (eight modules, planned titles)
   layouts/Base.astro    The HTML shell every page uses
   components/layout/    SiteHeader, SiteFooter
   components/ui/        Icon, PlayButton, ThemeToggle (header button, aria-pressed = dark),
                         SearchDialog (⌘K / Ctrl K combobox; mounted once in Base)
-  components/home/      HeroStage + hero-scene.ts (the looping home visual), ContinueCard, ModuleGrid
-  components/lesson/    LessonPlayer (stage + step text), Inspector, SqlBlock (SQL panel; its own script copies), StepList,
+  components/home/      HeroStage + hero-scene.ts (the looping home visual), ContinueCard, CourseGrid
+  components/lesson/    LessonPlayer (stage + step text), Inspector, CodeBlock (code panel; its own script copies), StepList,
                         LessonHeader (crumbs, Course button, meta, prerequisites), CourseDrawer, LessonEnd (pager)
   components/course/    LessonRow, JumpBar (sticky module bar), StatusFilter (chips + empty state),
                         CourseOutline (compact modules and lessons; used by the course drawer only)
   styles/               tokens.css, base.css, iso.css
-  pages/index.astro     Home: hero, continue card, module grid, how a lesson works
-  pages/lessons/index.astro   Lessons page: jump bar, status filter, every module and lesson with saved progress
-  pages/lessons/[slug].astro  Lesson page, generated from the registry
+  pages/index.astro     Home: hero, continue card, course grid, how a lesson works
+  pages/[course]/index.astro  Course page: live = jump bar, status filter, every module and lesson with saved
+                              progress; planned = every module and its planned lessons
+  pages/[course]/[slug].astro Lesson page, generated from every live course
   pages/search.json.ts  Static search index, fetched the first time the dialog opens
-  pages/404.astro       Not-found page (title, a link to the lessons page, search)
+  pages/404.astro       Not-found page (title, a link to the courses, search)
 tests/
-  unit/                 Vitest: SQL highlighter, progress, continue, theme, flat label size, lesson-data
-                        checker, palette rules (palette.test.ts, maths in color.ts)
+  unit/                 Vitest: SQL and shell highlighters, progress, continue, theme, flat label size, lesson-data
+                        checker (per course, against docs/curricula), palette rules (palette.test.ts, maths in color.ts)
   e2e/                  Playwright: visual (screenshots), styles (computed-style JSON), stage states,
-                        a11y (axe + keys), theme, header (14 widths), search, home, lessons-page, drawer,
-                        lesson-page, progress; helpers.ts; fixtures.ts (seedProgress);
+                        a11y (axe + keys), theme, header (14 widths), search, home, course-page, drawer,
+                        lesson-page, progress; helpers.ts; fixtures.ts (seedProgress, seedLegacyProgress);
                         baselines in __screenshots__/<project>/
 ```
 
 ## Pages
 
+- **URLs:** `/` home, `/<course>/` course page, `/<course>/<slug>/` lesson. Course ids: `postgres`, `messaging`.
+  Build every link with `courseHref` / `lessonHref`, never a literal path.
 - **Home:** hero (headline, lede, Start or Continue button, looping stage with a pause button); the continue card,
-  shown only when progress is saved (lesson, step reached, resume button); the module grid (3 / 2 / 1 columns,
-  each card links to its module on the lessons page; its progress bar is decorative, `aria-hidden`); how a lesson works.
-- **Lessons:** header with counts; a sticky jump bar of module numbers that tracks the current module (links to
+  shown only when progress is saved (course, lesson, step reached, resume button; it picks across every course); the
+  course grid (`#courses`, 2 / 1 columns, each card links to its course page; a live card's progress bar is
+  decorative, `aria-hidden`; a planned card says "In preparation"); how a lesson works.
+- **Course (live):** header with counts and the docs it is checked against; a sticky jump bar of module numbers that tracks the current module (links to
   modules hidden by the filter are dimmed and `aria-disabled`); status filter chips (`aria-pressed`) with counts and
-  an empty state with "Show all"; every module and its lessons with status. The filter is not stored.
-- **Lesson:** header (crumbs, Course button that opens the drawer, title, summary, meta line, a prerequisite
+  an empty state with "Show all"; every module and its lessons with status; "Reset progress" clears this course
+  only. The filter is not stored.
+- **Course (planned):** header ("Course 02 · In preparation"), the docs, every module with its planned lesson titles
+  from `Module.planned`, numbered across the course. No filter or jump bar.
+- **Lesson:** header (crumbs Course short name / Module / Lesson, Course button that opens the drawer, title, summary, meta line, a prerequisite
   disclosure whose entries link to a lesson when their text equals its title); the player; the end (what to keep,
-  sources, previous / next pager). Below 1024px the step list folds into a `<details>` and the prev / play / next
+  sources, previous / next pager within the course). "Continue" buttons on course and lesson pages stay in that
+  course (`Base` gets `course`); elsewhere they span every course. Below 1024px the step list folds into a `<details>` and the prev / play / next
   controls stay pinned to the bottom of the screen; focus scrolls clear of that bar.
 - **Lesson on mobile, visual vs DOM order:** below 1024px the screen reads stage, step text, inspector, step list,
   controls. The DOM keeps the desktop grouping (`.player__visual`: stage, inspector; `.player__text`: step text
@@ -98,9 +113,11 @@ tests/
   both groups become `display: contents` and CSS `order` interleaves them, with the controls last so
   `position: sticky; bottom: 0` keeps them on screen while the player is. Tab order follows the DOM, not the
   screen; keep each group's own order sensible when adding to it.
-- **Header:** steps down to stay on one line: at ≤ 900px no "How it works" and search becomes an icon; at ≤ 640px
-  no Lessons link and no wordmark.
-- **Search:** ⌘K / Ctrl K or the header button opens the dialog on every page, including 404.
+- **Header:** wordmark from `SITE`, Courses (`/#courses`), How it works, search, theme, Start/Continue. Steps down to
+  stay on one line: at ≤ 900px no "How it works" and search becomes an icon; at ≤ 640px no Courses link and no
+  wordmark.
+- **Search:** ⌘K / Ctrl K or the header button opens the dialog on every page, including 404. It indexes every live
+  course; once there is more than one, results and the empty-query module list name the course.
 
 ## How the stage works
 
@@ -138,12 +155,15 @@ tests/
   (`tile-numbers.test.ts`) fails if any block, or any floor drawn later, covers a face number in any step.
 - The table under the stage is per lesson: `scene.inspector.columns` plus `rows` on each step
   (`cells` in column order and a `state` for the pill).
-- Shared lesson helpers (`slot`, `tup`, `pillar`, `row`) live in `src/lessons/helpers.ts`.
+- A step's `code` is in the course's `codeLang` (`sql` for PostgreSQL, `shell` for messaging) unless the step sets
+  `lang`. The panel's label reads psql or shell and the copy button "Copy SQL" or "Copy command".
+- Shared lesson helpers (`slot`, `tup`, `pillar`, `row`) live in `src/courses/helpers.ts`.
 
 ## Writing lessons
 
-The curriculum (9 modules, 47 lessons) is planned in `docs/curriculum.md`. Update its Status column when a
-lesson goes live. Use the project skill `/new-lesson` (`.claude/skills/new-lesson/SKILL.md`), which holds a
+Each course's plan is `docs/curricula/<course>.md` (PostgreSQL: 9 modules, 47 lessons; messaging: 8 modules,
+32 planned lessons, a draft not yet reviewed). Update its Status column when a lesson goes live; in a planned course
+also remove the title from `Module.planned`. Use the project skill `/new-lesson` (`.claude/skills/new-lesson/SKILL.md`), which holds a
 template.
 
 **Advanced topics, plain language.** The reader writes SQL every day but has never looked inside PostgreSQL.
@@ -154,18 +174,20 @@ template.
 - Short sentences, everyday words, active voice. Say "PostgreSQL writes", not "a write is performed".
 - Analogies only when they are accurate ("the WAL is a diary written before the work").
 - Concrete numbers over adjectives: "8 KB", "about 2 KB", "200 million", not "large" or "many".
-- Content must be technically exact. Check every claim against the PostgreSQL docs or source. Note that
+- Content must be technically exact. Check every claim against the official docs or source (PostgreSQL; Kafka
+  and RabbitMQ for messaging). For PostgreSQL note that
   /docs/current/ is the newest major version; check version-specific pages for the range you claim
   (`src/backend/access/heap/README.HOT` etc.) and list the sources in `further`. When a number depends on
   the version or on settings, say so or leave it out.
-- State the PostgreSQL versions it was checked against (`versions`).
+- State the versions it was checked against, with the product name (`versions`: "PostgreSQL 14 to 19").
 - 6 to 10 steps. Each step: a title that names the thing, 1–2 short paragraphs (`<p>`, `<code>`, `<em>` only,
-  60–110 words), one SQL snippet a reader can paste into psql, and the inspector rows for that state.
+  60–110 words), one SQL statement or shell command a reader can paste and run, and the inspector rows for that
+  state.
 - No hype words ("powerful", "seamless", "unlock", "dive into", "under the hood"), no exclamation marks.
 
 `npm test` checks every lesson: 6 to 10 steps, unique block ids per step, links that join blocks on stage,
-inspector cells that match the columns, flat labels that fit, and a registry that matches the `live` rows
-of `docs/curriculum.md`.
+inspector cells that match the columns, flat labels that fit, and per course a registry that matches the `live`
+rows of `docs/curricula/<course>.md`, planned titles that the plan lists, and a planned course with no lessons.
 
 ## Design rules
 
@@ -198,7 +220,8 @@ Project-specific:
 - Dialogs use native `<dialog>` with `showModal()`: Esc closes, focus returns to the opener; the player ignores
   arrow keys while one is open. Dialogs slide or fade only when the reader has not asked for reduced motion.
 - Row and module progress marks go through `mountProgressMarks` (`data-progress-item`, `data-progress-label`,
-  `data-module-done`); pages may summarise progress (counts, bars, the continue card) from `watchProgress`.
+  `data-module-done`, all holding `progressKey(course, slug)`); pages may summarise progress (counts, bars, the
+  continue card) from `watchProgress`. localStorage keys: `system-guru:theme`, `system-guru:progress:v2`.
 - Controls are at least 44px in both directions (the Copy SQL button has a 44px hit area).
 - Without JavaScript the site still reads: controls that need it are hidden (`<noscript><style>` in Base.astro and
   LessonPlayer), and a lesson prints every step (text, SQL, state table) in a `<noscript>` block with ids
@@ -214,11 +237,12 @@ Project-specific:
   stage snapshots do not move when the page layout around them changes.
 - `header.spec.ts` checks the header at 14 widths, covering the sizes between the visual projects.
 - A diff means the change is visible. An intended change is redesign work or a content edit: lesson text,
-  a new lesson, a new module. The `lessons` baseline holds every lesson title and summary, `home` holds the
-  lesson and module counts, `lesson` and the first stage hold `update-writes-new-row`, and the stage
-  snapshots also read `gist-exclusion`, `checkpoints`, `table-pages` and `vacuum-cleans-up`.
+  a new lesson, a new module. The `course` baseline (`/postgres/`) holds every PostgreSQL lesson title and
+  summary, `messaging` (`/messaging/`) the messaging plan, `home` the course cards and lesson counts, `lesson` and
+  the first stage hold `update-writes-new-row`, and the stage snapshots also read `gist-exclusion`,
+  `checkpoints`, `table-pages` and `vacuum-cleans-up`.
 - For an intended change, review the diff first, then re-record only the affected snapshots by test title,
-  e.g. `npx playwright test -g "same: (home|lessons)$" --update-snapshots` or
+  e.g. `npx playwright test -g "same: (home|course)$" --update-snapshots` or
   `npx playwright test -g "same: checkpoints" --update-snapshots`. Name what changed in the commit.
 - Never re-record to make an unintended diff go away.
 - Without `--project`, re-recording covers all four projects; add `--project=desktop` to limit it.

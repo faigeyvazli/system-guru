@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { settle } from './helpers';
 
-const pages = ['/', '/lessons/', '/lessons/update-writes-new-row/', '/no-such-page/'];
+const pages = ['/', '/postgres/', '/postgres/update-writes-new-row/', '/messaging/', '/no-such-page/'];
 
 for (const path of pages) {
   test(`no serious accessibility problems: ${path}`, async ({ page }) => {
@@ -22,7 +22,7 @@ test('an unknown address answers 404', async ({ page }) => {
 });
 
 test('arrow keys step through a lesson and update the address', async ({ page }) => {
-  await page.goto('/lessons/update-writes-new-row/');
+  await page.goto('/postgres/update-writes-new-row/');
   // The player script adds is-ready once its key handler is attached.
   await expect(page.locator('.player')).toHaveClass(/\bis-ready\b/);
   const index = page.locator('[data-step-index]').first();
@@ -35,7 +35,7 @@ test('arrow keys step through a lesson and update the address', async ({ page })
 });
 
 test('the play control has a name and a pressed state', async ({ page }) => {
-  await page.goto('/lessons/update-writes-new-row/');
+  await page.goto('/postgres/update-writes-new-row/');
   const play = page.locator('.player [data-play]');
   await expect(play).toHaveAttribute('aria-label', 'Play walkthrough');
   await expect(play).toHaveAttribute('aria-pressed', 'false');
@@ -59,7 +59,7 @@ test('no serious accessibility problems with search open', async ({ page }) => {
 });
 
 test('no serious accessibility problems with the course drawer open', async ({ page }) => {
-  await page.goto('/lessons/update-writes-new-row/');
+  await page.goto('/postgres/update-writes-new-row/');
   await page.getByRole('button', { name: 'Course', exact: true }).click();
   await expect(page.getByRole('dialog', { name: 'Course' })).toBeVisible();
   const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();

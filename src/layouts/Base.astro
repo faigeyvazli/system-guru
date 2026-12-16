@@ -4,7 +4,9 @@ import { THEME_COLOR, themeBootScript } from '@/lib/theme';
 import '@/styles/tokens.css';
 import '@/styles/base.css';
 import '@/styles/iso.css';
-import { lessons } from '@/lessons';
+import { allLessons, lessonHref, progressKey } from '@/courses';
+import type { CourseId } from '@/courses/types';
+import { SITE } from '@/site';
 import SiteFooter from '@/components/layout/SiteFooter.astro';
 import SiteHeader from '@/components/layout/SiteHeader.astro';
 import SearchDialog from '@/components/ui/SearchDialog.astro';
@@ -14,14 +16,25 @@ interface Props {
   description: string;
   /** Keep the page out of search results (the 404 page): a robots noindex meta and no canonical link. */
   noindex?: boolean;
+  /** The course this page belongs to: its "Continue" buttons stay in that course. Elsewhere they span every course. */
+  course?: CourseId;
 }
-const { title, description, noindex = false } = Astro.props;
+const { title, description, noindex = false, course } = Astro.props;
 // Only a real site gets canonical links: the placeholder `*.example` host would point crawlers nowhere.
 const realSite = Astro.site !== undefined && !Astro.site.hostname.endsWith('.example');
 const canonical = realSite && !noindex ? new URL(Astro.url.pathname, Astro.site) : undefined;
-const fullTitle = title === 'Postgres Guru' ? title : `${title} · Postgres Guru`;
+const fullTitle = title === SITE.name ? title : `${title} · ${SITE.name}`;
 // Reading order for the "Continue lesson N" buttons (see the script below) and the home page's continue card.
-const order = lessons.map((l, i) => ({ slug: l.slug, n: i + 1, title: l.title, total: l.scene.steps.length }));
+const order = allLessons()
+  .filter((e) => !course || e.course.id === course)
+  .map(({ course: c, lesson: l, n }) => ({
+    key: progressKey(c.id, l.slug),
+    href: lessonHref(c.id, l.slug),
+    n,
+    course: c.short,
+    title: l.title,
+    total: l.scene.steps.length,
+  }));
 ---
 
 <!doctype html>
@@ -61,7 +74,7 @@ const order = lessons.map((l, i) => ({ slug: l.slug, n: i + 1, title: l.title, t
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
-    <SiteHeader />
+    <SiteHeader course={course} />
     <script type="application/json" id="lesson-order" set:html={JSON.stringify(order)} />
     <main id="main">
       <slot />

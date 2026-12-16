@@ -65,12 +65,17 @@ export interface InspectorRow {
   label?: string;
 }
 
+/** Language of a step's code panel: SQL dims `--` comments, shell dims `#` comments. */
+export type CodeLang = 'sql' | 'shell';
+
 export interface Step {
   title: string;
   /** Trusted HTML authored in the lesson file (short paragraphs, <code>, <em>). */
   body: string;
-  /** Optional SQL shown with the step. `--` comments are dimmed. */
-  sql?: string;
+  /** Optional statement or command shown with the step, in the course's language unless `lang` says otherwise. */
+  code?: string;
+  /** Language of `code` when it differs from the course's (shell commands in a PostgreSQL lesson). */
+  lang?: CodeLang;
   blocks: Block[];
   links?: Link[];
   rows?: InspectorRow[];

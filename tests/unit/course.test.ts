@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { courseGroups, lessonStatus, moduleProgress, statusCounts } from '@/lib/course';
 import type { LessonProgress } from '@/lib/progress';
-import { lessons } from '@/lessons';
-import { modules } from '@/lessons/modules';
+import { postgres } from '@/courses/postgres';
+
+const { lessons, modules } = postgres;
 
 const p = (step: number, total: number, done = false): LessonProgress => ({ step, max: step, total, done, at: 1 });
 

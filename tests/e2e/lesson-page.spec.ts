@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-const lesson = '/lessons/update-writes-new-row/';
+const lesson = '/postgres/update-writes-new-row/';
 
 test('the copy button copies the current step SQL', async ({ page, context, browserName }) => {
   test.skip(browserName !== 'chromium');
@@ -42,20 +42,20 @@ test('previous and next lessons are linked at the end', async ({ page }) => {
   const nav = page.getByRole('navigation', { name: 'More lessons' });
   await expect(nav.getByRole('link', { name: /Previous.*What a table really is/ })).toHaveAttribute(
     'href',
-    '/lessons/table-pages/',
+    '/postgres/table-pages/',
   );
   await expect(nav.getByRole('link', { name: /Next.*Who cleans up old rows/ })).toHaveAttribute(
     'href',
-    '/lessons/vacuum-cleans-up/',
+    '/postgres/vacuum-cleans-up/',
   );
 });
 
 test('the first lesson links only forward, the last only back', async ({ page }) => {
-  await page.goto('/lessons/table-pages/');
+  await page.goto('/postgres/table-pages/');
   let nav = page.getByRole('navigation', { name: 'More lessons' });
   await expect(nav.getByRole('link', { name: /Next/ })).toHaveCount(1);
   await expect(nav.getByRole('link', { name: /Previous/ })).toHaveCount(0);
-  await page.goto('/lessons/monitoring/');
+  await page.goto('/postgres/monitoring/');
   nav = page.getByRole('navigation', { name: 'More lessons' });
   await expect(nav.getByRole('link', { name: /Previous/ })).toHaveCount(1);
   await expect(nav.getByRole('link', { name: /Next/ })).toHaveCount(0);
@@ -115,7 +115,7 @@ test('mobile: the step list is folded before the player script runs', async ({ p
 });
 
 test('a step link shows that step in place and updates the address', async ({ page }) => {
-  await page.goto('/lessons/update-writes-new-row/');
+  await page.goto('/postgres/update-writes-new-row/');
   // On narrow screens the step list starts folded.
   const summary = page.locator('details.steps-fold > summary');
   if (await summary.isVisible()) await summary.click();
@@ -130,7 +130,7 @@ test('a step link shows that step in place and updates the address', async ({ pa
 });
 
 test('labels sit above blocks and arrows, so neither covers one', async ({ page }) => {
-  await page.goto('/lessons/update-writes-new-row/#step-4');
+  await page.goto('/postgres/update-writes-new-row/#step-4');
   const layers = await page.evaluate(() => {
     const svg = document.querySelector('[data-stage]')!;
     const kids = [...svg.children].map((c) => c.getAttribute('class') ?? c.tagName);

@@ -3,6 +3,7 @@ import {
   applyTheme,
   currentTheme,
   effectiveTheme,
+  LEGACY_THEME_KEY,
   setTheme,
   THEME_COLOR,
   THEME_KEY,
@@ -14,6 +15,7 @@ function fakeStorage(init: Record<string, string> = {}) {
   return {
     getItem: (k: string) => data.get(k) ?? null,
     setItem: (k: string, v: string) => void data.set(k, v),
+    removeItem: (k: string) => void data.delete(k),
     data,
   };
 }
@@ -134,6 +136,16 @@ describe('themeBootScript', () => {
   it('applies a saved choice before paint and leaves the OS in charge otherwise', () => {
     expect(run(fakeStorage({ [THEME_KEY]: 'light' })).documentElement.dataset.theme).toBe('light');
     expect(run(fakeStorage()).documentElement.dataset.theme).toBeUndefined();
+  });
+
+  it('moves a choice saved by Postgres Guru to the current key, once', () => {
+    const storage = fakeStorage({ [LEGACY_THEME_KEY]: 'light' });
+    expect(run(storage).documentElement.dataset.theme).toBe('light');
+    expect(storage.data.get(THEME_KEY)).toBe('light');
+    expect(storage.data.has(LEGACY_THEME_KEY)).toBe(false);
+    // A current choice wins over a stale old one.
+    const both = fakeStorage({ [THEME_KEY]: 'dark', [LEGACY_THEME_KEY]: 'light' });
+    expect(run(both).documentElement.dataset.theme).toBe('dark');
   });
 
   it('ignores a junk saved value', () => {

@@ -1,0 +1,289 @@
+---
+import Base from '@/layouts/Base.astro';
+import JumpBar from '@/components/course/JumpBar.astro';
+import LessonRow from '@/components/course/LessonRow.astro';
+import StatusFilter from '@/components/course/StatusFilter.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { courses, progressKey } from '@/courses';
+import type { Course } from '@/courses/types';
+import { courseGroups } from '@/lib/course';
+
+export function getStaticPaths() {
+  return courses.map((course) => ({ params: { course: course.id }, props: { course } }));
+}
+
+interface Props {
+  course: Course;
+}
+const { course } = Astro.props;
+const { lessons } = course;
+const live = course.status === 'live' && lessons.length > 0;
+// Only modules with a published lesson are shown; lesson numbers run across the whole course.
+const groups = courseGroups(lessons, course.modules);
+const minutes = lessons.reduce((sum, l) => sum + l.minutes, 0);
+// Rounded to the nearest half hour.
+const hours = Math.round(minutes / 30) / 2;
+// A planned course lists its planned lessons, numbered across the course like published ones.
+let plannedN = 0;
+const plan = course.modules.map((m) => ({ ...m, titles: (m.planned ?? []).map((t) => ({ t, n: ++plannedN })) }));
+---
+
+<Base
+  title={course.title}
+  description={live
+    ? `All ${lessons.length} lessons of ${course.title}, in reading order: ${course.summary}`
+    : `${course.title}, in preparation: ${course.summary}`}
+  course={course.id}
+>
+  <header class="lessons-head">
+    <div class="wrap">
+      <p class="kicker">Course {course.number}{!live && ' · In preparation'}</p>
+      <h1>{course.title}</h1>
+      {
+        live ? (
+          <p class="lede">
+            {lessons.length} lessons in {groups.length} modules, about {hours} hours in all. Each module builds on the
+            one before it, but every lesson lists what it assumes, so you can start wherever your question is.
+          </p>
+        ) : (
+          <p class="lede">
+            {course.summary} The first lessons are being written. This is the plan: {plannedN} lessons in {plan.length}{' '}
+            modules.
+          </p>
+        )
+      }
+      <p class="lessons-head__docs">
+        Checked against{' '}
+        {
+          course.docs.map((d, i) => (
+            <>
+              {i > 0 && (i === course.docs.length - 1 ? ' and ' : ', ')}
+              <a class="link" href={d.href} rel="noopener">
+                {d.label} <Icon name="external" class="ext" />
+              </a>
+            </>
+          ))
+        }
+      </p>
+    </div>
+  </header>
+
+  {
+    live ? (
+      <>
+        <JumpBar groups={groups} />
+
+        <section class="lessons" aria-label="All lessons">
+          <div class="wrap">
+            <StatusFilter />
+            {groups.map((g) => (
+              <div class="module" id={`module-${g.number}`} data-module>
+                <div class="module__head">
+                  <p class="module__num">
+                    Module {g.number}
+                    <span
+                      class="module__done"
+                      data-module-done={JSON.stringify(
+                        g.items.map(({ lesson }) => progressKey(course.id, lesson.slug)),
+                      )}
+                      hidden
+                    />
+                  </p>
+                  <h2>{g.title}</h2>
+                  <p class="module__blurb">{g.blurb}</p>
+                </div>
+                <ul class="lessons__list">
+                  {g.items.map(({ lesson, n }) => (
+                    <LessonRow course={course.id} lesson={lesson} n={n} />
+                  ))}
+                </ul>
+              </div>
+            ))}
+            <p class="lessons__reset" data-progress-reset-wrap hidden>
+              Progress is saved in this browser only.
+              <button type="button" class="reset-btn" data-progress-reset data-course-prefix={`${course.id}/`}>
+                Reset progress
+              </button>
+            </p>
+          </div>
+        </section>
+      </>
+    ) : (
+      <section class="lessons" aria-label="Planned lessons">
+        <div class="wrap">
+          {plan.map((m) => (
+            <div class="module" id={`module-${m.number}`}>
+              <div class="module__head">
+                <p class="module__num">Module {m.number}</p>
+                <h2>{m.title}</h2>
+                <p class="module__blurb">{m.blurb}</p>
+              </div>
+              <ol class="lessons__list planned">
+                {m.titles.map(({ t, n }) => (
+                  <li class="planned__item">
+                    <span class="planned__n">{String(n).padStart(2, '0')}</span>
+                    <span class="planned__title">{t}</span>
+                    <span class="planned__tag">Planned</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          ))}
+        </div>
+      </section>
+    )
+  }
+</Base>
+
+<script>
+  import { clearProgress, watchProgress } from '@/lib/progress';
+  import { mountProgressMarks } from '@/lib/progress-ui';
+
+  mountProgressMarks();
+
+  // The reset button shows only when something is saved for this course, and clears only this course.
+  const reset = document.querySelector<HTMLElement>('[data-progress-reset]');
+  const prefix = reset?.dataset.coursePrefix ?? '';
+  const resetWrap = document.querySelector<HTMLElement>('[data-progress-reset-wrap]');
+  if (resetWrap) watchProgress((store) => (resetWrap.hidden = !Object.keys(store).some((k) => k.startsWith(prefix))));
+
+  reset?.addEventListener('click', () => {
+    if (confirm('Clear the saved progress for every lesson in this course? This cannot be undone.'))
+      clearProgress(prefix);
+  });
+</script>
+
+<style>
+  .lessons-head {
+    padding-block: var(--space-9) var(--space-2);
+  }
+  .lessons-head .wrap {
+    display: grid;
+    gap: var(--space-4);
+  }
+  .lessons-head h1 {
+    font-size: var(--step-3);
+  }
+  .lessons-head__docs {
+    color: var(--text-muted);
+    font-size: 0.875rem;
+  }
+  .lessons-head__docs .link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    min-height: 44px;
+    color: var(--text-2);
+  }
+  .lessons-head__docs :global(.ext) {
+    width: 14px;
+    height: 14px;
+    opacity: 0.7;
+  }
+
+  .planned__item {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-4);
+    min-height: 44px;
+    padding-block: var(--space-2);
+    border-bottom: 1px solid var(--line);
+  }
+  .planned__n,
+  .planned__tag {
+    font: 500 0.75rem/1 var(--font-mono);
+    color: var(--text-muted);
+  }
+  .planned__title {
+    color: var(--text-2);
+  }
+
+  .lessons {
+    padding-block: var(--space-4) 0;
+  }
+  .module {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: var(--space-6) var(--space-9);
+    margin-top: var(--space-8);
+    padding-top: var(--space-7);
+    border-top: 1px solid var(--line);
+    /* html's scroll-padding-top already clears the header; this clears the jump bar (61px) under it. */
+    scroll-margin-top: var(--space-10);
+  }
+  .lessons__list :global(li[hidden]),
+  .module[hidden] {
+    display: none;
+  }
+  .module__head {
+    display: grid;
+    gap: var(--space-2);
+    align-content: start;
+  }
+  .module__head h2 {
+    font-size: var(--step-2);
+  }
+  .module__num {
+    font: 500 0.75rem/1 var(--font-mono);
+    color: var(--accent);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .module__blurb {
+    color: var(--text-muted);
+    font-size: 0.9375rem;
+  }
+  .lessons__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .module__done {
+    margin-left: 0.6ch;
+    color: var(--text-muted);
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  .lessons__reset {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--space-1) var(--space-4);
+    margin-top: var(--space-7);
+    font-size: 0.875rem;
+    color: var(--text-muted);
+  }
+  .lessons__reset[hidden] {
+    display: none;
+  }
+  .reset-btn {
+    min-height: 44px;
+    padding: 0 var(--space-1);
+    border: 0;
+    background: none;
+    color: var(--text-2);
+    font: inherit;
+    text-decoration: underline;
+    text-decoration-color: var(--line-strong);
+    text-underline-offset: 4px;
+    cursor: pointer;
+    transition:
+      color var(--t-med),
+      text-decoration-color var(--t-med);
+  }
+  .reset-btn:hover {
+    color: var(--danger);
+    text-decoration-color: var(--danger);
+  }
+  .reset-btn:active {
+    transform: translateY(1px);
+  }
+
+  @media (max-width: 760px) {
+    .module {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

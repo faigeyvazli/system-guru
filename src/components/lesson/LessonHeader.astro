@@ -1,24 +1,25 @@
 ---
 import Icon from '@/components/ui/Icon.astro';
-import { lessons } from '@/lessons';
-import type { Lesson, Module } from '@/lessons/types';
+import { courseHref, lessonHref, progressKey } from '@/courses';
+import type { Course, Lesson, Module } from '@/courses/types';
 
 interface Props {
+  course: Course;
   lesson: Lesson;
   /** 1-based position of the lesson in reading order. */
   n: number;
   mod?: Module;
 }
-const { lesson, n, mod } = Astro.props;
-// Prerequisites that name a published lesson link to it.
-const byTitle = new Map(lessons.map((l) => [l.title, l]));
+const { course, lesson, n, mod } = Astro.props;
+// Prerequisites that name a published lesson of the same course link to it.
+const byTitle = new Map(course.lessons.map((l) => [l.title, l]));
 ---
 
 <header class="lesson-head">
   <div class="wrap">
     <div class="crumbs-row">
       <nav class="crumbs" aria-label="Breadcrumb">
-        <a class="link" href="/lessons/">Lessons</a>
+        <a class="link" href={courseHref(course.id)}>{course.short}</a>
         <span aria-hidden="true">/</span>
         <span>Module {mod?.number}</span>
         <span aria-hidden="true">/</span>
@@ -29,8 +30,10 @@ const byTitle = new Map(lessons.map((l) => [l.title, l]));
     <h1>{lesson.title}</h1>
     <p class="lede">{lesson.summary}</p>
     <p class="meta-line">
-      {lesson.minutes} min · {lesson.versions}<span class="meta-line__done" data-lesson-done={lesson.slug} hidden
-        >{' · '}<Icon name="check" class="meta-line__check" /> Completed</span
+      {lesson.minutes} min · {lesson.versions}<span
+        class="meta-line__done"
+        data-lesson-done={progressKey(course.id, lesson.slug)}
+        hidden>{' · '}<Icon name="check" class="meta-line__check" /> Completed</span
       >
     </p>
     {
@@ -46,7 +49,7 @@ const byTitle = new Map(lessons.map((l) => [l.title, l]));
               return (
                 <li>
                   {target ? (
-                    <a class="link" href={`/lessons/${target.slug}/`}>
+                    <a class="link" href={lessonHref(course.id, target.slug)}>
                       {p}
                     </a>
                   ) : (

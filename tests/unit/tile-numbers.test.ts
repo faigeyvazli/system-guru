@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { heroScene } from '@/components/home/hero-scene';
-import { lessons } from '@/lessons';
+import { allLessons } from '@/courses';
 import { faceNumberMarks, floorsOf, project, SLAB_H, solid, type ScreenPoint } from '@/lib/iso/stage';
 import type { Scene } from '@/lib/iso/types';
+
+/** Every published lesson of every course. */
+const lessons = allLessons().map((e) => e.lesson);
 
 /** Convex hull (monotone chain) of screen points. */
 function hull(points: ScreenPoint[]): ScreenPoint[] {

@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { seedProgress } from './fixtures';
 
-const lesson = '/lessons/update-writes-new-row/';
+const lesson = '/postgres/update-writes-new-row/';
 
 test('the Course button opens the outline with this lesson marked; Esc returns focus', async ({ page }) => {
   await page.goto(lesson);
@@ -53,7 +53,7 @@ test('the outline shows saved progress', async ({ page }) => {
   await seedProgress(page, { 'table-pages': { step: 7, total: 8, done: true } });
   await page.goto(lesson);
   await page.getByRole('button', { name: 'Course', exact: true }).click();
-  await expect(page.getByRole('dialog').locator('[data-progress-item="table-pages"]')).toHaveAttribute(
+  await expect(page.getByRole('dialog').locator('[data-progress-item="postgres/table-pages"]')).toHaveAttribute(
     'data-status',
     'done',
   );
@@ -74,7 +74,7 @@ test('prerequisites sit in a disclosure; ones that are lessons link to them', as
   await pre.locator('summary').click();
   await expect(pre.getByRole('link', { name: 'What a table really is' })).toHaveAttribute(
     'href',
-    '/lessons/table-pages/',
+    '/postgres/table-pages/',
   );
   await expect(pre.getByText('BEGIN, COMMIT and ROLLBACK')).toBeVisible();
 });
@@ -86,7 +86,7 @@ test('the meta line reads minutes and versions on one line', async ({ page }) =>
 });
 
 test('opening the drawer scrolls the outline to a later lesson, not the page behind', async ({ page }) => {
-  await page.goto('/lessons/work-mem/');
+  await page.goto('/postgres/work-mem/');
   // Scroll the page, then press the button from script: a real click would first scroll it into view.
   await page.evaluate(() => window.scrollTo(0, 300));
   const before = await page.evaluate(() => window.scrollY);

@@ -2,31 +2,33 @@
 import Base from '@/layouts/Base.astro';
 import ContinueCard from '@/components/home/ContinueCard.astro';
 import HeroStage from '@/components/home/HeroStage.astro';
-import ModuleGrid from '@/components/home/ModuleGrid.astro';
+import CourseGrid from '@/components/home/CourseGrid.astro';
 import Icon from '@/components/ui/Icon.astro';
 import { heroScene } from '@/components/home/hero-scene';
-import { lessons } from '@/lessons';
+import { lessonHref, liveCourses } from '@/courses';
+import { SITE } from '@/site';
 
-const first = lessons[0];
+const start = liveCourses[0];
+const first = start?.lessons[0];
 ---
 
 <Base
-  title="Postgres Guru"
-  description="Advanced PostgreSQL internals for working engineers, taught with animated isometric diagrams of pages, tuples, indexes and WAL."
+  title={SITE.name}
+  description="How databases and messaging systems work inside, for working engineers, taught with animated isometric diagrams: PostgreSQL pages, indexes and WAL; brokers, queues, logs and events."
 >
   <section class="hero">
     <div class="wrap hero__grid">
       <div class="hero__copy">
-        <p class="kicker">Advanced PostgreSQL</p>
-        <h1>PostgreSQL internals, built up one block at a time</h1>
+        <p class="kicker">Systems from the inside</p>
+        <h1>How the systems behind your app really work</h1>
         <p class="lede">
-          Animated lessons for engineers who already write SQL every day. Each one puts a heap page, an index or the WAL
-          on an isometric stage and steps through what the server writes for your query.
+          Animated lessons for engineers who use these systems every day. Each one puts a heap page, an index or a
+          message queue on an isometric stage and steps through what the system does with your request.
         </p>
         <div class="hero__actions">
           {
-            first ? (
-              <a class="btn btn--primary" href={`/lessons/${first.slug}/`} data-continue>
+            start && first ? (
+              <a class="btn btn--primary" href={lessonHref(start.id, first.slug)} data-continue>
                 <span data-continue-label>Start lesson 1</span> <Icon name="arrow-right" />
               </a>
             ) : (
@@ -45,7 +47,7 @@ const first = lessons[0];
   </section>
 
   <ContinueCard />
-  <ModuleGrid />
+  <CourseGrid />
 
   <section class="how" id="how">
     <div class="wrap">
@@ -56,21 +58,21 @@ const first = lessons[0];
           <h3>The stage</h3>
           <p>
             An isometric drawing of the real structure: a heap page and its line pointers, B-tree levels, WAL segments.
-            Every step is a snapshot of what is on disk.
+            Every step is a snapshot of the system's state.
           </p>
         </li>
         <li>
           <span class="how__num">02</span>
           <h3>The inspector</h3>
           <p>
-            The same state as rows, the way <code>pageinspect</code> or a system column would print it, so you can check the
-            drawing against a real server.
+            The same state as rows, the way the system's own tools print it, such as <code>pageinspect</code>, so you
+            can check the drawing against a real server.
           </p>
         </li>
         <li>
           <span class="how__num">03</span>
           <h3>The statement</h3>
-          <p>Each step is one SQL statement you can paste into psql. Step with the arrow keys, or let it play.</p>
+          <p>Each step has one statement or command you can paste and run. Step with the arrow keys, or let it play.</p>
         </li>
       </ol>
     </div>

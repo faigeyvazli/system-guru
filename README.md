@@ -1,7 +1,11 @@
-# Postgres Guru
+# System Guru
 
-Advanced PostgreSQL, taught with animated isometric diagrams. Each lesson steps through what the server
-actually writes — heap pages, tuple versions, index pages, WAL — with the SQL for every step.
+How the systems behind an app work inside, taught with animated isometric diagrams. Each lesson steps through
+what the system actually does, with the SQL or command for every step. Courses:
+
+- **01 PostgreSQL internals** (live): heap pages, tuple versions, index pages, the planner, WAL, locks, replicas.
+- **02 Messages and events** (in preparation): brokers, queues and logs, pub-sub, delivery guarantees,
+  orchestration and real-time updates, checked against Kafka and RabbitMQ.
 
 ```bash
 npm install
@@ -12,9 +16,11 @@ npm test          # unit tests (Vitest)
 npm run verify    # types, Prettier, unit and end-to-end tests (Playwright)
 ```
 
-- Lessons: every module and lesson, in reading order, is on the lessons page (`/lessons/`); the plan is in
-  `docs/curriculum.md`. Each lesson is one file in `src/lessons/`, served at `/lessons/<slug>/`
-- Navigation: search (⌘K or Ctrl K) opens from every page, and the Course drawer on a lesson page lists every module and lesson with your progress
+- Courses: the home page lists them; each has a course page (`/<course>/`, e.g. `/postgres/`) with every module and
+  lesson in reading order, and its plan in `docs/curricula/<course>.md`. Each lesson is one file in
+  `src/courses/<course>/`, served at `/<course>/<slug>/`. The site's name lives in `src/site.ts`
+- Navigation: search (⌘K or Ctrl K) opens from every page and covers every course, and the Course drawer on a
+  lesson page lists every module and lesson of that course with your progress
 - Add a lesson: see `.claude/skills/new-lesson/SKILL.md` (or run `/new-lesson` in Claude Code)
 - Themes: follows the OS (light or dark); the header toggle saves a choice. Dark is the default design reference
 - Project conventions for Claude Code: `CLAUDE.md`

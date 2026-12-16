@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { heroScene } from '@/components/home/hero-scene';
-import { lessons } from '@/lessons';
+import { allLessons } from '@/courses';
 import { flatLabelArea, linkCurve, solid, type ScreenPoint } from '@/lib/iso/stage';
 import type { Scene } from '@/lib/iso/types';
+
+/** Every published lesson of every course. */
+const lessons = allLessons().map((e) => e.lesson);
 
 /** Point inside a convex polygon (either winding). */
 function inside(p: ScreenPoint, poly: ScreenPoint[]) {

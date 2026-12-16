@@ -2,11 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { pickContinue } from '@/lib/continue';
 import type { LessonProgress } from '@/lib/progress';
 
-const order = [
-  { slug: 'a', n: 1 },
-  { slug: 'b', n: 2 },
-  { slug: 'c', n: 3 },
-];
+const e = (key: string, n: number) => ({ key, href: `/x/${key}/`, n });
+const order = [e('a', 1), e('b', 2), e('c', 3)];
 const p = (at: number, done = false): LessonProgress => ({ step: 1, max: 1, total: 8, done, at });
 
 describe('pickContinue', () => {
@@ -15,15 +12,15 @@ describe('pickContinue', () => {
   });
 
   it('returns the started lesson', () => {
-    expect(pickContinue(order, { b: p(10) })).toEqual({ slug: 'b', n: 2 });
+    expect(pickContinue(order, { b: p(10) })).toEqual(e('b', 2));
   });
 
   it('prefers the unfinished lesson opened most recently', () => {
-    expect(pickContinue(order, { a: p(10), c: p(20) })).toEqual({ slug: 'c', n: 3 });
+    expect(pickContinue(order, { a: p(10), c: p(20) })).toEqual(e('c', 3));
   });
 
   it('skips finished lessons and falls back to the first unfinished one', () => {
-    expect(pickContinue(order, { a: p(30, true) })).toEqual({ slug: 'b', n: 2 });
+    expect(pickContinue(order, { a: p(30, true) })).toEqual(e('b', 2));
   });
 
   it('returns nothing when every lesson is done', () => {
@@ -36,6 +33,13 @@ describe('pickContinue', () => {
   });
 
   it('ignores unknown lessons next to known ones', () => {
-    expect(pickContinue(order, { removed: p(50), a: p(5, true) })).toEqual({ slug: 'b', n: 2 });
+    expect(pickContinue(order, { removed: p(50), a: p(5, true) })).toEqual(e('b', 2));
+  });
+
+  it('picks across courses by key: the most recent unfinished lesson of any course', () => {
+    const both = [e('postgres/wal', 1), e('postgres/toast', 2), e('messaging/pub-sub', 1)];
+    expect(pickContinue(both, { 'postgres/wal': p(10), 'messaging/pub-sub': p(20) })).toEqual(
+      e('messaging/pub-sub', 1),
+    );
   });
 });

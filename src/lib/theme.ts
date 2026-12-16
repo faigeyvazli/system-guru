@@ -2,8 +2,12 @@
  * Light and dark themes. With no saved choice the OS decides through CSS alone
  * (`color-scheme: light dark` and `light-dark()` tokens). A saved choice pins `html[data-theme]`.
  */
+import { SITE } from '../site';
+
 export type Theme = 'light' | 'dark';
-export const THEME_KEY = 'postgres-guru:theme';
+export const THEME_KEY = `${SITE.storagePrefix}:theme`;
+/** Where Postgres Guru kept the choice. The boot script moves it to THEME_KEY once. */
+export const LEGACY_THEME_KEY = `${SITE.legacyStoragePrefix}:theme`;
 /** Page background per theme, for `<meta name="theme-color">`. Keep in step with --bg in tokens.css. */
 export const THEME_COLOR: Record<Theme, string> = { light: '#f7f6f2', dark: '#0b0f14' };
 
@@ -56,7 +60,8 @@ export function setTheme(theme: Theme, doc: ThemeDocument = document, storage?: 
 }
 
 /**
- * Runs inline in <head> before first paint: applies a saved choice, nothing else.
+ * Runs inline in <head> before first paint: applies a saved choice, and moves a choice saved under the old
+ * Postgres Guru key to THEME_KEY.
  * Kept tiny and dependency-free; tests/unit/theme.test.ts runs it against fakes.
  */
-export const themeBootScript = `try{var t=localStorage.getItem(${JSON.stringify(THEME_KEY)});if(t==='light'||t==='dark'){document.documentElement.dataset.theme=t;var c=${JSON.stringify(THEME_COLOR)}[t];document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.content=c})}}catch(e){}`;
+export const themeBootScript = `try{var s=localStorage,k=${JSON.stringify(THEME_KEY)},o=${JSON.stringify(LEGACY_THEME_KEY)},t=s.getItem(k);if(t===null&&(t=s.getItem(o))!==null){s.setItem(k,t);s.removeItem(o)}if(t==='light'||t==='dark'){document.documentElement.dataset.theme=t;var c=${JSON.stringify(THEME_COLOR)}[t];document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.content=c})}}catch(e){}`;

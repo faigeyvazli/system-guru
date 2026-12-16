@@ -13,7 +13,7 @@ import Icon from '@/components/ui/Icon.astro';
       <p class="continue__title" data-cc-title></p>
       <p class="continue__meta" data-cc-meta></p>
     </div>
-    <a class="btn btn--primary" data-cc-link href="/lessons/"
+    <a class="btn btn--primary" data-cc-link href="/#courses"
       ><span data-cc-action>Resume</span> <Icon name="arrow-right" /></a
     >
   </div>
@@ -30,12 +30,13 @@ import Icon from '@/components/ui/Icon.astro';
       const target = pickContinue(order, store);
       card.hidden = !target;
       if (!target) return;
-      const p = store[target.slug];
+      const p = store[target.key];
       card.querySelector('[data-cc-title]')!.textContent = `Lesson ${target.n}: ${target.title}`;
       // No entry: every lesson before it is done, so this one is next and has not been opened.
-      card.querySelector('[data-cc-meta]')!.textContent = p ? `Step ${p.step + 1} of ${p.total}` : 'Not started yet';
+      const where = p ? `Step ${p.step + 1} of ${p.total}` : 'Not started yet';
+      card.querySelector('[data-cc-meta]')!.textContent = `${target.course} · ${where}`;
       card.querySelector('[data-cc-action]')!.textContent = p ? 'Resume' : 'Start';
-      card.querySelector<HTMLAnchorElement>('[data-cc-link]')!.href = `/lessons/${target.slug}/`;
+      card.querySelector<HTMLAnchorElement>('[data-cc-link]')!.href = target.href;
     });
   }
 </script>

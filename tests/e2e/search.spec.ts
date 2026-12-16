@@ -19,7 +19,7 @@ test('opens from the header, lists modules for an empty query, and closes with E
 });
 
 test('⌘K / Ctrl K opens it from anywhere', async ({ page }) => {
-  await page.goto('/lessons/update-writes-new-row/');
+  await page.goto('/postgres/update-writes-new-row/');
   await page.keyboard.press('ControlOrMeta+k');
   await expect(box(page)).toBeFocused();
 });
@@ -31,7 +31,7 @@ test('⌘K with Shift or Caps Lock (an upper-case K) opens it too', async ({ pag
 });
 
 test('⌘K inside another text field does nothing', async ({ page }) => {
-  await page.goto('/lessons/update-writes-new-row/');
+  await page.goto('/postgres/update-writes-new-row/');
   await page.evaluate(() => {
     const field = document.createElement('input');
     field.id = 'temp-field';
@@ -65,8 +65,8 @@ test('typing filters, arrows move, Enter opens the lesson', async ({ page }) => 
   // "vacuum" is in the title of autovacuum-tuning (ranked first) and the summary of vacuum-cleans-up (second).
   await box(page).fill('vacuum');
   const options = page.getByRole('option');
-  await expect(options.nth(0)).toHaveAttribute('href', '/lessons/autovacuum-tuning/');
-  await expect(options.nth(1)).toHaveAttribute('href', '/lessons/vacuum-cleans-up/');
+  await expect(options.nth(0)).toHaveAttribute('href', '/postgres/autovacuum-tuning/');
+  await expect(options.nth(1)).toHaveAttribute('href', '/postgres/vacuum-cleans-up/');
   const first = await options.nth(0).getAttribute('id');
   const second = await options.nth(1).getAttribute('id');
   await expect(box(page)).toHaveAttribute('aria-activedescendant', first!);
@@ -76,17 +76,17 @@ test('typing filters, arrows move, Enter opens the lesson', async ({ page }) => 
   await expect(box(page)).toHaveAttribute('aria-activedescendant', first!);
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('Enter');
-  await expect(page).toHaveURL(/\/lessons\/vacuum-cleans-up\/$/);
+  await expect(page).toHaveURL(/\/postgres\/vacuum-cleans-up\/$/);
 });
 
-test('picking a module on the lessons page closes the dialog and goes to the module', async ({ page }) => {
-  await page.goto('/lessons/');
+test('picking a module on the course page closes the dialog and goes to the module', async ({ page }) => {
+  await page.goto('/postgres/');
   await openButton(page).click();
   await expect(box(page)).toBeFocused();
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('Enter');
   await expect(page.getByRole('dialog')).toBeHidden();
-  await expect(page).toHaveURL(/\/lessons\/#module-02$/);
+  await expect(page).toHaveURL(/\/postgres\/#module-02$/);
   // The page stays on the module: giving focus back to the search button must not scroll it away.
   await page.waitForTimeout(300);
   const top = await page.locator('#module-02').evaluate((m) => m.getBoundingClientRect().top);
@@ -98,12 +98,12 @@ test('the no-match and unavailable notes keep a space before the link', async ({
   await page.goto('/');
   await openButton(page).click();
   await box(page).fill('zzzz-no-such-word');
-  await expect(page.locator('[data-search-note]')).toHaveText(/”\.\s+All lessons$/);
+  await expect(page.locator('[data-search-note]')).toHaveText(/”\.\s+All courses$/);
 });
 
 test('picking a module the filter hid shows all lessons again', async ({ page }) => {
   await seedProgress(page, { 'table-pages': { step: 7, total: 8, done: true } });
-  await page.goto('/lessons/');
+  await page.goto('/postgres/');
   const chips = page.getByRole('group', { name: 'Show lessons' });
   await chips.getByRole('button', { name: /Done/ }).click();
   await expect(page.locator('#module-02')).toBeHidden();
@@ -128,7 +128,7 @@ test('Ctrl/⌘-click on a result opens a new tab and leaves this one alone', asy
       .click({ modifiers: ['ControlOrMeta'] }),
   ]);
   await tab.waitForLoadState();
-  expect(tab.url()).toMatch(/\/lessons\/vacuum-cleans-up\/$/);
+  expect(tab.url()).toMatch(/\/postgres\/vacuum-cleans-up\/$/);
   // A navigation of this tab would have started by now and dropped the marker.
   await page.waitForTimeout(300);
   expect(page.url()).toMatch(/:\d+\/$/);
@@ -191,7 +191,7 @@ test('a failed index says search is unavailable and the next open retries', asyn
   await box(page).fill('cleans up');
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByText('Search is unavailable.')).toBeVisible();
-  await expect(dialog.getByRole('link', { name: 'All lessons' })).toHaveAttribute('href', '/lessons/');
+  await expect(dialog.getByRole('link', { name: 'All courses' })).toHaveAttribute('href', '/#courses');
   await expect(page.getByText('No lesson matches')).toBeHidden();
   fail = false;
   const before = requests;
@@ -207,6 +207,8 @@ test('index text is shown as text, never parsed as markup', async ({ page }) => 
   const entry = {
     n: 1,
     slug: 'a"b',
+    href: '/postgres/a"b/',
+    course: { id: 'postgres', short: 'PostgreSQL' },
     title: '<b>bold</b> title',
     summary: 's',
     steps: [],
@@ -219,7 +221,7 @@ test('index text is shown as text, never parsed as markup', async ({ page }) => 
   const option = page.getByRole('option').first();
   await expect(option).toContainText('<b>bold</b> title');
   await expect(option).toContainText("Module <i>1</i> · it's <u>m</u>");
-  await expect(option).toHaveAttribute('href', '/lessons/a"b/');
+  await expect(option).toHaveAttribute('href', '/postgres/a"b/');
   await expect(option.locator('b, i, u')).toHaveCount(0);
 });
 
@@ -231,14 +233,14 @@ test('a step-title match shows the step', async ({ page }) => {
   await expect(page.getByRole('option').first()).toContainText('Step: Each table tracks its oldest unfrozen row');
 });
 
-test('no match says so and links to the lessons page', async ({ page }) => {
+test('no match says so and links to the courses', async ({ page }) => {
   await page.goto('/');
   await openButton(page).click();
   await box(page).fill('zzzz-no-such-word');
   await expect(page.getByText('No lesson matches')).toBeVisible();
-  await expect(page.getByRole('dialog').getByRole('link', { name: 'All lessons' })).toHaveAttribute(
+  await expect(page.getByRole('dialog').getByRole('link', { name: 'All courses' })).toHaveAttribute(
     'href',
-    '/lessons/',
+    '/#courses',
   );
 });
 
@@ -249,7 +251,7 @@ test('the 404 page offers search', async ({ page }) => {
 });
 
 test('keys inside the open dialog do not step the lesson behind it', async ({ page }) => {
-  await page.goto('/lessons/update-writes-new-row/');
+  await page.goto('/postgres/update-writes-new-row/');
   await expect(page.locator('.player')).toHaveClass(/\bis-ready\b/);
   await openButton(page).click();
   await expect(box(page)).toBeFocused();

@@ -151,7 +151,7 @@
   "rect": [
    40,
    8,
-   142,
+   125,
    44
   ]
  },
@@ -306,10 +306,10 @@
   "rect": [
    76,
    22,
-   106,
+   89,
    15
   ],
-  "text": "postgres"
+  "text": "system"
  },
  {
   "path": "body>header>div>a>span>span",
@@ -336,7 +336,7 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   147,
+   129,
    19,
    35,
    20
@@ -401,10 +401,10 @@
   "rect": [
    842,
    8,
-   54,
+   55,
    44
   ],
-  "text": "Lessons"
+  "text": "Courses"
  },
  {
   "path": "body>header>div>nav>a",
@@ -1026,7 +1026,7 @@
   "rect": [
    40,
    108,
-   251,
+   274,
    44
   ]
  },
@@ -1057,10 +1057,10 @@
   "rect": [
    40,
    108,
-   55,
+   78,
    44
   ],
-  "text": "Lessons"
+  "text": "PostgreSQL"
  },
  {
   "path": "body>main>header>div>div>nav>span",
@@ -1087,7 +1087,7 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   107,
+   130,
    121,
    8,
    18
@@ -1119,7 +1119,7 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   126,
+   150,
    121,
    70,
    18
@@ -1151,7 +1151,7 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   209,
+   232,
    121,
    8,
    18
@@ -1183,7 +1183,7 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   228,
+   252,
    121,
    62,
    18
@@ -20874,10 +20874,10 @@
   "rect": [
    40,
    2243,
-   499,
+   478,
    44
   ],
-  "text": "Lessons are checked against the official PostgreSQL documentation and source."
+  "text": "Each lesson is checked against the official documentation and source it lists."
  },
  {
   "path": "body>footer>div>p",
@@ -20904,9 +20904,9 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   1114,
+   1244,
    2243,
-   286,
+   156,
    44
   ]
  },
@@ -20935,44 +20935,12 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   1114,
+   1244,
    2243,
    51,
    44
   ],
-  "text": "Lessons"
- },
- {
-  "path": "body>footer>div>p>a",
-  "color": "rgb(59, 68, 80)",
-  "background-color": "rgba(0, 0, 0, 0)",
-  "background-image": "linear-gradient(rgb(59, 68, 80), rgb(59, 68, 80))",
-  "border-top-color": "rgb(59, 68, 80)",
-  "border-right-color": "rgb(59, 68, 80)",
-  "border-bottom-color": "rgb(59, 68, 80)",
-  "border-left-color": "rgb(59, 68, 80)",
-  "border-top-width": "0px",
-  "border-radius": "0px",
-  "outline-color": "rgb(59, 68, 80)",
-  "box-shadow": "none",
-  "opacity": "1",
-  "fill": "rgb(0, 0, 0)",
-  "stroke": "none",
-  "font-family": "\"IBM Plex Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
-  "font-size": "14px",
-  "font-weight": "400",
-  "line-height": "22.4px",
-  "letter-spacing": "normal",
-  "text-transform": "none",
-  "text-decoration-line": "none",
-  "visibility": "visible",
-  "rect": [
-   1189,
-   2243,
-   106,
-   44
-  ],
-  "text": "PostgreSQL docs"
+  "text": "Courses"
  },
  {
   "path": "body>footer>div>p>a",
@@ -22800,6 +22768,6 @@
    0,
    0
   ],
-  "text": "All lessons"
+  "text": "All courses"
  }
 ]

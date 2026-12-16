@@ -4,14 +4,18 @@
  * Combobox pattern: the input owns a listbox of options; arrows move aria-activedescendant; Enter opens.
  */
 import Icon from './Icon.astro';
+import { courseHref, liveCourses } from '@/courses';
 import { courseGroups } from '@/lib/course';
-import { lessons } from '@/lessons';
-import { modules } from '@/lessons/modules';
 
-const groups = courseGroups(lessons, modules);
+// With an empty query the list shows every module of every live course. The course name joins the count only
+// once there is more than one course to tell apart.
+const many = liveCourses.length > 1;
+const groups = liveCourses.flatMap((course) =>
+  courseGroups(course.lessons, course.modules).map((g) => ({ ...g, course })),
+);
 ---
 
-<dialog class="search" aria-label="Search lessons" data-search>
+<dialog class="search" aria-label="Search lessons" data-search data-many-courses={many ? '' : undefined}>
   <form method="dialog" class="search__bar">
     <Icon name="search" class="search__icon" />
     <input
@@ -39,12 +43,15 @@ const groups = courseGroups(lessons, modules);
             role="option"
             id={`search-opt-m${i}`}
             aria-selected="false"
-            href={`/lessons/#module-${g.number}`}
+            href={`${courseHref(g.course.id)}#module-${g.number}`}
             tabindex="-1"
           >
             <span class="search__num">Module {g.number}</span>
             <span class="search__title">{g.title}</span>
-            <span class="search__meta">{g.items.length} lessons</span>
+            <span class="search__meta">
+              {many ? `${g.course.short} · ` : ''}
+              {g.items.length} lessons
+            </span>
           </a>
         </li>
       ))
@@ -52,7 +59,7 @@ const groups = courseGroups(lessons, modules);
   </ul>
   <p class="search__empty" data-search-note hidden>
     <span data-search-msg></span>{' '}
-    <a class="link" href="/lessons/" data-search-all>All lessons</a>
+    <a class="link" href="/#courses" data-search-all>All courses</a>
   </p>
 </dialog>
 
@@ -66,6 +73,7 @@ const groups = courseGroups(lessons, modules);
   const msg = note?.querySelector<HTMLElement>('[data-search-msg]');
   const all = note?.querySelector<HTMLElement>('[data-search-all]');
   if (dialog && input && list && note && msg && all) {
+    const many = dialog.hasAttribute('data-many-courses');
     // The module list for an empty query is rendered at build time, so it works before the index arrives.
     const moduleItems = [...list.children];
     let index: SearchEntry[] | null = null;
@@ -93,9 +101,10 @@ const groups = courseGroups(lessons, modules);
       a.setAttribute('role', 'option');
       a.id = `search-opt-${i}`;
       a.setAttribute('aria-selected', 'false');
-      a.setAttribute('href', `/lessons/${entry.slug}/`);
+      a.setAttribute('href', entry.href);
       a.tabIndex = -1;
-      const meta = field === 'step' && step ? `Step: ${step}` : `Module ${entry.module.number} · ${entry.module.title}`;
+      const where = `Module ${entry.module.number} · ${entry.module.title}`;
+      const meta = field === 'step' && step ? `Step: ${step}` : many ? `${entry.course.short} · ${where}` : where;
       for (const [cls, text] of [
         ['search__num', String(entry.n).padStart(2, '0')],
         ['search__title', entry.title],
@@ -155,7 +164,7 @@ const groups = courseGroups(lessons, modules);
       dialog.showModal();
       input.focus();
     };
-    // A module of the lessons page that its status filter hid has nowhere to scroll to: press the filter's own
+    // A module of a course page that its status filter hid has nowhere to scroll to: press the filter's own
     // "All" chip first, so the filter keeps owning its state and the browser's own scroll to the hash works.
     const reveal = (a: HTMLAnchorElement) => {
       if (a.pathname !== location.pathname || !a.hash) return;
@@ -195,7 +204,7 @@ const groups = courseGroups(lessons, modules);
         e.preventDefault();
         const a = options()[active];
         if (!a) return;
-        // Close first: a pick on the same page (a module on /lessons/) only changes the hash.
+        // Close first: a pick on the same page (a module on its course page) only changes the hash.
         reveal(a);
         dialog.close();
         location.href = a.href;

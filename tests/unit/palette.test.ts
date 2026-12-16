@@ -1,9 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { lessons } from '@/lessons';
+import { allLessons } from '@/courses';
 import { KIND_LABEL } from '@/lib/iso/labels';
 import { THEME_COLOR } from '@/lib/theme';
 import { contrast, deltaE, readThemedTokens, themedTokenNames } from './color';
+
+/** Every published lesson of every course. */
+const lessons = allLessons().map((e) => e.lesson);
 
 const css = ['tokens.css', 'iso.css'].map((f) =>
   readFileSync(new URL(`../../src/styles/${f}`, import.meta.url), 'utf8'),

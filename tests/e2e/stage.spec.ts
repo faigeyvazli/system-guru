@@ -8,7 +8,7 @@ import { collectStyles, settle, stages } from './helpers';
  */
 for (const s of stages) {
   test(`stage looks the same: ${s.slug} step ${s.step}`, async ({ page }) => {
-    await page.goto(`/lessons/${s.slug}/#step-${s.step}`);
+    await page.goto(`/postgres/${s.slug}/#step-${s.step}`);
     await settle(page);
     await expect(page.locator('[data-stage]').first()).toHaveScreenshot(`stage-${s.slug}-${s.step}.png`);
     const data = await collectStyles(page, '[data-stage]');

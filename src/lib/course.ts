@@ -1,5 +1,5 @@
 import type { LessonProgress, ProgressStore } from './progress';
-import type { Lesson, Module } from '@/lessons/types';
+import type { Lesson, Module } from '@/courses/types';
 
 export interface CourseItem {
   lesson: Lesson;

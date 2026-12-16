@@ -12,7 +12,7 @@ test('the header stays on one line at every width', async ({ page }, info) => {
   await seedProgress(page, { monitoring: { step: 1, total: 8 } });
   for (const width of widths) {
     await page.setViewportSize({ width, height: 800 });
-    await page.goto('/lessons/');
+    await page.goto('/postgres/');
     const r = await page.evaluate(() => {
       const nav = document.querySelector('.site-nav')!;
       const shown = [...nav.children].filter((c) => c.getBoundingClientRect().width > 0);

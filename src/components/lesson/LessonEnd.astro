@@ -1,13 +1,15 @@
 ---
 import Icon from '@/components/ui/Icon.astro';
-import type { Lesson } from '@/lessons/types';
+import { lessonHref } from '@/courses';
+import type { CourseId, Lesson } from '@/courses/types';
 
 interface Props {
+  course: CourseId;
   lesson: Lesson;
   prev?: Lesson;
   nextUp?: Lesson;
 }
-const { lesson, prev, nextUp } = Astro.props;
+const { course, lesson, prev, nextUp } = Astro.props;
 ---
 
 <section class="wrap takeaways" aria-labelledby="takeaways-title">
@@ -35,7 +37,7 @@ const { lesson, prev, nextUp } = Astro.props;
 <nav class="wrap pager" aria-label="More lessons">
   {
     prev ? (
-      <a class="pager__link pager__link--prev" href={`/lessons/${prev.slug}/`}>
+      <a class="pager__link pager__link--prev" href={lessonHref(course, prev.slug)}>
         <span class="pager__dir">
           <Icon name="prev" /> Previous
         </span>
@@ -47,7 +49,7 @@ const { lesson, prev, nextUp } = Astro.props;
   }
   {
     nextUp && (
-      <a class="pager__link pager__link--next" href={`/lessons/${nextUp.slug}/`}>
+      <a class="pager__link pager__link--next" href={lessonHref(course, nextUp.slug)}>
         <span class="pager__dir">
           Next <Icon name="next" />
         </span>
