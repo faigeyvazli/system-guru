@@ -8,6 +8,7 @@ import ContinueWords from '@/components/ui/ContinueWords.astro';
 import Icon from '@/components/ui/Icon.astro';
 import { heroScene } from '@/components/home/hero-scene';
 import { lessonHref, liveCourses } from '@/courses';
+import { andList } from '@/lib/words';
 import { SITE } from '@/site';
 
 const start = liveCourses[0];
@@ -45,7 +46,7 @@ const total = liveCourses.reduce((n, c) => n + c.lessons.length, 0);
         {
           first ? (
             <p class="hero__note">
-              {total} lessons in {liveCourses.length} courses: {liveCourses.map((c) => c.short).join(' and ')}
+              {total} lessons in {liveCourses.length} courses: {andList(liveCourses.map((c) => c.short))}
             </p>
           ) : (
             <p class="hero__note">The first lessons are being planned.</p>

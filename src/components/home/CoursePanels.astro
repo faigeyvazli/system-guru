@@ -7,6 +7,7 @@
 import Icon from '@/components/ui/Icon.astro';
 import { courseHref, courses, progressKey } from '@/courses';
 import { courseGroups } from '@/lib/course';
+import { andList } from '@/lib/words';
 
 const panels = courses.map((c) => {
   const live = c.status === 'live' && c.lessons.length > 0;
@@ -51,7 +52,7 @@ const panels = courses.map((c) => {
                 : `${groups.reduce((n, g) => n + (g.planned?.length ?? 0), 0)} lessons planned · ${groups.length} modules`}
             </p>
             <p class="panel__checked">
-              Checked against {course.docs.map((d) => d.label.replace(/ docs$/, '')).join(' and ')}
+              Checked against {andList(course.docs.map((d) => d.label.replace(/ docs$/, '')))}
             </p>
             {live && (
               <div class="panel__progress">

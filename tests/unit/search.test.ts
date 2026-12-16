@@ -44,8 +44,10 @@ describe('searchLessons', () => {
     const results = searchLessons(index, 'index');
     const ranks = results.map((r) => ['title', 'summary', 'step', 'module'].indexOf(r.field));
     expect(ranks).toEqual([...ranks].sort((a, b) => a - b));
+    // Reading order runs course by course (lesson numbers restart in each course), so compare places in the index.
+    const place = results.map((r) => index.indexOf(r.entry));
     for (let i = 1; i < results.length; i++) {
-      if (results[i].field === results[i - 1].field) expect(results[i].entry.n).toBeGreaterThan(results[i - 1].entry.n);
+      if (results[i].field === results[i - 1].field) expect(place[i]).toBeGreaterThan(place[i - 1]);
     }
   });
 

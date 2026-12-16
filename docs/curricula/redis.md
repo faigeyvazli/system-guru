@@ -1,6 +1,6 @@
 # Curriculum: Redis inside
 
-Drafted 2026-12-16 as the plan for course 03; no lessons written yet. Same rules as the other two courses: advanced
+Drafted 2026-12-16 as the plan for course 03; all 34 lessons written and published on 2026-12-16. Same rules as the other two courses: advanced
 topics, plain language, a plain question or statement first and the technical term second. Every claim is checked
 against the Redis Open Source documentation (redis.io/docs) or its source (`github.com/redis/redis`: `server.c`,
 `object.c`, `t_zset.c`, `expire.c`, `evict.c`, `rdb.c`, `aof.c`, `replication.c`, `cluster.c`), and each lesson states
@@ -13,10 +13,8 @@ The reader uses Redis every day as a cache or a session store and has never look
 The code panel shows shell commands (`redis-cli …`, `redis-cli --bigkeys`, `redis-benchmark`) unless a step sets its
 own language. Every command runs against a default `redis-server` with no modules loaded.
 
-The course is registered as planned in `src/courses/redis/` (`index.ts`, and `modules.ts` with every title below in
-`Module.planned`). Lessons will be files in `src/courses/redis/<slug>.ts`; a `lessons.ts` will list the reading
-order, and stage colours will come from a `kinds.ts`. When a lesson goes live, mark it here and remove its title
-from `Module.planned`; when the first one does, set the course's `status` to `live`.
+Lessons are files in `src/courses/redis/<slug>.ts`; `src/courses/redis/lessons.ts` lists the reading order and picks
+up every file. Stage colours come from `src/courses/redis/kinds.ts`.
 
 Status: `live` = published in `src/courses/redis/`, blank = not written yet.
 
@@ -24,75 +22,75 @@ Status: `live` = published in `src/courses/redis/`, blank = not written yet.
 
 | # | Title | Term | Slug | Status |
 |---|---|---|---|---|
-| 1 | Why one thread is fast enough | event loop, single-threaded commands, I/O threads | `event-loop` | |
-| 2 | Every key lives in one hash table | keyspace, buckets, incremental rehashing | `keyspace-rehash` | |
-| 3 | A string is not always a string | object encodings: `int`, `embstr`, `raw` | `string-encodings` | |
-| 4 | What a pipeline saves | round trips, pipelining, RESP | `pipelining` | |
+| 1 | Why one thread is fast enough | event loop, single-threaded commands, I/O threads | `event-loop` | live |
+| 2 | Every key lives in one hash table | keyspace, buckets, incremental rehashing | `keyspace-rehash` | live |
+| 3 | A string is not always a string | object encodings: `int`, `embstr`, `raw` | `string-encodings` | live |
+| 4 | What a pipeline saves | round trips, pipelining, RESP | `pipelining` | live |
 
 ## Module 02 — Data types from the inside
 
 | # | Title | Term | Slug | Status |
 |---|---|---|---|---|
-| 5 | Small hashes are packed in one row | listpack, conversion to a hash table | `small-hashes` | |
-| 6 | A list is a chain of small arrays | quicklist | `quicklist` | |
-| 7 | How a sorted set ranks a million scores | skip list plus hash table | `sorted-sets` | |
-| 8 | A set of numbers is stored as numbers | intset, listpack sets | `intsets` | |
-| 9 | Counting a billion visitors in 12 KB | HyperLogLog | `hyperloglog` | |
-| 10 | One big key blocks everyone | big keys, `UNLINK`, lazy free | `big-keys` | |
+| 5 | Small hashes are packed in one row | listpack, conversion to a hash table | `small-hashes` | live |
+| 6 | A list is a chain of small arrays | quicklist | `quicklist` | live |
+| 7 | How a sorted set ranks a million scores | skip list plus hash table | `sorted-sets` | live |
+| 8 | A set of numbers is stored as numbers | intset, listpack sets | `intsets` | live |
+| 9 | Counting a billion visitors in 12 KB | HyperLogLog | `hyperloglog` | live |
+| 10 | One big key blocks everyone | big keys, `UNLINK`, lazy free | `big-keys` | live |
 
 ## Module 03 — Expiry and memory
 
 | # | Title | Term | Slug | Status |
 |---|---|---|---|---|
-| 11 | A key with a deadline | TTL, lazy and active expiry | `expiry` | |
-| 12 | What happens when memory is full | `maxmemory`, eviction policies | `eviction-policies` | |
-| 13 | Guessing which key is oldest | approximate LRU, sampling, LFU counters | `approximate-lru` | |
-| 14 | Expiring one field of a hash | hash field expiration | `hash-field-expiry` | |
-| 15 | Where the memory really goes | fragmentation, jemalloc, active defrag | `memory-fragmentation` | |
+| 11 | A key with a deadline | TTL, lazy and active expiry | `expiry` | live |
+| 12 | What happens when memory is full | `maxmemory`, eviction policies | `eviction-policies` | live |
+| 13 | Guessing which key is oldest | approximate LRU, sampling, LFU counters | `approximate-lru` | live |
+| 14 | Expiring one field of a hash | hash field expiration | `hash-field-expiry` | live |
+| 15 | Where the memory really goes | fragmentation, jemalloc, active defrag | `memory-fragmentation` | live |
 
 ## Module 04 — Surviving a restart
 
 | # | Title | Term | Slug | Status |
 |---|---|---|---|---|
-| 16 | A snapshot taken by a copy of the process | RDB, `fork`, copy-on-write | `rdb-snapshots` | |
-| 17 | A diary of every write | AOF, `appendfsync` | `append-only-file` | |
-| 18 | Keeping the diary short | AOF rewrite, multi-part AOF | `aof-rewrite` | |
-| 19 | What a crash can cost you | RDB vs AOF durability | `what-a-crash-costs` | |
+| 16 | A snapshot taken by a copy of the process | RDB, `fork`, copy-on-write | `rdb-snapshots` | live |
+| 17 | A diary of every write | AOF, `appendfsync` | `append-only-file` | live |
+| 18 | Keeping the diary short | AOF rewrite, multi-part AOF | `aof-rewrite` | live |
+| 19 | What a crash can cost you | RDB vs AOF durability | `what-a-crash-costs` | live |
 
 ## Module 05 — Several commands as one
 
 | # | Title | Term | Slug | Status |
 |---|---|---|---|---|
-| 20 | Many commands, no one in between | `MULTI` / `EXEC`, no rollback | `multi-exec` | |
-| 21 | Change it only if nobody else did | `WATCH`, optimistic locking | `watch` | |
-| 22 | Running logic next to the data | Lua scripts, functions | `scripts-functions` | |
-| 23 | A lock that expires on its own | `SET NX PX`, fencing tokens, Redlock limits | `distributed-locks` | |
+| 20 | Many commands, no one in between | `MULTI` / `EXEC`, no rollback | `multi-exec` | live |
+| 21 | Change it only if nobody else did | `WATCH`, optimistic locking | `watch` | live |
+| 22 | Running logic next to the data | Lua scripts, functions | `scripts-functions` | live |
+| 23 | A lock that expires on its own | `SET NX PX`, fencing tokens, Redlock limits | `distributed-locks` | live |
 
 ## Module 06 — Copies and failover
 
 | # | Title | Term | Slug | Status |
 |---|---|---|---|---|
-| 24 | How a replica catches up | replication, `PSYNC`, backlog | `replication` | |
-| 25 | A replica can miss the last writes | asynchronous replication, `WAIT` | `replica-lag` | |
-| 26 | Who promotes a new primary | Sentinel, quorum, failover | `sentinel-failover` | |
+| 24 | How a replica catches up | replication, `PSYNC`, backlog | `replication` | live |
+| 25 | A replica can miss the last writes | asynchronous replication, `WAIT` | `replica-lag` | live |
+| 26 | Who promotes a new primary | Sentinel, quorum, failover | `sentinel-failover` | live |
 
 ## Module 07 — Splitting data across nodes
 
 | # | Title | Term | Slug | Status |
 |---|---|---|---|---|
-| 27 | 16,384 slots and a hash of your key | Redis Cluster, CRC16, hash slots | `hash-slots` | |
-| 28 | When a client asks the wrong node | `MOVED`, `ASK`, client slot maps | `moved-ask` | |
-| 29 | Keys that must live together | hash tags, cross-slot errors | `hash-tags` | |
-| 30 | Moving slots to a new node | resharding, `MIGRATE` | `resharding` | |
+| 27 | 16,384 slots and a hash of your key | Redis Cluster, CRC16, hash slots | `hash-slots` | live |
+| 28 | When a client asks the wrong node | `MOVED`, `ASK`, client slot maps | `moved-ask` | live |
+| 29 | Keys that must live together | hash tags, cross-slot errors | `hash-tags` | live |
+| 30 | Moving slots to a new node | resharding, `MIGRATE` | `resharding` | live |
 
 ## Module 08 — Redis in an app
 
 | # | Title | Term | Slug | Status |
 |---|---|---|---|---|
-| 31 | A thousand requests miss the cache at once | cache-aside, cache stampede | `cache-stampede` | |
-| 32 | Telling clients their copy is stale | client-side caching, `CLIENT TRACKING` | `client-side-caching` | |
-| 33 | Pub/Sub forgets, a stream remembers | Pub/Sub vs Streams, consumer groups | `pubsub-vs-streams` | |
-| 34 | Finding the command that stalls Redis | `SLOWLOG`, `LATENCY`, `INFO` | `slow-commands` | |
+| 31 | A thousand requests miss the cache at once | cache-aside, cache stampede | `cache-stampede` | live |
+| 32 | Telling clients their copy is stale | client-side caching, `CLIENT TRACKING` | `client-side-caching` | live |
+| 33 | Pub/Sub forgets, a stream remembers | Pub/Sub vs Streams, consumer groups | `pubsub-vs-streams` | live |
+| 34 | Finding the command that stalls Redis | `SLOWLOG`, `LATENCY`, `INFO` | `slow-commands` | live |
 
 ## What the stage draws
 
