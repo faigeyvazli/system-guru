@@ -29,7 +29,7 @@ export interface Module {
   planned?: string[];
 }
 
-export type CourseId = 'postgres' | 'messaging' | 'redis';
+export type CourseId = 'postgres' | 'messaging' | 'redis' | 'kubernetes' | 'observability';
 
 export interface Course {
   /** Also the URL segment: /postgres/, /postgres/<slug>/. */

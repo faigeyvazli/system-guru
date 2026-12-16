@@ -1,0 +1,16 @@
+import type { Course } from '../types';
+import { modules } from './modules';
+
+export const kubernetes: Course = {
+  id: 'kubernetes',
+  number: '04',
+  title: 'Containers and Kubernetes',
+  short: 'Kubernetes',
+  summary:
+    'What a container is, how the control plane turns a manifest into running pods, and how pods restart, scale, find each other and keep their data, checked against Kubernetes.',
+  status: 'planned',
+  codeLang: 'shell',
+  docs: [{ label: 'Kubernetes docs', href: 'https://kubernetes.io/docs/home/' }],
+  modules,
+  lessons: [],
+};

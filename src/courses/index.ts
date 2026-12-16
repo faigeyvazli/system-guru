@@ -1,10 +1,12 @@
+import { kubernetes } from './kubernetes';
 import { messaging } from './messaging';
+import { observability } from './observability';
 import { postgres } from './postgres';
 import { redis } from './redis';
 import type { Course, CourseId, Lesson } from './types';
 
 /** Every course, in the order the home page lists them. */
-export const courses: Course[] = [postgres, messaging, redis];
+export const courses: Course[] = [postgres, messaging, redis, kubernetes, observability];
 
 export const courseById = new Map<CourseId, Course>(courses.map((c) => [c.id, c]));
 

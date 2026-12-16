@@ -38,7 +38,7 @@ test('one panel per course: title link, every module, facts and progress', async
   await seedProgress(page, { 'table-pages': { step: 7, total: 8, done: true } });
   await page.goto('/');
   const panels = page.locator('.panel');
-  await expect(panels).toHaveCount(3);
+  await expect(panels).toHaveCount(5);
   const pg = panels.first();
   await expect(pg.getByRole('heading', { level: 3 }).getByRole('link')).toHaveAttribute('href', '/postgres/');
   await expect(pg.getByRole('list', { name: 'PostgreSQL modules' }).getByRole('link')).toHaveCount(9);
@@ -57,6 +57,13 @@ test('one panel per course: title link, every module, facts and progress', async
   await expect(redis).toContainText('34 lessons planned · 8 modules');
   await expect(redis.getByRole('list', { name: 'Redis modules' }).getByRole('link')).toHaveCount(8);
   await expect(redis.locator('.panel__progress')).toHaveCount(0);
+  await expect(panels.nth(3)).toContainText('32 lessons planned · 8 modules');
+  await expect(panels.nth(3).getByRole('heading', { level: 3 }).getByRole('link')).toHaveAttribute(
+    'href',
+    '/kubernetes/',
+  );
+  await expect(panels.nth(4)).toContainText('29 lessons planned · 8 modules');
+  await expect(panels.nth(4)).toContainText('Checked against Prometheus and OpenTelemetry');
 });
 
 test('modules read down the first column, then the second', async ({ page }) => {

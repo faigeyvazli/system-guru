@@ -84,9 +84,9 @@ test('the Courses menu lists every course with progress and closes with Esc', as
 test('the footer maps the site: courses, ways in and sources', async ({ page }) => {
   await page.goto('/');
   const footer = page.getByRole('contentinfo');
-  await expect(footer.getByRole('navigation', { name: 'Courses' }).getByRole('link')).toHaveCount(3);
+  await expect(footer.getByRole('navigation', { name: 'Courses' }).getByRole('link')).toHaveCount(5);
   await expect(footer.getByRole('link', { name: 'How a lesson works' })).toHaveAttribute('href', '/#how');
-  await expect(footer.getByRole('navigation', { name: 'Sources' }).getByRole('link')).toHaveCount(4);
+  await expect(footer.getByRole('navigation', { name: 'Sources' }).getByRole('link')).toHaveCount(7);
   await footer.getByRole('button', { name: 'Search lessons' }).click();
   await expect(page.getByRole('dialog', { name: 'Search lessons' })).toBeVisible();
 });
