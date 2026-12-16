@@ -28,18 +28,40 @@ export function pickContinue<T extends OrderEntry>(order: T[], store: ProgressSt
   return started[0] ?? open[0];
 }
 
-/** Point every [data-continue] link at pickContinue's lesson, and keep it current as progress changes. */
+/**
+ * The words on a Start or Continue link: the verb, the course ("Continue Messaging") and the lesson ("Lesson 19"),
+ * which narrow headers drop. Without a course name, the lesson stands in for the course and the detail is empty.
+ */
+export function continueLabel(verb: 'Start' | 'Continue', entry: Pick<OrderEntry, 'course' | 'n'>) {
+  return entry.course
+    ? { verb, course: entry.course, detail: `Lesson ${entry.n}` }
+    : { verb, course: `lesson ${entry.n}`, detail: '' };
+}
+
+type Part = 'verb' | 'course' | 'detail';
+const PARTS: Part[] = ['verb', 'course', 'detail'];
+
+/**
+ * Point every [data-continue] link at pickContinue's lesson, and keep it current as progress changes. The link's
+ * [data-continue-verb], [data-continue-course] and [data-continue-detail] (ContinueWords.astro) get continueLabel's
+ * words; with nothing to continue, the link keeps the Start words it was built with.
+ */
 export function mountContinueButtons(order: OrderEntry[]) {
-  const buttons = [...document.querySelectorAll<HTMLAnchorElement>('[data-continue]')].map((a) => {
-    const label = a.querySelector<HTMLElement>('[data-continue-label]') ?? a;
-    return { a, label, href: a.getAttribute('href') ?? '/', text: label.textContent ?? '' };
-  });
+  const buttons = [...document.querySelectorAll<HTMLAnchorElement>('[data-continue]')].map((a) => ({
+    a,
+    href: a.getAttribute('href') ?? '/',
+    parts: PARTS.flatMap((part) => {
+      const el = a.querySelector<HTMLElement>(`[data-continue-${part}]`);
+      return el ? [{ part, el, text: el.textContent ?? '' }] : [];
+    }),
+  }));
   if (!buttons.length || !order.length) return;
   watchProgress((store) => {
     const target = pickContinue(order, store);
+    const words = target && continueLabel('Continue', target);
     for (const b of buttons) {
       b.a.href = target ? target.href : b.href;
-      b.label.textContent = target ? `Continue lesson ${target.n}` : b.text;
+      for (const p of b.parts) p.el.textContent = words ? words[p.part] : p.text;
     }
   });
 }

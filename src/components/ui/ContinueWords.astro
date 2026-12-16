@@ -1,0 +1,70 @@
+---
+/**
+ * The words inside a Start / Continue link ([data-continue]): the verb, the course and the lesson ("Continue
+ * Messaging | Lesson 19"), so the link says what it opens. mountContinueButtons (lib/continue.ts) rewrites the three
+ * parts from saved progress.
+ *
+ * `fit="header"` steps down with the header: above 1100px all three on one line; up to 1100px the lesson goes; up to
+ * 640px the verb stacks small above the course, so the longest course name still fits beside search and theme.
+ */
+import { continueLabel } from '@/lib/continue';
+
+interface Props {
+  /** Short name of the course the link starts by default. */
+  course: string;
+  fit?: 'header' | 'free';
+}
+const { course, fit = 'free' } = Astro.props;
+const words = continueLabel('Start', { course, n: 1 });
+---
+
+<span class:list={['cw', `cw--${fit}`]}
+  ><span class="cw__main"
+    ><span class="cw__verb" data-continue-verb>{words.verb}</span>{' '}<span class="cw__course" data-continue-course
+      >{words.course}</span
+    ></span
+  >{' '}<span class="cw__detail" data-continue-detail>{words.detail}</span></span
+>
+
+<style>
+  .cw,
+  .cw__main {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  .cw__main {
+    gap: 0.3em;
+  }
+  .cw__detail {
+    padding-left: var(--space-2);
+    border-left: 1px solid color-mix(in srgb, var(--accent-ink) 35%, transparent);
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    font-weight: 500;
+  }
+  .cw__detail:empty {
+    display: none;
+  }
+
+  @media (max-width: 1100px) {
+    .cw--header .cw__detail {
+      display: none;
+    }
+  }
+  @media (max-width: 640px) {
+    .cw--header .cw__main {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0;
+      line-height: 1.15;
+    }
+    .cw--header .cw__verb {
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+  }
+</style>

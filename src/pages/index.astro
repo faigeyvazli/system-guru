@@ -4,6 +4,7 @@ import ContinueCard from '@/components/home/ContinueCard.astro';
 import HeroStage from '@/components/home/HeroStage.astro';
 import CoursePanels from '@/components/home/CoursePanels.astro';
 import LessonAnatomy from '@/components/home/LessonAnatomy.astro';
+import ContinueWords from '@/components/ui/ContinueWords.astro';
 import Icon from '@/components/ui/Icon.astro';
 import { heroScene } from '@/components/home/hero-scene';
 import { lessonHref, liveCourses } from '@/courses';
@@ -31,7 +32,8 @@ const total = liveCourses.reduce((n, c) => n + c.lessons.length, 0);
           {
             start && first ? (
               <a class="btn btn--primary" href={lessonHref(start.id, first.slug)} data-continue>
-                <span data-continue-label>Start lesson 1</span> <Icon name="arrow-right" />
+                <ContinueWords course={start.short} />
+                <Icon name="arrow-right" />
               </a>
             ) : (
               <a class="btn btn--primary" href="#how">

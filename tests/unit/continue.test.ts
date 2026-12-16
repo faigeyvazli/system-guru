@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { pickContinue } from '@/lib/continue';
+import { continueLabel, pickContinue } from '@/lib/continue';
 import type { LessonProgress } from '@/lib/progress';
 
 const e = (key: string, n: number) => ({ key, href: `/x/${key}/`, n });
@@ -41,5 +41,24 @@ describe('pickContinue', () => {
     expect(pickContinue(both, { 'postgres/wal': p(10), 'messaging/pub-sub': p(20) })).toEqual(
       e('messaging/pub-sub', 1),
     );
+  });
+});
+
+describe('continueLabel', () => {
+  it('names the verb, the course and the lesson', () => {
+    expect(continueLabel('Continue', { course: 'Messaging', n: 19 })).toEqual({
+      verb: 'Continue',
+      course: 'Messaging',
+      detail: 'Lesson 19',
+    });
+    expect(continueLabel('Start', { course: 'PostgreSQL', n: 1 })).toEqual({
+      verb: 'Start',
+      course: 'PostgreSQL',
+      detail: 'Lesson 1',
+    });
+  });
+
+  it('names the lesson instead when there is no course name', () => {
+    expect(continueLabel('Continue', { n: 3 })).toEqual({ verb: 'Continue', course: 'lesson 3', detail: '' });
   });
 });

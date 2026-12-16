@@ -30,7 +30,7 @@ test('progress saved only for unknown lessons is ignored', async ({ page }) => {
   await seedProgress(page, { 'a-lesson-that-was-removed': { step: 2, total: 8 } });
   await page.goto('/');
   await expect(page.getByRole('region', { name: 'Continue reading' })).toBeHidden();
-  await expect(page.locator('[data-continue]').first()).toHaveText(/Start lesson 1/);
+  await expect(page.locator('[data-continue]').first()).toHaveText(/Start\s+PostgreSQL\s+Lesson 1/);
   await expect(page.locator('[data-continue]').first()).toHaveAttribute('href', '/postgres/table-pages/');
 });
 

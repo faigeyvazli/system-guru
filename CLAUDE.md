@@ -145,8 +145,10 @@ tests/
 - **Header:** wordmark from `SITE`, a Courses menu (a disclosure button: each course with "N of M done" and a link to
   all courses; the page's course is `aria-current`, and the button is underlined on course and lesson pages; Esc,
   an outside click or focus leaving close it; without JavaScript a plain Courses link in `<noscript>`), How it
-  works, search, theme, Start/Continue. Steps down to stay on one line: at ≤ 900px no "How it works" and search
-  becomes an icon; at ≤ 640px no Courses menu and no wordmark.
+  works, search, theme, and the Start / Continue button (`ContinueWords`): it names the course and the lesson it
+  opens, "Start PostgreSQL | Lesson 1" or "Continue Messaging | Lesson 19". Steps down to stay on one line with the
+  longest course name: at ≤ 1100px the button drops the lesson; at ≤ 1024px no "How it works" and search becomes an
+  icon; at ≤ 640px no Courses menu and no wordmark, and the button stacks a small "CONTINUE" above the course.
 - **Footer:** a site map: wordmark and one line on the site; Courses (each course), Learn (How a lesson works, All
   courses, Search lessons), Sources (every course's docs, once each); a base line on how lessons are checked and
   that progress stays in this browser. Its "Search lessons" button repeats the header's, so tests find the header
@@ -156,7 +158,7 @@ tests/
   progress, and a polite `#mark-status` line (Base.astro) says what a click did. `markDone(items, done)` in
   `progress.ts` writes once for a whole module; a lesson marked without being opened is stored with `marked: true`
   and forgotten again on undo, one you opened keeps its place. Hidden without JavaScript.
-- **Search:** ⌘K / Ctrl K or the header bar (field-like, 212–264px; an icon at ≤ 900px) opens the dialog on every
+- **Search:** ⌘K / Ctrl K or the header bar (field-like, 212–264px; an icon at ≤ 1024px) opens the dialog on every
   page, including 404. It indexes every live course. Empty field: the lesson in progress (`pickContinue` over the
   page's order) as a "Continue" group, then one group per course with its modules. Results: one group per course,
   the best-ranked course first (`groupByCourse`), matched words in `<mark>` (`highlight`), summary matches shown as a
@@ -283,7 +285,7 @@ Project-specific:
   `desktop-light` and `mobile-light` in light. The stage spec runs on the two desktop projects only.
 - Boxes in the style JSON are measured relative to the walked root (stage snapshots relative to the stage), so
   stage snapshots do not move when the page layout around them changes.
-- `header.spec.ts` checks the header at 14 widths, covering the sizes between the visual projects.
+- `header.spec.ts` checks the header at 15 widths with the longest course name in the button, covering the sizes between the visual projects.
 - A diff means the change is visible. An intended change is redesign work or a content edit: lesson text,
   a new lesson, a new module. The `course` baseline (`/postgres/`) holds every PostgreSQL lesson title and
   summary, `messaging` (`/messaging/`) every messaging lesson title and summary, `home` the course cards and lesson counts, `lesson` and

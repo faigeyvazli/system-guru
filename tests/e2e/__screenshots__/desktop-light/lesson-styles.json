@@ -368,9 +368,9 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   671,
+   567,
    8,
-   729,
+   833,
    44
   ]
  },
@@ -399,7 +399,7 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   671,
+   567,
    8,
    81,
    44
@@ -430,7 +430,7 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   671,
+   567,
    8,
    81,
    44
@@ -462,7 +462,7 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   733,
+   630,
    23,
    14,
    14
@@ -493,7 +493,7 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   737,
+   633,
    28,
    7,
    4
@@ -1470,7 +1470,7 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   775,
+   672,
    8,
    87,
    44
@@ -1502,7 +1502,7 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   886,
+   783,
    8,
    264,
    44
@@ -1533,7 +1533,7 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   899,
+   796,
    22,
    16,
    16
@@ -1564,7 +1564,7 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   902,
+   799,
    24,
    11,
    11
@@ -1595,7 +1595,7 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   923,
+   820,
    18,
    187,
    24
@@ -1627,7 +1627,7 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   1118,
+   1015,
    19,
    23,
    22
@@ -1658,7 +1658,7 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   1174,
+   1071,
    8,
    44,
    44
@@ -1689,7 +1689,7 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   1174,
+   1071,
    8,
    44,
    44
@@ -1782,7 +1782,7 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   1187,
+   1084,
    21,
    18,
    18
@@ -1813,7 +1813,7 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   1190,
+   1086,
    23,
    14,
    14
@@ -1844,7 +1844,7 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   1152,
+   1049,
    58,
    88,
    25
@@ -1876,9 +1876,9 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   1242,
+   1139,
    8,
-   158,
+   261,
    44
   ]
  },
@@ -1907,12 +1907,138 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   1259,
+   1156,
    22,
-   124,
+   227,
+   15
+  ]
+ },
+ {
+  "path": "body>header>div>nav>a>span>span",
+  "color": "rgb(255, 255, 255)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "none",
+  "border-top-color": "rgb(255, 255, 255)",
+  "border-right-color": "rgb(255, 255, 255)",
+  "border-bottom-color": "rgb(255, 255, 255)",
+  "border-left-color": "rgb(255, 255, 255)",
+  "border-top-width": "0px",
+  "border-radius": "0px",
+  "outline-color": "rgb(255, 255, 255)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "rgb(0, 0, 0)",
+  "stroke": "none",
+  "font-family": "\"IBM Plex Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+  "font-size": "15px",
+  "font-weight": "600",
+  "line-height": "15px",
+  "letter-spacing": "normal",
+  "text-transform": "none",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   1156,
+   22,
+   148,
+   15
+  ]
+ },
+ {
+  "path": "body>header>div>nav>a>span>span>span",
+  "color": "rgb(255, 255, 255)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "none",
+  "border-top-color": "rgb(255, 255, 255)",
+  "border-right-color": "rgb(255, 255, 255)",
+  "border-bottom-color": "rgb(255, 255, 255)",
+  "border-left-color": "rgb(255, 255, 255)",
+  "border-top-width": "0px",
+  "border-radius": "0px",
+  "outline-color": "rgb(255, 255, 255)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "rgb(0, 0, 0)",
+  "stroke": "none",
+  "font-family": "\"IBM Plex Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+  "font-size": "15px",
+  "font-weight": "600",
+  "line-height": "15px",
+  "letter-spacing": "normal",
+  "text-transform": "none",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   1156,
+   22,
+   63,
    15
   ],
-  "text": "Continue lesson 2"
+  "text": "Continue"
+ },
+ {
+  "path": "body>header>div>nav>a>span>span>span",
+  "color": "rgb(255, 255, 255)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "none",
+  "border-top-color": "rgb(255, 255, 255)",
+  "border-right-color": "rgb(255, 255, 255)",
+  "border-bottom-color": "rgb(255, 255, 255)",
+  "border-left-color": "rgb(255, 255, 255)",
+  "border-top-width": "0px",
+  "border-radius": "0px",
+  "outline-color": "rgb(255, 255, 255)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "rgb(0, 0, 0)",
+  "stroke": "none",
+  "font-family": "\"IBM Plex Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+  "font-size": "15px",
+  "font-weight": "600",
+  "line-height": "15px",
+  "letter-spacing": "normal",
+  "text-transform": "none",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   1223,
+   22,
+   81,
+   15
+  ],
+  "text": "PostgreSQL"
+ },
+ {
+  "path": "body>header>div>nav>a>span>span",
+  "color": "rgb(255, 255, 255)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "none",
+  "border-top-color": "rgb(255, 255, 255)",
+  "border-right-color": "rgb(255, 255, 255)",
+  "border-bottom-color": "rgb(255, 255, 255)",
+  "border-left-color": "color(srgb 1 1 1 / 0.35)",
+  "border-top-width": "0px",
+  "border-radius": "0px",
+  "outline-color": "rgb(255, 255, 255)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "rgb(0, 0, 0)",
+  "stroke": "none",
+  "font-family": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+  "font-size": "13px",
+  "font-weight": "500",
+  "line-height": "13px",
+  "letter-spacing": "normal",
+  "text-transform": "none",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   1312,
+   23,
+   71,
+   13
+  ],
+  "text": "Lesson 2"
  },
  {
   "path": "body>main",

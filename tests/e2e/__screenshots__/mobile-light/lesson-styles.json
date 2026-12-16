@@ -368,9 +368,9 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   89,
+   132,
    8,
-   270,
+   227,
    44
   ]
  },
@@ -1502,7 +1502,7 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   89,
+   132,
    8,
    44,
    44
@@ -1533,7 +1533,7 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   103,
+   146,
    22,
    16,
    16
@@ -1564,7 +1564,7 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   106,
+   149,
    24,
    11,
    11
@@ -1658,7 +1658,7 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   145,
+   188,
    8,
    44,
    44
@@ -1689,7 +1689,7 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   145,
+   188,
    8,
    44,
    44
@@ -1782,7 +1782,7 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   158,
+   201,
    21,
    18,
    18
@@ -1813,7 +1813,7 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   161,
+   204,
    23,
    14,
    14
@@ -1844,7 +1844,7 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   123,
+   166,
    58,
    88,
    25
@@ -1876,9 +1876,9 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   201,
+   244,
    8,
-   158,
+   115,
    44
   ]
  },
@@ -1907,12 +1907,138 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   218,
-   22,
-   124,
-   15
+   261,
+   15,
+   81,
+   30
+  ]
+ },
+ {
+  "path": "body>header>div>nav>a>span>span",
+  "color": "rgb(255, 255, 255)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "none",
+  "border-top-color": "rgb(255, 255, 255)",
+  "border-right-color": "rgb(255, 255, 255)",
+  "border-bottom-color": "rgb(255, 255, 255)",
+  "border-left-color": "rgb(255, 255, 255)",
+  "border-top-width": "0px",
+  "border-radius": "0px",
+  "outline-color": "rgb(255, 255, 255)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "rgb(0, 0, 0)",
+  "stroke": "none",
+  "font-family": "\"IBM Plex Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+  "font-size": "15px",
+  "font-weight": "600",
+  "line-height": "17.25px",
+  "letter-spacing": "normal",
+  "text-transform": "none",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   261,
+   15,
+   81,
+   30
+  ]
+ },
+ {
+  "path": "body>header>div>nav>a>span>span>span",
+  "color": "rgb(255, 255, 255)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "none",
+  "border-top-color": "rgb(255, 255, 255)",
+  "border-right-color": "rgb(255, 255, 255)",
+  "border-bottom-color": "rgb(255, 255, 255)",
+  "border-left-color": "rgb(255, 255, 255)",
+  "border-top-width": "0px",
+  "border-radius": "0px",
+  "outline-color": "rgb(255, 255, 255)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "rgb(0, 0, 0)",
+  "stroke": "none",
+  "font-family": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+  "font-size": "11px",
+  "font-weight": "500",
+  "line-height": "12.65px",
+  "letter-spacing": "0.44px",
+  "text-transform": "uppercase",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   261,
+   15,
+   56,
+   13
   ],
-  "text": "Continue lesson 2"
+  "text": "Continue"
+ },
+ {
+  "path": "body>header>div>nav>a>span>span>span",
+  "color": "rgb(255, 255, 255)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "none",
+  "border-top-color": "rgb(255, 255, 255)",
+  "border-right-color": "rgb(255, 255, 255)",
+  "border-bottom-color": "rgb(255, 255, 255)",
+  "border-left-color": "rgb(255, 255, 255)",
+  "border-top-width": "0px",
+  "border-radius": "0px",
+  "outline-color": "rgb(255, 255, 255)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "rgb(0, 0, 0)",
+  "stroke": "none",
+  "font-family": "\"IBM Plex Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+  "font-size": "15px",
+  "font-weight": "600",
+  "line-height": "17.25px",
+  "letter-spacing": "normal",
+  "text-transform": "none",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   261,
+   27,
+   81,
+   17
+  ],
+  "text": "PostgreSQL"
+ },
+ {
+  "path": "body>header>div>nav>a>span>span",
+  "color": "rgb(255, 255, 255)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "none",
+  "border-top-color": "rgb(255, 255, 255)",
+  "border-right-color": "rgb(255, 255, 255)",
+  "border-bottom-color": "rgb(255, 255, 255)",
+  "border-left-color": "color(srgb 1 1 1 / 0.35)",
+  "border-top-width": "0px",
+  "border-radius": "0px",
+  "outline-color": "rgb(255, 255, 255)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "rgb(0, 0, 0)",
+  "stroke": "none",
+  "font-family": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+  "font-size": "13px",
+  "font-weight": "500",
+  "line-height": "13px",
+  "letter-spacing": "normal",
+  "text-transform": "none",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "text": "Lesson 2"
  },
  {
   "path": "body>main",

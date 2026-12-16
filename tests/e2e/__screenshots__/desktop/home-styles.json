@@ -368,9 +368,9 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   699,
+   595,
    8,
-   701,
+   805,
    44
   ]
  },
@@ -399,7 +399,7 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   699,
+   595,
    8,
    81,
    44
@@ -430,7 +430,7 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   699,
+   595,
    8,
    81,
    44
@@ -462,7 +462,7 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   761,
+   658,
    23,
    14,
    14
@@ -493,7 +493,7 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   765,
+   661,
    28,
    7,
    4
@@ -1470,7 +1470,7 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   803,
+   700,
    8,
    87,
    44
@@ -1502,7 +1502,7 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   914,
+   811,
    8,
    264,
    44
@@ -1533,7 +1533,7 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   927,
+   824,
    22,
    16,
    16
@@ -1564,7 +1564,7 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   930,
+   826,
    24,
    11,
    11
@@ -1595,7 +1595,7 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   951,
+   848,
    18,
    187,
    24
@@ -1627,7 +1627,7 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   1146,
+   1043,
    19,
    23,
    22
@@ -1658,7 +1658,7 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   1202,
+   1099,
    8,
    44,
    44
@@ -1689,7 +1689,7 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   1202,
+   1099,
    8,
    44,
    44
@@ -1720,7 +1720,7 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   1215,
+   1112,
    21,
    18,
    18
@@ -1751,7 +1751,7 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   1219,
+   1115,
    24,
    12,
    12
@@ -1844,7 +1844,7 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   1180,
+   1077,
    58,
    88,
    25
@@ -1876,9 +1876,9 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   1270,
+   1167,
    8,
-   130,
+   233,
    44
   ]
  },
@@ -1907,12 +1907,138 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   1287,
+   1184,
    22,
-   96,
+   199,
+   15
+  ]
+ },
+ {
+  "path": "body>header>div>nav>a>span>span",
+  "color": "rgb(4, 47, 42)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "none",
+  "border-top-color": "rgb(4, 47, 42)",
+  "border-right-color": "rgb(4, 47, 42)",
+  "border-bottom-color": "rgb(4, 47, 42)",
+  "border-left-color": "rgb(4, 47, 42)",
+  "border-top-width": "0px",
+  "border-radius": "0px",
+  "outline-color": "rgb(4, 47, 42)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "rgb(0, 0, 0)",
+  "stroke": "none",
+  "font-family": "\"IBM Plex Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+  "font-size": "15px",
+  "font-weight": "600",
+  "line-height": "15px",
+  "letter-spacing": "normal",
+  "text-transform": "none",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   1184,
+   22,
+   120,
+   15
+  ]
+ },
+ {
+  "path": "body>header>div>nav>a>span>span>span",
+  "color": "rgb(4, 47, 42)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "none",
+  "border-top-color": "rgb(4, 47, 42)",
+  "border-right-color": "rgb(4, 47, 42)",
+  "border-bottom-color": "rgb(4, 47, 42)",
+  "border-left-color": "rgb(4, 47, 42)",
+  "border-top-width": "0px",
+  "border-radius": "0px",
+  "outline-color": "rgb(4, 47, 42)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "rgb(0, 0, 0)",
+  "stroke": "none",
+  "font-family": "\"IBM Plex Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+  "font-size": "15px",
+  "font-weight": "600",
+  "line-height": "15px",
+  "letter-spacing": "normal",
+  "text-transform": "none",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   1184,
+   22,
+   35,
    15
   ],
-  "text": "Start lesson 1"
+  "text": "Start"
+ },
+ {
+  "path": "body>header>div>nav>a>span>span>span",
+  "color": "rgb(4, 47, 42)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "none",
+  "border-top-color": "rgb(4, 47, 42)",
+  "border-right-color": "rgb(4, 47, 42)",
+  "border-bottom-color": "rgb(4, 47, 42)",
+  "border-left-color": "rgb(4, 47, 42)",
+  "border-top-width": "0px",
+  "border-radius": "0px",
+  "outline-color": "rgb(4, 47, 42)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "rgb(0, 0, 0)",
+  "stroke": "none",
+  "font-family": "\"IBM Plex Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+  "font-size": "15px",
+  "font-weight": "600",
+  "line-height": "15px",
+  "letter-spacing": "normal",
+  "text-transform": "none",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   1223,
+   22,
+   81,
+   15
+  ],
+  "text": "PostgreSQL"
+ },
+ {
+  "path": "body>header>div>nav>a>span>span",
+  "color": "rgb(4, 47, 42)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "none",
+  "border-top-color": "rgb(4, 47, 42)",
+  "border-right-color": "rgb(4, 47, 42)",
+  "border-bottom-color": "rgb(4, 47, 42)",
+  "border-left-color": "color(srgb 0.0156863 0.184314 0.164706 / 0.35)",
+  "border-top-width": "0px",
+  "border-radius": "0px",
+  "outline-color": "rgb(4, 47, 42)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "rgb(0, 0, 0)",
+  "stroke": "none",
+  "font-family": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+  "font-size": "13px",
+  "font-weight": "500",
+  "line-height": "13px",
+  "letter-spacing": "normal",
+  "text-transform": "none",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   1312,
+   23,
+   71,
+   13
+  ],
+  "text": "Lesson 1"
  },
  {
   "path": "body>main",
@@ -2192,7 +2318,7 @@
   "rect": [
    40,
    629,
-   154,
+   257,
    44
   ]
  },
@@ -2223,10 +2349,136 @@
   "rect": [
    57,
    644,
-   96,
+   199,
+   15
+  ]
+ },
+ {
+  "path": "body>main>section>div>div>div>a>span>span",
+  "color": "rgb(4, 47, 42)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "none",
+  "border-top-color": "rgb(4, 47, 42)",
+  "border-right-color": "rgb(4, 47, 42)",
+  "border-bottom-color": "rgb(4, 47, 42)",
+  "border-left-color": "rgb(4, 47, 42)",
+  "border-top-width": "0px",
+  "border-radius": "0px",
+  "outline-color": "rgb(4, 47, 42)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "rgb(0, 0, 0)",
+  "stroke": "none",
+  "font-family": "\"IBM Plex Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+  "font-size": "15px",
+  "font-weight": "600",
+  "line-height": "15px",
+  "letter-spacing": "normal",
+  "text-transform": "none",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   57,
+   644,
+   120,
+   15
+  ]
+ },
+ {
+  "path": "body>main>section>div>div>div>a>span>span>span",
+  "color": "rgb(4, 47, 42)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "none",
+  "border-top-color": "rgb(4, 47, 42)",
+  "border-right-color": "rgb(4, 47, 42)",
+  "border-bottom-color": "rgb(4, 47, 42)",
+  "border-left-color": "rgb(4, 47, 42)",
+  "border-top-width": "0px",
+  "border-radius": "0px",
+  "outline-color": "rgb(4, 47, 42)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "rgb(0, 0, 0)",
+  "stroke": "none",
+  "font-family": "\"IBM Plex Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+  "font-size": "15px",
+  "font-weight": "600",
+  "line-height": "15px",
+  "letter-spacing": "normal",
+  "text-transform": "none",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   57,
+   644,
+   35,
    15
   ],
-  "text": "Start lesson 1"
+  "text": "Start"
+ },
+ {
+  "path": "body>main>section>div>div>div>a>span>span>span",
+  "color": "rgb(4, 47, 42)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "none",
+  "border-top-color": "rgb(4, 47, 42)",
+  "border-right-color": "rgb(4, 47, 42)",
+  "border-bottom-color": "rgb(4, 47, 42)",
+  "border-left-color": "rgb(4, 47, 42)",
+  "border-top-width": "0px",
+  "border-radius": "0px",
+  "outline-color": "rgb(4, 47, 42)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "rgb(0, 0, 0)",
+  "stroke": "none",
+  "font-family": "\"IBM Plex Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+  "font-size": "15px",
+  "font-weight": "600",
+  "line-height": "15px",
+  "letter-spacing": "normal",
+  "text-transform": "none",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   96,
+   644,
+   81,
+   15
+  ],
+  "text": "PostgreSQL"
+ },
+ {
+  "path": "body>main>section>div>div>div>a>span>span",
+  "color": "rgb(4, 47, 42)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "none",
+  "border-top-color": "rgb(4, 47, 42)",
+  "border-right-color": "rgb(4, 47, 42)",
+  "border-bottom-color": "rgb(4, 47, 42)",
+  "border-left-color": "color(srgb 0.0156863 0.184314 0.164706 / 0.35)",
+  "border-top-width": "0px",
+  "border-radius": "0px",
+  "outline-color": "rgb(4, 47, 42)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "rgb(0, 0, 0)",
+  "stroke": "none",
+  "font-family": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+  "font-size": "13px",
+  "font-weight": "500",
+  "line-height": "13px",
+  "letter-spacing": "normal",
+  "text-transform": "none",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   185,
+   645,
+   71,
+   13
+  ],
+  "text": "Lesson 1"
  },
  {
   "path": "body>main>section>div>div>div>a>svg",
@@ -2253,7 +2505,7 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   161,
+   264,
    643,
    16,
    16
@@ -2284,7 +2536,7 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   164,
+   268,
    647,
    9,
    8

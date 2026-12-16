@@ -368,9 +368,9 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   699,
+   603,
    8,
-   701,
+   797,
    44
   ]
  },
@@ -399,7 +399,7 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   699,
+   603,
    8,
    81,
    44
@@ -430,7 +430,7 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   699,
+   603,
    8,
    81,
    44
@@ -462,7 +462,7 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   761,
+   665,
    23,
    14,
    14
@@ -493,7 +493,7 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   765,
+   669,
    28,
    7,
    4
@@ -1470,7 +1470,7 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   803,
+   707,
    8,
    87,
    44
@@ -1502,7 +1502,7 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   914,
+   818,
    8,
    264,
    44
@@ -1533,7 +1533,7 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   927,
+   831,
    22,
    16,
    16
@@ -1564,7 +1564,7 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   930,
+   834,
    24,
    11,
    11
@@ -1595,7 +1595,7 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   951,
+   855,
    18,
    187,
    24
@@ -1627,7 +1627,7 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   1146,
+   1050,
    19,
    23,
    22
@@ -1658,7 +1658,7 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   1202,
+   1106,
    8,
    44,
    44
@@ -1689,7 +1689,7 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   1202,
+   1106,
    8,
    44,
    44
@@ -1720,7 +1720,7 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   1215,
+   1119,
    21,
    18,
    18
@@ -1751,7 +1751,7 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   1219,
+   1123,
    24,
    12,
    12
@@ -1844,7 +1844,7 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   1180,
+   1084,
    58,
    88,
    25
@@ -1876,9 +1876,9 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   1270,
+   1174,
    8,
-   130,
+   226,
    44
   ]
  },
@@ -1907,12 +1907,138 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   1287,
+   1191,
    22,
-   96,
+   192,
+   15
+  ]
+ },
+ {
+  "path": "body>header>div>nav>a>span>span",
+  "color": "rgb(4, 47, 42)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "none",
+  "border-top-color": "rgb(4, 47, 42)",
+  "border-right-color": "rgb(4, 47, 42)",
+  "border-bottom-color": "rgb(4, 47, 42)",
+  "border-left-color": "rgb(4, 47, 42)",
+  "border-top-width": "0px",
+  "border-radius": "0px",
+  "outline-color": "rgb(4, 47, 42)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "rgb(0, 0, 0)",
+  "stroke": "none",
+  "font-family": "\"IBM Plex Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+  "font-size": "15px",
+  "font-weight": "600",
+  "line-height": "15px",
+  "letter-spacing": "normal",
+  "text-transform": "none",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   1191,
+   22,
+   112,
+   15
+  ]
+ },
+ {
+  "path": "body>header>div>nav>a>span>span>span",
+  "color": "rgb(4, 47, 42)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "none",
+  "border-top-color": "rgb(4, 47, 42)",
+  "border-right-color": "rgb(4, 47, 42)",
+  "border-bottom-color": "rgb(4, 47, 42)",
+  "border-left-color": "rgb(4, 47, 42)",
+  "border-top-width": "0px",
+  "border-radius": "0px",
+  "outline-color": "rgb(4, 47, 42)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "rgb(0, 0, 0)",
+  "stroke": "none",
+  "font-family": "\"IBM Plex Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+  "font-size": "15px",
+  "font-weight": "600",
+  "line-height": "15px",
+  "letter-spacing": "normal",
+  "text-transform": "none",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   1191,
+   22,
+   35,
    15
   ],
-  "text": "Start lesson 1"
+  "text": "Start"
+ },
+ {
+  "path": "body>header>div>nav>a>span>span>span",
+  "color": "rgb(4, 47, 42)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "none",
+  "border-top-color": "rgb(4, 47, 42)",
+  "border-right-color": "rgb(4, 47, 42)",
+  "border-bottom-color": "rgb(4, 47, 42)",
+  "border-left-color": "rgb(4, 47, 42)",
+  "border-top-width": "0px",
+  "border-radius": "0px",
+  "outline-color": "rgb(4, 47, 42)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "rgb(0, 0, 0)",
+  "stroke": "none",
+  "font-family": "\"IBM Plex Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+  "font-size": "15px",
+  "font-weight": "600",
+  "line-height": "15px",
+  "letter-spacing": "normal",
+  "text-transform": "none",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   1230,
+   22,
+   73,
+   15
+  ],
+  "text": "Messaging"
+ },
+ {
+  "path": "body>header>div>nav>a>span>span",
+  "color": "rgb(4, 47, 42)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "none",
+  "border-top-color": "rgb(4, 47, 42)",
+  "border-right-color": "rgb(4, 47, 42)",
+  "border-bottom-color": "rgb(4, 47, 42)",
+  "border-left-color": "color(srgb 0.0156863 0.184314 0.164706 / 0.35)",
+  "border-top-width": "0px",
+  "border-radius": "0px",
+  "outline-color": "rgb(4, 47, 42)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "rgb(0, 0, 0)",
+  "stroke": "none",
+  "font-family": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+  "font-size": "13px",
+  "font-weight": "500",
+  "line-height": "13px",
+  "letter-spacing": "normal",
+  "text-transform": "none",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   1312,
+   23,
+   71,
+   13
+  ],
+  "text": "Lesson 1"
  },
  {
   "path": "body>main",
