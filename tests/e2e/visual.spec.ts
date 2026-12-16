@@ -28,3 +28,19 @@ for (const p of pages) {
     await expect(page).toHaveScreenshot(`${p.name}.png`, { fullPage: true, maxDiffPixels: 15000 });
   });
 }
+
+for (const q of [
+  { name: 'question-choose', step: 2 },
+  { name: 'question-pick', step: 4 },
+]) {
+  test(`looks the same: ${q.name}`, async ({ page }) => {
+    await page.goto(`/postgres/update-writes-new-row/#step-${q.step}`);
+    await expect(page.locator('.player')).toHaveClass(/\bis-ready\b/);
+    await page.getByRole('button', { name: /Next step/ }).click();
+    await expect(page.locator('.question')).toBeVisible();
+    if (q.step === 4)
+      await page.locator('svg[data-stage]').getByRole('button', { name: 'Block 100 on tile 1' }).focus();
+    await settle(page);
+    await expect(page.locator('.player')).toHaveScreenshot(`${q.name}.png`);
+  });
+}
