@@ -123,7 +123,11 @@ tests/
   variables (each a `light-dark()` pair) and one `:is(.iso-block, .swatch)[data-kind=…]` rule in `iso.css`, and a word in `KIND_LABEL`.
   A lesson can override the legend with `scene.legend`.
 - A scene can have several floors (`scene.floors`, e.g. a heap page and its TOAST table). Keep floors apart
-  in y by at least 2 so blocks on the front floor do not cover the back one.
+  in y by at least 2 so blocks on the front floor do not cover the back one, and by 3 where a front floor's
+  blocks stand in the columns of a numbered floor behind it.
+- Single-row floors print tile numbers on the slab's front face, under each tile (`faceNumberMarks` in
+  `stage.ts`); multi-row floors keep them inside the tiles. `npm test` (`tile-numbers.test.ts`) fails if any
+  block or floor in front covers a face number, in any step.
 - The table under the stage is per lesson: `scene.inspector.columns` plus `rows` on each step
   (`cells` in column order and a `state` for the pill).
 - Shared lesson helpers (`slot`, `tup`, `pillar`, `row`) live in `src/lessons/helpers.ts`.

@@ -9,10 +9,11 @@ import type { Lesson } from './types';
  * cannot shrink: 5 chunks of 1,996 bytes + 1 of 220.
  */
 
-// The TOAST floor sits in front of the heap page, shifted 5 tiles right so chunk 0 is directly in front of row 4
-// (equal x − y): the pointer arrows from row 4 then drop straight down instead of arcing over row 3's label.
-const TOAST_X = 4;
-const TOAST_Y = 2;
+// The TOAST floor sits in front of the heap page. Chunk 0 is directly in front of row 4 (equal x − y), so the
+// pointer arrows from row 4 drop down instead of arcing over row 3's label. It sits 3 back (not 2) so its chunks
+// clear the heap page's tile numbers on the slab's front face (tests/unit/tile-numbers.test.ts checks it).
+const TOAST_X = 5;
+const TOAST_Y = 3;
 const heapRow = (id: string, n: number, kind: Block['kind'], label: string, focus = false) =>
   tup(id, n, kind, label, { focus });
 const chunk = (seq: number, focus = false) =>

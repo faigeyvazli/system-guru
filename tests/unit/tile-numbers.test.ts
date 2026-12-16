@@ -75,12 +75,7 @@ describe('tile numbers on the slab face', () => {
     expect(faceNumberMarks({ x: 0, y: 0, cols: 3, rows: 1, numbers: false })).toHaveLength(0);
   });
 
-  it.each(scenes.filter(([slug]) => slug !== 'toast'))('%s: no block or floor covers a tile number', (_slug, scene) => {
+  it.each(scenes)('%s: no block or floor covers a tile number', (_slug, scene) => {
     expect(coveredNumbers(scene)).toEqual([]);
-  });
-
-  // Enabled in Task 3 (TOAST floor moves).
-  it.skip('toast: no block or floor covers a tile number', () => {
-    expect(coveredNumbers(lessons.find((l) => l.slug === 'toast')!.scene)).toEqual([]);
   });
 });
