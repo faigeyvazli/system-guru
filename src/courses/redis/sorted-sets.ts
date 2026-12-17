@@ -132,6 +132,18 @@ redis-cli OBJECT ENCODING board
 <p>Both structures share the member's text, so it is stored once. Every write updates both: that is the price of fast lookups by name and by score.</p>`,
         code: `redis-cli ZSCORE board cy
 # "310"`,
+        ask: {
+          kind: 'choose',
+          prompt: 'Redis must answer <code>ZSCORE board cy</code>: find a member by its name. Where does it look?',
+          options: [
+            'A descent through the skip list levels',
+            'A walk along level 1 from the head',
+            'A hash table keyed by member',
+          ],
+          answer: 2,
+          explain:
+            'The skip list is ordered by score, not by name, so Redis keeps a hash table beside it that finds <code>cy</code> in one lookup.',
+        },
         blocks: [...skipList(BEFORE, ['n-cy']), ...hashTable(BEFORE, ['k-cy'])],
         links: [link('k-cy', 'n-cy')],
         rows: memberRows(['cy'], { cy: ['key', 'found'] }),
@@ -154,9 +166,22 @@ redis-cli OBJECT ENCODING board
       {
         title: 'Spans give the rank',
         body: `<p>Each forward pointer also stores a <em>span</em>: how many nodes it jumps over, counting the one it lands on. The level-3 pointer from the head to <code>dee</code> has a span of 4.</p>
-<p><code>ZRANK board dee</code> follows the same descent and adds up the spans it crosses. Here one jump gives 4, so <code>dee</code> is the fourth member and its rank, counted from 0, is 3. No member is counted one by one.</p>`,
+<p>Up to Redis 8.4, <code>ZRANK board dee</code> follows the same descent and adds up the spans it crosses. Here one jump gives 4, so <code>dee</code> is the fourth member and its rank, counted from 0, is 3. Redis 8.6 and later reach the same 4 from the other side: the hash table finds <code>dee</code>, Redis adds the spans from it to the end, here 1, and subtracts that from the 5 members.</p>`,
         code: `redis-cli ZRANK board dee
 # (integer) 3`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            '<code>ZRANK board dee</code> must say how many members come before <code>dee</code> without visiting each one. What makes that possible?',
+          options: [
+            'Each forward pointer stores how many nodes it jumps',
+            'Each node stores its own rank',
+            'The hash table stores each member’s rank',
+          ],
+          answer: 0,
+          explain:
+            'Each pointer stores a span, the number of nodes it jumps, so Redis adds a few spans; a stored rank would change for every later member on each insert.',
+        },
         blocks: [...skipList(BEFORE, ['h3', 'n-dee-3']), ...hashTable(BEFORE)],
         links: [link('h3', 'n-dee-3')],
         rows: [

@@ -131,6 +131,14 @@ redis-cli OBJECT ENCODING user:1
 <p>This is a <em>linear scan</em>: the work grows with the number of fields. With a few dozen short entries packed side by side, the scan reads a few hundred bytes in a row, which costs far less than the network round trip to the client.</p>`,
         code: `redis-cli HGET user:1 city
 # "Oslo"`,
+        ask: {
+          kind: 'pick',
+          prompt:
+            'Redis runs <code>HGET user:1 city</code>, compares <code>name</code> first and finds no match. Click the next entry it compares with <code>city</code>.',
+          answer: 'f-age',
+          explain:
+            'Entries alternate field and value, so after a field fails Redis skips its value, <code>Ada</code>, and compares the next field, <code>age</code>.',
+        },
         blocks: packed(['f-name', 'f-age', 'f-city', 'v-city']),
         rows: [
           row(['6', 'name', '6'], 'neutral', 'no match'),
@@ -185,6 +193,19 @@ redis-cli MEMORY USAGE user:1
 # (integer) 1
 redis-cli OBJECT ENCODING user:1
 # "hashtable"`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            '<code>HDEL user:1 bio</code> leaves three short fields, inside both limits. What does <code>OBJECT ENCODING user:1</code> answer then?',
+          options: [
+            '<code>listpack</code>, right away',
+            '<code>hashtable</code>',
+            '<code>listpack</code>, after the next <code>BGSAVE</code>',
+          ],
+          answer: 1,
+          explain:
+            'While the server runs, Redis converts a hash from listpack to hash table only, never back; a save writes the hash to disk but leaves memory as it is.',
+        },
         blocks: table(['name', 'age', 'city']),
         rows: tableRows(['name', 'age', 'city']),
       },

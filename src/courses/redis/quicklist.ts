@@ -117,6 +117,19 @@ redis-cli LLEN q
 # (integer) 10
 redis-cli LRANGE q 0 -1
 # z a b c d e f g h i, one per line`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'The head node <code>n1</code> already holds 4 elements, the limit. Where does <code>LPUSH q z</code> put <code>z</code>?',
+          options: [
+            'Into <code>n1</code>, which splits in two',
+            'Into the tail node, which has room',
+            'Into a new node before <code>n1</code>',
+          ],
+          answer: 2,
+          explain:
+            'A push at the head looks only at the head node; when it is full, Redis creates a new node in front of it and leaves every other node alone.',
+        },
         ...stage({ nodes: WITH_HEAD, focus: ['n0', 'z'] }),
         rows: nodeRows(WITH_HEAD, { n0: 'new' }, { n0: 'new head', n3: 'tail' }),
       },
@@ -126,6 +139,13 @@ redis-cli LRANGE q 0 -1
 <p>Only then does it open one listpack and step to <code>f</code>. The cost grows with the number of nodes passed, which with 8 KB nodes is far fewer than the number of elements.</p>`,
         code: `redis-cli LINDEX q 6
 # "f"`,
+        ask: {
+          kind: 'pick',
+          prompt: '<code>LINDEX q 6</code> asks for the seventh of 10 elements. Click the node Redis reads first.',
+          answer: 'n3',
+          explain:
+            'Index 6 lies past the middle of 10, so Redis starts at the tail, <code>n3</code>, and skips whole nodes by their counts.',
+        },
         ...stage({ nodes: WITH_HEAD, focus: ['n3', 'n2', 'f'] }),
         rows: nodeRows(WITH_HEAD, { n3: 'neutral', n2: 'live' }, { n3: 'skipped', n2: 'opened' }),
       },

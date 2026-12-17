@@ -135,6 +135,19 @@ redis-cli OBJECT ENCODING ids
 # (integer) 1
 redis-cli MEMORY USAGE ids
 # bytes for the key and its value; compare with a fresh SADD of 5 7 12 40`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            '<code>SREM ids 70000</code> leaves 5, 7, 12 and 40, which all fit in 2 bytes. How many bytes does each take now?',
+          options: [
+            '4, the array stays at the wider size',
+            '2, the array shrinks back',
+            '2 for 5 and 7, 4 for 12 and 40',
+          ],
+          answer: 0,
+          explain:
+            'An upgrade goes one way: Redis never moves an intset back to a smaller size, so all four members keep 4 bytes each.',
+        },
         blocks: blocks('i32', intset([5, 7, 12, 40], 4), ['5', '7', '12', '40'], true),
         rows: rows(intset([5, 7, 12, 40], 4), {
           '5': ['live', '4 bytes now'],
@@ -151,6 +164,18 @@ redis-cli MEMORY USAGE ids
 # (integer) 1
 redis-cli OBJECT ENCODING ids
 # "listpack"`,
+        ask: {
+          kind: 'choose',
+          prompt: 'Now <code>SADD ids 007</code>. What does Redis do with <code>007</code>?',
+          options: [
+            'Treats it as 7, which is already a member',
+            'Converts the set to a hash table and adds it',
+            'Converts the set to a listpack and adds it',
+          ],
+          answer: 2,
+          explain:
+            '<code>007</code> does not read back as the same integer, so it is text; an intset cannot hold text, and a small set of strings is a listpack.',
+        },
         blocks: blocks('lp', LISTPACK, ['007'], true),
         rows: rows(LISTPACK, { '007': ['new', 'text'] }),
       },
