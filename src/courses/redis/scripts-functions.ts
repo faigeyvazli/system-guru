@@ -150,6 +150,19 @@ redis-cli EVALSHA "$sha" 2 stock:42 sold:42
 redis-cli EVAL "while true do end" 0 &
 sleep 6; redis-cli GET stock:42
 # (error) BUSY Redis is busy running a script. You can only call SCRIPT KILL or SHUTDOWN NOSAVE.`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'A runs <code>EVAL "while true do end" 0</code>, a loop that never ends. Past <code>busy-reply-threshold</code>, 5000 ms by default, Redis reads other clients\' commands again. Six seconds in, B sends <code>GET stock:42</code>. What happens?',
+          options: [
+            'The loop runs on, and B gets a <code>BUSY</code> error',
+            'Redis stops the loop, and B gets <code>"2"</code>',
+            'B gets <code>"2"</code> between two turns of the loop',
+          ],
+          answer: 0,
+          explain:
+            'Stopping the script could leave half its writes behind, and running <code>GET</code> inside it would break its all-at-once promise, so Redis keeps the loop running and answers <code>BUSY</code>.',
+        },
         blocks: [
           ...clients(['A', 'B']),
           run('loop', 1, 'EVAL', R.value, true),
@@ -171,6 +184,19 @@ sleep 6; redis-cli GET stock:42
 # OK
 redis-cli GET stock:42
 # "2"`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            "Suppose A's endless script had run <code>SET stock:42 0</code> before its loop. What would <code>SCRIPT KILL</code> answer?",
+          options: [
+            '<code>OK</code>, and Redis undoes the <code>SET</code>',
+            '<code>OK</code>, and the <code>SET</code> stays',
+            'An <code>UNKILLABLE</code> error',
+          ],
+          answer: 2,
+          explain:
+            'Once a script has written, stopping it would break its all-or-nothing promise, so Redis refuses; only <code>SHUTDOWN NOSAVE</code> ends it then.',
+        },
         blocks: [
           ...clients(['B']),
           run('loop', 1, 'EVAL', R.gone, true),

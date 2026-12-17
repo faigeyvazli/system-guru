@@ -176,6 +176,19 @@ redis-cli -p 26379 SENTINEL master mymaster | grep -A1 flags
         code: `redis-cli -h 10.0.0.2 INFO replication | grep -E '^(slave_priority|slave_repl_offset)'
 # slave_priority:100
 # slave_repl_offset:5320        (for example; redis-c: 5268)`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'Both replicas have <code>replica-priority</code> 100. redis-b has replication offset 5320 and redis-c has 5268. Which one does S2 promote?',
+          options: [
+            'redis-c, with the smaller offset',
+            'redis-b, with the larger offset',
+            'The one with the smaller run ID',
+          ],
+          answer: 1,
+          explain:
+            "With equal priority, Sentinel prefers the larger offset, the replica that applied more of the old primary's stream; the run ID only breaks a tie in offsets.",
+        },
         blocks: [app(), ...sentinels([2]), vote(2, 'lead'), ...servers(CRASHED, ['b'])],
         rows: [
           who('redis-b', 'replica', 'priority 100, offset 5320', 'live', 'chosen'),
@@ -208,6 +221,15 @@ redis-cli -h 10.0.0.2 ROLE
 # 1) "10.0.0.2"
 # 2) "6379"
 # Sentinel log when redis-a returns: +convert-to-slave slave 10.0.0.1:6379 ...`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            "redis-a's machine comes back, and redis-a still calls itself a primary. What do the Sentinels do with it?",
+          options: ['Make it the primary again', 'Leave it as a second primary', 'Turn it into a replica of redis-b'],
+          answer: 2,
+          explain:
+            'Sentinel now lists redis-a as a replica of redis-b, so when it reports the primary role it gets <code>REPLICAOF</code> and copies redis-b, dropping writes redis-b never got.',
+        },
         blocks: [app(true), ...sentinels([1]), ...servers({ a: 'replica', b: 'primary', c: 'replica' }, ['a'])],
         rows: [
           who('app', 'client', 'S1 answers 10.0.0.2:6379', 'neutral', 'moved'),

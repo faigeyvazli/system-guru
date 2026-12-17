@@ -147,6 +147,15 @@ redis-cli OBJECT ENCODING user:42
 <p><code>user:42</code> is filed under 60 seconds, the deadline of <code>otp</code>. Two other hashes are in the index too. <code>INFO keyspace</code> counts the hashes in it as <code>subexpiry</code>.</p>`,
         code: `redis-cli INFO keyspace
 # for example db0:keys=40,expires=0,avg_ttl=0,subexpiry=3`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'Redis keeps an index of the hashes that have field TTLs. How is <code>user:42</code>, with <code>otp</code> at 60 seconds and <code>tok</code> at 600, filed in it?',
+          options: ['Once, under 60 seconds', 'Once, under 600 seconds', 'Twice, once per field with a TTL'],
+          answer: 0,
+          explain:
+            'The index holds whole hashes, each under its earliest field deadline, so <code>user:42</code> sits under the 60 seconds of <code>otp</code>, the first entry of its listpack.',
+        },
         blocks: [
           ...fields([
             ['otp', '60'],
@@ -245,6 +254,19 @@ redis-cli HTTL user:42 FIELDS 1 otp
 redis-cli HTTL user:42 FIELDS 1 otp
 # 1) (integer) -1
 redis-cli HSETEX user:42 KEEPTTL FIELDS 1 otp 5150   # keeps a TTL`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'The app refreshes the code with a plain <code>HSET user:42 otp 5150</code>. What happens to the TTL of <code>otp</code>?',
+          options: [
+            'otp keeps what is left of its 300 seconds',
+            'HSET drops it, so otp has no deadline',
+            'HSET restarts it at 300 seconds',
+          ],
+          answer: 1,
+          explain:
+            '<code>HSET</code> replaces the field and clears its deadline, as <code>SET</code> does for a key; to write a new value and keep the deadline, use <code>HSETEX</code> with <code>KEEPTTL</code> (Redis 8.0 and later).',
+        },
         blocks: [
           ...fields([
             ['name', undefined],

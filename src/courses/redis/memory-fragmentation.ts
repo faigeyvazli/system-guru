@@ -105,6 +105,15 @@ redis-cli MEMORY USAGE counter
 redis-cli INFO memory | grep -E '^used_memory(_rss)?_human'
 # for example used_memory_human:3.12G
 #             used_memory_rss_human:5.08G`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'The app deletes 2 GB of the 5 GB of values, and every page keeps some live values. What happens to <code>used_memory_rss</code>?',
+          options: ['It falls to about 3 GB, like used_memory', 'It stays near 5 GB', 'It rises above 5 GB'],
+          answer: 1,
+          explain:
+            'A page goes back to the operating system only when nothing on it is in use, and every page still holds live values, so the freed pieces stay resident.',
+        },
         blocks: values(ALL, { gone: DELETED, focus: DELETED }),
         rows: [
           m('used_memory', '3.12G', 'dropped with the deletes', 'live'),
@@ -149,6 +158,14 @@ redis-cli INFO memory | grep -E '^used_memory(_rss)?_human'
         code: `redis-cli CONFIG SET activedefrag yes
 redis-cli INFO memory | grep active_defrag_running
 # for example active_defrag_running:7   (percent of CPU it aims to use)`,
+        ask: {
+          kind: 'pick',
+          prompt:
+            'Moving one slot of values to another page would let a whole page go back to the operating system. Click that slot.',
+          answer: 'k15',
+          explain:
+            '<code>k15</code> is the only live slot on page 4, so once it is copied into a hole on page 3, nothing on page 4 is in use and the page can be released.',
+        },
         blocks: values([...LEFT.filter(([id]) => id !== 'k15'), ...NEW, ['k15', 3, 1]], { focus: ['k15'] }),
         rows: [
           m('used_memory', '3.75G', 'unchanged: same data', 'live'),

@@ -49,6 +49,22 @@ const write = (to: string): Link => ({ id: `w-${to}`, from: 'app', to, kind: 'po
 const who = (s: Server, role: string, has: string, note: string, state: InspectorRow['state'], label?: string) =>
   row([NAME[s], role, has, note], state, label);
 
+/** Step 8's command, the same on both values of the what-if switch. */
+const AFTER_FAILOVER = `redis-cli -h redis-b INFO replication | grep -E '^(slave0|master_repl_offset)'
+# for example:
+# slave0:ip=10.0.0.3,port=6379,state=online,offset=5320,lag=0,...
+# master_repl_offset:5320`;
+
+/** Step 9's words, the same on both values of the what-if switch. */
+const REFUSE = {
+  title: 'Refuse writes without a replica',
+  body: `<p>One more setting bounds the loss. With <code>min-replicas-to-write 1</code> and <code>min-replicas-max-lag 10</code>, a primary accepts writes only while at least one replica has reported within the last 10 seconds. It is off by default (0). Here redis-c is cut off, so after 10 seconds redis-b refuses writes with a <code>NOREPLICAS</code> error.</p>
+<p>The app now sees a failure instead of an <code>OK</code> that might vanish. Writes in those 10 seconds can still be lost: the setting limits the window, it does not remove it.</p>`,
+  code: `redis-cli -h redis-b CONFIG SET min-replicas-to-write 1
+redis-cli -h redis-b SET order:7 paid
+# (error) NOREPLICAS Not enough good replicas to write.`,
+};
+
 export const lesson: Lesson = {
   slug: 'replica-lag',
   module: 'replication',
@@ -74,6 +90,84 @@ export const lesson: Lesson = {
       title: 'Who has which order',
       hint: 'roles as <code>ROLE</code> reports them; orders are example writes',
       columns: ['server', 'role', 'has', 'note'],
+    },
+    whatIf: {
+      label: 'WAIT 1 on order 6',
+      options: ['no', 'yes'],
+      steps: {
+        6: {
+          title: 'The primary crashes after WAIT',
+          body: `<p>By now redis-c has caught up to order 5. This time the app sends order 6 with <code>WAIT 1 100</code>. redis-b acknowledges it first, so <code>WAIT</code> returns 1. A few milliseconds later, before order 6 reaches redis-c, redis-a's machine loses power.</p>
+<p>Order 6 now lives on redis-b only. Had no replica acknowledged in time, <code>WAIT</code> would have returned 0 after 100 milliseconds; had the power failed during the wait, the app would get no reply at all. Either way it would know order 6 was not confirmed.</p>`,
+          code: `printf 'SET order:6 paid\\nWAIT 1 100\\n' | redis-cli -h redis-a
+# OK
+# (integer) 1      redis-b has it; then redis-a loses power`,
+          blocks: [
+            app(),
+            ...roles('down', 'replica', 'replica', ['a']),
+            ...crashed('a', 6, [6]),
+            ...replica('b', 6, [6]),
+            ...replica('c', 5),
+          ],
+          rows: [
+            who('a', 'down', 'o1–o6', 'o6 also on redis-b', 'warning', 'down'),
+            who('b', 'replica', 'o1–o6', 'acknowledged o6, link down', 'frozen', 'replica'),
+            who('c', 'replica', 'o1–o5', 'link down before o6', 'frozen', 'replica'),
+          ],
+        },
+        7: {
+          title: 'The new primary has order 6',
+          body: `<p>A <em>failover</em> makes a replica the new primary; here Sentinel runs it, and the next lesson shows how. With default settings, Sentinel promotes the replica with the larger replication offset, the one that applied more of the old primary's stream. That is redis-b, the replica that acknowledged order 6.</p>
+<p>redis-b is promoted, and redis-c now copies from it, order 6 included. The write that <code>WAIT</code> confirmed survived the crash, and order 5 survived on both replicas.</p>`,
+          code: `redis-cli -h redis-b GET order:6
+# "paid"`,
+          blocks: [
+            app(),
+            ...roles('down', 'primary', 'replica', ['b']),
+            ...crashed('a', 6),
+            ...primary('b', 6, 6, [6]),
+            ...replica('c', 6, [6]),
+          ],
+          rows: [
+            who('a', 'down', 'o1–o6', '', 'dead', 'down'),
+            who('b', 'primary', 'o1–o6', 'promoted: largest offset', 'live', 'primary'),
+            who('c', 'replica', 'o1–o6', 'got o6 from redis-b', 'frozen', 'replica'),
+          ],
+        },
+        8: {
+          title: 'WAIT is not a guarantee',
+          body: `<p><code>WAIT 1</code> confirmed that one replica had order 6, and the failover picked that replica because it had the most data. Had redis-b failed together with redis-a, the failover would have promoted redis-c, and order 6 would be gone although <code>WAIT</code> returned 1.</p>
+<p>The Redis docs say it plainly: <code>WAIT</code> does not make Redis strongly consistent. A failover picks the best replica it can reach, as a best effort. <code>WAIT</code> shrinks the window for losing writes; it does not close it.</p>`,
+          code: AFTER_FAILOVER,
+          blocks: [
+            app(),
+            ...roles('down', 'primary', 'replica'),
+            ...crashed('a', 6),
+            ...primary('b', 6, 6, [6]),
+            ...replica('c', 6),
+          ],
+          rows: [
+            who('a', 'down', 'o1–o6', '', 'dead', 'down'),
+            who('b', 'primary', 'o1–o6', 'o6 survived the crash here', 'live', 'primary'),
+            who('c', 'replica', 'o1–o6', 'o6 copied after failover', 'frozen', 'replica'),
+          ],
+        },
+        9: {
+          ...REFUSE,
+          blocks: [
+            app(true),
+            ...roles('down', 'primary', 'cut off', ['c']),
+            ...crashed('a', 6),
+            ...primary('b', 6, 6),
+            ...replica('c', 6),
+          ],
+          rows: [
+            who('b', 'primary', 'o1–o6', 'SET order:7 → NOREPLICAS', 'warning', 'refusing'),
+            who('c', 'replica', 'o1–o6', 'no report for 10 s', 'warning', 'cut off'),
+            who('a', 'down', 'o1–o6', '', 'dead', 'down'),
+          ],
+        },
+      },
     },
     steps: [
       {
@@ -168,6 +262,15 @@ printf 'SET order:5 paid\\nWAIT 1 100\\n' | redis-cli -h redis-a
         code: `printf 'SET order:5 paid\\nWAIT 2 100\\n' | redis-cli -h redis-a
 # OK
 # (integer) 1      after 100 ms: only redis-b has it`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'The app now sends <code>WAIT 2 100</code>, and redis-c does not get order 5 within 100 milliseconds. What does <code>WAIT</code> return?',
+          options: ['Keeps waiting until redis-c has it', 'Fails with an error', 'Returns 1, the count it got'],
+          answer: 2,
+          explain:
+            '<code>WAIT</code> always returns how many replicas acknowledged, also when the timeout passes first, so the app must compare that number with the 2 it asked for.',
+        },
         blocks: [
           app(true),
           ...roles('primary', 'replica', 'replica', ['c']),
@@ -229,10 +332,15 @@ redis-cli -h redis-b GET order:6
         title: 'WAIT is not a guarantee',
         body: `<p><code>WAIT</code> made order 5 safer, not safe. It counts replicas that have the write in memory; it says nothing about their disks. Had redis-b failed together with redis-a while redis-c still lacked order 5, the failover would have promoted redis-c, and order 5 would be gone too.</p>
 <p>The Redis docs say it plainly: <code>WAIT</code> does not make Redis strongly consistent. A failover picks the best replica it can reach, as a best effort. <code>WAIT</code> shrinks the window for losing writes; it does not close it.</p>`,
-        code: `redis-cli -h redis-b INFO replication | grep -E '^(slave0|master_repl_offset)'
-# for example:
-# slave0:ip=10.0.0.3,port=6379,state=online,offset=5320,lag=0,...
-# master_repl_offset:5320`,
+        code: AFTER_FAILOVER,
+        ask: {
+          kind: 'pick',
+          prompt:
+            'Order 5 survives on redis-b and redis-c. Click the copy of order 5 that no <code>WAIT</code> ever counted.',
+          answer: 'c5',
+          explain:
+            'Both <code>WAIT</code> calls returned 1, and the replica that acknowledged was redis-b; redis-c got order 5 later on its own, so its copy survived by timing, not by any promise.',
+        },
         blocks: [
           app(),
           ...roles('down', 'primary', 'replica'),
@@ -247,12 +355,7 @@ redis-cli -h redis-b GET order:6
         ],
       },
       {
-        title: 'Refuse writes without a replica',
-        body: `<p>One more setting bounds the loss. With <code>min-replicas-to-write 1</code> and <code>min-replicas-max-lag 10</code>, a primary accepts writes only while at least one replica has reported within the last 10 seconds. It is off by default (0). Here redis-c is cut off, so after 10 seconds redis-b refuses writes with a <code>NOREPLICAS</code> error.</p>
-<p>The app now sees a failure instead of an <code>OK</code> that might vanish. Writes in those 10 seconds can still be lost: the setting limits the window, it does not remove it.</p>`,
-        code: `redis-cli -h redis-b CONFIG SET min-replicas-to-write 1
-redis-cli -h redis-b SET order:7 paid
-# (error) NOREPLICAS Not enough good replicas to write.`,
+        ...REFUSE,
         blocks: [
           app(true),
           ...roles('down', 'primary', 'cut off', ['c']),

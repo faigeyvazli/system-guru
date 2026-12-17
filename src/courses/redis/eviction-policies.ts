@@ -25,7 +25,7 @@ const KEYS = {
   p2: { id: 'p2', label: 'p:2', name: 'page:2', ttl: '-1', idle: '40' },
   u7: { id: 'u7', label: 'u:7', name: 'user:7', ttl: '-1', idle: '5' },
   cart: { id: 'cart', label: 'cart', name: 'cart:7', ttl: '-1', idle: '300' },
-  s4: { id: 's4', label: 's:4', name: 'session:4', ttl: '1200', idle: '600' },
+  s4: { id: 's4', label: 's:4', name: 'session:4', ttl: '1200', idle: '200' },
   s9: { id: 's9', label: 's:9', name: 'session:9', ttl: '30', idle: '20' },
   w1: { id: 'w1', label: 'p:3', name: 'page:3', ttl: '-1', idle: '0' },
   w2: { id: 'w2', label: 's:5', name: 'session:5', ttl: '1800', idle: '0' },
@@ -112,10 +112,10 @@ redis-cli INFO memory | grep used_memory_human
       {
         title: 'maxmemory sets a ceiling',
         body: `<p><code>maxmemory</code> is the most memory, in bytes, that Redis may use for data. You can set it in <code>redis.conf</code> or at runtime. The row of six tiles is that limit; each key here takes one tile.</p>
-<p>Two session keys with a TTL fill the last tiles. Redis compares <code>used_memory</code>, the bytes it has allocated, with the limit before it runs each command. Right now the next new key will not fit.</p>`,
+<p>Two session keys with a TTL fill the last tiles. Redis compares <code>used_memory</code>, the bytes it has allocated, with the limit before it runs each command. Here <code>used_memory</code> is already just over the limit, so the next write has no room.</p>`,
         code: `redis-cli CONFIG SET maxmemory 100mb
 redis-cli INFO memory | grep -E '^(used_memory|maxmemory):'
-# for example used_memory:104857000
+# for example used_memory:104858200
 #             maxmemory:104857600`,
         blocks: [
           ...memory([
@@ -138,6 +138,19 @@ redis-cli INFO memory | grep -E '^(used_memory|maxmemory):'
 # 2) "noeviction"
 redis-cli SET page:3 "<html>…"
 # (error) OOM command not allowed when used memory > 'maxmemory'.`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'Used memory is over <code>maxmemory</code>, and the eviction policy is still the default. A client sends <code>SET page:3</code>. What happens?',
+          options: [
+            'Redis evicts the idlest key, then runs the SET',
+            'Redis refuses the SET with an OOM error',
+            'Redis evicts a random key, then runs the SET',
+          ],
+          answer: 1,
+          explain:
+            'The default policy, <code>noeviction</code>, never removes keys, so Redis refuses commands that could use more memory and keeps serving reads.',
+        },
         blocks: [...memory(FULL), incoming('w1', true), client(true)],
         links: sends('w1'),
         rows: [...FULL.map(([id]) => kept(id)), row(['page:3', '—', '—'], 'dead', 'refused')],
@@ -175,6 +188,19 @@ redis-cli INFO stats | grep evicted_keys
 <p>With <code>volatile-lru</code>, a new <code>session:5</code> makes Redis look only at <code>session:4</code> and <code>session:9</code>. <code>session:4</code> has been idle longest, so it goes, even though <code>cart:7</code> is idler. If no key had a TTL, a volatile policy would act like <code>noeviction</code>.</p>`,
         code: `redis-cli CONFIG SET maxmemory-policy volatile-lru
 redis-cli SET session:5 "dave" EX 1800`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'The policy becomes <code>volatile-lru</code>, which evicts only keys that have a TTL. If no key in memory had a TTL, what would happen to a new write?',
+          options: [
+            'Redis refuses it with an OOM error',
+            'Redis evicts the idlest key anyway',
+            'Redis evicts a random key instead',
+          ],
+          answer: 0,
+          explain:
+            'A <code>volatile-</code> policy chooses only among keys with a TTL, so with none it frees nothing and refuses the write, just like <code>noeviction</code>.',
+        },
         blocks: [
           ...memory([
             ['w1', 1, 'kept'],

@@ -185,6 +185,15 @@ redis-cli INCR hits
         code: `redis-cli CONFIG SET appendfsync no
 redis-cli INCR hits
 # (integer) 44      (in the page cache until the kernel flushes it)`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'With <code>appendfsync no</code>, Redis has written the record for 44 to the file, not fsynced it, and replied. If only the Redis process crashes now, is that <code>INCR</code> lost?',
+          options: ['No, the kernel still holds it', 'Yes, it was never fsynced', 'Yes, aof_buf dies with Redis'],
+          answer: 0,
+          explain:
+            'The record already sits in the page cache, which belongs to the kernel, not to Redis, so the kernel still writes it to the disk.',
+        },
         blocks: [
           app(true),
           redis(),
@@ -202,6 +211,19 @@ redis-cli INCR hits
 redis-cli SET sess "u42" EX 60
 tail -c 80 appendonlydir/appendonly.aof.1.incr.aof
 # ... SET sess u42 PXAT 1765880060000   (for example)`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'Back on <code>everysec</code>, the app runs <code>SET sess "u42" EX 60</code>. How does the AOF record the 60 seconds?',
+          options: [
+            'As <code>EX 60</code>, as the app sent it',
+            'As <code>PXAT</code> with a Unix time in ms',
+            'It does not; only the value is logged',
+          ],
+          answer: 1,
+          explain:
+            'A relative 60 seconds would start again on every replay, so Redis logs the absolute deadline, and a replay gives the key the same moment to expire.',
+        },
         blocks: [
           app(true),
           redis(),

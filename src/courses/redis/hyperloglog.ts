@@ -138,6 +138,15 @@ redis-cli PFADD visits:mon alice
 # (integer) 0
 redis-cli PFCOUNT visits:mon
 # (integer) 1`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            '<code>alice</code> is already counted. What does <code>PFADD visits:mon alice</code> answer the second time?',
+          options: ['0, no register changes', '1, one more visit counted', '2, alice was added twice'],
+          answer: 0,
+          explain:
+            'The same text always gives the same hash, so <code>alice</code> brings register 1341 the same run of 6 and changes nothing; PFADD answers 1 only when it creates the key or changes a register.',
+        },
         blocks: [...registers({ 1341: 6 }, [1341]), other.block],
         links: [other.link],
         rows: [
@@ -153,6 +162,15 @@ redis-cli PFCOUNT visits:mon
 # (integer) 1
 redis-cli PFCOUNT visits:mon
 # (integer) 8`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'Seven more names each land in a register of their own: 9 visitors so far. What does <code>PFCOUNT visits:mon</code> answer?',
+          options: ['9, one per visitor', '7, one per new name', '8, two visitors share a register'],
+          answer: 2,
+          explain:
+            'PFCOUNT sees only the registers, and <code>alice</code> and <code>u26371</code> landed in the same one, so only 8 registers are set and the 9 visitors look like 8.',
+        },
         blocks: registers(NAMED, [2407, 3156, 6496, 6832, 7126, 7503, 9905]),
         rows: regRows(NAMED, BY, [2407, 3156, 6496, 6832, 7126, 7503, 9905]),
       },

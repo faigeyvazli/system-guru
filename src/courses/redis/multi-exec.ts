@@ -106,6 +106,19 @@ RPUSH orders o-981
         code: `# window B, while A's transaction is open
 redis-cli GET stock:42
 # "10"`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            "A's transaction is open with three commands queued. Client B now sends <code>GET stock:42</code>. What happens?",
+          options: [
+            'B waits until A sends <code>EXEC</code>',
+            'Redis replies <code>"10"</code> at once',
+            'Redis refuses: the key is in a transaction',
+          ],
+          answer: 1,
+          explain:
+            "<code>MULTI</code> only marks A's connection so that its own commands queue; it takes no lock, so other clients' commands keep running at once.",
+        },
         blocks: [
           clientA(),
           clientB(true),
@@ -212,6 +225,19 @@ EOF
 # 1) (integer) 8
 # 2) (error) WRONGTYPE Operation against a key holding the wrong kind of value
 # 3) (integer) 2`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'A queues <code>DECR stock:42</code>, <code>RPUSH stock:42 o-982</code> and <code>INCR sold:42</code>, and each replies <code>QUEUED</code>. <code>stock:42</code> holds a string. What does <code>EXEC</code> do?',
+          options: [
+            'Refuses with <code>EXECABORT</code> and runs nothing',
+            'Runs the <code>DECR</code>, then stops and undoes it',
+            'Runs all three; the <code>RPUSH</code> reply is an error',
+          ],
+          answer: 2,
+          explain:
+            'The <code>RPUSH</code> is well formed, so it queues and fails only when it runs; Redis runs the other commands anyway and never rolls back the ones that ran.',
+        },
         blocks: [
           clientA(true),
           clientB(),

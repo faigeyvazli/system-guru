@@ -136,6 +136,15 @@ redis-cli INCR counter
 redis-cli TTL counter
 # (integer) 90  (or a second less)
 redis-cli SET counter 0 KEEPTTL   # keeps the deadline`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'The client runs <code>EXPIRE counter 90</code>, then <code>INCR counter</code>. What happens to the deadline?',
+          options: ['It stays as it was', 'INCR removes it', 'INCR restarts it at 90 seconds'],
+          answer: 0,
+          explain:
+            '<code>INCR</code> changes the value in place, so the deadline stays; commands that delete or replace the whole value, such as <code>DEL</code> or <code>SET</code>, clear it, and so does <code>PERSIST</code>.',
+        },
         ...(() => {
           const keys = [
             k('page', 'plain'),
@@ -192,6 +201,19 @@ redis-cli INFO stats | grep expired_stale_perc
 # (nil)
 redis-cli EXISTS session:1
 # (integer) 0`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'The deadline of <code>session:1</code> has passed, but the key is still in memory. A client sends <code>GET session:1</code>. What does it get?',
+          options: [
+            '<code>alice</code>, the stored value',
+            '<code>alice</code>, until the timer deletes the key',
+            '<code>(nil)</code>, no value',
+          ],
+          answer: 2,
+          explain:
+            'Before a command uses a key, Redis compares its deadline with the clock and deletes an expired key on the spot, so the client never sees stale data.',
+        },
         ...(() => {
           const keys = [
             k('page', 'plain'),

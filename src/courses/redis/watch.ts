@@ -139,6 +139,14 @@ SET stock:42 9
         code: `# window B, while A's transaction is open
 redis-cli DECR stock:42
 # (integer) 9`,
+        ask: {
+          kind: 'pick',
+          prompt:
+            'B runs <code>DECR stock:42</code> while A watches the key with a <code>SET</code> queued. Click the client whose write Redis will not run.',
+          answer: 'cA',
+          explain:
+            "A watched <code>stock:42</code>, so B's write marks A's connection; B's own <code>DECR</code> runs at once, because <code>WATCH</code> takes no lock.",
+        },
         blocks: [...clients(['B']), q('a1', 1, 'SET', R.pending), stock('9', true)],
         links: [reads('A'), held('a1'), writes('B')],
         rows: [
@@ -190,6 +198,15 @@ EXEC
 { printf 'WATCH hold:42\\nMULTI\\nDECR stock:42\\n'; sleep 1; printf 'EXEC\\n'; } | redis-cli
 # OK, OK, QUEUED, then
 # (nil)`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            '<code>hold:42</code> has a 500 ms time to live. A sends <code>WATCH hold:42</code>, queues <code>DECR stock:42</code>, and sends <code>EXEC</code> one second later. What does <code>EXEC</code> reply?',
+          options: ['<code>1) (integer) 7</code>', '<code>(nil)</code>', 'An error: the watched key is gone'],
+          answer: 1,
+          explain:
+            "Redis counts the key's expiry as a change to a watched key, so <code>EXEC</code> runs nothing and stock stays 8; this holds from Redis 6.0.9 on.",
+        },
         blocks: [
           ...clients(['A']),
           q('a3', 1, 'DECR', R.gone, true),

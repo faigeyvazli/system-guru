@@ -99,6 +99,18 @@ redis-cli HSCAN hits 0 COUNT 100          # one short batch; repeat with the cur
 # (integer) 1
 redis-cli SLOWLOG GET 1
 # if DEL took over 10 ms, the default threshold, the entry shows "DEL" "hits" and its time`,
+        ask: {
+          kind: 'choose',
+          prompt: 'Client A runs <code>DEL hits</code> while client B sends <code>GET user</code>. What happens to B?',
+          options: [
+            'It runs at once, since <code>user</code> is another key',
+            'It waits until every field of <code>hits</code> is freed',
+            'It gets a busy error and must retry',
+          ],
+          answer: 1,
+          explain:
+            '<code>DEL</code> frees the whole value on the main thread before it replies, and the main thread runs one command at a time, so B waits for a million frees.',
+        },
         blocks: [...clients(['A', 'B']), ...value(R.gone, true), ...keys(['user', 'cart'])],
         rows: [cmd('client A', 'DEL hits', 'live', 'running'), cmd('client B', 'GET user', 'warning', 'blocked')],
       },
@@ -124,6 +136,19 @@ redis-cli UNLINK hits
         code: `redis-cli INFO memory | grep lazyfree
 # lazyfree_pending_objects:0
 # lazyfreed_objects:1   (for example, once the thread is done)`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'Handing a value to the thread costs some work too. Now <code>UNLINK</code> a key whose value is a short string. Who frees the string?',
+          options: [
+            'The main thread, on the spot',
+            'The background thread, as for <code>hits</code>',
+            'The background thread, in a batch with others',
+          ],
+          answer: 0,
+          explain:
+            'Handing work to the thread has a cost, so <code>UNLINK</code> uses it only when freeing takes more than 64 steps; a string is one allocation, freed on the spot.',
+        },
         blocks: [...clients(), bg(), ...keys(['user', 'cart'])],
         rows: [cmd('bg thread', 'hits freed', 'neutral', 'done')],
       },

@@ -96,6 +96,14 @@ redis-cli TYPE visits
 redis-cli SET zip 007
 redis-cli OBJECT ENCODING zip
 # "embstr"`,
+        ask: {
+          kind: 'pick',
+          prompt:
+            '<code>visits</code> holds <code>1500</code>, a whole number. Click the part of the header where Redis keeps that number.',
+          answer: 'visits-ptr',
+          explain:
+            'A whole number in the signed 64-bit range fits in 8 bytes, so Redis stores it in the pointer field itself and needs no second allocation.',
+        },
         blocks: header('visits', false, '1500', R.value),
         rows: [obj('visits', '1500', '8-byte number', '1', 'int')],
       },
@@ -145,6 +153,15 @@ redis-cli INCR n
 # (integer) 106
 redis-cli OBJECT ENCODING n
 # "int"`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            '<code>SET n 10</code>, then <code>APPEND n 5</code> leaves the raw text <code>105</code>. <code>INCR n</code> then returns 106. What does <code>OBJECT ENCODING n</code> report?',
+          options: ['raw', 'embstr', 'int'],
+          answer: 2,
+          explain:
+            '<code>INCR</code> reads the text as a number, adds 1 and stores the result as a new integer value, so the encoding follows this last write.',
+        },
         blocks: [...header('n', false, '106', R.value), span('n-v', 'b', 16, 32, R.gone, '105')],
         rows: [obj('n', '106', '8-byte number', '1', 'int'), obj('n (before)', '105', '3 bytes', '—', 'freed')],
       },

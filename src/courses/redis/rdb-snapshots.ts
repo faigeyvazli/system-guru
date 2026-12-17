@@ -136,6 +136,19 @@ ls        # in the dir from step 1
 <p>Only the touched 4 KB page is copied, not the dataset. Pages 1, 2 and 4 are still shared. The child has not reached page 3 yet, but that does not matter: it will read the original, which still says "Bo".</p>`,
         code: `redis-cli SET user:42:name "Ada"   # was "Bo" when the child was forked
 # OK`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'While the child is still saving, the app sets <code>user:42:name</code>, on page p3, to Ada. The kernel copies p3 first. Who writes into the copy?',
+          options: [
+            'The parent, and the child keeps the original',
+            'The child, and the parent keeps the original',
+            'Nobody, the copy goes to the file',
+          ],
+          answer: 0,
+          explain:
+            'The process that writes gets the private copy, so the parent changes its own p3 and the child still reads the original with Bo.',
+        },
         blocks: [app(true), redis(), child(), ...pages([3], { 3: 'child' }), copy3(R.pending, true), ...file(2)],
         links: [writes('app', 'm3c'), reads(3)],
         rows: [
@@ -194,6 +207,14 @@ cat /sys/kernel/mm/transparent_hugepage/enabled   # Linux
 redis-server            # loads dump.rdb on start
 redis-cli GET user:42:name
 # "Bo"`,
+        ask: {
+          kind: 'pick',
+          prompt:
+            'With the AOF off, the server crashes now, before the next save point, and starts again. Click the block that <code>user:42:name</code> comes back from.',
+          answer: 'd3',
+          explain:
+            'RAM is empty after a crash, so Redis loads <code>dump.rdb</code>, and its page 3 still holds the value from the fork: Bo, not Ada.',
+        },
         blocks: [app(), redis(true), ...pages([1, 2, 3, 4]), copy3(R.gone, true), ...file(4)],
         links: [writes('d3', 'm3')],
         rows: [

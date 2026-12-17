@@ -116,6 +116,13 @@ redis-cli -p 7000 SET foo bar
 redis-cli -p 7000 CLUSTER KEYSLOT user:1001   # (integer) 5712
 redis-cli -p 7000 CLUSTER KEYSLOT user:1002   # (integer) 9779
 redis-cli -p 7000 CLUSTER KEYSLOT hello       # (integer) 866`,
+        ask: {
+          kind: 'pick',
+          prompt: 'CRC16 of <code>user:1000</code> is 18,033. Click the slot range that holds its slot.',
+          answer: 'rA',
+          explain:
+            '18,033 is above 16,383, so Redis takes away 16,384 and keeps slot 1649, which falls in A’s range, 0 to 5460.',
+        },
         blocks: [...ranges(), FOO(), ...MORE(true)],
         rows: [
           keyRow('hello', '50018', '866', 'A'),
@@ -132,6 +139,15 @@ redis-cli -p 7000 CLUSTER KEYSLOT hello       # (integer) 866`,
         code: `redis-cli -p 7002 SET foo bar                     # OK
 redis-cli -p 7002 CLUSTER COUNTKEYSINSLOT 12182   # (integer) 1
 redis-cli -p 7000 CLUSTER COUNTKEYSINSLOT 12182   # (integer) 0`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'You run <code>SET foo bar</code> on C, then ask A for <code>CLUSTER COUNTKEYSINSLOT 12182</code>. What does A answer?',
+          options: ['1', '0', 'An error that names C'],
+          answer: 1,
+          explain:
+            'The key is stored only on C, which owns slot 12182, and <code>COUNTKEYSINSLOT</code> counts only the keys of the node you ask, so A answers 0.',
+        },
         blocks: [...ranges(['C']), { ...FOO(), focus: true }, ...MORE()],
         links: [inRange('foo', 'C')],
         rows: [keyRow('foo', '44950', '12182', 'C', 'live'), nodeRow('A'), nodeRow('C')],
