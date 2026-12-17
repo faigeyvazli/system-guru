@@ -130,7 +130,7 @@ export const lesson: Lesson = {
       {
         title: 'A restart starts from zero',
         body: `<p>A counter lives in the process's memory. Restart Prometheus and the counter starts again from 0. The drop from 43 to 0 is called a <em>counter reset</em>.</p>
-<p>While the process is down nobody answers the scrape, so at least one 15-second slot has no sample. The stored history stays on disk; only the live count starts over: 0, 1, 2.</p>`,
+<p>While the process is down there is no scrape, so at least one 15-second slot has no sample. The stored history stays on disk; only the live count starts over: 0, 1, 2.</p>`,
         code: `docker restart prom
 curl -s localhost:9090/api/v1/query \\
   --data-urlencode 'query=prometheus_http_requests_total{handler="/metrics"}'
@@ -139,12 +139,25 @@ curl -s localhost:9090/api/v1/query \\
         rows: [raw('2', 'since the restart', 'expiring', 'reset')],
       },
       {
-        title: 'rate() repairs the reset',
+        title: 'rate() across the restart',
         body: `<p><code>rate()</code> and <code>increase()</code> treat any drop in a counter as a reset. They assume the counter restarted from zero, count the value after the drop as new growth, and carry on. So the rate stays positive across the restart.</p>
-<p><code>resets()</code> counts those drops in a window. One rule follows: apply <code>rate()</code> first and <code>sum()</code> after. Summing first mixes series together, and the reset in one of them is hidden.</p>`,
+<p><code>resets()</code> counts those drops in a window. One rule follows: apply <code>rate()</code> first and <code>sum()</code> after. Summing first mixes series together, and a reset in one of them is misread as a reset of the whole sum.</p>`,
         code: `curl -s localhost:9090/api/v1/query \\
   --data-urlencode 'query=resets(prometheus_http_requests_total{handler="/metrics"}[5m])'
 # 1`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'The counter dropped from 43 to 0 at the restart. What does <code>rate(…[5m])</code> return while that drop is in its window?',
+          options: [
+            'A positive speed: the drop is read as a reset',
+            'A negative speed for the drop',
+            'Nothing until the drop leaves the window',
+          ],
+          answer: 0,
+          explain:
+            '<code>rate()</code> and <code>increase()</code> read any drop as a counter reset and count the value after it as new growth, so the speed stays positive.',
+        },
         blocks: [prom(), ...counter(ALL, [4, 6]), gap('c')],
         rows: [
           raw('2', 'since the restart', 'expiring', 'reset'),
@@ -171,6 +184,14 @@ curl -s localhost:9090/api/v1/query \\
         code: `curl -s localhost:9090/api/v1/query \\
   --data-urlencode 'query=max_over_time(go_goroutines[5m])'
 # 41: the highest reading in the window   (for example)`,
+        ask: {
+          kind: 'pick',
+          prompt:
+            'Prometheus restarted at 60 s. Which sample does <code>max_over_time(go_goroutines[5m])</code> return at 105 s?',
+          answer: 'g2',
+          explain:
+            "The restart kept the series' labels, so the 5-minute window still holds the samples from before it, and the highest is 41 at 15 s.",
+        },
         blocks: [prom(), ...counter(ALL), gap('c'), ...gauge(ALL, [2]), gap('g')],
         rows: [
           row(['go_goroutines', '33', 'goroutines now'], 'live', 'raw'),
