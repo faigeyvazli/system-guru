@@ -52,14 +52,16 @@ Pure helpers in a new `src/lib/iso/whatif.ts` (no DOM, usable at build time and 
 
 ## Look
 
-- **Switch:** in the stage card's top row, beside the legend, wrapping above it below 640px. A mono label
+- **Switch:** a row directly above the stage card (the legend is drawn inside the card's top edge and already takes
+  two lines at 375px, so the switch gets its own row), first in the stage column at every width. A mono label
   "What if" and the setting's name (`fillfactor`), then two buttons with the two values, the lesson's own first.
   The buttons sit in a `role="group"` named "What if: fillfactor" and use `aria-pressed`; the lesson's own value is
   pressed when the page opens. Each button is at least 44px in both directions, answers hover and press, and has the
   site's focus ring. Colours and spacing from the tokens.
 - **Where it matters:** one line under the switch, "Changes steps 3 and 5" (`changedWords`), in the muted text
   colour. In the step bar, a replaced step's segment carries a small notch (drawn with CSS, `aria-hidden`), so the
-  reader sees which steps to look at. The step bar's segment names stay "Step N".
+  reader sees which steps to look at. Step bar names ("Step 4: <title>") and step list titles follow the version
+  on stage.
 - **Off the lesson's path:** while the other value is on, a kicker above the step title reads
   "What if fillfactor = 100" (mono, accent colour). It is part of the narrative, so the step text's live region does
   not announce it twice: the switch's pressed state already says which value is on.
@@ -93,13 +95,16 @@ Pure helpers in a new `src/lib/iso/whatif.ts` (no DOM, usable at build time and 
 
 | Lesson             | The switch                                                                    |
 | ------------------ | ----------------------------------------------------------------------------- |
-| `vacuum-cleans-up` | fillfactor: room left on the page (a HOT update) vs a full page (a new index entry) |
+| `vacuum-cleans-up` | an index on `balance`: none (HOT updates, a redirect) vs one (no HOT, every pointer freed) |
 | `uuid-page-splits` | random UUIDs vs time-ordered UUIDs                                            |
 | `work-mem`         | a small vs a large `work_mem`                                                 |
 | `isolation-levels` | READ COMMITTED vs REPEATABLE READ                                             |
 | `ctes`             | folded in vs `MATERIALIZED`                                                   |
 | `lock-queue`       | no `lock_timeout` vs `lock_timeout` set                                       |
 
+- `vacuum-cleans-up` was first planned as fillfactor 100 vs 90, but its stage is one page: a full page would send
+  the new versions to a page the stage does not draw. An index on `balance` shows the same lesson (HOT or not) on
+  the one page.
 - The exact values, and which steps change, are settled while writing each lesson, against the docs for the
   lesson's version range. Every replaced step follows the lesson rules in CLAUDE.md (60–110 words, one new term,
   one runnable statement, plain words).
@@ -120,6 +125,8 @@ exclamation marks. The palette ΔE rule counts kinds that only appear in replace
 - At least two replaced steps; every step number an integer from 1 to the lesson's step count.
 - A replacement differs from the step it replaces (title, body, code, blocks or rows).
 - A replacement has no `ask`.
+- Replacement blocks stay inside the frame the lesson's own steps need (`sceneViewBox` with and without `whatIf`
+  is the same), so adding a switch never moves a lesson's stage.
 
 End-to-end, a new `tests/e2e/whatif.spec.ts` on `vacuum-cleans-up`:
 
