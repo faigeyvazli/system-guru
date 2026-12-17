@@ -163,6 +163,19 @@ redis-cli INFO keyspace
 <p>Then it searches: first old bucket 1, then new bucket 1, where it finds <code>elk</code>. Until the move ends, a key can be in either table, so a lookup may need two buckets instead of one. New keys go only into the new table, so the old one only ever empties.</p>`,
         code: `redis-cli GET elk
 # "5"`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            '<code>GET elk</code> hashes to old bucket 1, which is empty. What does Redis move to the new table before it answers?',
+          options: [
+            'Nothing, since bucket 1 is empty',
+            'Old bucket 0, with <code>dog</code> and <code>ant</code>',
+            'Old bucket 3, with <code>cat</code>',
+          ],
+          answer: 1,
+          explain:
+            'Every command moves one bucket while the move runs; when its own old bucket is empty, Redis moves the first old bucket that still holds keys, here bucket 0.',
+        },
         ...scene(S5, ['dog', 'ant', 'elk']),
         rows: rows(S5, true),
       },
@@ -190,6 +203,19 @@ redis-cli MEMORY STATS | grep -A1 'rehashing'
 redis-cli MSET fox 6 gnu 7 hen 8 owl 9
 redis-cli DBSIZE
 # (integer) 9`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            '<code>BGSAVE</code> starts a child process, and 4 more keys arrive while it runs: 9 keys in 8 buckets. What does the table do?',
+          options: [
+            'Stays at 8 buckets, and some keys share one',
+            'Grows to 16 buckets, as it did at 5 keys',
+            'Holds the new keys back until the save ends',
+          ],
+          answer: 0,
+          explain:
+            'While a child runs, Redis grows the table only once there are 4 keys per bucket, 32 keys here, so it does not copy memory pages it shares with the child.',
+        },
         blocks: [...scene(S7, ['owl', 'dog']).blocks, child(true)],
         links: [chain('owl', 'dog')],
         rows: rows(S7, false, { owl: 'head of the chain', dog: 'second, after owl' }),

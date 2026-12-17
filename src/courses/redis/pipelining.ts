@@ -103,6 +103,15 @@ export const lesson: Lesson = {
 # All data transferred. Waiting for the last reply...
 # Last reply received from server.
 # errors: 0, replies: 4`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'The app now writes all 4 <code>INCR x</code> commands at once, then reads the replies. With a 1 ms round trip, how long until it has all 4?',
+          options: ['At least 4 ms', 'About 2 ms', 'About 1 ms'],
+          answer: 2,
+          explain:
+            'The 4 commands travel together and the 4 replies come back together, so the batch pays one round trip instead of one per command.',
+        },
         blocks: [
           app(true),
           redis(),
@@ -117,7 +126,7 @@ export const lesson: Lesson = {
       },
       {
         title: 'One read, four replies',
-        body: `<p>Redis reads up to 16 KB from the socket in one <code>read()</code> call and finds 4 complete commands. It runs them one after another and adds each reply to the connection's <em>output buffer</em>, memory that holds replies not yet sent.</p>
+        body: `<p>Redis reads about 16 KB from the socket in one <code>read()</code> call and finds 4 complete commands. It runs them one after another and adds each reply to the connection's <em>output buffer</em>, memory that holds replies not yet sent.</p>
 <p>Then it sends all 4 replies, usually in one <code>write()</code> call. Each system call costs a switch into the kernel, so fewer calls also means less work per command for Redis, not only less waiting for the app.</p>`,
         code: `redis-cli CLIENT LIST
 # one line per connection, for example:
@@ -168,12 +177,25 @@ redis-benchmark -t incr -n 100000 -P 16 -q
       },
       {
         title: 'A pipeline is not a transaction',
-        body: `<p>Redis reads a long pipeline in pieces of up to 16 KB and serves other clients between pieces, so their commands can run between yours. Put <code>MULTI</code> and <code>EXEC</code> around the commands to keep them together; the whole transaction still costs one round trip.</p>
+        body: `<p>Redis reads a long pipeline in pieces of about 16 KB and serves other clients between pieces, so their commands can run between yours. Put <code>MULTI</code> and <code>EXEC</code> around the commands to keep them together; the whole transaction still costs one round trip.</p>
 <p>A pipeline also cannot use one reply to choose the next command, because the app reads no reply until the end. Read, decide, write needs a script that runs inside Redis.</p>`,
         code: `printf 'MULTI\\r\\nINCR x\\r\\nINCR x\\r\\nEXEC\\r\\n' | redis-cli --pipe
 # All data transferred. Waiting for the last reply...
 # Last reply received from server.
 # errors: 0, replies: 4`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'Another client sends commands while Redis is reading a long pipeline of yours. Can its commands run between two of yours?',
+          options: [
+            'No, a pipeline runs as one unit',
+            'Yes, between the pieces Redis reads',
+            'Only when one of your commands fails',
+          ],
+          answer: 1,
+          explain:
+            'Redis reads a long pipeline a piece at a time and serves other clients between pieces, so a pipeline is not atomic; <code>MULTI</code> and <code>EXEC</code> keep commands together.',
+        },
         blocks: [
           app(true),
           redis(),

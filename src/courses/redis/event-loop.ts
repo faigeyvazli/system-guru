@@ -140,6 +140,15 @@ redis-cli MONITOR
 # client B and client C, at the same moment
 redis-cli INCR visits   # (integer) 42
 redis-cli INCR visits   # (integer) 43`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'The counter <code>visits</code> holds 41. B and C each send <code>INCR visits</code> at the same moment. What does it hold after both?',
+          options: ['43', '42', '42 or 43, by timing'],
+          answer: 0,
+          explain:
+            'Each <code>INCR</code> reads, adds 1 and writes back inside one command, and the second starts only after the first has finished, so neither increment is lost.',
+        },
         ...(() => {
           const cmds = [
             cmd('k4', 1, 'INCR', 'B', 'INCR visits', 'running', true),
@@ -181,6 +190,19 @@ redis-cli INCR visits   # (integer) 43`,
 redis-cli KEYS '*' > /dev/null
 redis-cli SLOWLOG GET 1
 # the entry shows the duration in microseconds and "KEYS" "*"`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            "A runs <code>KEYS *</code> on a server with a million keys, and B sends <code>GET user:42:name</code> a moment later. What happens to B's <code>GET</code>?",
+          options: [
+            'It runs at once on another thread',
+            'It runs between two batches of keys',
+            'It waits until <code>KEYS</code> has finished',
+          ],
+          answer: 2,
+          explain:
+            'One thread runs every command to the end, and <code>KEYS</code> walks the whole keyspace before it replies, so B waits the whole time.',
+        },
         ...(() => {
           const cmds = [
             cmd('k6', 1, 'KEYS', 'A', 'KEYS *', 'running', true),
@@ -192,7 +214,7 @@ redis-cli SLOWLOG GET 1
       },
       {
         title: 'I/O threads read and write',
-        body: `<p>Reading sockets, parsing commands and writing replies can take more time than running the commands. With <code>io-threads</code> above 1, extra <em>I/O threads</em> do that socket work for groups of clients. The default is 1: the main thread does everything.</p>
+        body: `<p>Reading sockets, parsing commands and writing replies can take more time than running the commands. With <code>io-threads</code> above 1, extra <em>I/O threads</em> do that socket work for groups of clients. Before 8.0 they only write replies unless <code>io-threads-do-reads</code> is yes. The default is 1: the main thread does everything.</p>
 <p>The commands themselves still run on the main thread, one at a time, so everything above stays true. Redis 8.0 replaced the I/O thread design to scale better. The setting needs a restart.</p>`,
         code: `redis-cli CONFIG GET io-threads
 # 1) "io-threads"
