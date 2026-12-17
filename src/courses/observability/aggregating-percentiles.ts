@@ -130,6 +130,14 @@ export const lesson: Lesson = {
 <p>It can fail the other way too. Had B answered 900 requests instead of 100, the 990th of 1,000 would be fast, so the true p99 would be 0.1 s. The two summaries would not change, and the average would still say 1.05 s, ten times too high.</p>`,
         code: `{ yes 0.1 | head -195; yes 2 | head -5; } | sort -n | sed -n 198p
 # 2`,
+        ask: {
+          kind: 'choose',
+          prompt: 'Put all 200 requests in order: 195 at 0.1 s, then 5 at 2 s. What is the true p99 of the service?',
+          options: ['0.1 s', '1.05 s', '2 s'],
+          answer: 2,
+          explain:
+            'The p99 is the 198th of the 200 sorted requests, and ranks 196 to 200 are the five slow ones, so it is 2 seconds.',
+        },
         blocks: [
           ...instances(),
           p99('a', '2 s', O.series),
@@ -171,6 +179,14 @@ export const lesson: Lesson = {
   'query=histogram_quantile(0.99, sum by (le) (rate(prometheus_http_request_duration_seconds_bucket[5m])))'
 # p99 across every handler and instance, in seconds
 # needs the classic buckets: Prometheus before 3.14, or the lab config from "Buckets instead of every request"`,
+        ask: {
+          kind: 'pick',
+          prompt:
+            '<code>histogram_quantile(0.99, …)</code> on the A+B buckets looks for request 198 of 200. Which bucket is the first to reach it?',
+          answer: 'b-all-2',
+          explain:
+            'The A+B counts read 195, 195, 200 and 200, so <code>le="2.5"</code> is the first to reach 198, and the estimate falls between 1 and 2.5 seconds.',
+        },
         blocks: [...instances(), p99('all', '1.9', O.series, true), ...buckets(['a', 'b', 'all'])],
         rows: rows(['le01', 'le1', 'le25', 'inf', 'truth', 'est'], ['est']),
       },

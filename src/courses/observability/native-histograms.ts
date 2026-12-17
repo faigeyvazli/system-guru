@@ -98,6 +98,19 @@ export const lesson: Lesson = {
 <p>Each request adds 1 to exactly one bucket, the one whose range holds it, so counts are not cumulative. Eight requests fall between 31 and 62 ms, one between 62 and 125 ms, and the slow one between 1 and 2 seconds.</p>`,
         code: `awk 'BEGIN { for (i = -4; i <= 1; i++) printf "%g ", 2^i; print "" }'
 # 0.0625 0.125 0.25 0.5 1 2   (upper bounds at schema 0)`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            "A native histogram's bounds double each time: 1/16, 1/8, 1/4, 1/2, 1 and 2 seconds. Which buckets does the 1,630 ms request add 1 to?",
+          options: [
+            'Only the bucket from 1 to 2 s',
+            'The 2 s bucket and every one above it',
+            'Every bucket from 1/16 s up to 2 s',
+          ],
+          answer: 0,
+          explain:
+            'Native histogram buckets are not cumulative: each request adds 1 to the one bucket whose range holds it, here the one from 1 to 2 seconds.',
+        },
         blocks: [...buckets({ empty: true, focus: [0, 1, 5] }), ...requests()],
         rows: bucketRows({ empty: true, focus: [0, 1, 5] }),
       },
@@ -127,7 +140,7 @@ export const lesson: Lesson = {
       },
       {
         title: 'Scraping is off by default',
-        body: `<p>Native histograms are stable since Prometheus 3.8, and still off by default; from 3.14 the Docker image's own config turns them on for its self-scrape. Set <code>scrape_native_histograms: true</code>, and Prometheus asks targets for the protobuf exposition format first, the only format that carries them. The text format on <code>/metrics</code> shows only the classic buckets.</p>
+        body: `<p>Native histograms are stable since Prometheus 3.8, and still off by default; from 3.14 the Docker image's own config turns them on for its self-scrape. Set <code>scrape_native_histograms: true</code>, and Prometheus asks targets for the protobuf exposition format first, the only stable format that carries them. The text format on <code>/metrics</code> shows only the classic buckets.</p>
 <p>Once it is on, Prometheus stores the native version and drops the classic <code>_bucket</code> series of the same metric, unless <code>always_scrape_classic_histograms</code> is also set. Check dashboards before switching.</p>`,
         code: CONFIG,
         blocks: [...buckets(), ...requests()],
@@ -140,6 +153,19 @@ export const lesson: Lesson = {
         code: `curl -s localhost:9090/api/v1/query --data-urlencode \\
   'query=prometheus_http_request_duration_seconds{handler="/metrics"}'
 # "histogram": count, sum and buckets, each with its lower and upper bound`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'Prometheus now stores this histogram in its native form. How many series does it take for one set of labels?',
+          options: [
+            'One, however many buckets it has',
+            'One per non-empty bucket, plus sum and count',
+            'One per bucket on the grid',
+          ],
+          answer: 0,
+          explain:
+            'A native histogram is one series per set of labels: each sample holds the count, the sum, the zero bucket and every non-empty bucket at one timestamp.',
+        },
         blocks: [...buckets({ focus: [0, 1, 5] }), ...requests()],
         rows: [...bucketRows(), row(['count, sum', '—', '10, 2.1 s'], 'new', 'same sample')],
       },

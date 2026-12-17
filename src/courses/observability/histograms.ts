@@ -114,6 +114,14 @@ docker rm -f prom; docker run -d --name prom -p 9090:9090 \\
 <p>To find how many requests took between 0.05 and 0.1 s, subtract: 9 − 6 = 3. Nothing landed between 0.1 and 1 s, so those four buckets hold the same 9. The slow request at 1,630 ms first appears at <code>le="2.5"</code>.</p>`,
         code: `curl -s localhost:9090/metrics | grep 'request_duration_seconds_bucket{handler="/metrics"' | head -3
 # the counts never fall as le grows`,
+        ask: {
+          kind: 'choose',
+          prompt: 'All ten requests are counted. What does the bucket <code>le="0.1"</code> read?',
+          options: ['3', '9', '10'],
+          answer: 1,
+          explain:
+            'Buckets are cumulative: <code>le="0.1"</code> counts every request at or under 0.1 s, the six at 50 ms or less and the three between 50 and 100 ms.',
+        },
         blocks: [...buckets(10, [1, 5]), ...requests([5])],
         rows: bucketRows(10, [1, 5]),
       },
@@ -154,6 +162,15 @@ docker rm -f prom; docker run -d --name prom -p 9090:9090 \\
 <p>For p99 the rank is 9.9, inside the bucket from 1 to 2.5 s with one request: 1 + 1.5 × 0.9 = 2.35 s. The real request took 1.63 s.</p>`,
         code: `awk 'BEGIN { print 0.05 + 0.05 * 3 / 3, 1 + 1.5 * 0.9 / 1 }'
 # 0.1 2.35   (p90 and p99 as histogram_quantile estimates them)`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'p90 lies in the bucket from 0.05 to 0.1 s, which holds 3 requests, and the 9th request is the last of them. What does <code>histogram_quantile</code> return?',
+          options: ['70 ms, the true p90', '75 ms, the middle of the bucket', '0.1 s, the top of the bucket'],
+          answer: 2,
+          explain:
+            'It assumes the 3 requests are spread evenly across the bucket, so the last of them, the 9th request, sits at the top bound: 0.05 + 0.05 × 3/3 = 0.1 s.',
+        },
         blocks: [...buckets(10, [1, 5]), ...requests([5, 9])],
         rows: [
           row(['p90', '0.05–0.1', 'est. 0.1 s'], 'warning', 'true 70 ms'),

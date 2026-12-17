@@ -113,6 +113,14 @@ export const lesson: Lesson = {
 <p>No request took 210 ms. The mean is three to five times slower than the nine fast ones and eight times faster than the slow one. Without the slow request the mean would be 52 ms, so one request out of ten quadrupled it. A dashboard that shows only the mean says "everything is a bit slow" when in fact one request in ten is very slow.</p>`,
         code: `${ECHO} | awk '{ for (i = 1; i <= NF; i++) s += $i; print s / NF }'
 # 210`,
+        ask: {
+          kind: 'choose',
+          prompt: 'The ten durations add up to 2,100 ms. Which request took as long as their average?',
+          options: ['The 1,630 ms one', 'One of the 50 ms ones', 'None of them'],
+          answer: 2,
+          explain:
+            'The mean is 2,100 ÷ 10 = 210 ms, and no request took 210 ms: it is far slower than the nine fast ones and far faster than the slow one.',
+        },
         blocks: [...requests(false), ...stats(['mean'], 'mean')],
         rows: rows(['count', 'mean'], 'mean'),
       },
@@ -150,6 +158,15 @@ export const lesson: Lesson = {
 <p>So about 65% of page loads wait for at least one slow call. At p99 the same sum gives 1 − 0.99¹⁰, about 10%. The tail of a service is what its users meet every day.</p>`,
         code: `awk 'BEGIN { printf "%.3f %.3f\\n", 1 - 0.9^10, 1 - 0.99^10 }'
 # 0.651 0.096`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'One page load makes 10 independent calls, and each call is slower than p90 one time in ten. How often does a page load wait for at least one slow call?',
+          options: ['About 10% of the time', 'About 35% of the time', 'About 65% of the time'],
+          answer: 2,
+          explain:
+            'All 10 calls are fast with a chance of 0.9¹⁰, about 35%, so about 65% of page loads meet at least one call slower than p90.',
+        },
         blocks: [page(true), ...requests(true, [1]), ...stats(['mean', 'p50', 'p90', 'max'])],
         rows: rows(['count', 'mean', 'p50', 'p90', 'max', 'fanout'], 'fanout'),
       },
