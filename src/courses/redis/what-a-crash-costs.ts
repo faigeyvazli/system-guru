@@ -131,6 +131,14 @@ appendfsync always                          # the third`,
 <p>So both AOF servers come back with all six writes; redis.conf puts the worst case for this kind of crash at one write. The RDB server loads <code>dump.rdb</code> and comes back with w1 only.</p>`,
         code: `pkill -9 redis-server     # a process crash, not a power cut
 redis-server               # restart: loads the AOF if on, else dump.rdb`,
+        ask: {
+          kind: 'pick',
+          prompt:
+            'At 12:04 <code>kill -9</code> stops the Redis process on every server, but the machine keeps running. Click the newest write the everysec server still has after its restart.',
+          answer: 'sec6',
+          explain:
+            'The page cache belongs to the kernel, not to Redis, so the kernel still writes w5 and w6 to the AOF, and the restart replays all six.',
+        },
         blocks: [
           ...servers(true),
           ...writes('rdb', 'dxxxxx', '.*****'),
@@ -168,6 +176,15 @@ redis-cli DBSIZE            # compare with what the app expects`,
 <p>So after a clean stop all three servers come back with all six writes. Losses come only from crashes and power cuts, never from a normal restart. That is also why <code>kill -9</code> is the wrong way to stop Redis.</p>`,
         code: `redis-cli SHUTDOWN       # fsync the AOF, save dump.rdb, exit
 # the log says: "Saving the final RDB snapshot before exiting."`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'Back at 12:04, the RDB-only server, with its default save points, is stopped with <code>SHUTDOWN</code> instead. How many of the six writes does it have after the restart?',
+          options: ['All six writes', 'Only w1, as after a crash', 'w1 to w4, as with everysec'],
+          answer: 0,
+          explain:
+            'With a save point set, <code>SHUTDOWN</code> saves a final snapshot before it exits, so <code>dump.rdb</code> holds every write up to that moment.',
+        },
         blocks: [
           ...servers(),
           ...writes('rdb', BEFORE.all, '.*****'),

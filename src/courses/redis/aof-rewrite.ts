@@ -193,6 +193,18 @@ cat appendonlydir/appendonly.aof.manifest
 # appendonly.aof.2.base.rdb  appendonly.aof.2.incr.aof  appendonly.aof.manifest
 redis-cli INFO persistence | grep aof_last_bgrewrite_status
 # aof_last_bgrewrite_status:ok`,
+        ask: {
+          kind: 'choose',
+          prompt: 'The child has written the new base. How does Redis switch the folder over to base 2 and incr 2?',
+          options: [
+            'It edits the manifest in place',
+            'It deletes base 1 and incr 1 first',
+            'It renames a new manifest over the old',
+          ],
+          answer: 2,
+          explain:
+            'A rename replaces the old manifest in one step, so a crash at any moment leaves either the old list of files or the new one.',
+        },
         blocks: [app(), redis(), key('hits'), key('cart'), manifest('b2 i2', true), base2('done'), incr2()],
         rows: [
           MF('b2, i2'),
@@ -224,6 +236,13 @@ redis-server --appendonly yes
 redis-cli MGET hits cart
 # 1) "100"
 # 2) "3 items"`,
+        ask: {
+          kind: 'pick',
+          prompt: 'The server restarts and reads the manifest. Click the file it loads first after that.',
+          answer: 'b2',
+          explain:
+            'The base holds the whole dataset as of the rewrite, so Redis loads it first and then replays the incr files on top, in sequence order.',
+        },
         blocks: [
           app(),
           redis(true),
