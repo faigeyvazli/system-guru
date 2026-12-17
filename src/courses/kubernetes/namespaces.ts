@@ -117,6 +117,13 @@ ls /
       },
       {
         title: 'Its own network',
+        ask: {
+          kind: 'pick',
+          prompt: 'Two containers on one host both listen on port 80. Which namespace lets them do that?',
+          answer: 'ns-net',
+          explain:
+            'Each <code>net</code> namespace has its own interfaces, addresses and port numbers, so a port 80 in one container never meets the port 80 in another.',
+        },
         body: `<p>The <code>net</code> namespace gives the container its own network stack: its own interfaces, IP addresses, routing table and ports. Inside there is a loopback interface and an <code>eth0</code> with an address on Docker's bridge, such as 172.17.0.2.</p>
 <p>Two containers can both listen on port 80, because each port 80 lives in a different namespace. The other end of <code>eth0</code> is a virtual interface on the host, which is how packets get in and out.</p>`,
         code: `docker exec box ip addr
@@ -150,6 +157,18 @@ sudo readlink /proc/4120/ns/user /proc/1/ns/user
       },
       {
         title: 'One kernel for all',
+        ask: {
+          kind: 'choose',
+          prompt: 'Inside the container, <code>uname -r</code> prints the kernel version. Which version is it?',
+          options: [
+            'The host’s kernel version',
+            'The kernel that busybox ships with',
+            'A version Docker picks per container',
+          ],
+          answer: 0,
+          explain:
+            'A container is a process on the host’s one kernel, and the <code>uts</code> namespace gives it its own hostname, not its own kernel release.',
+        },
         body: `<p>No namespace hides the kernel. Every container on a host runs on the host's one Linux kernel, so <code>uname -r</code> prints the same version inside and outside. A kernel bug or a kernel setting affects them all.</p>
 <p>Namespaces also limit what a process sees, not how much it uses. A container can still take every CPU and all the memory. Limits come from cgroups, the next lesson. Later, a pod turns out to be a few containers that share some of these namespaces.</p>`,
         code: `uname -r

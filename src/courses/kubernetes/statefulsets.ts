@@ -113,6 +113,18 @@ kubectl get pods -l app=nginx
       },
       {
         title: 'Deleted, then back as web-1',
+        ask: {
+          kind: 'choose',
+          prompt: 'You delete the pod <code>web-1</code>. What does the StatefulSet controller create?',
+          options: [
+            'A pod <code>web-2</code> with a new claim',
+            'A pod <code>web-1</code> with a new, empty claim',
+            'A pod <code>web-1</code> on the claim <code>www-web-1</code>',
+          ],
+          answer: 2,
+          explain:
+            'The identity belongs to the ordinal, so the replacement takes the same name and mounts the same claim, with the files it held.',
+        },
         body: `<p>Delete <code>web-1</code>. The StatefulSet controller sees one ordinal missing and creates a new pod with the same name, <code>web-1</code>, mounting the same claim, <code>www-web-1</code>. Files written to that disk are still there.</p>
 <p>The new pod usually gets a new IP address, but the DNS name <code>web-1.nginx</code> now points at it. Clients that use the name find it again; the identity lives in the name and the claim, not in the pod object.</p>`,
         code: `kubectl delete pod web-1
@@ -179,6 +191,18 @@ kubectl get pods -l app=nginx -o custom-columns=NAME:.metadata.name,IMAGE:.spec.
       },
       {
         title: 'Updates run from the top down',
+        ask: {
+          kind: 'choose',
+          prompt: 'You lower the partition from 2 to 0. Which pod does the update replace next?',
+          options: [
+            '<code>web-0</code>, the lowest ordinal',
+            '<code>web-1</code>, the highest still on 0.21',
+            'Neither, until you delete them by hand',
+          ],
+          answer: 1,
+          explain:
+            'A rolling update goes from the highest ordinal to the lowest, one pod at a time, so <code>web-1</code> goes before <code>web-0</code>.',
+        },
         body: `<p>Lower the partition to 0 and the update continues, in reverse ordinal order: <code>web-1</code> next, then <code>web-0</code>, the same order as scaling down. Each updated pod must be Running and Ready before the next lower one is deleted.</p>
 <p>Here <code>web-1</code> runs 0.24 and <code>web-0</code> is terminating. Each pod keeps its name and its claim through the update. If a new pod never becomes ready, the update stops there and waits.</p>`,
         code: `kubectl patch statefulset web -p '{"spec":{"updateStrategy":{"rollingUpdate":{"partition":0}}}}'

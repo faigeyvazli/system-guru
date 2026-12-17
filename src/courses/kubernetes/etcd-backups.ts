@@ -194,6 +194,19 @@ docker cp kind-control-plane:/var/lib/etcd/snapshot.db ./etcd-snapshot.db`,
         title: 'Two down: no majority, no change',
         body: `<p>Now etcd-2 fails as well. One member out of three is not a majority, so nothing can be committed. Every change sent to the API server fails after a timeout: no deploy, no scale, no new pod scheduled.</p>
 <p>Pods that already run keep running, because the kubelets do not need etcd to keep containers alive. But the cluster can no longer react to anything. If the lost members come back, etcd recovers by itself. If their disks are gone for good, only the snapshot is left.</p>`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'Now etcd-2 fails as well, leaving one member of three. What happens to a <code>kubectl scale</code> sent to the API server?',
+          options: [
+            'etcd-1 commits it on its own',
+            'The API server holds it for later',
+            'It fails: nothing can be committed',
+          ],
+          answer: 2,
+          explain:
+            'One member of three is not a majority, so etcd-1 cannot commit anything, and every change through the API server fails until a majority is back.',
+        },
         code: `kubectl get --raw='/readyz?verbose' | grep etcd
 # [+]etcd ok        on a healthy cluster
 # [-]etcd failed    when etcd cannot answer   (for example)`,
@@ -216,6 +229,13 @@ docker cp kind-control-plane:/var/lib/etcd/snapshot.db ./etcd-snapshot.db`,
         title: 'Restore starts a new cluster',
         body: `<p><code>etcdutl snapshot restore</code> writes a fresh data directory from the snapshot, with a new cluster ID, so the restored members can never join the old cluster by mistake. etcd 3.6 removed the older <code>etcdctl snapshot restore</code>, and the etcd image kind and kubeadm use has no <code>etcdutl</code>; it comes in the etcd release archive.</p>
 <p>Stop every API server first, restore each member, then restart them. Everything written after the snapshot, <code>job</code> here, is lost.</p>`,
+        ask: {
+          kind: 'pick',
+          prompt: 'The cluster is rebuilt from the snapshot. Which key on etcd-1 will not come back?',
+          answer: 'm1-job',
+          explain:
+            'The snapshot was saved before <code>job</code> was written, so a restore brings back every key except <code>job</code>.',
+        },
         code: `# on each control-plane node, with etcdutl from the etcd release archive
 etcdutl snapshot restore etcd-snapshot.db --data-dir /var/lib/etcd-restored
 # then point etcd's static pod manifest at the new directory`,

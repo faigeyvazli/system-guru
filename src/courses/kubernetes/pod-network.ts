@@ -146,6 +146,13 @@ docker exec kind-worker2 ip route | grep 10.244
         title: 'Pod to pod, no NAT',
         body: `<p><code>box</code> fetches the nginx page from 10.244.1.2. The packet leaves through <code>box</code>'s <code>eth0</code>, takes the route on <code>kind-worker2</code> to <code>kind-worker</code>, and goes down <code>web</code>'s veth.</p>
 <p>The nginx access log shows who connected: 10.244.2.2, <code>box</code>'s own address. Nothing rewrote it on the way. That is the "no NAT" part of the model: a pod sees the real address of the pod that called it, which network policies rely on later in this module.</p>`,
+        ask: {
+          kind: 'pick',
+          prompt: '<code>box</code> fetches <code>http://10.244.1.2</code>. Which block on stage answers that request?',
+          answer: 'web',
+          explain:
+            '10.244.1.2 is column .2 of kind-worker’s range, 10.244.1.0/24, where <code>web</code> stands; <code>box</code> holds 10.244.2.2 on kind-worker2.',
+        },
         code: `kubectl exec box -- wget -qO- http://10.244.1.2
 # <!DOCTYPE html> ... <title>Welcome to nginx!</title> ...
 kubectl logs web --tail=1
@@ -162,6 +169,19 @@ kubectl logs web --tail=1
         title: 'A new pod, a new IP',
         body: `<p>Delete <code>web</code> and start it again. The new pod is a new sandbox with a new veth, and <code>host-local</code> hands out the next free address in the range, here 10.244.1.3. The old address goes back to the pool for some later pod.</p>
 <p>So a pod IP is real and routable, but it lasts only as long as that one pod. Anything that stores it breaks the next time the pod is replaced. The next lesson gives a group of pods one address that stays.</p>`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'Delete <code>web</code> and run it again on <code>kind-worker</code>. Which address does the new pod get?',
+          options: [
+            '10.244.1.2 again, kept for the name <code>web</code>',
+            'A free address from 10.244.2.0/24',
+            'A free address from 10.244.1.0/24',
+          ],
+          answer: 2,
+          explain:
+            'The new pod is a new sandbox, so <code>host-local</code> hands it a free address from its own node’s range; nothing ties an IP to a pod’s name.',
+        },
         code: `kubectl delete pod web
 kubectl run web --image=nginx --overrides='{"spec":{"nodeName":"kind-worker"}}'
 kubectl get pod web -o wide

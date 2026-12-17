@@ -151,6 +151,13 @@ kubectl exec shop -c side -- ip addr show eth0
       },
       {
         title: 'Containers meet on localhost',
+        ask: {
+          kind: 'pick',
+          prompt: '<code>side</code> connects to <code>localhost</code> port 80. Which container answers?',
+          answer: 'web',
+          explain:
+            'All containers of a pod share one network namespace, so <code>localhost</code> port 80 is nginx in <code>web</code>; pause holds the namespace but listens on no port.',
+        },
         body: `<p>Because both containers sit in one network namespace, they share one loopback interface and one set of ports. When <code>side</code> connects to <code>localhost</code> port 80, nginx in <code>web</code> answers, with no Service and no pod IP in between.</p>
 <p>The flip side: two containers in a pod cannot both listen on the same port. If <code>side</code> also tried to bind port 80, it would fail with "address in use". Containers of one pod divide the ports between them.</p>`,
         code: `kubectl exec shop -c side -- wget -qO- localhost | grep title
@@ -204,6 +211,19 @@ kubectl exec shop -c web -- cat /shared/note
       },
       {
         title: 'A restart keeps the IP',
+        ask: {
+          kind: 'choose',
+          prompt:
+            'The <code>side</code> container stops and the kubelet starts a new one. What happens to the pod’s IP?',
+          options: [
+            'The new container gets a new IP',
+            'The pod has no IP until <code>side</code> runs',
+            'It stays the same as before',
+          ],
+          answer: 2,
+          explain:
+            'The IP belongs to the pod’s sandbox, held by pause, and a new <code>side</code> joins that same sandbox; only a new sandbox, as for a new pod, gets a new IP.',
+        },
         body: `<p>Stop <code>side</code> on the node. The kubelet sees it exit and starts a new <code>side</code> container, because a pod's default restart policy is <code>Always</code>. The new container joins the same sandbox: same namespaces, same IP, same volume, with <code>/shared/note</code> still there.</p>
 <p>The IP belongs to the sandbox, not to a container. It changes only when the pod itself is replaced, which is why other pods should find a pod through a Service rather than its address.</p>`,
         code: `docker exec kind-control-plane sh -c 'crictl stop $(crictl ps --name side -q)'

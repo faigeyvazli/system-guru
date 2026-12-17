@@ -184,6 +184,19 @@ kubectl get pod db -o wide
         title: 'Anti-affinity keeps replicas apart',
         body: `<p>Pod anti-affinity looks at other pods, not node labels: do not run where a pod labelled <code>app=cache</code> already runs. The <em><code>topologyKey</code></em> sets what "where" means; <code>kubernetes.io/hostname</code> makes every node its own place.</p>
 <p>After deleting the earlier pods, a <code>cache</code> Deployment with this required rule gets one replica per worker. The third has no node left: the control plane is tainted. It stays <code>Pending</code>, and its event reads <code>FailedScheduling</code>.</p>`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'Next, a <code>cache</code> Deployment of 3 pods requires that no two of its pods share a node. Where does the third pod go?',
+          options: [
+            'On <code>kind-control-plane</code>',
+            'Nowhere: it stays <code>Pending</code>',
+            'Beside another <code>cache</code> pod',
+          ],
+          answer: 1,
+          explain:
+            'The control-plane taint filters out that node, and each worker already runs a <code>cache</code> pod, so no node passes the required rule and the pod waits.',
+        },
         code: `kubectl delete deployment web; kubectl delete pod tool api
 kubectl apply -f - <<'EOF'
 apiVersion: apps/v1
@@ -276,6 +289,14 @@ EOF`,
         title: 'DoNotSchedule makes it a rule',
         body: `<p>Scale to six. Zone <code>a</code> would make 4 against 2, a skew of 2, so the sixth pod can only go to zone <code>b</code>, and the zones end even at three and three.</p>
 <p><code>whenUnsatisfiable</code> decides what happens when no node keeps the skew within <code>maxSkew</code>. <code>DoNotSchedule</code>, the default, leaves the pod <code>Pending</code>, as if zone <code>b</code> were full. <code>ScheduleAnyway</code> places it anyway, preferring the nodes that keep the skew lowest.</p>`,
+        ask: {
+          kind: 'pick',
+          prompt:
+            'Scale <code>web</code> to six with <code>maxSkew: 1</code> and <code>DoNotSchedule</code>. Which zone label is on the node the sixth pod has to use?',
+          answer: 'zb',
+          explain:
+            'Zone a has 3 pods and zone b has 2, so a fourth in zone a would make a skew of 2; only zone b keeps it within 1.',
+        },
         code: `kubectl scale deployment web --replicas=6
 kubectl get pods -l app=web -o wide
 # three on kind-worker (zone a), three on kind-worker2 (zone b)`,

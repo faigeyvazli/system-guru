@@ -130,6 +130,13 @@ docker exec box head -1 /proc/mounts
       },
       {
         title: 'A read finds the top copy',
+        ask: {
+          kind: 'pick',
+          prompt: 'The container runs <code>cat /hi.txt</code>. Which layer does overlayfs read the file from?',
+          answer: 'L2',
+          explain:
+            'Overlayfs looks from the top down, and the first layer that has the path wins: <code>rw</code> and L3 have no <code>/hi.txt</code>, L2 does.',
+        },
         body: `<p>To open a file, overlayfs looks from the top down: the upper layer first, then L3, L2 and L1. The first layer that has the path wins, and the file is read straight from that layer's directory.</p>
 <p><code>/hi.txt</code> comes from L2. <code>/bin/sh</code> and <code>/etc/passwd</code> come from busybox's L1. Nothing is copied for a read, so a hundred containers of one image read the same bytes on disk and share them in the page cache.</p>`,
         code: `docker exec box cat /hi.txt
@@ -153,6 +160,19 @@ docker exec box ls /bin/sh
       },
       {
         title: 'A write copies the file up',
+        ask: {
+          kind: 'choose',
+          prompt:
+            'A process appends one line to <code>/etc/passwd</code>, which comes from L1. What does overlayfs do?',
+          options: [
+            'Changes the file in L1 in place',
+            'Copies the whole file to <code>rw</code>',
+            'Puts only the new line in <code>rw</code>',
+          ],
+          answer: 1,
+          explain:
+            'Lower layers are read-only, so opening a lower file for writing first copies the whole file into the upper layer, and the write changes that copy.',
+        },
         body: `<p>Lower layers are never changed. When a process opens <code>/etc/passwd</code> for writing, overlayfs first does a <em>copy-up</em>: it copies the whole file from L1 into the upper layer, and the write goes to that copy. From then on, the copy in <code>rw</code> hides the one in L1.</p>
 <p>The cost grows with the file: one appended line to a 1 GB file copies 1 GB. Databases keep their data in volumes for this reason. <code>docker diff</code> lists what the upper layer holds: <code>C</code> for changed.</p>`,
         code: `docker exec box sh -c 'echo app:x:1000:1000::/tmp:/bin/sh >> /etc/passwd'

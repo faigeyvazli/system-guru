@@ -90,6 +90,18 @@ export const lesson: Lesson = {
       },
       {
         title: 'A new node gets one',
+        ask: {
+          kind: 'choose',
+          prompt: 'A fourth node, <code>w3</code>, joins the cluster. What happens to the kube-proxy DaemonSet?',
+          options: [
+            'It creates a kube-proxy pod for <code>w3</code>',
+            'Nothing until someone raises its count to 4',
+            'One of its 3 pods moves over to <code>w3</code>',
+          ],
+          answer: 0,
+          explain:
+            'The DaemonSet controller watches nodes, sees one without a kube-proxy pod and creates one for it, so its wanted count follows the node count.',
+        },
         body: `<p>Add a worker, <code>w3</code>. The DaemonSet controller watches nodes as well as pods. It sees a node without a kube-proxy pod and creates one for it, so DESIRED goes from 3 to 4 without anyone editing the DaemonSet.</p>
 <p>The reverse holds too: when a node leaves the cluster, its DaemonSet pods are garbage collected. A <code>nodeSelector</code> or node affinity in the pod template limits which nodes count as eligible, for example only Linux nodes.</p>`,
         code: `kubectl -n kube-system get daemonset kube-proxy -w
@@ -176,6 +188,18 @@ kubectl get pods -l batch.kubernetes.io/job-name=fail
       },
       {
         title: 'Finished Jobs stay until removed',
+        ask: {
+          kind: 'choose',
+          prompt: 'The Job <code>fail</code> has failed for good. If nobody touches it, when is it deleted?',
+          options: [
+            'At once, together with its pods',
+            'After 600 seconds, the default timer',
+            'Never, until someone deletes it',
+          ],
+          answer: 2,
+          explain:
+            'A finished Job and its pods stay so you can read status and logs; <code>ttlSecondsAfterFinished</code>, a timer that deletes them, is unset by default.',
+        },
         body: `<p>A finished Job is not deleted on its own, and neither are its pods. They stay so you can read status and logs, and they pile up. <em><code>ttlSecondsAfterFinished</code></em> sets a timer that starts when the Job becomes <code>Complete</code> or <code>Failed</code>.</p>
 <p>When it runs out, the TTL-after-finished controller deletes the Job, and the garbage collector deletes its pods with it. The field is unset by default, and you can add it to a Job that has already finished.</p>`,
         code: `kubectl patch job fail -p '{"spec":{"ttlSecondsAfterFinished":30}}'

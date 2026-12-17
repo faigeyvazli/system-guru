@@ -108,6 +108,18 @@ kubectl exec app -- sh -c 'for i in 1 2 3 4; do timeout 10 sh -c "while :; do :;
         rows: [r('app · 0–100 ms', '200 ms by 50 ms', '0 ms', '4', 'new', 'quota spent')],
       },
       {
+        ask: {
+          kind: 'choose',
+          prompt: 'By 50 ms the four threads have used the whole 200 ms quota. What happens from 50 to 100 ms?',
+          options: [
+            'All four threads wait for the next period',
+            'The kernel kills the container with <code>SIGKILL</code>',
+            'Two threads keep running, at the 2 CPU limit',
+          ],
+          answer: 0,
+          explain:
+            'A CPU limit is a quota of time per period; once it is spent, the kernel takes the whole group off the CPUs until the quota refills at 100 ms, and kills nothing.',
+        },
         title: 'Throttled until the period ends',
         body: `<p>With the quota spent, the kernel takes the whole group off the CPUs until the next period starts. The container is <em>throttled</em>: all four threads wait from 50 ms to 100 ms, even if the other CPUs sit idle.</p>
 <p>Nothing is killed and nothing is logged. A request that arrives at 60 ms waits at least 40 ms before any thread of the app can run. Averaged over the period, the app used exactly 2 CPUs, its limit.</p>`,
@@ -145,6 +157,19 @@ kubectl exec app -- sh -c 'for i in 1 2 3 4; do timeout 10 sh -c "while :; do :;
         ],
       },
       {
+        ask: {
+          kind: 'choose',
+          prompt:
+            'Now <code>app</code> requests 2 CPUs and sets no limit, beside a pod <code>job</code> with the same request. Both want all four CPUs. How do they share?',
+          options: [
+            '<code>app</code> takes all four, as it has no limit',
+            'Both are throttled at 200 ms per period',
+            'About half each, as their requests match',
+          ],
+          answer: 2,
+          explain:
+            'Each CPU request becomes a weight, and equal weights split contested CPU time about evenly; with no limit, <code>cpu.max</code> reads <code>max</code>, so neither pod is throttled.',
+        },
         title: 'A request sets a weight',
         body: `<p>Recreate <code>app</code> with a request of 2 CPUs and no limit, next to a pod <code>job</code> with the same request. The runtime turns each CPU request into a <em>weight</em> in <code>cpu.weight</code>. The exact number depends on the runtime version; a bigger request always gets a bigger weight.</p>
 <p>A weight is not a cap. It only matters when CPUs are short: both pods want all four, so the kernel splits the time by weight, half each. The stage draws each half as two CPUs.</p>`,

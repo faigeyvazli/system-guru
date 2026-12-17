@@ -141,6 +141,14 @@ kubectl auth can-i delete pods ${AS}
 # no
 kubectl auth can-i list pods -n kube-system ${AS}
 # no`,
+        ask: {
+          kind: 'pick',
+          prompt:
+            'Role <code>pod-reader</code> grants nothing yet. Which block can a RoleBinding grant it to, so the program in pod web may list pods?',
+          answer: 'sa',
+          explain:
+            'A RoleBinding grants a role to users, groups or ServiceAccounts, never to a pod, so it names <code>app</code>, the account pod web runs as.',
+        },
         blocks: [api(), pod(), tok(), sa(), rb(true), role()],
         links: [to('rb', 'sa'), to('rb', 'role')],
         rows: [saRow, roleRow, rbRow, ask('list pods', true), ask('delete pods', false)],
@@ -165,6 +173,19 @@ kubectl auth can-i list deployments ${AS}
 # yes
 kubectl auth can-i list secrets ${AS}
 # no`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'A ClusterRole is a role that belongs to no namespace. A RoleBinding in <code>default</code> grants the ClusterRole <code>view</code> to <code>app</code>. Can <code>app</code> then list pods in <code>kube-system</code>?',
+          options: [
+            'No, the binding grants it in <code>default</code> only',
+            'Yes, a ClusterRole applies in every namespace',
+            'Yes, since <code>view</code> only reads',
+          ],
+          answer: 0,
+          explain:
+            "A RoleBinding grants a ClusterRole only inside the binding's own namespace; reaching every namespace takes a ClusterRoleBinding.",
+        },
         blocks: [api(), pod(), tok(), sa(), rb(), role(), rb2(true), cr(true)],
         links: [to('rb2', 'cr')],
         rows: [

@@ -114,6 +114,14 @@ kubectl get configmap app-config -o jsonpath='{.data}'
         code: `${WEB_YAML}
 kubectl exec web -- printenv LOG_LEVEL
 # info`,
+        ask: {
+          kind: 'pick',
+          prompt:
+            'Pod web will read <code>app-config</code> as it starts. Which block copies the values into its container?',
+          answer: 'kubelet',
+          explain:
+            "The kubelet on the pod's node reads the ConfigMap when it starts the container and hands the values to the container runtime; kubectl only talks to the API server.",
+        },
         blocks: [kubectl(), kubelet(true), cm(), env('env', 'info', 'current', true), file('file', 'info')],
         links: [to('cm', 'env')],
         rows: [cmRow('info'), envRow('info')],
@@ -150,6 +158,19 @@ kubectl exec web -- cat /etc/config/LOG_LEVEL
 # warn
 kubectl exec web -- printenv LOG_LEVEL
 # info`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'Once the kubelet rewrites the file with <code>warn</code>, what does <code>printenv LOG_LEVEL</code> print in pod web?',
+          options: [
+            '<code>warn</code>, updated along with the file',
+            '<code>info</code>, until the container starts again',
+            'Nothing, the variable is removed',
+          ],
+          answer: 1,
+          explain:
+            "A process's environment is fixed when its container starts, so Kubernetes never updates a variable taken from a ConfigMap; only a new container reads the new value.",
+        },
         blocks: [
           kubectl(),
           kubelet(true),

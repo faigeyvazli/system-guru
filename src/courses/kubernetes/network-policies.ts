@@ -83,6 +83,14 @@ kubectl -n test exec box -- wget -qO- -T 2 db.shop | grep title
         title: 'A policy needs an enforcer',
         body: `<p>A <em>NetworkPolicy</em> is an object that selects pods by label and lists the traffic they may receive or send. The API server stores it, but the network plugin enforces it. With a plugin that does not, the policy is accepted and changes nothing.</p>
 <p>Calico and Cilium enforce policies. kind's own plugin, kindnet, does too since kind 0.24, through the <code>kube-network-policies</code> project. Each kindnet pod watches the policies and filters its node's traffic.</p>`,
+        ask: {
+          kind: 'pick',
+          prompt:
+            'The API server stores any NetworkPolicy you create. Which block on stage will enforce it in this kind cluster?',
+          answer: 'kn',
+          explain:
+            'kindnet, kind’s network plugin, enforces NetworkPolicies since kind 0.24 through kube-network-policies; the API server only stores them and CoreDNS only answers names.',
+        },
         code: `kubectl -n kube-system get daemonset kindnet
 # NAME      DESIRED   CURRENT   READY   ...
 # kindnet   3         3         3       ...   (one per node)
@@ -143,7 +151,7 @@ kubectl -n shop exec web -- curl -s -m 2 api | grep title
       },
       {
         title: 'Policies add up',
-        body: `<p>A third policy lets <code>app=api</code> pods into <code>db</code>. Policies never conflict: for each pod and direction, what is allowed is the union of every policy that selects it. Order does not matter, and adding a policy can only open more.</p>
+        body: `<p>A third policy lets <code>app=api</code> pods into <code>db</code>. Policies never conflict: for each pod and direction, what is allowed is the union of every policy that selects it. Order does not matter, and once a pod is isolated for a direction, another policy for it can only open more.</p>
 <p><code>box</code> is still shut out of <code>db</code>, because no policy names it. To let it in, a rule would need a <code>namespaceSelector</code> for <code>test</code>, since a plain <code>podSelector</code> only matches pods in the policy's own namespace.</p>`,
         code: `kubectl -n shop apply -f - <<EOF
 apiVersion: networking.k8s.io/v1
@@ -169,6 +177,19 @@ kubectl -n shop get networkpolicy
         title: 'Both ends must agree',
         body: `<p>Now shut the other direction: a policy with an empty <code>podSelector</code> and <code>Egress</code> in <code>policyTypes</code> isolates every pod in <code>shop</code> for outgoing traffic. A connection needs two yeses: egress allowed at the caller and ingress allowed at the receiver.</p>
 <p><code>api</code> still lets <code>web</code> in, but <code>web</code> may no longer send. Worse, every name lookup fails as well: a lookup is egress traffic to CoreDNS on port 53, and nothing allows it.</p>`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'A new policy selects every pod in <code>shop</code> for egress and lists no egress rules. Can <code>web</code> still call <code>api</code>?',
+          options: [
+            'No: <code>web</code> may no longer send',
+            'Yes: <code>api-from-web</code> still lets it in',
+            'Yes: replies are allowed on their own',
+          ],
+          answer: 0,
+          explain:
+            'A connection needs egress allowed at the caller and ingress allowed at the receiver; <code>api</code> still accepts <code>web</code>, but nothing allows <code>web</code> to send.',
+        },
         code: `kubectl -n shop apply -f - <<EOF
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy

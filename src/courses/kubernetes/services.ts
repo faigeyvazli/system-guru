@@ -152,6 +152,19 @@ kubectl -n kube-system get configmap kube-proxy -o yaml | grep 'mode:'
         title: 'Only ready pods get traffic',
         body: `<p>The pod at 10.244.1.3 fails its readiness probe, the check that says whether a container can take requests. The controller keeps it in the EndpointSlice but sets its <code>ready</code> condition to false. kube-proxy drops it from the rules, so new connections go only to the two ready pods.</p>
 <p>The pod keeps running and keeps its IP. When its probe passes again, the slice flips the flag back and kube-proxy adds the pod to the rules again.</p>`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'The pod at 10.244.1.3 starts failing its readiness probe. What happens to its entry in the EndpointSlice?',
+          options: [
+            'It is deleted from the slice',
+            'It stays, with <code>ready</code> false',
+            'Nothing changes until the pod restarts',
+          ],
+          answer: 1,
+          explain:
+            'The controller keeps a not-ready pod in the slice with <code>ready</code> set to false, and kube-proxy leaves it out of the rules, so new connections go to the ready pods.',
+        },
         code: `kubectl get endpointslices -l kubernetes.io/service-name=web \\
   -o jsonpath='{range .items[*].endpoints[*]}{.addresses[0]} ready={.conditions.ready}{"\\n"}{end}'
 # 10.244.1.2 ready=true
@@ -165,6 +178,14 @@ kubectl -n kube-system get configmap kube-proxy -o yaml | grep 'mode:'
         title: 'A pod moves, the IP stays',
         body: `<p>Delete the pod at 10.244.2.2. Its ReplicaSet starts a replacement, which gets a new address, 10.244.2.3. The controller swaps the endpoint in the slice, and kube-proxy on every node rewrites its rules as soon as it sees the change. Meanwhile 10.244.1.3 has passed its probe again.</p>
 <p>The Service's address never changed. <code>box</code> still connects to 10.96.143.20 and lands on whichever pods exist now. It never learns that a pod was replaced.</p>`,
+        ask: {
+          kind: 'pick',
+          prompt:
+            'The pod at 10.244.2.2 is deleted and its ReplicaSet starts a replacement. Which block of the EndpointSlice is swapped for a new one?',
+          answer: 'ep-b',
+          explain:
+            'The slice holds one entry per pod address, so the controller removes 2.2 and adds the replacement’s new address, 2.3, while the Service keeps its own address.',
+        },
         code: `kubectl delete pod web-7c5b8d6f4-m4q9d
 kubectl get endpointslices -l kubernetes.io/service-name=web
 # web-6xq2m   IPv4   80   10.244.1.2,10.244.1.3,10.244.2.3   2m   (for example)

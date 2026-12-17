@@ -93,6 +93,14 @@ kubectl get pod crash
       },
       {
         title: 'CrashLoopBackOff is a waiting reason',
+        ask: {
+          kind: 'choose',
+          prompt: 'The container is waiting out the 40-second pause. What is the pod’s phase now?',
+          options: ['<code>CrashLoopBackOff</code>', '<code>Failed</code>', '<code>Running</code>'],
+          answer: 2,
+          explain:
+            '<code>CrashLoopBackOff</code> is the container’s waiting reason; the pod’s phase stays <code>Running</code>, which includes a container that is restarting.',
+        },
         body: `<p>During a wait, <code>kubectl get pods</code> shows the status <code>CrashLoopBackOff</code>. It is not a pod phase: the pod's phase is still <code>Running</code>. It is the <em>waiting reason</em> of the container, which is in the state <code>Waiting</code> until the kubelet starts it again.</p>
 <p>A container is always in one of three states: <code>Waiting</code>, <code>Running</code> or <code>Terminated</code>. The <code>STATUS</code> column of <code>kubectl get pods</code> shows whichever is most telling, so it can flip between <code>Error</code> and <code>CrashLoopBackOff</code>.</p>`,
         code: `kubectl get pod crash -o jsonpath='{.status.phase} {.status.containerStatuses[0].state.waiting.reason}'
@@ -111,6 +119,14 @@ kubectl get pod crash
       },
       {
         title: 'Last State keeps the evidence',
+        ask: {
+          kind: 'pick',
+          prompt:
+            'The kubelet is waiting out the 300-second pause. <code>kubectl describe pod</code> shows a Last State with exit code 1. Which run does it describe?',
+          answer: 'r7',
+          explain:
+            'Last State is how the run before the current one ended, so during a wait it is the run that crashed most recently, run 7.',
+        },
         body: `<p>Kubernetes keeps the facts of the last run. <code>kubectl describe pod</code> shows the current <code>State</code>, the <em>Last State</em> (how the run before ended, with its exit code and its start and finish times) and the <code>Restart Count</code>.</p>
 <p>Read it from the top: <code>Waiting</code> with <code>CrashLoopBackOff</code> means a wait is in progress; <code>Terminated</code>, <code>Error</code>, exit code 1 says the app chose to stop. The events at the bottom repeat <code>Back-off restarting failed container</code> for every wait.</p>`,
         code: `kubectl describe pod crash

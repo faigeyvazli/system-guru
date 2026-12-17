@@ -151,6 +151,19 @@ docker exec box grep max /sys/fs/cgroup/memory.events
       },
       {
         title: 'Then the OOM killer',
+        ask: {
+          kind: 'choose',
+          prompt:
+            'The cache is gone, <code>tail</code> still wants more memory and there is no swap. What does the kernel do?',
+          options: [
+            'Lets the group go past <code>memory.max</code>',
+            'Pauses <code>tail</code> until memory frees up',
+            'Kills <code>tail</code>, and <code>sleep</code> keeps running',
+          ],
+          answer: 2,
+          explain:
+            'When reclaim cannot keep usage under <code>memory.max</code>, the kernel runs the OOM killer in the cgroup; it picks a victim mostly by memory use, and under Docker kills only that process.',
+        },
         body: `<p>Once the cache is gone, <code>tail</code>'s memory has nowhere to go: there is no swap. Reclaim fails, and the kernel runs the <em>OOM killer</em> (out of memory) inside this cgroup. It picks a victim mostly by memory use, here <code>tail</code>, and sends it <code>SIGKILL</code>, which no process can catch. The exit code is 137: 128 plus 9, the signal's number.</p>
 <p>Only <code>tail</code> died. <code>sleep</code> is still PID 1, so the container keeps running. <code>oom_kill</code> in <code>memory.events</code> counts the kill.</p>`,
         code: `docker exec box sh -c 'head -c 100m /dev/zero | tail'; echo $?
@@ -180,6 +193,14 @@ docker exec -d box sh -c 'while :; do :; done'`,
       },
       {
         title: 'Throttled, not killed',
+        ask: {
+          kind: 'choose',
+          prompt: 'The loop has used its 50 ms of this period. What happens for the other 50 ms?',
+          options: ['The kernel kills the loop', 'The loop waits off the CPU', 'The loop moves to an idle core'],
+          answer: 1,
+          explain:
+            'Once the quota in <code>cpu.max</code> is spent, the group’s threads cannot run again until the next period starts, even when other cores are idle.',
+        },
         body: `<p>After 50 ms the quota is spent. The kernel takes the group's processes off the CPU until the next period starts, even if other cores sit idle. This pause is <em>throttling</em>. Nothing is killed and no error appears; the program runs at half speed, and every request it serves waits longer.</p>
 <p><code>cpu.stat</code> counts it: <code>nr_periods</code> is periods with work to do, <code>nr_throttled</code> how many of them ran out of quota, <code>throttled_usec</code> the time spent waiting. A later lesson shows what this does to a pod.</p>`,
         code: `docker exec box grep -E '^(nr_periods|nr_throttled|throttled_usec) ' /sys/fs/cgroup/cpu.stat

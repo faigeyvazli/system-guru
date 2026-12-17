@@ -56,6 +56,16 @@ const dsRows = (): InspectorRow[] => [
   row(['kindnet, kube-proxy', 'kind-worker', 'DaemonSet', 'one of each per node'], 'neutral', 'running'),
   row(['kindnet, kube-proxy', 'kind-worker2', 'DaemonSet', 'one of each per node'], 'neutral', 'running'),
 ];
+/** What-if "no budget": the row that stands where the budget's row would be. */
+const noBudgetRow = (focus = false): InspectorRow =>
+  row(['no PDB', '—', '—', 'nothing limits evictions'], focus ? 'warning' : 'neutral', 'none');
+/** What-if "no budget": the stage without the PDB pillar. */
+const bare = (pods: Partial<Record<W, S>>, focus: W[] = [], kubectlFocus = false): Block[] => [
+  ...nodes(true),
+  kubectl(kubectlFocus),
+  ...ds(),
+  ...web(pods, focus),
+];
 const budgetRow = (allowed: number, healthy: number, focus = false): InspectorRow =>
   row(
     ['web (PDB)', '—', 'minAvailable 2', `${healthy} healthy, ${allowed} allowed`],
@@ -94,6 +104,146 @@ export const lesson: Lesson = {
       title: 'Pods and the budget',
       hint: 'from <code>kubectl get pods -o wide</code> and <code>kubectl get pdb</code>; pod placement is an example',
       columns: ['pod', 'node', 'owner', 'note'],
+    },
+    whatIf: {
+      label: 'PodDisruptionBudget',
+      options: ['minAvailable 2', 'none'],
+      steps: {
+        3: {
+          title: 'No budget for web',
+          body: `<p>A <em>PodDisruptionBudget</em> (PDB) is an object that says how many pods of an app must stay up while someone removes pods on purpose, for example <code>minAvailable: 2</code> for the pods labelled <code>app=web</code>. In this run nobody created one.</p>
+<p>So nothing limits how many <code>web</code> pods may be removed at the same time. The API server will accept every request to remove one, and <code>kubectl get pdb</code> finds nothing to list.</p>`,
+          code: `kubectl get pdb
+# No resources found in default namespace.`,
+          blocks: bare({ w1: 'run', w2: 'run', w3: 'run' }, ['w1', 'w2', 'w3']),
+          rows: [
+            noBudgetRow(true),
+            podRow('w1', 'run', 'not guarded'),
+            podRow('w2', 'run', 'not guarded'),
+            podRow('w3', 'run', 'not guarded'),
+          ],
+        },
+        4: {
+          title: 'Drain stops at DaemonSet pods',
+          body: `<p><code>kubectl drain</code> cordons the node, then removes every pod on it. Without flags it refuses here: the node runs DaemonSet pods. Their controller ignores the cordon and would start them again at once, so drain will never remove them, and it asks for <code>--ignore-daemonsets</code> to leave them in place.</p>
+<p>It also stops at a pod with an <code>emptyDir</code> volume, a scratch directory on the node's disk. <code>--delete-emptydir-data</code> lets it go on, and that data is deleted with the pod.</p>`,
+          code: `kubectl drain kind-worker
+# node/kind-worker already cordoned
+# ... cannot delete DaemonSet-managed Pods (use --ignore-daemonsets to ignore):
+#     kube-system/kindnet-…, kube-system/kube-proxy-…   (shortened)`,
+          blocks: [
+            ...nodes(true),
+            kubectl(true),
+            tup('ds1', 1, K.other, 'ds', { focus: true }),
+            tup('ds2', 1, K.other, 'ds', { y0: W2 }),
+            ...web({ w1: 'run', w2: 'run', w3: 'run' }),
+          ],
+          rows: [
+            row(['kindnet, kube-proxy', 'kind-worker', 'DaemonSet', 'blocks the drain'], 'warning', 'blocks'),
+            podRow('w1', 'run', 'not touched yet'),
+            podRow('w2', 'run', 'not touched yet'),
+            podRow('w3', 'run', '—'),
+            noBudgetRow(),
+          ],
+        },
+        5: {
+          title: 'Both pods are evicted at once',
+          body: `<p>With <code>--ignore-daemonsets</code>, drain sends an <em>eviction</em> for each <code>web</code> pod on the node: a request to the API server's <code>pods/&lt;name&gt;/eviction</code> endpoint. It sends them in parallel, one per pod, so the requests for <code>w-1</code> and <code>w-2</code> arrive together.</p>
+<p>An eviction is checked against a budget first, but no budget selects these pods. The API server answers <code>200</code> to both and deletes both. They stop gracefully, and the ReplicaSet creates <code>w-4</code> and <code>w-5</code>, both on <code>kind-worker2</code>, the only open worker.</p>`,
+          code: `kubectl drain kind-worker --ignore-daemonsets
+# Warning: ignoring DaemonSet-managed Pods: kube-system/kindnet-…, kube-system/kube-proxy-…
+# evicting pod default/web-…
+# evicting pod default/web-…   (names shortened)`,
+          blocks: bare({ w1: 'evict', w2: 'evict', w3: 'run', w4: 'start', w5: 'start' }, ['w1', 'w2'], true),
+          links: [evict('w1'), evict('w2')],
+          rows: [
+            podRow('w1', 'evict', 'eviction answered 200'),
+            podRow('w2', 'evict', 'eviction answered 200'),
+            podRow('w3', 'run', '—'),
+            podRow('w4', 'start', 'replacement'),
+            podRow('w5', 'start', 'replacement'),
+            noBudgetRow(),
+          ],
+        },
+        6: {
+          title: 'One pod serves alone',
+          body: `<p>Now <code>w-1</code> and <code>w-2</code> are terminating, and a terminating pod gets no new requests. <code>w-4</code> and <code>w-5</code> are not ready yet. So a Service in front of <code>web</code> sends every request to <code>w-3</code>, the one ready pod, until the new pods start.</p>
+<p>No eviction was refused with <code>429 Too Many Requests</code>, the answer a budget gives, so drain never had to retry. Had all three replicas run on <code>kind-worker</code>, <code>web</code> would have had no ready pod at all.</p>`,
+          code: `kubectl get deployment web
+# NAME   READY   UP-TO-DATE   AVAILABLE   AGE
+# web    1/3     3            1           4m`,
+          blocks: bare({ w1: 'evict', w2: 'evict', w3: 'run', w4: 'start', w5: 'start' }, ['w3']),
+          rows: [
+            noBudgetRow(true),
+            podRow('w1', 'evict', 'terminating, no new requests'),
+            podRow('w2', 'evict', 'terminating, no new requests'),
+            podRow('w3', 'run', 'the only ready pod'),
+            podRow('w4', 'start', 'not ready'),
+            podRow('w5', 'start', 'not ready'),
+          ],
+        },
+        7: {
+          title: 'Drained in one graceful shutdown',
+          body: `<p>Drain waits for the evicted pods to be gone from the node, not for their replacements to be ready. Once <code>w-1</code> and <code>w-2</code> have terminated, it prints <code>node/kind-worker drained</code>, possibly while <code>w-4</code> and <code>w-5</code> are still starting. Only the DaemonSet pods are left on the node.</p>
+<p>Here the new pods became ready soon after, and <code>web</code> is back to 3 ready pods. The drain was quicker than with a budget, and the price was the time with one pod serving.</p>`,
+          code: `# the end of the same drain command
+# pod/web-… evicted
+# pod/web-… evicted
+# node/kind-worker drained`,
+          blocks: bare({ w3: 'run', w4: 'run', w5: 'run' }, ['w4', 'w5'], true),
+          rows: [
+            podRow('w3', 'run', '—'),
+            podRow('w4', 'run', 'ready'),
+            podRow('w5', 'run', 'ready'),
+            noBudgetRow(),
+            ...dsRows(),
+          ],
+        },
+        8: {
+          title: 'Without a budget, evict is delete',
+          body: `<p>A budget only answers evictions, so it guards <em>voluntary disruptions</em>: removals someone chose, like a drain or a cluster autoscaler shrinking the cluster. With no budget selecting <code>web</code>, an eviction is answered like <code>kubectl delete pod</code>: always <code>200</code>, and the pod starts its graceful shutdown at once.</p>
+<p>Involuntary disruptions, such as a node's power failing, are never stopped by a budget. The command below prints the budget that would have kept 2 pods of <code>web</code> up, without creating it.</p>`,
+          code: `kubectl create pdb web --selector=app=web --min-available=2 --dry-run=client -o yaml
+# apiVersion: policy/v1
+# kind: PodDisruptionBudget
+# spec:
+#   minAvailable: 2
+#   selector:
+#     matchLabels:
+#       app: web   (shortened)`,
+          blocks: bare({ w3: 'run', w4: 'run', w5: 'run' }),
+          rows: [
+            noBudgetRow(true),
+            podRow('w3', 'run', '—'),
+            podRow('w4', 'run', '—'),
+            podRow('w5', 'run', '—'),
+            ...dsRows(),
+          ],
+        },
+        9: {
+          title: 'Uncordon reopens, nothing moves back',
+          body: `<p>After the repair, <code>kubectl uncordon</code> sets <code>spec.unschedulable</code> back to false and the taint goes away. The scheduler may place new pods on <code>kind-worker</code> again.</p>
+<p>It does not move the running ones. The scheduler only chooses a node for a pod that has none, so all three <code>web</code> pods stay on <code>kind-worker2</code> until they are replaced for another reason, such as the next rollout. A drain can leave a cluster unbalanced for a long time.</p>`,
+          code: `kubectl uncordon kind-worker
+# node/kind-worker uncordoned
+kubectl get pods -l app=web -o wide
+# all three still on kind-worker2`,
+          blocks: [
+            node('n1', 0, 'worker', false, true),
+            node('n2', W2, 'worker2'),
+            kubectl(),
+            ...ds(),
+            ...web({ w3: 'run', w4: 'run', w5: 'run' }),
+          ],
+          rows: [
+            podRow('w3', 'run', 'stays'),
+            podRow('w4', 'run', 'stays'),
+            podRow('w5', 'run', 'stays'),
+            ...dsRows(),
+            noBudgetRow(),
+          ],
+        },
+      },
     },
     steps: [
       {
@@ -147,6 +297,14 @@ kubectl get pdb web
         title: 'Drain stops at DaemonSet pods',
         body: `<p><code>kubectl drain</code> cordons the node, then removes every pod on it. Without flags it refuses here: the node runs DaemonSet pods. Their controller ignores the cordon and would start them again at once, so drain will never remove them, and it asks for <code>--ignore-daemonsets</code> to leave them in place.</p>
 <p>It also stops at a pod with an <code>emptyDir</code> volume, a scratch directory on the node's disk. <code>--delete-emptydir-data</code> lets it go on, and that data is deleted with the pod.</p>`,
+        ask: {
+          kind: 'pick',
+          prompt:
+            '<code>kubectl drain kind-worker</code> runs with no flags and stops before it evicts anything. Which block makes it stop?',
+          answer: 'ds1',
+          explain:
+            '<code>ds</code> on kind-worker holds DaemonSet pods, which their controller would start again at once, so drain will not remove them and asks for <code>--ignore-daemonsets</code>.',
+        },
         code: `kubectl drain kind-worker
 # node/kind-worker already cordoned
 # ... cannot delete DaemonSet-managed Pods (use --ignore-daemonsets to ignore):
@@ -194,6 +352,19 @@ kubectl get pdb web
         title: 'The budget answers 429',
         body: `<p>Drain sends the eviction for <code>w-2</code> at the same time. Now only 2 pods are healthy: <code>w-1</code> is gone and <code>w-4</code> is not ready yet. Evicting <code>w-2</code> would leave 1, below <code>minAvailable: 2</code>.</p>
 <p>So the API server refuses with <code>429 Too Many Requests</code> and the message that the eviction would violate the disruption budget. Drain does not give up: it waits 5 seconds and asks again, until the budget allows it or <code>--timeout</code> runs out (no limit by default).</p>`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'Drain sends the eviction for <code>w-2</code> while <code>w-4</code> is not ready yet. What happens?',
+          options: [
+            'Refused, and drain gives up on the node',
+            'Allowed, and <code>w-2</code> stops at once',
+            'Refused, and drain asks again later',
+          ],
+          answer: 2,
+          explain:
+            'Only 2 pods are healthy, so evicting <code>w-2</code> would break <code>minAvailable: 2</code>; the API server refuses, and drain retries every 5 seconds until it is allowed or <code>--timeout</code> runs out.',
+        },
         code: `# printed by the same drain command
 # error when evicting pods/"web-…" -n "default" (will retry after 5s):
 #   Cannot evict pod as it would violate the pod's disruption budget.`,
