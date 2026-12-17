@@ -14,8 +14,17 @@ const jsOnly = [
   '[data-mark]',
   '[data-courses-menu]',
   '[data-map]',
+  '[data-whatif]',
 ];
-const pages = ['/', '/postgres/', '/postgres/update-writes-new-row/', '/messaging/', '/courses/', '/no-such-page/'];
+const pages = [
+  '/',
+  '/postgres/',
+  '/postgres/update-writes-new-row/',
+  '/postgres/vacuum-cleans-up/',
+  '/messaging/',
+  '/courses/',
+  '/no-such-page/',
+];
 
 for (const path of pages) {
   test(`no JS-only controls show without JavaScript: ${path}`, async ({ page }) => {
@@ -91,4 +100,11 @@ test('without JavaScript a step with a question prints it, with the answer folde
   await pick.locator('summary').click();
   await expect(pick.locator('details')).toContainText('Block 100 on tile 1');
   await expect(page.locator('#step-2 .static-q')).toHaveCount(0);
+});
+
+test('without JavaScript a what-if lesson says which steps the other value changes', async ({ page }) => {
+  await page.goto('/postgres/vacuum-cleans-up/');
+  await expect(page.locator('.static-steps__whatif')).toHaveText(
+    'With index on balance = yes, steps 2, 4, 5 and 6 differ. Turn on JavaScript to see them.',
+  );
 });

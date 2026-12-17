@@ -4,6 +4,7 @@ import { CODE_LABEL, CODE_NOUN, highlightCode } from '../code';
 import { STATE_LABEL } from './labels';
 import { LETTERS, blockName, feedbackHtml, isRight } from './question';
 import { IsoStage } from './stage';
+import { stepsFor } from './whatif';
 import type { InspectorRow, Question, Scene } from './types';
 
 /**
@@ -26,6 +27,7 @@ import type { InspectorRow, Question, Scene } from './types';
  *   data-rows             <tbody> for the inspector table
  *   data-steps-fold       <details> around the step list: folded by its own inline script, opened by the reader
  *   data-question-tpl     <template> with the question panel and the feedback line (lessons only)
+ *   data-whatif-option="0|1"  what-if switch buttons (aria-pressed); data-whatif-kicker  shown on value 1
  *
  * Root options: data-autoplay, data-loop, data-interval (ms), data-hash (sync #step-n),
  * data-lesson="<course>/<slug>" (save the step in localStorage and resume there; see ../progress),
@@ -50,6 +52,9 @@ export function mountPlayer(root: HTMLElement) {
   const useHash = root.hasAttribute('data-hash');
   const interval = Number(root.dataset.interval ?? 7000);
   const slug = root.dataset.lesson;
+  /** The lesson's own steps. scene.steps holds the version on stage: the what-if switch swaps it (IsoStage reads the same object). */
+  const own = scene.steps;
+  let which: 0 | 1 = 0;
 
   const ui = {
     index: $<HTMLElement>('[data-step-index]'),
@@ -67,6 +72,8 @@ export function mountPlayer(root: HTMLElement) {
     gotos: [...root.querySelectorAll<HTMLElement>('[data-goto]')],
     narrative: $<HTMLElement>('[data-narrative]'),
     questionTpl: $<HTMLTemplateElement>('[data-question-tpl]'),
+    whatif: [...root.querySelectorAll<HTMLButtonElement>('[data-whatif-option]')],
+    whatifKicker: $<HTMLElement>('[data-whatif-kicker]'),
   };
 
   let current = -1;
@@ -77,15 +84,18 @@ export function mountPlayer(root: HTMLElement) {
 
   const rowKey = (r: InspectorRow) => r.cells[0] ?? '';
 
+  /** The rows on screen, to mark what changed. Null before the first render. */
+  let shownRows: InspectorRow[] | null = null;
+
   function renderRows(i: number) {
     if (!ui.rows) return;
     const rows = scene.steps[i].rows ?? [];
-    const before = new Map((scene.steps[current]?.rows ?? []).map((r) => [rowKey(r), JSON.stringify(r)]));
+    const before = new Map((shownRows ?? []).map((r) => [rowKey(r), JSON.stringify(r)]));
     ui.rows.replaceChildren(
       ...rows.map((r) => {
         const tr = document.createElement('tr');
         tr.dataset.state = r.state;
-        if (current !== -1 && before.get(rowKey(r)) !== JSON.stringify(r)) tr.classList.add('is-changed');
+        if (shownRows && before.get(rowKey(r)) !== JSON.stringify(r)) tr.classList.add('is-changed');
         for (const v of r.cells) {
           const td = document.createElement('td');
           td.textContent = v;
@@ -100,12 +110,13 @@ export function mountPlayer(root: HTMLElement) {
         return tr;
       }),
     );
+    shownRows = rows;
   }
 
-  function show(i: number, opts: { instant?: boolean; fromHash?: boolean } = {}) {
+  function show(i: number, opts: { instant?: boolean; fromHash?: boolean; redraw?: boolean } = {}) {
     const refocus = closeQuestion();
     i = Math.max(0, Math.min(total - 1, i));
-    if (i === current) return;
+    if (i === current && !opts.redraw) return;
     root.querySelector('.feedback')?.remove();
     const step = scene.steps[i];
     stage.go(i, { instant: opts.instant });
@@ -157,7 +168,7 @@ export function mountPlayer(root: HTMLElement) {
   function forward() {
     if (asking) return skip();
     const n = current + 1;
-    const q = slug && n < total ? scene.steps[n].ask : undefined;
+    const q = slug && which === 0 && n < total ? scene.steps[n].ask : undefined;
     if (q) ask(n, q);
     else step(1);
   }
@@ -182,6 +193,37 @@ export function mountPlayer(root: HTMLElement) {
     if (!asking) return;
     const { n } = asking;
     show(n);
+  }
+
+  /** Step names in the step bar and the step list follow the version on stage. */
+  function nameSteps() {
+    ui.gotos.forEach((b) => {
+      const n = Number(b.dataset.goto);
+      const title = scene.steps[n]?.title;
+      if (!title) return;
+      const tip = b.querySelector('.stepbar__tip');
+      if (tip) {
+        b.setAttribute('aria-label', `Step ${n + 1}: ${title}`);
+        const num = tip.querySelector('.stepbar__n');
+        tip.replaceChildren(...(num ? [num] : []), ` ${title}`);
+      } else if (b.lastElementChild) b.lastElementChild.textContent = title;
+    });
+  }
+
+  /**
+   * Flip the what-if switch: swap the step list and redraw the current step in place, so the stage morphs. A step
+   * both values share is left alone. An open question closes unanswered; focus stays on the switch.
+   */
+  function flip(to: 0 | 1) {
+    if (to === which || !scene.whatIf) return;
+    closeQuestion();
+    which = to;
+    const was = scene.steps[current];
+    scene.steps = stepsFor({ ...scene, steps: own }, to);
+    ui.whatif.forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.whatifOption) === to)));
+    if (ui.whatifKicker) ui.whatifKicker.hidden = to === 0;
+    nameSteps();
+    if (scene.steps[current] !== was) show(current, { redraw: true });
   }
 
   function answer(value: number | string) {
@@ -313,6 +355,7 @@ export function mountPlayer(root: HTMLElement) {
       show(Number(b.dataset.goto));
     }),
   );
+  ui.whatif.forEach((b) => b.addEventListener('click', () => flip(Number(b.dataset.whatifOption) === 1 ? 1 : 0)));
 
   if (useHash) {
     document.addEventListener('keydown', (e) => {
