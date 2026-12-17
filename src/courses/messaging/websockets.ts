@@ -115,6 +115,19 @@ printf '\\x81\\x05Hello' | xxd
         rows: [fq1, fa1, fb1, fs1, fs2],
       },
       {
+        ask: {
+          kind: 'choose',
+          prompt:
+            'Every frame the browser sends is XORed with 4 random bytes that travel in its header. What is that for?',
+          options: [
+            'So page scripts cannot pick the bytes a proxy sees',
+            'To hide the message from anyone on the network',
+            'To let the server check the frame was not damaged',
+          ],
+          answer: 0,
+          explain:
+            'The key travels with the frame, so it hides nothing; it stops a script from writing bytes that a proxy could mistake for an HTTP request.',
+        },
         title: 'Browser frames are masked',
         body: `<p>Every frame from the browser to the server must be <em>masked</em>: its payload is XORed with 4 random bytes that travel in the header. Frames from the server are not masked.</p>
 <p>The reason is the proxies on the way. A script in the page cannot choose the exact bytes on the wire, so it cannot make its messages look like an HTTP request that tricks a cache. A server that receives an unmasked frame from a client must close the connection.</p>`,
@@ -189,6 +202,14 @@ ss -tn state established '( sport = :8080 )'
         ],
       },
       {
+        ask: {
+          kind: 'pick',
+          prompt:
+            'The page reconnects, and its first frame names the last message it received. Which frame on this stage carried that message?',
+          answer: 's2',
+          explain:
+            'Messages 43 and 44 never arrived, so the page asks for everything after 42, and the server replays 43 and 44 from its own store.',
+        },
         title: 'Reconnecting is your job',
         body: `<p>The protocol has no resume, and a closed <code>WebSocket</code> object stays closed. The page must create a new one, which means a fresh key and a new handshake, usually after a short, growing delay.</p>
 <p>The page also has to say what it already has. Here its first frame is a sync request, <code>{"after":42}</code>, and the server replays 43 and 44 from its own store. Without message ids and that store, both messages are gone for good.</p>`,
