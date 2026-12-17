@@ -61,6 +61,45 @@ export const lesson: Lesson = {
       hint: 'from <code>kubectl get pvc,pv</code>; the PV name is an example',
       columns: ['object', 'name', 'status', 'detail'],
     },
+    whatIf: {
+      label: 'reclaim policy',
+      options: ['Retain', 'Delete'],
+      steps: {
+        8: {
+          title: 'Delete or Retain',
+          body: `<p>A PV's <em>reclaim policy</em> says what happens to the storage when its claim is deleted. <code>Delete</code> removes the PV and the storage itself. <code>Retain</code> keeps both. A dynamically created PV takes the policy of its StorageClass, which is <code>Delete</code> unless the class says otherwise.</p>
+<p>Class <code>standard</code> says <code>Delete</code>, so this PV has <code>Delete</code> too, and here nobody changes it. Deleting the claim will now delete the directory and the file in it.</p>`,
+          code: `PV=$(kubectl get pvc data -o jsonpath='{.spec.volumeName}')
+kubectl get pv "$PV" -o jsonpath='{.spec.persistentVolumeReclaimPolicy}'
+# Delete`,
+          blocks: [kubectl(true), prov(), sc(), pvc(true), pv(false, true), pod('db2', 'running'), dir()],
+          links: [to('kubectl', 'pv')],
+          rows: [
+            pvcRow('Bound', '—'),
+            pvRow('Bound', 'reclaim policy: Delete'),
+            podRow('Running', 'live'),
+            dirRow('holds note: hello'),
+          ],
+        },
+        9: {
+          title: 'The claim goes, the disk goes too',
+          body: `<p>Delete the pod, then the claim. While a pod still uses a claim, Kubernetes holds its deletion back, so the data cannot disappear under a running pod. Now the claim is gone, and the PV turns <code>Released</code>: the claim it was bound to no longer exists.</p>
+<p>Because of <code>Delete</code>, the local-path provisioner then cleans up. It starts a short helper pod on the node that removes the directory, and then it deletes the PV object. A few seconds later both are gone, and the note with them.</p>`,
+          code: `kubectl delete pod db
+kubectl delete pvc data
+kubectl wait --for=delete pv/"$PV" --timeout=60s
+# persistentvolume/pvc-3f1c… condition met
+docker exec kind-control-plane ls /var/local-path-provisioner
+# (no output: the directory is gone)`,
+          blocks: [kubectl(), prov(true), sc()],
+          links: [],
+          rows: [
+            row(['PV', 'pvc-3f1c…', '—', 'deleted after the directory'], 'dead', 'deleted'),
+            row(['directory', 'pvc-3f1c…_default_data', '—', 'removed by a helper pod'], 'dead', 'deleted'),
+          ],
+        },
+      },
+    },
     steps: [
       {
         title: 'A claim asks for storage',
