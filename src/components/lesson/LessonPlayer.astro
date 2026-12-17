@@ -5,7 +5,9 @@ import StepList from '@/components/lesson/StepList.astro';
 import StaticQuestion from '@/components/lesson/StaticQuestion.astro';
 import Icon from '@/components/ui/Icon.astro';
 import PlayButton from '@/components/ui/PlayButton.astro';
+import WhatIfSwitch from '@/components/lesson/WhatIfSwitch.astro';
 import { legendFor } from '@/lib/iso/labels';
+import { changedSteps, changedWords } from '@/lib/iso/whatif';
 import { sceneJson, sceneViewBox } from '@/lib/iso/stage';
 import { progressKey } from '@/courses';
 import type { Course, Lesson } from '@/courses/types';
@@ -21,6 +23,8 @@ const first = scene.steps[0];
 const total = scene.steps.length;
 
 const legend = legendFor(scene);
+const whatIf = scene.whatIf;
+const changed = new Set(changedSteps(scene));
 ---
 
 <section
@@ -45,7 +49,7 @@ const legend = legendFor(scene);
           <li>
             <a
               href={`#step-${i + 1}`}
-              class:list={['stepbar__seg', { 'is-current': i === 0 }]}
+              class:list={['stepbar__seg', { 'is-current': i === 0, 'stepbar__seg--whatif': changed.has(i + 1) }]}
               data-goto={i}
               aria-label={`Step ${i + 1}: ${s.title}`}
               aria-current={i === 0 ? 'step' : undefined}
@@ -61,6 +65,7 @@ const legend = legendFor(scene);
   </nav>
 
   <div class="player__visual">
+    {whatIf && <WhatIfSwitch scene={{ ...scene, whatIf }} />}
     <div class="stage-card">
       <ul class="legend" aria-label="Legend">
         {
@@ -91,6 +96,13 @@ const legend = legendFor(scene);
   <div class="player__text">
     <div class="narrative" data-narrative>
       <p class="step-index" data-step-index aria-live="polite">Step 1 of {total}</p>
+      {
+        whatIf && (
+          <p class="whatif-kicker" data-whatif-kicker hidden>
+            What if {whatIf.label} = {whatIf.options[1]}
+          </p>
+        )
+      }
       <h2 class="step-title" data-step-title>{first.title}</h2>
       <div class="step-body" data-step-body set:html={first.body} />
       <CodeBlock code={first.code} lang={lang(first)} />
@@ -143,6 +155,7 @@ const legend = legendFor(scene);
           display: none !important;
         }
       </style>
+      {whatIf && <style is:inline set:html={'.player .whatif { display: none !important; }'} />}
       <ol class="static-steps__list" data-static-steps>
         {
           scene.steps.map((s, i) => (
@@ -159,6 +172,13 @@ const legend = legendFor(scene);
           ))
         }
       </ol>
+      {
+        whatIf && (
+          <p class="static-steps__whatif">
+            With {whatIf.label} = {whatIf.options[1]}, {changedWords(scene)} differ. Turn on JavaScript to see them.
+          </p>
+        )
+      }
     </noscript>
   </div>
 </section>
@@ -195,6 +215,27 @@ const legend = legendFor(scene);
     display: block;
     min-height: 44px;
     text-decoration: none;
+  }
+  /* A step the what-if switch replaces: a small diamond above its segment. */
+  .stepbar__seg--whatif::after {
+    content: '';
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    width: 6px;
+    height: 6px;
+    translate: -50% 0;
+    rotate: 45deg;
+    border-radius: 1px;
+    background: var(--warn);
+  }
+  .whatif-kicker {
+    font: 500 var(--step--1) / 1.4 var(--font-mono);
+    color: var(--warn);
+    letter-spacing: 0.04em;
+  }
+  .static-steps__whatif {
+    color: var(--text-2);
   }
   .stepbar__seg::before {
     content: '';

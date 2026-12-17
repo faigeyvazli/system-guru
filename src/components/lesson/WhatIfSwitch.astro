@@ -1,0 +1,107 @@
+---
+import { changedWords } from '@/lib/iso/whatif';
+import type { Scene, WhatIf } from '@/lib/iso/types';
+
+/**
+ * The what-if switch above the stage (WhatIf in lib/iso/types.ts): two aria-pressed buttons, the lesson's own value
+ * first and pressed. player.ts flips it ([data-whatif-option]). Hidden without JavaScript (LessonPlayer's noscript).
+ */
+interface Props {
+  scene: Scene & { whatIf: WhatIf };
+}
+const { scene } = Astro.props;
+const w = scene.whatIf;
+---
+
+<div class="whatif" data-whatif>
+  <div class="whatif__switch" role="group" aria-label={`What if: ${w.label}`}>
+    <span class="whatif__what" aria-hidden="true">What if</span>
+    <code class="whatif__label" aria-hidden="true">{w.label}</code>
+    <span class="whatif__options">
+      {
+        w.options.map((o, i) => (
+          <button type="button" class="whatif__btn" data-whatif-option={i} aria-pressed={i === 0 ? 'true' : 'false'}>
+            {o}
+          </button>
+        ))
+      }
+    </span>
+  </div>
+  <p class="whatif__note">Changes {changedWords(scene)}</p>
+</div>
+
+<style>
+  .whatif {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-4);
+  }
+  .whatif__switch {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+  .whatif__what {
+    font: 500 var(--step--1) / 1.4 var(--font-mono);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .whatif__label {
+    font: 500 var(--step--1) / 1.4 var(--font-mono);
+    color: var(--text);
+  }
+  .whatif__options {
+    display: inline-flex;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-1);
+  }
+  .whatif__btn {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 var(--space-3);
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--text-2);
+    font: 500 var(--step--1) / 1 var(--font-mono);
+    cursor: pointer;
+    transition:
+      background-color var(--t-med) var(--ease-out),
+      color var(--t-med) var(--ease-out);
+  }
+  .whatif__btn:first-child {
+    border-radius: var(--r-1) 0 0 var(--r-1);
+  }
+  .whatif__btn:last-child {
+    border-radius: 0 var(--r-1) var(--r-1) 0;
+  }
+  .whatif__btn + .whatif__btn {
+    border-left: 1px solid var(--line-strong);
+  }
+  .whatif__btn:hover {
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+    color: var(--text);
+  }
+  .whatif__btn:active {
+    background: color-mix(in srgb, var(--accent) 22%, transparent);
+  }
+  .whatif__btn[aria-pressed='true'] {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+  .whatif__btn[aria-pressed='true']:hover {
+    background: var(--accent-hover);
+  }
+  .whatif__note {
+    font-size: var(--step--1);
+    color: var(--text-muted);
+  }
+  /* Below 1024px the stage column is display: contents and its children are ordered; stay above the stage. */
+  @media (max-width: 1023px) {
+    .whatif {
+      order: 1;
+    }
+  }
+</style>
