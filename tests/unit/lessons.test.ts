@@ -2,7 +2,16 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { allLessons, courses } from '@/courses';
 import { questionProblems } from '@/lib/iso/question';
-import { FLAT_LABEL_MIN, FLOOR_LABEL_MIN, flatLabelSize, floorLabelSize, floorsOf, solid } from '@/lib/iso/stage';
+import {
+  FLAT_LABEL_MIN,
+  FLOOR_LABEL_MIN,
+  flatLabelSize,
+  floorLabelSize,
+  floorsOf,
+  sceneViewBox,
+  solid,
+} from '@/lib/iso/stage';
+import { whatIfProblems } from '@/lib/iso/whatif';
 
 /** The rows of docs/curricula/<course>.md, in file order: title, slug, status. */
 const curriculumRows = (course: string) =>
@@ -77,7 +86,20 @@ describe.each(allLessons().map(({ course, lesson }) => [`${course.id}/${lesson.s
       expect(questionProblems(lesson.scene)).toEqual([]);
     });
 
-    it.each(steps.map((s, i) => [i + 1, s] as const))('step %i is consistent', (_n, step) => {
+    it('switches only between well-formed versions', () => {
+      expect(whatIfProblems(lesson.scene)).toEqual([]);
+    });
+
+    // The stage frame is measured over both values; replacement blocks must fit the lesson's own frame, so adding a
+    // switch never moves a lesson's stage.
+    it('keeps what-if blocks inside its own frame', () => {
+      expect(sceneViewBox(lesson.scene)).toBe(sceneViewBox({ ...lesson.scene, whatIf: undefined }));
+    });
+
+    const replaced = Object.entries(lesson.scene.whatIf?.steps ?? {}).map(
+      ([n, s]) => [`what-if step ${n}`, s] as const,
+    );
+    it.each([...steps.map((s, i) => [`step ${i + 1}`, s] as const), ...replaced])('%s is consistent', (_n, step) => {
       const ids = step.blocks.map((b) => b.id);
       expect(new Set(ids).size, 'block ids are unique within a step').toBe(ids.length);
 

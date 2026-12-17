@@ -104,7 +104,8 @@ describe.each(themes)('%s theme', (theme) => {
   // purpose (expiring adds a dashed outline), so expiring is not a colour of its own.
   const pairs = new Set<string>();
   for (const l of lessons) {
-    const kinds = [...new Set(l.scene.steps.flatMap((s) => s.blocks.map((b) => b.kind)))]
+    const steps = [...l.scene.steps, ...Object.values(l.scene.whatIf?.steps ?? {})];
+    const kinds = [...new Set(steps.flatMap((s) => s.blocks.map((b) => b.kind)))]
       .filter((k) => k !== 'expiring')
       .sort();
     for (let i = 0; i < kinds.length; i++)

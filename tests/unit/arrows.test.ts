@@ -3,6 +3,7 @@ import { heroScene } from '@/components/home/hero-scene';
 import { allLessons, courses } from '@/courses';
 import { fullStore, mapCourses, mapScene } from '@/lib/map';
 import { flatLabelArea, linkCurve, solid, type ScreenPoint } from '@/lib/iso/stage';
+import { stepsFor } from '@/lib/iso/whatif';
 import type { Scene } from '@/lib/iso/types';
 
 /** Every published lesson of every course. */
@@ -58,6 +59,9 @@ function coveredLabels(scene: Scene) {
 const mapData = mapCourses(courses);
 const scenes: [string, Scene][] = [
   ...lessons.map((l) => [l.slug, l.scene] as [string, Scene]),
+  ...lessons
+    .filter((l) => l.scene.whatIf)
+    .map((l) => [`${l.slug} (what if)`, { ...l.scene, steps: stepsFor(l.scene, 1) }] as [string, Scene]),
   ['hero', heroScene],
   ['map, nothing done', mapScene(mapData, {})],
   ['map, everything done', mapScene(mapData, fullStore(mapData))],

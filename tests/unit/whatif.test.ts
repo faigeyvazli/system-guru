@@ -27,6 +27,12 @@ describe('stepsFor', () => {
     expect(s.steps[1].title).toBe('two');
   });
 
+  it('works on a scene that went through JSON, with string keys', () => {
+    const s = JSON.parse(JSON.stringify(withSwitch({ 2: step('two, full', 3.14), 4: step('four, full') }))) as Scene;
+    expect(stepsFor(s, 1).map((x) => x.title)).toEqual(['one', 'two, full', 'three', 'four, full']);
+    expect(changedSteps(s)).toEqual([2, 4]);
+  });
+
   it('gives the own steps when the lesson has no switch', () => {
     const s = base();
     expect(stepsFor(s, 1)).toBe(s.steps);
@@ -65,6 +71,8 @@ describe('whatIfProblems', () => {
     ['too many words', withSwitch({ 2: step('a', 0.14, { body: words(120) }), 3: step('b') }), '60 to 110'],
     ['a hype word', withSwitch({ 2: step('a', 0.14, { body: words(70, ' a powerful idea') }), 3: step('b') }), 'hype'],
     ['an exclamation mark', withSwitch({ 2: step('a', 0.14, { body: words(70, '!') }), 3: step('b') }), 'exclamation'],
+    ['a hype word in a title', withSwitch({ 2: step('a seamless step'), 3: step('b') }), 'hype'],
+    ['an exclamation mark in a title', withSwitch({ 2: step('a!'), 3: step('b') }), 'exclamation'],
   ])('reports %s', (_what, scene, fragment) => {
     expect(whatIfProblems(scene).join('\n')).toContain(fragment);
   });

@@ -34,15 +34,15 @@ export function whatIfProblems(scene: Scene): string[] {
   const [a = '', b = ''] = w.options;
   if (w.options.length !== 2 || !a.trim() || !b.trim() || a.trim() === b.trim())
     out.push('the switch needs two different values');
-  const numbers = Object.keys(w.steps).map(Number);
-  if (numbers.length < 2) out.push('the switch must replace at least two steps');
-  for (const n of numbers) {
+  const entries = Object.entries(w.steps);
+  if (entries.length < 2) out.push('the switch must replace at least two steps');
+  for (const [key, s] of entries) {
+    const n = Number(key);
     const at = `what-if step ${n}`;
     if (!Number.isInteger(n) || n < 1 || n > scene.steps.length) {
       out.push(`${at}: the lesson has no step ${n}`);
       continue;
     }
-    const s = w.steps[n];
     if (JSON.stringify(s) === JSON.stringify(scene.steps[n - 1])) out.push(`${at}: the same as the step it replaces`);
     if (s.ask) out.push(`${at}: a replacement step asks no question`);
     const count = wordCount(s.body);
