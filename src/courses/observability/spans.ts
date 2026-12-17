@@ -188,6 +188,15 @@ export const lesson: Lesson = {
           'payments',
           `"spanId":"e457b5a2e4d86bd1","parentSpanId":"5fb397be34d26b51",\n  "name":"INSERT payments","kind":3,${times(400, 600)}`,
         ),
+        ask: {
+          kind: 'choose',
+          prompt:
+            'The first <code>INSERT</code> timed out and the retry worked, so checkout answers the user normally. What status does the root span <code>POST /checkout</code> end with?',
+          options: ['<code>Error</code>', '<code>Unset</code>', '<code>Ok</code>'],
+          answer: 1,
+          explain:
+            "A span's status is set only by the code that runs it; a child's <code>Error</code> does not spread to its parent, so the root stays <code>Unset</code>.",
+        },
         blocks: [...services(['db']), ...spans(ALL, ['db1', 'db2'], ['db1'])],
         links: parents(ALL),
         rows: rows(ALL, [], true),
@@ -199,6 +208,14 @@ export const lesson: Lesson = {
         code: `curl -s localhost:16686/api/v3/services
 # the service names Jaeger has seen spans from,
 # checkout and payments among them`,
+        ask: {
+          kind: 'pick',
+          prompt:
+            'Each SDK exports a span only after the span ends. Which span ends last, so it is the last one ready to export?',
+          answer: 'root',
+          explain:
+            'The root span ends at 800 ms, after every span inside it, so payments may have exported its spans before checkout can export the root.',
+        },
         blocks: [...services(), jaeger(true), ...spans(ALL, [], ['db1'])],
         links: parents(ALL),
         rows: rows(ALL, [], true),

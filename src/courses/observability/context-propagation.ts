@@ -146,17 +146,38 @@ export const lesson: Lesson = {
         code: `tp=00-${TRACE}-53995c3f42cd8ad8-01
 echo "\${tp:36:16}"
 # 53995c3f42cd8ad8   the parent of payments' server span`,
+        ask: {
+          kind: 'pick',
+          prompt:
+            '<code>payments</code> reads this header and starts its server span. Which span on stage becomes the parent of that span?',
+          answer: 'cli',
+          explain:
+            "The header's parent ID is <code>5399</code>, checkout's client span, so payments makes its server span a child of that span, not of the root <code>00f0</code>.",
+        },
         blocks: [...services(['payments']), ...header('5399', ['pid']), ...spans(['root', 'cli', 'srv'], ['srv'])],
         links: [...parents(['root', 'cli', 'srv']), names('cli')],
         rows: hops(['http'], 'http'),
       },
       {
         title: 'Each hop rewrites the parent',
-        body: `<p>When <code>payments</code> makes its own call, it sends a new <code>traceparent</code>. The trace ID and flags are copied; the parent ID becomes the span ID of the span making the call. Updating the parent ID is the change W3C expects on every hop.</p>
+        body: `<p>When <code>payments</code> makes its own call, it sends a new <code>traceparent</code>. The trace ID is copied, and the flags usually are; the parent ID becomes the span ID of the span making the call. Updating the parent ID is the change W3C expects on every hop.</p>
 <p>Here <code>payments</code> publishes a message about the order, so the calling span is a <code>PRODUCER</code> span, <code>b7ad</code>. The header now names that span, and <code>5399</code> is gone from the wire.</p>`,
         code: `tp=00-${TRACE}-53995c3f42cd8ad8-01
 echo "00-\${tp:3:32}-b7ad6b7169203331-\${tp:53:2}"
 # 00-${TRACE}-b7ad6b7169203331-01`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            '<code>payments</code> now sends a message onward with its own <code>traceparent</code>. What does it change in the header?',
+          options: [
+            "The parent ID, to its sending span's ID",
+            'The trace ID, to a new one for payments',
+            'Nothing: it forwards the header as it came',
+          ],
+          answer: 0,
+          explain:
+            'The trace ID is copied unchanged; the parent ID becomes the span ID of the span making the call, here the producer span <code>b7ad</code>.',
+        },
         blocks: [
           ...services(['payments']),
           ...header('b7ad', ['pid']),
