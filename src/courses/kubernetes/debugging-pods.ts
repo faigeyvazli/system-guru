@@ -135,6 +135,15 @@ kubectl events --for pod/cfg
         title: 'Pending means no node fits',
         body: `<p>A pod in <code>Pending</code> with no node has not reached any kubelet, so only the scheduler writes about it. Its event has the reason <code>FailedScheduling</code> and counts why each node was rejected.</p>
 <p>The <code>big</code> pod requests 100 CPUs, more than the one kind node has, so the message says <code>Insufficient cpu</code>. Other common messages name an untolerated taint, an affinity rule or an unbound volume claim. The pod stays <code>Pending</code> until something changes, such as a new node joining.</p>`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'Next, the <code>big</code> pod asks for 100 CPUs and stays <code>Pending</code>. Which component reports the events about it?',
+          options: ["The kind node's kubelet", 'The scheduler', 'The controller manager'],
+          answer: 1,
+          explain:
+            'No node was chosen, so no kubelet has the pod yet; the scheduler records a <code>FailedScheduling</code> event that says why each node was rejected.',
+        },
         code: `kubectl apply -f - <<'EOF'
 apiVersion: v1
 kind: Pod
@@ -155,6 +164,19 @@ kubectl events --for pod/big
         title: 'Logs of the run before',
         body: `<p><code>crsh</code> starts, prints one line and exits with code 1. The kubelet restarts it, waits longer each time, and the status reads <code>CrashLoopBackOff</code> between tries. The event only says <code>Back-off restarting failed container</code>; the cause is in the program's own output.</p>
 <p>Plain <code>kubectl logs</code> shows the container running now, which may have printed nothing yet. <em><code>--previous</code></em> shows the output of the last run that ended, usually where the error is.</p>`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            '<code>crsh</code> prints a line, exits with code 1 and is restarted again and again. Which command shows the line from the run that ended?',
+          options: [
+            '<code>kubectl describe pod crsh</code>',
+            '<code>kubectl events --for pod/crsh</code>',
+            '<code>kubectl logs crsh --previous</code>',
+          ],
+          answer: 2,
+          explain:
+            'Events and <code>describe</code> only report the restarts and the exit code; <code>--previous</code> prints what the container wrote in its last finished run.',
+        },
         code: `kubectl run crsh --image=busybox -- sh -c 'echo starting; sleep 2; exit 1'
 kubectl logs crsh --previous
 # starting`,

@@ -295,3 +295,24 @@ kubectl get pods -l app=web -o wide
     },
   ],
 };
+        ask: {
+          kind: 'pick',
+          prompt:
+            '<code>kubectl drain kind-worker</code> runs with no flags and stops before it evicts anything. Which block makes it stop?',
+          answer: 'ds1',
+          explain:
+            '<code>ds</code> on kind-worker holds DaemonSet pods, which their controller would start again at once, so drain will not remove them and asks for <code>--ignore-daemonsets</code>.',
+        },
+        ask: {
+          kind: 'choose',
+          prompt:
+            'Drain sends the eviction for <code>w-2</code> while <code>w-4</code> is not ready yet. What happens?',
+          options: [
+            'Refused, and drain gives up on the node',
+            'Allowed, and <code>w-2</code> stops at once',
+            'Refused, and drain asks again later',
+          ],
+          answer: 2,
+          explain:
+            'Only 2 pods are healthy, so evicting <code>w-2</code> would break <code>minAvailable: 2</code>; the API server refuses, and drain retries every 5 seconds until it is allowed or <code>--timeout</code> runs out.',
+        },
