@@ -51,6 +51,19 @@ const who = (server: string, id: string, offset: string, note: string, state: In
 
 const primaryRow = (offset: string, note: string) => who('10.0.0.1', '8c1f…', offset, note, 'live', 'primary');
 
+/** Step 7 on both values: the link is down and block 4 exists on the primary only. */
+const linkDown: Block[] = [
+  app(true),
+  pri(),
+  rep(),
+  ...primary(['on', 'on', 'on', 'off'], [4]),
+  snapshot('rdb', 2, true),
+  copy(3),
+];
+
+/** The replica's row once it is cut off: the ID it knows and its offset, 1.5 MB. */
+const cutOffRow = who('10.0.0.2', '8c1f…', '1.5 MB', 'cut off', 'warning', 'link down');
+
 export const lesson: Lesson = {
   slug: 'replication',
   module: 'replication',
@@ -76,6 +89,49 @@ export const lesson: Lesson = {
       title: 'Replication state',
       hint: 'as <code>INFO replication</code> shows it; offsets rounded to the 512 KB blocks, IDs shortened, all values are examples',
       columns: ['server', 'replication ID', 'offset', 'note'],
+    },
+    whatIf: {
+      label: 'repl-backlog-size',
+      options: ['1mb', '2mb'],
+      steps: {
+        7: {
+          title: 'The link breaks: a 2 MB backlog',
+          body: `<p>A network fault cuts the replica off. The primary keeps taking writes, so block 4 now exists on the primary only. The replica keeps its data and remembers the ID and its offset, 1.5 MB.</p>
+<p>The primary also keeps the newest part of the stream in memory, in the <em>replication backlog</em>: a ring buffer of <code>repl-backlog-size</code> bytes. The default is 1 MB; this primary is set to 2 MB. When it is full, new bytes overwrite the oldest. Block 4, the part the replica lacks, is in it.</p>`,
+          code: `redis-cli -h 10.0.0.1 CONFIG GET repl-backlog-size
+# 2) "2097152"
+redis-cli -h 10.0.0.2 INFO replication | grep master_link_status
+# master_link_status:down`,
+          blocks: linkDown,
+          links: [write(4)],
+          rows: [primaryRow('2 MB', 'backlog holds block 4'), cutOffRow],
+        },
+        9: {
+          title: 'A longer outage, still partial',
+          body: `<p>Later the replica is cut off for longer, and the primary writes blocks 5, 6 and 7. The 2 MB backlog keeps the newest 2 MB of the stream: blocks 4 to 7. Older bytes were overwritten, but the replica already has them.</p>
+<p>The replica asks for the first byte of block 5, and it is still there. So the answer is <code>+CONTINUE</code> again: about 1.5 MB from the backlog, with no child and no snapshot. Size the backlog for the outages you expect: at 2 MB of writes per second, surviving 60 seconds takes 120 MB.</p>`,
+          code: `redis-cli -h 10.0.0.1 INFO stats | grep -E '^sync_(full|partial_ok)'
+# sync_full:1
+# sync_partial_ok:2`,
+          blocks: [
+            app(),
+            pri(),
+            rep(true),
+            ...primary(['on', 'on', 'on', 'on', 'on', 'on', 'on'], [5]),
+            snapshot('rdb', 2, true),
+            copy(3),
+            copy(4),
+            copy(5, true),
+            copy(6, true),
+            copy(7, true),
+          ],
+          links: [psync],
+          rows: [
+            primaryRow('3.5 MB', 'backlog: 1.5 MB to 3.5 MB'),
+            who('10.0.0.2', '8c1f…', '3.5 MB', 'got 2 MB to 3.5 MB', 'frozen', 'in sync'),
+          ],
+        },
+      },
     },
     steps: [
       {
@@ -198,19 +254,9 @@ redis-cli -h 10.0.0.2 INFO replication | grep master_link_status
           explain:
             'Each block is about 512 KB, so the newest 1 MB after block 4 is blocks 3 and 4, and block 3 is the oldest the primary can still resend.',
         },
-        blocks: [
-          app(true),
-          pri(),
-          rep(),
-          ...primary(['on', 'on', 'on', 'off'], [4]),
-          snapshot('rdb', 2, true),
-          copy(3),
-        ],
+        blocks: linkDown,
         links: [write(4)],
-        rows: [
-          primaryRow('2 MB', 'backlog: 1 MB to 2 MB'),
-          who('10.0.0.2', '8c1f…', '1.5 MB', 'cut off', 'warning', 'link down'),
-        ],
+        rows: [primaryRow('2 MB', 'backlog: 1 MB to 2 MB'), cutOffRow],
       },
       {
         title: 'Partial resync sends the gap',
