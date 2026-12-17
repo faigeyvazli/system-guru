@@ -115,6 +115,14 @@ redis-cli OBJECT IDLETIME key:f
 <p>The best candidate sits at the right end: <code>key:b</code>, idle for 300 seconds. Because the pool survives from one eviction to the next, good candidates from earlier samples are not forgotten.</p>`,
         code: `# the pool lives inside the server; no command prints it
 # evict.c: EVPOOL_SIZE 16, sorted by idle time`,
+        ask: {
+          kind: 'pick',
+          prompt:
+            'The five sampled keys go into the eviction pool. Click the key that becomes the best candidate, the next one to evict.',
+          answer: 'b',
+          explain:
+            'Of the five sampled keys, <code>key:b</code> has been idle longest, 300 seconds; <code>key:g</code> is idler at 610 but was not sampled, so Redis cannot see it.',
+        },
         blocks: [...lruKeys([...NAMES], Object.fromEntries(SAMPLE.map((n) => [n, 'pool']))), ...pool(POOL_1, true)],
         rows: NAMES.map((n) => (SAMPLE.includes(n) ? lruRow(n, 'key', 'in pool') : lruRow(n, 'live', 'skipped'))),
       },
@@ -199,6 +207,15 @@ redis-cli OBJECT FREQ key:b
 # 2) "1"
 redis-cli OBJECT FREQ key:f
 # for example (integer) 112`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'The counter of <code>key:f</code> is 142. Nobody touches it for 30 minutes, with <code>lfu-decay-time</code> at 1. What does <code>OBJECT FREQ key:f</code> print then?',
+          options: ['Still 142', 'Back to 5', '112'],
+          answer: 2,
+          explain:
+            'With <code>lfu-decay-time</code> at 1, a counter loses 1 for every minute without use, so 30 idle minutes take 142 down to 112 when Redis next reads it.',
+        },
         blocks: [
           ...lfuKeys({ a: 18, b: 5, c: 25, d: 3, e: 10, f: 112, h: 9 }, { d: 'evicted', f: 'sampled' }),
           ...pool(
