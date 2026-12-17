@@ -44,6 +44,13 @@ const MODE: Record<S, [string, string]> = {
 };
 const granted = (s: S): InspectorRow => row([s, ...MODE[s]], 'live', 'granted');
 const waiting = (s: S): InspectorRow => row([s, ...MODE[s]], 'warning', 'waiting');
+const timedOut = row(['M', 'ALTER TABLE … ADD COLUMN', 'gave up after 2 s'], 'dead', 'timed out');
+
+/** Step 4's queries are the same under both values; only how long they hang differs. */
+const ordinaryQueries = `-- sessions C, D, E
+SELECT * FROM orders WHERE id = 42;          -- hangs
+SELECT count(*) FROM orders;                 -- hangs
+INSERT INTO orders (customer_id) VALUES (7); -- hangs`;
 
 export const lesson: Lesson = {
   slug: 'lock-queue',
@@ -68,6 +75,68 @@ export const lesson: Lesson = {
       title: 'Locks on orders',
       hint: 'from <code>pg_locks</code> and <code>pg_stat_activity</code>',
       columns: ['session', 'statement', 'table lock mode'],
+    },
+    whatIf: {
+      label: 'lock_timeout',
+      options: ['off', '2s'],
+      steps: {
+        3: {
+          title: 'The migration waits, two seconds at most',
+          body: `<p>B commits and leaves. Now a deploy runs a migration, session M, but first it sets <em>lock_timeout</em>, the longest one lock request may wait, to 2 seconds. The default, 0, means wait forever.</p>
+<p>The <code>ALTER TABLE</code> still needs ACCESS EXCLUSIVE, and A's ACCESS SHARE still conflicts with it, so M joins the queue of requests waiting for the table, just as without a timeout. The difference is a clock: if M has no lock within 2 seconds, PostgreSQL cancels the statement.</p>`,
+          code: `-- session M
+BEGIN;
+SET lock_timeout = '2s';
+ALTER TABLE orders ADD COLUMN note text;  -- waits, 2 s at most`,
+          blocks: [holds('A', 1), waits('M', 1, true)],
+          links: [blockedBy('M', 'A')],
+          rows: [granted('A'), waiting('M')],
+        },
+        4: {
+          title: 'Everyone still queues behind it',
+          body: `<p>Sessions C, D and E arrive with ordinary queries. Their locks do not conflict with A's, but they conflict with M's request, which is ahead of them in the queue, so they wait behind M. The timeout does not change how the queue works.</p>
+<p>It only limits how long this lasts. Every query on <code>orders</code> hangs, but for at most the rest of M's 2 seconds, not for the ten minutes A's report still has to run.</p>`,
+          code: ordinaryQueries,
+          blocks: [holds('A', 1), waits('M', 1), waits('C', 2, true), waits('D', 3, true), waits('E', 4, true)],
+          links: [blockedBy('M', 'A'), blockedBy('C', 'M'), blockedBy('D', 'M'), blockedBy('E', 'M')],
+          rows: [granted('A'), waiting('M'), waiting('C'), waiting('D'), waiting('E')],
+        },
+        5: {
+          title: 'Two seconds later, M gives up',
+          body: `<p>M's 2 seconds run out. PostgreSQL cancels the <code>ALTER TABLE</code> with an error and takes M's request out of the queue. Then it checks the waiters again: C, D and E only conflicted with M, and their modes are compatible with A's ACCESS SHARE, so all three are granted at once.</p>
+<p>Nobody had to find the blocker or cancel anything. Queries on <code>orders</code> stalled for at most 2 seconds, and A's report never noticed.</p>`,
+          code: `-- session M, 2 s after the ALTER
+-- ERROR:  canceling statement due to lock timeout
+
+SELECT pid, pg_blocking_pids(pid) AS blocked_by
+FROM pg_stat_activity
+WHERE wait_event_type = 'Lock';
+-- (0 rows)`,
+          blocks: [holds('A', 1), holds('C', 2, true), holds('D', 3, true), holds('E', 4, true)],
+          rows: [granted('A'), granted('C'), granted('D'), granted('E'), timedOut],
+        },
+        6: {
+          title: 'The migration tries again',
+          body: `<p>The migration tool rolls back and tries again a little later. While A's report still runs, every try ends the same way: M waits 2 seconds, gives up, and the queries behind it wait at most that long.</p>
+<p>Ten minutes later A commits. The next try finds no conflicting lock held, so M gets ACCESS EXCLUSIVE at once and adds the column in milliseconds. A rollback also undoes a <code>SET</code> made inside the transaction, so each try sets the timeout again.</p>`,
+          code: `-- session M, the next try after A commits
+BEGIN;
+SET lock_timeout = '2s';
+ALTER TABLE orders ADD COLUMN note text;
+-- ALTER TABLE   (returns almost at once)`,
+          blocks: [holds('M', 1, true)],
+          rows: [granted('M')],
+        },
+        7: {
+          title: 'Short stalls instead of a frozen table',
+          body: `<p>M commits right after the <code>ALTER</code>, so it held ACCESS EXCLUSIVE for milliseconds, and the next queries from C, D and E run at once.</p>
+<p>Add it up: each failed try held up queries on <code>orders</code> for at most 2 seconds, instead of one ten-minute freeze. The price is that the migration keeps failing while a long transaction holds the table, so the tool needs a pause between tries and a limit on them. Pick a timeout shorter than the wait your application can bear.</p>`,
+          code: `-- session M (in a migration tool, usually automatic)
+COMMIT;`,
+          blocks: [holds('C', 1, true), holds('D', 2, true), holds('E', 3, true)],
+          rows: [granted('C'), granted('D'), granted('E')],
+        },
+      },
     },
     steps: [
       {
@@ -104,6 +173,7 @@ WHERE relation = 'orders'::regclass;`,
         body: `<p>B commits and leaves. Now a deploy runs a migration, session M: <code>ALTER TABLE orders ADD COLUMN note text</code>. The change itself only edits the catalog and takes milliseconds, but first M needs ACCESS EXCLUSIVE.</p>
 <p>A's ACCESS SHARE conflicts with it, so M joins the table's <em>wait queue</em>. It will wait for as long as A's transaction lasts, here about ten more minutes. So far only the migration is slow.</p>`,
         code: `-- session M
+BEGIN;
 ALTER TABLE orders ADD COLUMN note text;  -- hangs`,
         blocks: [holds('A', 1), waits('M', 1, true)],
         links: [blockedBy('M', 'A')],
@@ -113,10 +183,7 @@ ALTER TABLE orders ADD COLUMN note text;  -- hangs`,
         title: 'Then everyone queues behind it',
         body: `<p>Sessions C, D and E arrive with ordinary queries. Their locks do not conflict with A's, so they could run. But PostgreSQL also checks the requests already waiting: a new request that conflicts with an earlier waiter goes to the back of the queue. Otherwise a stream of readers could keep M waiting forever.</p>
 <p>All three conflict with M's ACCESS EXCLUSIVE, so they wait behind it. Every query on <code>orders</code> now hangs, and the application's connections fill up.</p>`,
-        code: `-- sessions C, D, E
-SELECT * FROM orders WHERE id = 42;          -- hangs
-SELECT count(*) FROM orders;                 -- hangs
-INSERT INTO orders (customer_id) VALUES (7); -- hangs`,
+        code: ordinaryQueries,
         ask: {
           kind: 'choose',
           prompt:
@@ -184,20 +251,14 @@ COMMIT;`,
       {
         title: 'lock_timeout: give up quickly',
         body: `<p>The safe pattern is to let the migration fail fast. With <code>lock_timeout</code> set, a statement that cannot get its lock within that time is cancelled and leaves the queue, so it never holds up the queries behind it for long. The migration tool retries a little later.</p>
-<p>Here a new report holds the table again. M waits two seconds, gives up, and C, D and E never notice. Set it in every migration session.</p>`,
+<p>Here a new report holds the table again. M waits two seconds, gives up, and C, D and E wait two seconds at most. Set it in every migration session.</p>`,
         code: `-- session M
 SET lock_timeout = '2s';
 ALTER TABLE orders ADD COLUMN note text;
--- ERROR: canceling statement due to lock timeout
+-- ERROR:  canceling statement due to lock timeout
 -- (retry later)`,
         blocks: [holds('A', 1), holds('C', 2, true), holds('D', 3, true), holds('E', 4, true)],
-        rows: [
-          granted('A'),
-          granted('C'),
-          granted('D'),
-          granted('E'),
-          row(['M', 'ALTER TABLE … ADD COLUMN', 'gave up after 2 s'], 'dead', 'timed out'),
-        ],
+        rows: [granted('A'), granted('C'), granted('D'), granted('E'), timedOut],
       },
     ],
   },
@@ -215,6 +276,10 @@ ALTER TABLE orders ADD COLUMN note text;
     {
       label: 'lock_timeout',
       href: 'https://www.postgresql.org/docs/current/runtime-config-client.html#GUC-LOCK-TIMEOUT',
+    },
+    {
+      label: 'SET (a rolled-back SET is undone)',
+      href: 'https://www.postgresql.org/docs/current/sql-set.html',
     },
     {
       label: 'pg_blocking_pids()',
