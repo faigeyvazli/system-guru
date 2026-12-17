@@ -130,6 +130,19 @@ temporal workflow list --query "WorkflowId = 'order-42'"
         rows: [ev('start'), ev('rsv'), ev('rsvd'), ev('pay'), ev('paid')],
       },
       {
+        ask: {
+          kind: 'choose',
+          prompt:
+            'Worker B picks up order 42 after the crash. What happens to <code>ReserveStock</code> and <code>ChargeCard</code>, which already completed?',
+          options: [
+            'B takes both results from the history',
+            'B calls both services again',
+            'B asks each service for its state',
+          ],
+          answer: 0,
+          explain:
+            'An Activity that already completed does not run again during replay; the workflow code gets the result recorded in the Event History.',
+        },
         title: 'A new worker replays the history',
         body: `<p>Worker B polls the same task queue and gets the next turn. It has never seen order 42, so it rebuilds it by <em>replay</em>: it runs the workflow code from the first line, checking it against the history. When the code asks for <code>ReserveStock</code>, the history already holds the result, so B takes it from there instead of calling the stock service again.</p>
 <p>The same for <code>ChargeCard</code>. B reaches the next line with the same variables A had.</p>`,
@@ -151,6 +164,14 @@ temporal workflow show --workflow-id order-42 --follow`,
         ],
       },
       {
+        ask: {
+          kind: 'pick',
+          prompt:
+            'Replay reaches the line that asks for <code>ChargeCard</code>. Which event does the worker compare that request with?',
+          answer: 'e-pay',
+          explain:
+            'Each request is compared with the event at the same place in the history, here <code>ActivityTaskScheduled</code> for <code>ChargeCard</code>; the completed event after it records the result, not the request.',
+        },
         title: 'Replay needs the same decisions',
         body: `<p>Replay works only if the workflow code is <em>deterministic</em>: given the same history, it makes the same requests in the same order. The worker compares each request with the next event. If the code asks for something different, for example after a careless code change, the execution fails with a non-determinism error.</p>
 <p>So workflow code does not read the clock, draw random numbers or call the network itself. It uses the SDK's versions of those, and puts all outside work in Activities.</p>`,
