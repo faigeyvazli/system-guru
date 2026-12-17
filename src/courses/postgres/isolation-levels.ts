@@ -59,6 +59,62 @@ export const lesson: Lesson = {
       hint: 'RC = READ COMMITTED, RR = REPEATABLE READ, SER = SERIALIZABLE',
       columns: ['session', 'statement', 'sees / result'],
     },
+    // Steps 4 and 5 swap levels: step 4 at READ COMMITTED, step 5 at REPEATABLE READ. The other steps already show
+    // both levels in turn, or (write skew) end the same at either level.
+    whatIf: {
+      label: 'isolation',
+      options: ['RR, then RC', 'RC, then RR'],
+      steps: {
+        4: {
+          title: 'READ COMMITTED writes on the newest version',
+          body: `<p>Now replay step 3 with a plain <code>BEGIN</code>, so A is READ COMMITTED. Each statement takes a fresh snapshot, and B committed 200 before A's <code>UPDATE</code> started. The <code>UPDATE</code> finds version 3, adds 10 and writes 210. No error, and B's change is kept. Had B not committed yet, A would wait for it, then add 10 to B's version.</p>
+<p>The catch: had A's code added 10 to its first read and written 160, B's 200 would vanish with no error. That is a <em>lost update</em>.</p>`,
+          code: `-- session A, READ COMMITTED this time
+BEGIN;
+SELECT balance FROM accounts WHERE id = 1;  -- 150
+-- session B sets 200 and commits
+UPDATE accounts SET balance = balance + 10 WHERE id = 1;  -- UPDATE 1
+SELECT balance FROM accounts WHERE id = 1;  -- 210, A's own write
+ROLLBACK;  -- undo, so the next step starts at 200`,
+          blocks: [
+            acc(1, 'dead', '100'),
+            acc(2, 'dead', '150'),
+            acc(3, 'live', '200'),
+            acc(4, 'new', '210', true),
+            session('A', 'RC', { focus: true }),
+            session('B', 'RC'),
+          ],
+          links: [sees('A', 'a3')],
+          rows: [
+            line('A', 'UPDATE … + 10, new snapshot', 'sees version 3: 200'),
+            line('A', 'result', '210, no error', 'new', 'written'),
+          ],
+        },
+        5: {
+          title: 'REPEATABLE READ turns a lost update into a retry',
+          body: `<p>Now both sessions run app code in REPEATABLE READ: read the balance, 200, add 10 in the app, and write 210. A writes first, and B's <code>UPDATE</code> waits for A's row lock. When A commits, the row holds a version committed after B's snapshot. Writing 210 over it would lose A's deposit, so PostgreSQL stops B with a <em>serialization failure</em>, SQLSTATE 40001.</p>
+<p>B rolls back and runs again from the start. Its new snapshot sees 210, so it writes 220 and both deposits count. Had A rolled back instead, B's update would go ahead.</p>`,
+          code: `-- A and B, each:
+BEGIN ISOLATION LEVEL REPEATABLE READ;
+SELECT balance FROM accounts WHERE id = 1;      -- 200 (both)
+UPDATE accounts SET balance = 210 WHERE id = 1; -- app computed 200 + 10; B waits
+-- A: COMMIT;  B's waiting UPDATE then fails:
+-- ERROR:  could not serialize access due to concurrent update
+-- B: ROLLBACK; retry from BEGIN: reads 210, writes 220`,
+          blocks: [
+            acc(3, 'dead', '200'),
+            acc(4, 'live', '210', true),
+            session('A', 'RR'),
+            session('B', 'RR', { failed: true, focus: true }),
+          ],
+          links: [sees('B', 'a3')],
+          rows: [
+            line('A', 'read 200, write 210', 'committed', 'live', 'ok'),
+            line('B', 'read 200, write 210', 'ERROR 40001 after A commits', 'warning', 'failed'),
+          ],
+        },
+      },
+    },
     steps: [
       {
         title: 'A snapshot decides what you see',
@@ -155,6 +211,7 @@ ROLLBACK;  -- then retry the whole transaction`,
         body: `<p>Back in READ COMMITTED, both sessions run app code that reads the balance, 200, adds 10, and writes the result. A writes 210. B's <code>UPDATE</code> waits for A's row lock, then writes 210 on top. Two deposits, one counted: a <em>lost update</em>, and no error.</p>
 <p><code>SET balance = balance + 10</code> in SQL would be safe: after waiting, READ COMMITTED re-reads the newest version and adds to that. Compute in SQL, lock with <code>FOR UPDATE</code> first, or use REPEATABLE READ and retry.</p>`,
         code: `-- A and B, each:
+BEGIN;
 SELECT balance FROM accounts WHERE id = 1;     -- 200 (both)
 UPDATE accounts SET balance = 210 WHERE id = 1; -- app computed 200 + 10
 COMMIT;
@@ -186,7 +243,6 @@ UPDATE doctors SET on_call = false      UPDATE doctors SET on_call = false
 WHERE name = 'alice';                   WHERE name = 'bob';
 COMMIT;                                 COMMIT;  -- both succeed`,
         blocks: [
-          acc(5, 'live', '210'),
           doc(1, 'dead', 'on'),
           doc(2, 'dead', 'on'),
           doc(3, 'live', 'off', true),
@@ -225,7 +281,6 @@ SELECT mode, count(*) FROM pg_locks WHERE mode = 'SIReadLock' GROUP BY 1;`,
             'SERIALIZABLE finds that no one-at-a-time order gives this result, so it rolls one transaction back with SQLSTATE 40001 and the application retries it.',
         },
         blocks: [
-          acc(5, 'live', '210'),
           doc(1, 'dead', 'on'),
           doc(2, 'live', 'on', true),
           doc(3, 'live', 'off'),
@@ -246,7 +301,7 @@ SELECT mode, count(*) FROM pg_locks WHERE mode = 'SIReadLock' GROUP BY 1;`,
 -- waits for a safe snapshot, then can never get a serialization failure
 SELECT ... ;
 COMMIT;`,
-        blocks: [acc(5, 'live', '210'), doc(2, 'live', 'on'), doc(3, 'live', 'off')],
+        blocks: [doc(2, 'live', 'on'), doc(3, 'live', 'off')],
         rows: [
           line('READ COMMITTED', 'snapshot per statement', 'no retries; mind read-modify-write', 'neutral', 'level'),
           line('REPEATABLE READ', 'one snapshot', 'retry on 40001', 'neutral', 'level'),
