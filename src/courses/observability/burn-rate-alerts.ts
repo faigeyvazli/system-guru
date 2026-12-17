@@ -110,9 +110,18 @@ export const lesson: Lesson = {
         rows: [w('1 h', '1.25%', '12.5', false)],
       },
       {
-        title: 'The page fires at 14:37',
+        title: 'Past 1.44%, the pager goes off',
         body: `<p>The 1-hour ratio passes 1.44% once 17.3 minutes of 5% errors are inside the window: at about 14:37, plus the scrape and evaluation intervals. At 14:40 it reads 1.67%, a burn rate of 16.7, and the pager goes off.</p>
 <p>The bigger the failure, the faster the page. With every request failing, the 1-hour ratio passes 1.44% after 52 seconds. A slow leak below a burn rate of 14.4 never triggers this alert at all.</p>`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'Errors stay at 5% of requests from 14:20. At about what time does the 1-hour burn rate reach 14.4 and page?',
+          options: ['14:37', '14:44', '15:20'],
+          answer: 0,
+          explain:
+            'A 1-hour ratio of 1.44% needs 17.3 minutes of 5% errors inside the window, so the page fires at about 14:37, plus the scrape and evaluation intervals.',
+        },
         code: `awk 'BEGIN { printf "%.1f minutes at 5%%, %.0f seconds at 100%%\\n", 0.0144/0.05*60, 0.0144/1*3600 }'
 # 17.3 minutes at 5%, 52 seconds at 100%`,
         blocks: [prom(), pager(true, true), ...ratios(8, [8]), longWin(8)],
@@ -137,6 +146,15 @@ export const lesson: Lesson = {
         title: 'The fix does not end it',
         body: `<p>At 14:50 the release is rolled back and errors stop. But the 1-hour window still holds 30 minutes of 5% errors: at 15:00 its ratio is 2.5%, a burn rate of 25. The page keeps firing.</p>
 <p>It stays above 1.44% until the errors start leaving the window, about 15:33, 43 minutes after the fix. The workbook calls this the <em>reset time</em>. A page that outlives its problem teaches people to ignore pages.</p>`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'At 14:50 the release is rolled back and errors stop. At about what time does the 1-hour page stop firing?',
+          options: ['14:55', '15:33', '15:50'],
+          answer: 1,
+          explain:
+            'The page stops once fewer than 17.3 minutes of 5% errors remain inside the 1-hour window: about 15:33, 43 minutes after the fix.',
+        },
         code: `awk 'BEGIN { printf "%.1f%%\\n", 0.05 * 30 / 60 * 100 }'
 # 2.5%   the 1-hour ratio at 15:00, 10 minutes after the fix`,
         blocks: [prom(), pager(true), ...ratios(12, [11, 12]), longWin(12, true)],

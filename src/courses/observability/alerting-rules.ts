@@ -158,6 +158,15 @@ curl -s localhost:9090/api/v1/alerts | grep -o '"state":"[a-z]*","activeAt":"[^"
         title: 'for holds the alert back',
         body: `<p>With <code>for: 1m</code>, the expression must stay true at every evaluation for a full minute. If one evaluation returns nothing, Prometheus drops the pending alert, and the next true result starts the clock again from zero.</p>
 <p>Here the ratio stays above 5% at 45, 60 and 75 seconds. At 90 seconds the alert has been active for 60 seconds, so it turns <em>firing</em>. A short spike that ends within the minute never pages anyone; the price is one more minute before a real problem does.</p>`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'The ratio stays near 50% at every evaluation. With <code>for: 1m</code>, at which evaluation does the alert first fire?',
+          options: ['75s', '90s', '105s'],
+          answer: 1,
+          explain:
+            'The alert became active at 30 seconds, and it fires at the first evaluation where it has been active for the full minute: 90 seconds.',
+        },
         code: `curl -s localhost:9090/api/v1/alerts | grep -o '"state":"[a-z]*","activeAt":"[^"]*"'
 # "state":"firing","activeAt":"…"`,
         blocks: [prom(), ...evals(7, [7])],
@@ -183,9 +192,18 @@ curl -s localhost:9090/api/v1/alerts | grep -o '"state":"[a-z]*","activeAt":"[^"
         rows: rows(5, 7),
       },
       {
-        title: 'keep_firing_for rides out gaps',
+        title: 'The errors stop at 105 seconds',
         body: `<p>The query loop ends, and at 105 seconds the ratio is 0 again. Without more clauses the alert would resolve at that first false evaluation. With <code>keep_firing_for: 1m</code> it keeps firing for one more minute, so a gap in the data or a brief dip does not send "resolved" and then a new page.</p>
 <p>Once it resolves, Prometheus still sends the resolved alert to Alertmanager for 15 minutes, so the "resolved" message survives a lost request.</p>`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'The query loop ends, and at 105 seconds the ratio is 0 again. What state is the alert in after that evaluation?',
+          options: ['Inactive', 'Pending again', 'Still firing'],
+          answer: 2,
+          explain:
+            'The rule has <code>keep_firing_for: 1m</code>, so a firing alert keeps firing for one more minute after its expression stops returning a result.',
+        },
         code: `curl -s localhost:9090/api/v1/alerts | grep -o '"state":"[a-z]*","activeAt":"[^"]*","keepFiringSince":"[^"]*"'
 # "state":"firing","activeAt":"…","keepFiringSince":"…"`,
         blocks: [prom(), am(), ...evals(9, [8, 9])],

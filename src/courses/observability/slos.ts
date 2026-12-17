@@ -110,9 +110,22 @@ export const lesson: Lesson = {
         rows: [SLI(), SLO, BUDGET],
       },
       {
-        title: 'A full outage spends half',
+        title: 'A full outage on day 11',
         body: `<p>On day 11 a bad configuration takes the API down completely for 21.6 minutes, at average traffic. Every request in that time fails.</p>
 <p>That spends 21.6 of the 43.2 minutes: half the budget, in one afternoon. The 3-day slice containing it drops to 99.5%, below target, but the SLO is about the whole 30 days, and over 30 days the SLI is still 99.95%. The service is within its SLO with half its budget left.</p>`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'On day 11 the API is down completely for 21.6 minutes, at average traffic. Is the 99.9% SLO still met?',
+          options: [
+            'Yes: half the budget is left',
+            'No: that 3-day slice falls to 99.5%',
+            'No: any full outage misses it',
+          ],
+          answer: 0,
+          explain:
+            'The SLO covers the whole 30 days, so 21.6 minutes spends half of the 43.2-minute budget and the 30-day SLI is still 99.95%.',
+        },
         code: `awk 'BEGIN { spent = 21.6; budget = 43.2; print spent / budget }'
 # 0.5`,
         blocks: [...actors(['api']), ...window({ outage: true, focus: [4] }), ...budget(5, [1, 2, 3, 4, 5])],
@@ -127,6 +140,15 @@ export const lesson: Lesson = {
         title: 'A slow leak spends it too',
         body: `<p>On day 20 a new release fails 1 request in 100 for 7.2 hours before anyone notices. No one is paged and the 3-day slice still reads 99.9%, right at the target.</p>
 <p>Yet 1% of 432 minutes is 4.32 minutes of failure, another 10% of the budget. Small, steady failures add up the same way as outages. Over 30 days the SLI is now 99.94%, with 40% of the budget, 17.3 minutes, left.</p>`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'On day 20 a release fails 1 request in 100 for 7.2 hours. How much of the 43.2-minute budget does that spend?',
+          options: ['Almost none', 'About 10%', 'About half'],
+          answer: 1,
+          explain:
+            '1% of 432 minutes is 4.32 minutes of failure, one tenth of the budget, the same as 4.32 minutes of complete outage.',
+        },
         code: `awk 'BEGIN { print 0.01 * 7.2 * 60 }'
 # 4.32   minutes of failure`,
         blocks: [...actors(), ...window({ outage: true, leak: true, focus: [7] }), ...budget(6, [6])],

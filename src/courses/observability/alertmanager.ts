@@ -140,6 +140,15 @@ done
         title: 'group_wait collects the first batch',
         body: `<p>A new group does not notify at once. Alertmanager waits <em>group_wait</em>, 30 seconds by default, so alerts from the same outage that arrive a few seconds apart go into the first message together. An alert that resolves within that wait sends nothing.</p>
 <p>After 30 seconds both groups are sent to the pager receiver. The file below writes the three timing settings out with their default values; Alertmanager rereads its file on a <code>POST</code> to <code>/-/reload</code>.</p>`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'Both groups exist, and the file sets no timing. When does Alertmanager send their first notifications?',
+          options: ['At once', 'After 30 seconds', 'After 5 minutes'],
+          answer: 1,
+          explain:
+            'A new group waits <code>group_wait</code>, 30 seconds by default, so alerts from one outage that arrive a few seconds apart share the first message.',
+        },
         code: `cat > alertmanager.yml <<'EOF'
 route:
   receiver: pager
@@ -165,6 +174,14 @@ curl -X POST localhost:9093/-/reload`,
         title: 'Later changes wait for group_interval',
         body: `<p>A minute later <code>payments</code> starts failing too, and its alert joins the existing <code>HighErrorRate</code> group. Alertmanager does not send at once. It checks each group every <em>group_interval</em>, 5 minutes by default, and sends an update only if alerts were added or resolved since the last one.</p>
 <p>If nothing changes, the group is sent again only after <code>repeat_interval</code>, 4 hours by default, as a reminder that the problem is still there.</p>`,
+        ask: {
+          kind: 'pick',
+          prompt:
+            "A fourth <code>HighErrorRate</code> alert arrives, for <code>service=payments</code> in cluster <code>eu</code>. Which notification's group will it join?",
+          answer: 'n-err',
+          explain:
+            'It differs from the other error alerts only in <code>service</code>, which is not in <code>group_by</code>, so it joins the existing <code>HighErrorRate</code> group.',
+        },
         code: `amt alert add alertname=HighErrorRate cluster=eu service=payments severity=page
 # amt is the function from step 2`,
         blocks: [
