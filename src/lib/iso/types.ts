@@ -123,6 +123,20 @@ export interface Floor {
   rowLabels?: string[];
 }
 
+/**
+ * A switch between two values of one setting. The lesson's own steps are the first value; `steps` lists, by 1-based
+ * step number, the whole steps that differ under the second. Each keeps the block ids of the step it replaces where
+ * the block is the same physical thing, so the stage morphs. Helpers and rules: src/lib/iso/whatif.ts.
+ */
+export interface WhatIf {
+  /** The setting's name, shown in mono: 'fillfactor', 'work_mem'. */
+  label: string;
+  /** [the lesson's own value, the other value], shown on the two buttons. */
+  options: [string, string];
+  /** Step number (1-based) → the whole step under the other value. Never has an `ask`. */
+  steps: Record<number, Step>;
+}
+
 export interface Scene {
   /** Shorthand for a single floor at the origin. Ignored when `floors` is set. */
   cols?: number;
@@ -139,5 +153,7 @@ export interface Scene {
     /** Column headers, not counting the state pill column that is always last. */
     columns: string[];
   };
+  /** An optional what-if switch (see WhatIf). */
+  whatIf?: WhatIf;
   steps: Step[];
 }

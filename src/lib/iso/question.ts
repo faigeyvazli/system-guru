@@ -57,10 +57,10 @@ export function answerHtml(q: Question, scene: Scene, n: number): string {
 export const feedbackHtml = (q: Question, right: boolean, scene: Scene, n: number) =>
   right ? `Right. ${q.explain}` : `Not quite: the answer is ${answerHtml(q, scene, n)}. ${q.explain}`;
 
-const HYPE = /\b(powerful|seamless(ly)?|unlock(s|ed)?|dive into|under the hood)\b/i;
+export const HYPE = /\b(powerful|seamless(ly)?|unlock(s|ed)?|dive into|under the hood)\b/i;
 const NOT_CODE_TAG = /<(?!\/?code>)[^>]*>/;
-const withoutCode = (html: string) => html.replace(/<code>[\s\S]*?<\/code>/g, '');
-const wordCount = (html: string) =>
+export const withoutCode = (html: string) => html.replace(/<code>[\s\S]*?<\/code>/g, '');
+export const wordCount = (html: string) =>
   html
     .replace(/<[^>]+>/g, ' ')
     .trim()

@@ -251,7 +251,8 @@ export function sceneViewBox(scene: Scene) {
     for (const dx of [0, w]) for (const dy of [0, d]) for (const dz of [0, h]) take(x + dx, y + dy, z + dz);
   };
   for (const f of floorsOf(scene)) box(f.x - 0.3, f.y - 0.3, -SLAB_H, f.cols + 0.6, f.rows + 0.6, SLAB_H);
-  for (const step of scene.steps)
+  // Both values of a what-if switch share one frame, so a flip never reframes the stage.
+  for (const step of [...scene.steps, ...Object.values(scene.whatIf?.steps ?? {})])
     for (const b of step.blocks) {
       const s = solid(b);
       box(s.x, s.y, s.z, s.w, s.d, s.h);
