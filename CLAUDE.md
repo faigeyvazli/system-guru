@@ -314,7 +314,9 @@ template.
 inspector cells that match the columns, flat labels that fit, and per course a registry that matches the `live`
 rows of `docs/curricula/<course>.md`, planned titles that the plan lists, and a planned course with no lessons.
 
-**Questions.** All 47 PostgreSQL lessons ask about 2 each (other courses none yet; they follow one course at a time).
+**Questions.** Every lesson of every course asks 2 (PostgreSQL 95 with 20 picks, messaging 64 / 22, Redis 68 / 18,
+Kubernetes 64 / 23, Observability 58 / 17). Where no pick on a stage is fair (repeated block names), a lesson asks two
+chooses.
 `questionProblems` in `src/lib/iso/question.ts` fails `npm test` on: a question on step 1; empty prompt or
 explanation; markup other than `<code>`, exclamation marks, hype words; an explanation over 40 words or without a
 final full stop; choose with fewer than 2 or more than 4 options, repeated or empty options, an option ending in a
@@ -329,11 +331,20 @@ checker:
 - Check every answer against the docs for the lesson's version range; wrong options must be wrong across it.
 - Keep `update-writes-new-row` step 2 free of a question (`a11y.spec` presses → from step 1).
 
-**What-if switches.** Six lessons let the reader flip one setting and watch the steps that depend on it redraw:
-`vacuum-cleans-up` (index on balance: no / yes; steps 2, 4, 5, 6), `uuid-page-splits` (fillfactor 90 / 100; all 7
+**What-if switches.** 22 lessons let the reader flip one setting and watch the steps that depend on it redraw.
+PostgreSQL: `vacuum-cleans-up` (index on balance: no / yes; steps 2, 4, 5, 6), `uuid-page-splits` (fillfactor 90 / 100; all 7
 steps), `work-mem` (work_mem 4MB / 2000MB; steps 1, 3, 4, 5, 6), `isolation-levels` (isolation: RR, then RC / RC, then
 RR; steps 4, 5, which swap the levels), `ctes` (CTE: no keyword / MATERIALIZED; steps 1, 2, 3) and `lock-queue`
-(lock_timeout: off / 2s; steps 3 to 7). `whatIfProblems` in `src/lib/iso/whatif.ts` fails `npm test` on: no label; not
+(lock_timeout: off / 2s; steps 3 to 7). Messaging: `kafka-transactions` (reader isolation.level: read_committed /
+read_uncommitted; steps 8 to 10), `dead-letters` (x-queue-type: quorum / classic; steps 4, 6, 7, 8), `replication-isr`
+(acks: all / 1; steps 2, 6 to 9), `acks-prefetch` (prefetch: 3 / 0; steps 2 to 8). Redis: `small-hashes`
+(hash-max-listpack-value: 64 / 128; steps 4 to 7), `aof-rewrite` (aof-use-rdb-preamble: yes / no; steps 1 to 8),
+`replication` (repl-backlog-size: 1mb / 2mb; steps 7, 9), `replica-lag` (WAIT 1 on order 6: no / yes; steps 6 to 9).
+Kubernetes: `rolling-updates` (maxUnavailable: 25% / 0; steps 1, 3, 4, 6, 7, 8), `oom-eviction` (web QoS class:
+Burstable / Guaranteed; steps 1 to 9), `persistent-volumes` (reclaim policy: Retain / Delete; steps 8, 9), `drain-pdb`
+(PodDisruptionBudget: minAvailable 2 / none; steps 3 to 9). Observability: `alerting-rules` (for: 1m / 0s; steps 2, 5
+to 9), `alertmanager` (group_by: [alertname, cluster] / ['...']; steps 1 to 8), `burn-rate-alerts` (SLO: 99.9% / 99%;
+steps 1 to 9), `slos` (SLO: 99.9% / 99.99%; steps 2 to 8). `whatIfProblems` in `src/lib/iso/whatif.ts` fails `npm test` on: no label; not
 two different values; fewer than two replaced steps, a step the lesson lacks or one equal to what it replaces; an
 `ask`; text outside 60 to 110 words; exclamation marks or hype words. Every step check also runs on replacement steps,
 and `lessons.test.ts` requires their blocks to stay inside the lesson's own frame. Beyond the checker:
