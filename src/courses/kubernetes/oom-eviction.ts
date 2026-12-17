@@ -217,6 +217,19 @@ kubectl exec cart -- cat /proc/1/oom_score_adj
       label: 'Node-pressure eviction',
       href: 'https://kubernetes.io/docs/concepts/scheduling-eviction/node-pressure-eviction/',
     },
+        ask: {
+          kind: 'choose',
+          prompt:
+            'The kernel has killed <code>cart</code>’s container, and the pod keeps the default restart policy. What happens next?',
+          options: [
+            'The kubelet evicts the pod and a new pod is made',
+            'The kubelet restarts the container in the same pod',
+            'The pod stays stopped, with phase <code>Failed</code>',
+          ],
+          answer: 1,
+          explain:
+            'An OOM kill ends one container, not the pod; with <code>restartPolicy: Always</code> the kubelet starts it again in place and records <code>OOMKilled</code> with exit code 137.',
+        },
     {
       label: 'Assign memory resources to containers and pods',
       href: 'https://kubernetes.io/docs/tasks/configure-pod-container/assign-memory-resource/',
@@ -231,3 +244,10 @@ kubectl exec cart -- cat /proc/1/oom_score_adj
     },
   ],
 };
+        ask: {
+          kind: 'pick',
+          prompt: 'The node is under memory pressure. Which pod will the kubelet evict first?',
+          answer: 'web',
+          explain:
+            'The kubelet ranks pods that use more than they request first, then by priority, then by how far over: <code>web</code> is 1.25 GiB over its 256 MiB request.',
+        },

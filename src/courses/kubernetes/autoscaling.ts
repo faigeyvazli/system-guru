@@ -111,6 +111,19 @@ kubectl -n kube-system patch deployment metrics-server --type=json \\
         rows: [r('1', '250%', '—', '—', 'warning', 'over target')],
       },
       {
+        ask: {
+          kind: 'choose',
+          prompt:
+            'The target is 50% and the one pod runs at 250% of its request. How many replicas will the HPA ask for on its next run?',
+          options: [
+            '2, one more pod per run',
+            '5, so the average comes down to 50%',
+            '10, its maximum, until load drops',
+          ],
+          answer: 1,
+          explain:
+            'Desired replicas = ceil(1 × 250 ÷ 50) = 5, and the default scale-up policy allows adding up to 4 pods per 15 seconds, so all four start at once.',
+        },
         title: 'Every 15 s, one formula',
         body: `<p>Every 15 seconds by default (the <code>--horizontal-pod-autoscaler-sync-period</code> flag) the controller runs one formula: desired replicas = ceil(current replicas × current metric ÷ target). Here ceil(1 × 250 ÷ 50) = 5.</p>
 <p>The default scale-up policy allows, per 15 seconds, adding 4 pods or doubling, whichever is more, so 5 is allowed at once. The HPA writes 5 into the Deployment, and four new pods start.</p>`,
@@ -150,6 +163,18 @@ kubectl -n kube-system patch deployment metrics-server --type=json \\
         rows: [r('6', '48%', '48 / 50 = 0.96, within 0.1', '6', 'live', 'steady')],
       },
       {
+        ask: {
+          kind: 'choose',
+          prompt: 'The load generator stops and every pod drops to 0%. What does the HPA do in the first minute?',
+          options: [
+            'Removes five pods at once, back to the minimum',
+            'Removes one pod per run, every 15 seconds',
+            'Keeps all six pods running for now',
+          ],
+          answer: 2,
+          explain:
+            'For scaling down the HPA follows the highest recommendation of the last 300 seconds, its default stabilization window, and that is still 6.',
+        },
         title: 'Scaling down waits five minutes',
         body: `<p>Stop the load generator and every pod drops to 0%. The formula now says 0, and the minimum makes it 1. But the HPA does not act on that alone: for scaling down it takes the highest recommendation of the last 300 seconds, its <em>stabilization window</em>.</p>
 <p>For five minutes that highest value is still 6, so all six pods stay. If the load comes back within the window, nothing was removed for nothing.</p>`,

@@ -161,6 +161,19 @@ EOF`,
         ],
       },
       {
+        ask: {
+          kind: 'choose',
+          prompt:
+            'Pod <code>big</code> requests 3 CPUs, and this is the only node. <code>api</code> and <code>web</code> sit idle. What does the scheduler do?',
+          options: [
+            'Places it, since the node’s CPUs are idle',
+            'Places it and slows <code>api</code> and <code>web</code> down',
+            'Leaves it <code>Pending</code>, as 3 CPUs do not fit',
+          ],
+          answer: 2,
+          explain:
+            'The scheduler adds up requests, not usage: 1.5 of the 4 CPUs are already requested, so 3 more do not fit however idle the pods are.',
+        },
         title: 'Requests decide, not usage',
         body: `<p>Pod <code>big</code> requests 3 CPUs. The requests on this node add up to 1.5 CPUs, so 2.5 are free, and 3 do not fit. The scheduler finds no node with room, and <code>big</code> stays <code>Pending</code> with a <code>FailedScheduling</code> event.</p>
 <p>The scheduler compares requests with allocatable, never with what pods use right now. Even if <code>api</code> and <code>web</code> sit idle at almost 0 CPU, their requests still hold the tiles, and a node that looks empty can turn a pod away.</p>`,
@@ -175,6 +188,13 @@ EOF`,
         ],
       },
       {
+        ask: {
+          kind: 'pick',
+          prompt: 'Which component on stage acts on <code>api</code>’s limits, so that they end up in its cgroup?',
+          answer: 'kubelet',
+          explain:
+            'The scheduler counts only requests; the kubelet passes the limits to the container runtime, which writes them into the container’s cgroup as <code>cpu.max</code> and <code>memory.max</code>.',
+        },
         title: 'A limit becomes a cgroup file',
         body: `<p>A <em>limit</em> is a cap on what a container may use. The kubelet hands it to the container runtime, which writes it into the container's cgroup. The CPU limit of 2 becomes <code>cpu.max</code>: 200,000 microseconds of CPU time in every 100,000-microsecond period. The memory limit becomes <code>memory.max</code> in bytes.</p>
 <p>The front rows show the limits: 4 CPU tiles and 2 memory tiles for <code>api</code>. Pod <code>web</code> has none, so its cgroup files read <code>max</code>: it may use any idle CPU and memory on the node.</p>`,
