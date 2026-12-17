@@ -21,6 +21,10 @@ const cte = (rowsIn: number[], focus: number[] = []): Block[] =>
   rowsIn.map((n) => tup(`m${n}`, n, 'key', CUST[n - 1], { y0: CTE_Y, focus: focus.includes(n) }));
 const copy = (ns: number[]): Link[] => ns.map((n) => ({ id: `copy${n}`, from: `o${n}`, to: `m${n}`, kind: 'points' }));
 
+/** Step 1's first paragraph says the same under both values. */
+const intro = `<p>A <em>common table expression</em>, or CTE, is the <code>WITH name AS (…)</code> part of a query: a subquery with a name, written before the query that uses it. Here <code>recent</code> is the orders of the last day, and the main query wants those of customer 42.</p>`;
+const recentSql = `SELECT * FROM orders WHERE created_at > now() - interval '1 day'`;
+
 const step = (what: string, rowsRead: string, state: InspectorRow['state'] = 'neutral', label = 'step') =>
   row([what, rowsRead], state, label);
 
@@ -49,10 +53,60 @@ export const lesson: Lesson = {
       hint: 'with orders indexed on customer_id',
       columns: ['step', 'rows touched'],
     },
+    whatIf: {
+      label: 'CTE',
+      options: ['no keyword', 'MATERIALIZED'],
+      steps: {
+        1: {
+          title: 'A name for a subquery, kept apart',
+          body: `${intro}
+<p>This time the CTE is written <code>AS MATERIALIZED</code>, a keyword added in PostgreSQL 12. It asks for what many readers assume happens anyway: run the CTE first, keep its rows, then let the main query read them.</p>`,
+          code: `WITH recent AS MATERIALIZED (
+  ${recentSql}
+)
+SELECT * FROM recent WHERE customer_id = 42;`,
+          blocks: [...orders()],
+          rows: [step('orders', '6 rows, 5 from the last day'), step('wanted', 'customer 42, last day: 2 rows')],
+        },
+        2: {
+          title: 'MATERIALIZED keeps it apart',
+          body: `<p><code>MATERIALIZED</code> stops PostgreSQL from folding the CTE into the main query. The CTE is <em>materialized</em>: computed in full and stored as a temporary copy, which the main query then reads.</p>
+<p>The filter <code>customer_id = 42</code> stays outside the CTE, so it cannot use the index on <code>customer_id</code>. Inside, PostgreSQL scans all six orders and stores the five from the last day. <code>EXPLAIN</code> shows the CTE as a plan of its own, read by a CTE Scan, the step that reads stored rows.</p>`,
+          code: `EXPLAIN (COSTS OFF) WITH recent AS MATERIALIZED (
+  ${recentSql}
+) SELECT * FROM recent WHERE customer_id = 42;
+-- CTE Scan on recent
+--   Filter: (customer_id = 42)
+--   CTE recent
+--     ->  Seq Scan on orders
+--           Filter: (created_at > (now() - '1 day'::interval))`,
+          blocks: [...cte(RECENT, RECENT), ...orders(RECENT)],
+          links: copy(RECENT),
+          rows: [step('seq scan on orders', '6 read, 5 stored'), step('CTE', 'materialized: 5 rows', 'key', 'stored')],
+        },
+        3: {
+          title: 'Filtered afterwards, as before 12',
+          body: `<p>The CTE Scan reads the five stored rows and checks <code>customer_id = 42</code> on each: it keeps two and throws away three. <code>EXPLAIN ANALYZE</code>, which runs the query and reports real counts, prints those three as Rows Removed by Filter.</p>
+<p>Up to PostgreSQL 11, every CTE ran this way, because none was ever folded in. <code>MATERIALIZED</code> brings that plan back for one CTE; PostgreSQL 11 itself rejects the keyword. On a big table it is the difference between an index lookup and a scan.</p>`,
+          code: `EXPLAIN (ANALYZE, COSTS OFF) WITH recent AS MATERIALIZED (
+  ${recentSql}
+) SELECT * FROM recent WHERE customer_id = 42;
+-- CTE Scan on recent (actual … rows=2 loops=1)   -- 18+: rows=2.00
+--   Filter: (customer_id = 42)
+--   Rows Removed by Filter: 3`,
+          blocks: [...cte(RECENT, [2, 5]), ...orders()],
+          links: copy(RECENT),
+          rows: [
+            step('compute recent', '6 read, 5 stored'),
+            step('filter customer 42', '2 kept, 3 removed', 'warning', 'wasted'),
+          ],
+        },
+      },
+    },
     steps: [
       {
         title: 'A name for a subquery',
-        body: `<p>A <em>common table expression</em>, or CTE, is the <code>WITH name AS (…)</code> part of a query: a subquery with a name, written before the query that uses it. Here <code>recent</code> is the orders of the last day, and the main query wants those of customer 42.</p>
+        body: `${intro}
 <p>Readers often assume the CTE runs first and the main query reads its result. Whether that happens depends on how the CTE is used, and on the version.</p>`,
         code: `WITH recent AS (
   SELECT * FROM orders WHERE created_at > now() - interval '1 day'
@@ -82,7 +136,7 @@ SELECT * FROM recent WHERE customer_id = 42;`,
 -- CTE Scan on recent
 --   Filter: (customer_id = 42)
 --   CTE recent
---     -> Seq Scan on orders
+--     ->  Seq Scan on orders
 --          Filter: (created_at > ...)`,
         blocks: [...cte(RECENT, [2, 5]), ...orders([1, 2, 3, 4, 5])],
         links: copy(RECENT),
@@ -199,5 +253,7 @@ FROM orders o JOIN bumped b USING (id);
       href: 'https://www.postgresql.org/docs/current/queries-with.html',
     },
     { label: 'SELECT: the WITH clause', href: 'https://www.postgresql.org/docs/current/sql-select.html#SQL-WITH' },
+    { label: 'PostgreSQL 12 release notes: CTE inlining', href: 'https://www.postgresql.org/docs/release/12.0/' },
+    { label: 'Using EXPLAIN', href: 'https://www.postgresql.org/docs/current/using-explain.html' },
   ],
 };
