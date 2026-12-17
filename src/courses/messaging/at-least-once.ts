@@ -88,6 +88,19 @@ export const lesson: Lesson = {
         rows: [mRow(41, 'unacked', 'still not acked'), mRow(42, 'ready', 'waiting'), cRow(1, 'card charged')],
       },
       {
+        ask: {
+          kind: 'choose',
+          prompt:
+            'The worker crashes now, after the database commit and before its acknowledgement. What does RabbitMQ do with order 41?',
+          options: [
+            'Puts it back as ready for the next consumer',
+            'Keeps it unacknowledged until the worker returns',
+            'Deletes it, since it was delivered once',
+          ],
+          answer: 0,
+          explain:
+            'When the connection closes, RabbitMQ requeues every delivery on it that was not acknowledged, because it cannot know the card was already charged.',
+        },
         title: 'Crash before the ack',
         body: `<p>The worker crashes right there, before its acknowledgement leaves. Its connection to RabbitMQ closes, and RabbitMQ <em>requeues</em> every delivery on that connection that was not acknowledged: order 41 goes back to ready, in its old place when that is possible.</p>
 <p>RabbitMQ cannot know the card was charged. All it knows is that nobody said "done", so it keeps the message for the next consumer.</p>`,
@@ -129,6 +142,19 @@ export const lesson: Lesson = {
         ],
       },
       {
+        ask: {
+          kind: 'choose',
+          prompt:
+            'The worker now takes order 42 with automatic acknowledgement, then crashes before charging. What happens to order 42?',
+          options: [
+            'It is requeued with redelivered set to true',
+            'It waits unacknowledged until the worker returns',
+            'It is gone, and the card is never charged',
+          ],
+          answer: 2,
+          explain:
+            'In automatic acknowledgement mode RabbitMQ counts a message as delivered the moment it sends it, so nothing is left to requeue after the crash.',
+        },
         title: 'Ack first: at most once',
         body: `<p>Now reverse the order for 42: acknowledge first, work after. In automatic acknowledgement mode RabbitMQ counts a message as delivered the moment it sends it, and drops it from the queue; its docs call this mode unsafe. Fetching with <code>ack_requeue_false</code> does the same.</p>
 <p>The worker crashes before charging. Order 42 is gone from the queue and has no row in <code>charges</code>. This is <em>at-most-once delivery</em>: never twice, but sometimes never.</p>`,

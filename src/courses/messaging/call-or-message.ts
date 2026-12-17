@@ -116,6 +116,19 @@ rabbitmqctl list_queues name messages_ready messages_unacknowledged
         rows: [queue(0, 0, 'empty'), paymentsDown],
       },
       {
+        ask: {
+          kind: 'choose',
+          prompt:
+            'Payments is still down. Orders publishes the message for order 41 to the queue <code>payments</code>. What does the broker tell orders?',
+          options: [
+            'That payments has charged the card',
+            'That the publish failed, as no consumer is connected',
+            'Only that the message reached the queue',
+          ],
+          answer: 2,
+          explain:
+            'A queue accepts messages while no consumer is connected, and the broker can only report that the message is stored, because nobody has charged the card yet.',
+        },
         title: 'Leave a message, move on',
         body: `<p>Orders publishes a message for order 41 to the queue and carries on with its work. It does not wait for payments, and it does not care that payments is down. This is <em>asynchronous messaging</em>: the sender hands the work over and the receiver picks it up later.</p>
 <p>The broker's answer to orders only says the message reached the queue. It says nothing about the card, because nobody has charged it yet.</p>`,
@@ -143,6 +156,13 @@ rabbitmqctl list_queues name messages_ready messages_unacknowledged
         rows: [queue(3, 0, 'orders 41, 42, 43 wait'), paymentsDown],
       },
       {
+        ask: {
+          kind: 'pick',
+          prompt: 'Payments comes back and consumes from the queue. Which message does RabbitMQ deliver to it first?',
+          answer: 'm41',
+          explain:
+            'A queue hands out messages first in, first out, so the oldest one, 41 at the head, goes first while 42 and 43 wait.',
+        },
         title: 'Payments comes back',
         body: `<p>Payments restarts and registers as a <em>consumer</em> of the queue: a program that asks the broker to push it messages as they arrive. RabbitMQ delivers 41, the oldest. Until payments confirms it, the broker keeps 41 as unacknowledged: delivered, but not finished.</p>
 <p>42 and 43 are still ready. Payments works through the backlog at its own pace, not at the pace orders sends.</p>`,

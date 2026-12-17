@@ -95,6 +95,18 @@ rabbitmqctl list_queues name type messages_ready
         ],
       },
       {
+        ask: {
+          kind: 'choose',
+          prompt: 'w1 and w2 finish and acknowledge o1 and o2. What does RabbitMQ do with those two messages?',
+          options: [
+            'Keeps them for a worker that starts later',
+            'Deletes them from the queue',
+            'Moves them to the back, marked as read',
+          ],
+          answer: 1,
+          explain:
+            'To RabbitMQ an acknowledgement means the message was handled and can be discarded, so o1 and o2 leave the queue and no later consumer sees them.',
+        },
         title: 'Acknowledged means deleted',
         body: `<p>Both workers finish and acknowledge. To RabbitMQ an acknowledgement means the message can be discarded, so it deletes o1 and o2. Then o3 goes to w1.</p>
 <p>A queue works like a to-do list: once an item is done, it is gone. A third worker that starts tomorrow, or a new service that wants the same orders, will never see o1 or o2. Nothing in the queue remembers who read what, because it does not need to.</p>`,
@@ -136,6 +148,14 @@ kafka-console-producer.sh --bootstrap-server localhost:9092 \\
         rows: [kRow(1, 'read by billing'), kRow(2, 'read by billing'), kRow(3), gRow('billing', 2, 'read 0 and 1')],
       },
       {
+        ask: {
+          kind: 'pick',
+          prompt:
+            'Billing reads next at offset 2. A new group, <code>search</code>, now reads the topic with <code>--from-beginning</code>. Which message does search read first?',
+          answer: 'k1',
+          explain:
+            "Each group keeps its own position, so billing's offset 2 does not matter: a new group with <code>--from-beginning</code> starts at the earliest offset, 0.",
+        },
         title: 'A second reader starts at zero',
         body: `<p>A search indexer wants the same orders. It reads as a new <em>consumer group</em>, <code>search</code>: a name under which Kafka keeps one position per log. A new group has no position yet, so <code>--from-beginning</code> starts it at offset 0.</p>
 <p>Billing is not affected; each group reads at its own speed. To give two services every message with RabbitMQ, you would bind a second queue and the broker would put a copy in each. A log serves both readers from one copy.</p>`,
