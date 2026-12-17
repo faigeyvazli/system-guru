@@ -131,6 +131,19 @@ rabbitmqadmin publish message --routing-key orders --payload '{"order":1008}' \\
         ...step([m1, { ...m2, focus: true }, q(3), q(4)], { fresh: [2] }),
       },
       {
+        ask: {
+          kind: 'choose',
+          prompt:
+            'A policy limits <code>orders</code> to 4 messages, with no other overflow setting. Messages 5, 6 and 7 arrive, one too many. What happens?',
+          options: [
+            'RabbitMQ refuses message 7, the newest',
+            'RabbitMQ dead-letters message 3, the oldest',
+            'RabbitMQ dead-letters message 7, the newest',
+          ],
+          answer: 1,
+          explain:
+            'By default a full queue drops the message at its head, the oldest one, and dead-letters it when the queue has a DLX.',
+        },
         title: 'Too many: the length limit',
         body: `<p>A queue can have a <em>length limit</em>, set with the <code>max-length</code> policy key. When a new message would take the queue over it, RabbitMQ by default drops the oldest message from the head, and dead-letters it if the queue has a DLX.</p>
 <p>The limit here is 4. Messages 5, 6 and 7 arrive while the worker is still stopped. Message 7 is one too many, so message 3, the oldest, goes to <code>orders.dlq</code> with reason <code>maxlen</code>.</p>`,
@@ -167,6 +180,19 @@ rabbitmqctl set_policy orders-dlx "^orders$" \\
         ...step([m1, m2, m3, m4, q(5), q(6), q(7)], { worker: true, focusDlx: true }),
       },
       {
+        ask: {
+          kind: 'choose',
+          prompt:
+            '<code>orders.dlq</code> has no policy of its own. What happens to its four messages if nobody reads it?',
+          options: [
+            'RabbitMQ moves them back to <code>orders</code> after a delay',
+            'They expire after the 60-second TTL of <code>orders</code>',
+            'They wait there until something consumes them',
+          ],
+          answer: 2,
+          explain:
+            'A dead-letter queue is an ordinary queue with no TTL of its own, so its messages stay until a consumer takes them, and nothing retries them on its own.',
+        },
         title: 'Someone has to read the DLQ',
         body: `<p><code>orders.dlq</code> is a normal queue: it keeps its four messages until something consumes them, and nothing retries them on its own. Watch its depth, read each message's <code>x-first-death-reason</code>, fix the cause, then publish the ones worth another try back to <code>orders</code>.</p>
 <p>Take care if a DLX routes back into the queue that dead-lettered the message. RabbitMQ detects such a cycle and drops the message, unless a rejection happened somewhere along it.</p>`,

@@ -133,6 +133,14 @@ rabbitmqctl list_queues name messages_ready messages_unacknowledged
         ),
       },
       {
+        ask: {
+          kind: 'pick',
+          prompt:
+            'The worker accepts at most 3 unacknowledged deliveries at a time, and now holds one. Which ready message does RabbitMQ not send yet?',
+          answer: 'm6',
+          explain:
+            'With one delivery unacked there is room for two more, so RabbitMQ sends messages 4 and 5 in queue order and holds message 6 back.',
+        },
         title: 'Prefetch caps what is in flight',
         body: `<p>Why only three at a time? Before subscribing, the worker set a <em>prefetch</em> count of 3 with <code>basic.qos</code>: the most unacknowledged deliveries it will hold at once. The ack freed two places, so RabbitMQ sends messages 4 and 5. Message 6 waits.</p>
 <p>A prefetch of 0 means no limit: RabbitMQ would push the whole queue into one worker's memory and leave nothing for a second worker. The docs report that values from 100 to 300 usually give the best throughput.</p>`,
@@ -151,6 +159,18 @@ rabbitmqadmin get messages --queue orders --count 1 --ack-mode reject_requeue_tr
         ...step([unacked(3, 3), ready(4, { redelivered: true, focus: true }), unacked(5, 5), ready(6)], worker()),
       },
       {
+        ask: {
+          kind: 'choose',
+          prompt: 'The worker crashes while it holds messages 3 and 5, both unacked. What happens to them?',
+          options: [
+            'RabbitMQ puts both back in the queue at once',
+            'They are lost, since RabbitMQ already delivered them',
+            'They stay unacked until a 30-minute timeout',
+          ],
+          answer: 0,
+          explain:
+            'When the connection closes, RabbitMQ requeues every delivery on it that was never acked and marks them as redelivered.',
+        },
         title: 'A crash returns every unacked message',
         body: `<p>The worker crashes while it holds messages 3 and 5. Its connection closes, and RabbitMQ requeues every delivery on it that was never acked. No message is lost.</p>
 <p>But the worker may have finished message 3 and died just before the ack. The next worker receives it again, marked as redelivered, so processing must be safe to repeat. Delivery tags start again from 1 on the new channel.</p>`,
@@ -169,7 +189,7 @@ rabbitmqctl list_queues name messages_ready messages_unacknowledged
       },
       {
         title: 'A worker that never answers',
-        body: `<p>A second worker takes message 3 and hangs without an ack. RabbitMQ waits for the <em>delivery acknowledgement timeout</em>, 30 minutes by default (<code>consumer_timeout</code>). Then it cancels the consumer, or closes its channel if the client does not support cancel notifications, and returns the message to the queue.</p>
+        body: `<p>A second worker takes message 3 and hangs without an ack. RabbitMQ waits for the <em>delivery acknowledgement timeout</em>, 30 minutes by default (<code>consumer_timeout</code>). Then it returns the message to the queue: up to 4.2 by closing the worker's channel, since 4.3 by cancelling the consumer, or closing the channel if the client cannot take a cancel notification.</p>
 <p>One queue can have its own value with the <code>consumer-timeout</code> policy key. Since RabbitMQ 4.3, only quorum queues enforce this timeout.</p>`,
         code: `# rabbitmq.conf: the default, in milliseconds
 consumer_timeout = 1800000
