@@ -77,6 +77,14 @@ kubectl get deployments,replicasets -l app=web
       },
       {
         title: 'The ReplicaSet keeps the count',
+        ask: {
+          kind: 'choose',
+          prompt: 'You delete one of the three pods by hand. Which part of Kubernetes creates its replacement?',
+          options: ['The Deployment controller', 'The kubelet on that node', 'The ReplicaSet controller'],
+          answer: 2,
+          explain:
+            'The ReplicaSet controller counts the pods that match its selector and creates one to get back to 3; the Deployment only sets that count.',
+        },
         body: `<p>A <em>ReplicaSet</em> has one job: keep a set number of identical pods running. Its controller counts the pods that match its label selector, compares them with <code>replicas: 3</code>, and creates or deletes pods to close the gap.</p>
 <p>Delete one pod by hand and the count drops to two. The ReplicaSet controller sees the deletion through its watch and creates a replacement with a new random suffix. The Deployment takes no part in this repair; the ReplicaSet handles it alone.</p>`,
         code: `kubectl delete $(kubectl get pods -l app=web -o name | head -n 1)
@@ -123,6 +131,18 @@ kubectl get pods -l app=web -o jsonpath='{.items[0].metadata.ownerReferences[0].
       },
       {
         title: 'Scaling keeps the same ReplicaSet',
+        ask: {
+          kind: 'choose',
+          prompt: 'You scale <code>web</code> from 3 pods to 5. What happens to its ReplicaSets?',
+          options: [
+            'A new ReplicaSet with 5 pods replaces the old one',
+            'The existing ReplicaSet is set to 5 pods',
+            'A second ReplicaSet runs the 2 extra pods',
+          ],
+          answer: 1,
+          explain:
+            'The replica count is not part of the pod template, so the hash stays the same and the Deployment only changes the existing ReplicaSet’s count.',
+        },
         body: `<p>Now ask for five pods. The replica count sits outside the pod template, so the hash does not change. The Deployment controller sets the existing ReplicaSet's count to 5, and that ReplicaSet creates two more pods.</p>
 <p>No new ReplicaSet appears, and the Deployment stays at revision 1. The same holds when an autoscaler changes the count. Only a change inside <code>spec.template</code>, such as the image, an environment variable or a pod label, starts a rollout.</p>`,
         code: `kubectl scale deployment web --replicas=5

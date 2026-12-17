@@ -173,6 +173,19 @@ kubectl rollout status deployment/web
 # error: deployment "web" exceeded its progress deadline   (once the deadline passes)`,
         blocks: [
           rs1(false),
+        ask: {
+          kind: 'choose',
+          prompt:
+            'You set the image to 1.28, with both limits at the default <code>25%</code>. What does the controller do first?',
+          options: [
+            'Starts one 1.28 pod beside the four',
+            'Starts four 1.28 pods at once',
+            'Stops one 1.27 pod to make room',
+          ],
+          answer: 0,
+          explain:
+            'The controller scales the new ReplicaSet up before it scales the old one down, and <code>maxSurge</code> allows one pod above four.',
+        },
           rs2(true),
           rs3(true, true),
           pod('x1', 1, 'bad', 'starting', true),
@@ -231,3 +244,15 @@ kubectl get pods -l app=web
     },
   ],
 };
+        ask: {
+          kind: 'choose',
+          prompt: 'You set an image tag that does not exist. What happens to the four 1.28 pods?',
+          options: [
+            'Kubernetes undoes the bad tag on its own',
+            'Most keep serving while the rollout stalls',
+            'All four stop, and the app goes down',
+          ],
+          answer: 1,
+          explain:
+            'New pods that never become ready hold the rollout at its limits, so three 1.28 pods keep serving, and Kubernetes only reports the stall.',
+        },
