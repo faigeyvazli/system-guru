@@ -34,6 +34,21 @@ const packed = (focus: string[] = []): Block[] => [
   marker('end', 8, 'end', focus.includes('end')),
 ];
 
+/*
+ * What if hash-max-listpack-value = 128: the 70-byte bio fits, so it joins the listpack. Its field takes tile 8
+ * (offset 36, where the end byte was); the floor has 8 tiles, so the value (offset 41) stands just past it and the end
+ * byte (offset 114) after that, narrower, so both stay inside the stage frame the lesson's own steps need.
+ */
+const END_PAST: Partial<Block> = { x: 9, w: 0.5 };
+
+/** The listpack after HSET bio under the higher limit: header, four field/value pairs, end byte. */
+const packedBio = (focus: string[] = []): Block[] => [
+  ...packed(focus).filter((b) => b.id !== 'end'),
+  tup('f-bio', 8, R.key, 'bio', { y0: LP_Y, focus: focus.includes('f-bio') }),
+  tup('v-bio', 9, R.value, VALUE.bio, { y0: LP_Y, focus: focus.includes('v-bio') }),
+  { ...marker('end', 10, 'end', focus.includes('end')), ...END_PAST },
+];
+
 /** The hash table: each field in its bucket (back row), its value in front of it. */
 const table = (fields: Field[], focus: string[] = []): Block[] =>
   fields.flatMap((f) => [
@@ -50,6 +65,14 @@ const LP_ROWS: InspectorRow[] = [
   row(['24', 'city', '6'], 'key', 'field'),
   row(['30', 'Oslo', '6'], 'live', 'value'),
   row(['36', 'end byte (0xFF)', '1'], 'neutral', 'end'),
+];
+
+/** Listpack rows with the bio: 5 bytes for the field, 2 + 70 + 1 = 73 for the value, end byte at 114. */
+const LP_BIO_ROWS: InspectorRow[] = [
+  ...LP_ROWS.slice(0, -1),
+  row(['36', 'bio', '5'], 'key', 'field'),
+  row(['41', '70-byte string', '73'], 'live', 'value'),
+  row(['114', 'end byte (0xFF)', '1'], 'neutral', 'end'),
 ];
 
 const tableRows = (fields: Field[], focus?: Field): InspectorRow[] =>
@@ -98,6 +121,64 @@ export const lesson: Lesson = {
       title: 'What user:1 holds',
       hint: 'byte offsets and sizes follow the listpack format; see it with <code>OBJECT ENCODING</code> and <code>MEMORY USAGE</code>',
       columns: ['where', 'entry', 'bytes'],
+    },
+    whatIf: {
+      label: 'hash-max-listpack-value',
+      options: ['64', '128'],
+      steps: {
+        4: {
+          title: 'Two limits, one raised to 128',
+          body: `<p>A long scan would be slow, so a listpack hash has two limits, both config. <code>hash-max-listpack-entries</code>, default 512, caps the number of fields. <code>hash-max-listpack-value</code>, default 64, caps the length in bytes of any one field or value; this server raises it to 128.</p>
+<p>While a hash stays inside both limits, Redis keeps it packed. When a write breaks either one, Redis converts the whole hash to a <em>hash table</em>, the same kind of structure that holds the keyspace. Redis checks the limits on every write, so the new value counts from the next one.</p>`,
+          code: `redis-cli CONFIG SET hash-max-listpack-value 128
+# OK
+redis-cli CONFIG GET hash-max-listpack-value
+# 1) "hash-max-listpack-value"
+# 2) "128"`,
+          blocks: packed(),
+          rows: [
+            row(['fields', '3 of at most 512', '—'], 'live', 'inside'),
+            row(['longest entry', '4 of at most 128 bytes', '—'], 'live', 'inside'),
+          ],
+        },
+        5: {
+          title: 'A 70-byte value still fits',
+          body: `<p>Now store a bio of 70 bytes. That is inside the 128-byte limit, so Redis keeps the listpack and appends two entries before the end byte: the field <code>bio</code> and its value. <code>OBJECT ENCODING</code> still answers <code>listpack</code>.</p>
+<p>A string of 64 to 4095 bytes needs 2 bytes for its type and length instead of 1, so the value takes 2 + 70 + 1 = 73 bytes and the field 5. The listpack grows from 37 to 115 bytes, still one block of memory; here it runs past the 8 tiles drawn.</p>`,
+          code: `redis-cli HSET user:1 bio "$(head -c 70 /dev/zero | tr '\\0' x)"
+# (integer) 1
+redis-cli OBJECT ENCODING user:1
+# "listpack"`,
+          blocks: packedBio(['f-bio', 'v-bio']),
+          rows: LP_BIO_ROWS,
+        },
+        6: {
+          title: 'HGET still scans, now past more bytes',
+          body: `<p><code>HGET user:1 bio</code> has no bucket to jump to. Redis compares <code>name</code>, <code>age</code> and <code>city</code>, skipping each value, then <code>bio</code> matches and the next entry is the reply. To skip an entry, Redis reads only the type-and-length bytes at its start.</p>
+<p>That is the price of a higher limit. More hashes stay packed and small, but each one may hold longer entries, and every lookup still walks the fields in order, up to 512 of them. <code>MEMORY USAGE</code> shows the size on your own data.</p>`,
+          code: `redis-cli HGET user:1 bio
+# "xxxx…x"  (70 bytes)`,
+          blocks: packedBio(['f-name', 'f-age', 'f-city', 'f-bio', 'v-bio']),
+          rows: [
+            row(['6', 'name', '6'], 'neutral', 'no match'),
+            row(['17', 'age', '5'], 'neutral', 'no match'),
+            row(['24', 'city', '6'], 'neutral', 'no match'),
+            row(['36', 'bio', '5'], 'key', 'match'),
+            row(['41', '70-byte string', '73'], 'live', 'reply'),
+          ],
+        },
+        7: {
+          title: 'Delete the bio: still a listpack',
+          body: `<p>Delete the bio. Redis finds the field by the same scan and removes it with its value, and the listpack shrinks back to 37 bytes. <code>OBJECT ENCODING</code> still answers <code>listpack</code>: nothing was converted, so nothing needs undoing.</p>
+<p>The limit only moved. Store a value over 128 bytes and Redis converts the hash to a hash table, and while the server runs it never converts back: deleting that value leaves <code>hashtable</code>. A higher limit keeps more hashes packed; it gives no way back.</p>`,
+          code: `redis-cli HDEL user:1 bio
+# (integer) 1
+redis-cli OBJECT ENCODING user:1
+# "listpack"`,
+          blocks: packed(['end']),
+          rows: LP_ROWS,
+        },
+      },
     },
     steps: [
       {
@@ -166,7 +247,7 @@ redis-cli CONFIG GET hash-max-listpack-value
       {
         title: 'A 70-byte value converts it',
         body: `<p>Now store a bio of 70 bytes. That breaks the 64-byte limit, so Redis builds a hash table and moves every field into it. <code>OBJECT ENCODING</code> now answers <code>hashtable</code>.</p>
-<p>In the hash table each field sits in a <em>bucket</em> chosen by a hash of the field's name, next to a pointer to its value. Fields and values now live in separate allocations, so the same data takes more memory. The bucket positions drawn here are an example.</p>`,
+<p>In the hash table each field sits in a <em>bucket</em> chosen by a hash of the field's name, together with its value. Every field now takes an allocation of its own, reached by a pointer from its bucket, so the same data takes more memory. The bucket positions drawn here are an example.</p>`,
         code: `redis-cli HSET user:1 bio "$(head -c 70 /dev/zero | tr '\\0' x)"
 # (integer) 1
 redis-cli OBJECT ENCODING user:1
