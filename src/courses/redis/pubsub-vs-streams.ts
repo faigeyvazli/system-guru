@@ -129,6 +129,14 @@ redis-cli XLEN orders:stream
 # returns orders 42, 43 and 44, with their IDs
 redis-cli XREAD BLOCK 5000 STREAMS orders:stream '$'
 # waits up to 5 s for the next new entry`,
+        ask: {
+          kind: 'pick',
+          prompt:
+            "App 2 handled order 41 and then restarted. It runs <code>XREAD</code> with order 41's ID. Click the first entry it gets.",
+          answer: 'e42',
+          explain:
+            '<code>XREAD</code> returns only entries with an ID greater than the one given, so passing the last ID you handled means: start just after it.',
+        },
         blocks: [
           shop(),
           app(1),
@@ -211,6 +219,19 @@ redis-cli XAUTOCLAIM orders:stream billing app1 60000 0-0
 redis-cli XLEN orders:stream
 # (integer) 3   ← orders 43, 44 and 45
 redis-cli XADD orders:stream MAXLEN '~' 100000 '*' order 46`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'Say order 41 were still pending in <code>billing</code>. Can <code>XADD … MAXLEN 3</code>, with no other option, trim it?',
+          options: [
+            'No, pending entries are always kept',
+            'Yes, trimming ignores consumer groups',
+            'Only once it has been idle 60 s',
+          ],
+          answer: 1,
+          explain:
+            'By default trimming counts entries, not acknowledgements, so a pending entry can be dropped; since Redis 8.2 the <code>ACKED</code> option keeps entries some group has not acknowledged.',
+        },
         blocks: [
           shop(true),
           app(1),

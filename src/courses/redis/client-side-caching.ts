@@ -120,6 +120,14 @@ OK
         code: `redis-cli SET user:42:name Zoe     # client C
 # client A's redis-cli prints, before its next reply:
 # -> invalidate: 'user:42:name'`,
+        ask: {
+          kind: 'choose',
+          prompt: 'Client C runs <code>SET user:42:name Zoe</code>. What does Redis send to A and B?',
+          options: ['The new value, Zoe', 'The old and new values', "Only the key's name"],
+          answer: 2,
+          explain:
+            'An invalidation message names the key and nothing else, so A and B drop their copies and read the new value from Redis when they next need it.',
+        },
         blocks: [
           clientA(),
           clientB(),
@@ -216,6 +224,14 @@ redis-cli INFO stats | grep tracking_total_prefixes
         code: `redis-cli CONFIG GET tracking-table-max-keys
 # 1) "tracking-table-max-keys"
 # 2) "1000000"`,
+        ask: {
+          kind: 'pick',
+          prompt:
+            "Client A's connection to Redis drops for a few seconds. Click the block A must drop when it reconnects.",
+          answer: 'lA',
+          explain:
+            'Invalidation messages travel on the connection, so A may have missed some while it was down and cannot tell which copy is stale; it empties its whole local cache.',
+        },
         blocks: [clientA(true), clientB(), clientC(), v42('Zoe'), v43('Max'), copyA('Zoe', R.gone, true), copyB('Zoe')],
         rows: [
           r('A', 'flushed after a disconnect', 'nothing', 'dead', 'reconnecting'),

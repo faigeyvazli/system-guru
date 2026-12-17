@@ -138,6 +138,15 @@ redis-cli --intrinsic-latency 100
 #    4) 1) "KEYS"  2) "*"
 #    5) "10.0.0.7:52144"
 #    6) "web-1"`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            "Redis can log every command that took over 10 ms. <code>KEYS *</code> ran for 310 ms while B's <code>GET user:42:name</code> waited behind it. Is the GET logged?",
+          options: ['Yes, it waited over 10 ms', 'No, it ran in microseconds', 'Yes, marked as blocked by KEYS'],
+          answer: 1,
+          explain:
+            'The slow log times only the command itself, not the network or the wait in the queue, so a GET that ran in microseconds stays out however long it waited.',
+        },
         ...(() => {
           const cmds = [
             cmd('k2', 1, 'GET', 'B', 'GET user:42:name', 'running'),
@@ -209,6 +218,15 @@ redis-cli LATENCY LATEST
 # 1) 1) "command"  2) (integer) 1765880000  3) (integer) 310  4) (integer) 310
 # 2) 1) "fork"     2) (integer) 1765880420  3) (integer) 120  4) (integer) 120
 #    ← for example`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'Redis can record anything that blocks its main thread longer than <code>latency-monitor-threshold</code> milliseconds. Left at its default, 0, what does it record about a 120 ms fork?',
+          options: ['The fork, since 0 sets no limit', 'Nothing, since 0 turns it off', 'Only the slowest fork so far'],
+          answer: 1,
+          explain:
+            'A threshold of 0 turns the latency monitor off, so it records nothing until you set a threshold in milliseconds, such as 100.',
+        },
         blocks: [...clients(), logKeys(), event('ev1', 1, 'cmd', true), event('ev2', 2, 'fork', true)],
         rows: [evRow('command', '310 ms', '310 ms'), evRow('fork', '120 ms', '120 ms')],
       },

@@ -118,6 +118,19 @@ redis-cli SET product:7 '{"name":"lamp","price":30}' EX 60`,
 # OK      ← app A: it rebuilds
 redis-cli SET lock:product:7 b7c2 NX PX 5000
 # (nil)   ← app B: someone else is already rebuilding`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'Apps A and B miss at the same moment, and both send <code>SET lock:product:7 … NX PX 5000</code>. <code>NX</code> means only if the key does not exist. What do they get?',
+          options: [
+            'Both get <code>OK</code>',
+            'One <code>OK</code>, one <code>(nil)</code>',
+            "B waits until A's lock is gone",
+          ],
+          answer: 1,
+          explain:
+            'Redis runs one command at a time, so the first <code>SET NX</code> creates the lock and the second finds the key already there and replies <code>(nil)</code> at once.',
+        },
         blocks: [...apps(['A']), lock(true), query('A', 1, true)],
         links: [reads('A', 'lock')],
         rows: [
@@ -159,6 +172,19 @@ redis-cli SET product:7 '{"name":"lamp","price":29}' EX 60`,
 redis-cli SET product:8 '{"name":"desk","price":120}' EX $((3600 + RANDOM % 300))
 redis-cli TTL product:8
 # (integer) 3712   ← for example`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'A job warms 10,000 product keys at 09:00, each with <code>SET … EX 3600</code>. When do they start to miss?',
+          options: [
+            'All in the same second, at 10:00',
+            'Spread over the hour after 09:00',
+            'Never, Redis renews them on read',
+          ],
+          answer: 0,
+          explain:
+            'Every key got the same 3,600-second deadline at the same moment, so they all expire at 10:00 together, and a plain <code>GET</code> never extends a TTL.',
+        },
         blocks: [
           ...apps(),
           tup('val', 1, R.ttl, '3655', { focus: true }),
