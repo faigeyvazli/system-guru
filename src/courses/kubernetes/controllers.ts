@@ -78,10 +78,19 @@ docker exec kind-control-plane grep -e --controllers /etc/kubernetes/manifests/k
         code: `kubectl create deployment web --image=nginx --replicas=3
 # deployment.apps/web created`,
         blocks: [kcm(), dep('object', true)],
-        rows: [r('Deployment web', '3 pods', 'no ReplicaSet', 'create a ReplicaSet', 'new', 'gap')],
+        rows: [r('Deployment web', '3 pods', '0 pods', 'close the gap', 'new', 'gap')],
       },
       {
         title: 'A Deployment makes a ReplicaSet',
+        ask: {
+          kind: 'choose',
+          prompt:
+            'The Deployment controller sees Deployment <code>web</code>, which asks for 3 pods. What does it create?',
+          options: ['A ReplicaSet', 'Three pods', 'One pod on each node'],
+          answer: 0,
+          explain:
+            "The Deployment controller writes a ReplicaSet named after the Deployment and a template hash; creating the pods is the ReplicaSet controller's job, one level down.",
+        },
         body: `<p>The Deployment controller sees a Deployment with no ReplicaSet for its pod template. It sends the API server a new <em>ReplicaSet</em>, an object that only keeps a number of identical pods running. Its name is the Deployment's name plus a hash of the template, such as <code>web-7c5ddbdf54</code>.</p>
 <p>It does not create a single pod. Each controller writes objects one level down and leaves the rest to the next loop. A later lesson shows why a Deployment keeps several ReplicaSets.</p>`,
         code: `kubectl get rs -l app=web
@@ -124,6 +133,13 @@ docker exec kind-control-plane grep -e --controllers /etc/kubernetes/manifests/k
       },
       {
         title: 'Delete a pod, get another',
+        ask: {
+          kind: 'pick',
+          prompt: 'You delete pod <code>p1</code>. Whose controller creates the replacement pod?',
+          answer: 'rs',
+          explain:
+            'The ReplicaSet controller counts the pods the ReplicaSet owns, finds 2 where 3 are wanted and creates one; the Deployment controller only looks after ReplicaSets.',
+        },
         body: `<p>Delete one of the pods. The ReplicaSet controller does not need to know who deleted it or why. It counts again: 2 pods, 3 wanted. So it creates one new pod, with a new name, and the count is back to 3.</p>
 <p>The same happens when a node dies and takes its pods with it. This is why you rarely create pods by hand: a pod on its own has no controller to replace it.</p>`,
         code: `kubectl delete $(kubectl get pods -l app=web -o name | head -1)

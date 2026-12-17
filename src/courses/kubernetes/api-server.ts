@@ -112,6 +112,15 @@ kubectl auth whoami
       },
       {
         title: 'Then: may they do it',
+        ask: {
+          kind: 'choose',
+          prompt:
+            'The API server knows who you are, but no rule lets you create pods in this namespace. What comes back?',
+          options: ['<code>401 Unauthorized</code>', '<code>404 Not Found</code>', '<code>403 Forbidden</code>'],
+          answer: 2,
+          explain:
+            'Authentication passed, so it is not 401; authorization asks every module, and when none allows the request the answer is <code>403 Forbidden</code> and nothing is stored.',
+        },
         body: `<p>The second stage, <em>authorization</em>, takes the user, the verb (<code>create</code>), the resource (<code>pods</code>) and the namespace, and asks each configured module whether that is allowed. One yes is enough; if every module says no, the answer is <code>403 Forbidden</code>.</p>
 <p>A kind cluster, like any cluster built with kubeadm, uses the <code>Node</code> and <code>RBAC</code> modules. RBAC rules say which users may use which verbs on which resources; a later lesson covers them. <code>kubectl auth can-i</code> asks the same question without doing anything.</p>`,
         code: `kubectl auth can-i create pods
@@ -144,6 +153,13 @@ kubectl run web2 --image=nginx --dry-run=server
       },
       {
         title: 'Stored under /registry',
+        ask: {
+          kind: 'pick',
+          prompt: 'Every check has passed. Which block writes the pod into etcd?',
+          answer: 'api',
+          explain:
+            'Only the API server reads and writes etcd; kubectl only sent the request, and the pod is stored under <code>/registry/pods/default/web</code>.',
+        },
         body: `<p>Last, the API server writes the pod to etcd under the key <code>/registry/pods/default/web</code>. The prefix comes from the <code>--etcd-prefix</code> flag, <code>/registry</code> by default. It then answers <code>201 Created</code> with the stored object, which now carries a <em>resourceVersion</em>: a number that changes with every write to the object.</p>
 <p>Built-in objects are stored as protobuf, so etcd's own tool prints the values as binary. Listing only the keys works.</p>`,
         code: `kubectl -n kube-system exec etcd-kind-control-plane -- etcdctl \\

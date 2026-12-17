@@ -131,6 +131,14 @@ kubectl get pods -A --field-selector spec.nodeName=kind-control-plane
       },
       {
         title: 'Status goes back up',
+        ask: {
+          kind: 'pick',
+          prompt:
+            'Container <code>web</code> is running. Which block reports that, so that <code>kubectl get pod</code> shows <code>Running</code>?',
+          answer: 'kubelet',
+          explain:
+            "The kubelet compares what the runtime reports with the pods it should run and writes the pod's <code>status</code> through the API server; containerd never talks to the API server.",
+        },
         body: `<p>The kubelet keeps comparing the pods it should run with what the runtime reports, and writes what it finds into each pod's <code>status</code> through the API server: the phase, the conditions, each container's state and restart count, and the pod IP.</p>
 <p>It also runs the probes a pod defines and restarts containers that exit, as the pod's <code>restartPolicy</code> says; module 4 covers both. If the kubelet stops, the containers keep running, but nobody reports on them.</p>`,
         code: `kubectl get pod web -o jsonpath='{.status.phase} {.status.podIP}{"\\n"}'
@@ -141,6 +149,18 @@ kubectl get pods -A --field-selector spec.nodeName=kind-control-plane
       },
       {
         title: 'Pods from a folder',
+        ask: {
+          kind: 'choose',
+          prompt: 'In kind, etcd and the API server run as pods. What starts them, before any API server is up?',
+          options: [
+            'systemd, as services on the node',
+            'The kubelet, from files on the node',
+            'The scheduler, onto the control-plane node',
+          ],
+          answer: 1,
+          explain:
+            'kubeadm, and so kind, writes them as static pod files in <code>/etc/kubernetes/manifests</code>, and the kubelet runs those itself, without any API server.',
+        },
         body: `<p>The kubelet can also run <em>static pods</em>: pods it reads from files on the node, from the folder its <code>staticPodPath</code> setting names. kubeadm, and so kind, sets it to <code>/etc/kubernetes/manifests</code>, and the control plane itself lives there: etcd, the API server, the controller manager and the scheduler.</p>
 <p>That is how the API server can start before any API server exists. The kubelet shows each static pod in the API as a <code>mirror pod</code> named after the node, which kubectl can see but not control.</p>`,
         code: `docker exec kind-control-plane ls /etc/kubernetes/manifests

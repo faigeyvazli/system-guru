@@ -122,6 +122,14 @@ curl -sN 'http://127.0.0.1:8001/api/v1/namespaces/default/pods?watch=1'
       },
       {
         title: 'A number marks the place',
+        ask: {
+          kind: 'pick',
+          prompt:
+            'Every change gets a number, its resource version, shown under its tile. A client lists pods at 502, then watches from 502. Which event reaches it first?',
+          answer: 'e3',
+          explain:
+            'A watch from an exact version sends only the changes after it, so the first event is version 503; the change at 502 is already in the list.',
+        },
         body: `<p>Each write gives the object a new <em>resourceVersion</em>, and a list carries the version it was read at. Within one resource type the numbers only grow, and clients pass them back exactly as received.</p>
 <p>That makes list-then-watch exact: list the pods, note the list's version, then watch from that version. The watch sends every change after it, so nothing falls in the gap between the two requests and nothing arrives twice.</p>`,
         code: `kubectl get --raw /api/v1/namespaces/default/pods | grep -o '"resourceVersion":"[0-9]*"' | head -1
@@ -147,6 +155,15 @@ curl -sN 'http://127.0.0.1:8001/api/v1/namespaces/default/pods?watch=1&resourceV
       },
       {
         title: 'Too old: 410 Gone',
+        ask: {
+          kind: 'choose',
+          prompt:
+            'A client asks to watch from <code>resourceVersion=1</code>, which the cluster no longer keeps. What does it get back?',
+          options: ['Every change since version 1', 'Only the changes it still keeps', 'An error with code 410'],
+          answer: 2,
+          explain:
+            "The server cannot serve versions it has compacted away, so it answers <code>410 Gone</code>; the client must list again and watch from the new list's version.",
+        },
         body: `<p>The API server keeps only recent history. With etcd 3, a cluster keeps about the last 5 minutes of changes by default; older versions are compacted away. A watch that asks to start from one of them cannot be served.</p>
 <p>The answer carries status code <code>410 Gone</code>. The client must drop what it knows, list again, and watch from the new list's version. A client that was disconnected for a long time pays for one full list.</p>`,
         code: `curl -sN 'http://127.0.0.1:8001/api/v1/namespaces/default/pods?watch=1&resourceVersion=1'

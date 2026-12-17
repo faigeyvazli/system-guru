@@ -108,6 +108,14 @@ kubectl get pod web -o jsonpath='{.spec.schedulerName}{"\\n"}'
       },
       {
         title: 'Filter: who could run it',
+        ask: {
+          kind: 'pick',
+          prompt:
+            'Each node’s label is the CPU it has left to promise. Pod <code>web</code> requests 0.5 CPU. Which node has too little CPU left for it?',
+          answer: 'n-c',
+          explain:
+            '<code>NodeResourcesFit</code> subtracts the requests of the pods already on a node from its allocatable CPU; node c has 0.2 left, less than 0.5, so it is ruled out.',
+        },
         body: `<p>First the scheduler filters. Each filter plugin may rule a node out, and the nodes that pass every filter are <em>feasible</em>. <code>NodeResourcesFit</code> checks that the node's allocatable CPU and memory, minus the requests of the pods already on it, still cover this pod's requests.</p>
 <p>Node c has 0.2 CPU left to promise and the pod asks for 0.5, so node c is out. Its real CPU use could be near zero; the filter counts requests, not load.</p>`,
         code: `kubectl describe node kind-control-plane | grep -A 5 'Allocated resources'
@@ -140,6 +148,18 @@ kubectl get pod web -o jsonpath='{.spec.schedulerName}{"\\n"}'
       },
       {
         title: 'Bind: write the node name',
+        ask: {
+          kind: 'choose',
+          prompt: 'Node a has the highest score. How does the scheduler put pod <code>web</code> there?',
+          options: [
+            'It starts the containers on node a',
+            'It has the API server set the node name',
+            'It sends the pod to node a’s kubelet',
+          ],
+          answer: 1,
+          explain:
+            'The scheduler only sends a Binding, and the API server writes <code>spec.nodeName</code>; the kubelet on node a sees that through its watch and starts the pod.',
+        },
         body: `<p>The scheduler does not start anything. It sends the API server a <em>Binding</em>, a small object that says "pod web goes to node a", and the API server sets <code>spec.nodeName</code>. That write is the whole decision.</p>
 <p>The scheduler also records an event named <code>Scheduled</code>. The kubelet on node a sees a pod with its name and starts it, the next lesson. Node a now has 3.0 CPU left to promise to later pods.</p>`,
         code: `kubectl get events --field-selector involvedObject.name=web,reason=Scheduled \\
