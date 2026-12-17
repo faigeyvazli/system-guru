@@ -128,6 +128,19 @@ redis-cli GET lock:report
 # Redis 8.4 and later, the same check in one command:
 redis-cli DELEX lock:report IFEQ tokA
 # (integer) 0`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'A finishes its report and releases the lock with a plain <code>DEL lock:report</code>. What does that delete?',
+          options: [
+            "B's lock, so B no longer holds it",
+            'Nothing: Redis checks that A owns the key',
+            "Nothing: A's lock has already expired",
+          ],
+          answer: 0,
+          explain:
+            "<code>DEL</code> removes the key whatever its value, and the key now holds B's <code>tokB</code>; only a release that first checks the value is safe.",
+        },
         blocks: [...workers(['A']), lock(1, 'tokB', R.ttl, true), write('A', 'A'), write('B', 'B')],
         links: [to('A', 'lock1', 'sees')],
         rows: [
@@ -142,6 +155,14 @@ redis-cli DELEX lock:report IFEQ tokA
         code: `redis-cli EVAL "if redis.call('SET', KEYS[1], ARGV[1], 'NX', 'PX', ARGV[2]) then return redis.call('INCR', KEYS[2]) end return nil" 2 lock:report fence:report tokB 30000
 # (integer) 34
 # storage: accept a write only if its token is the highest seen so far`,
+        ask: {
+          kind: 'pick',
+          prompt:
+            "From now on each grant of the lock also hands out a number that only grows: A got 33, B got 34, and every write carries its number. B's write reaches storage first. Click the write storage should refuse.",
+          answer: 'wA',
+          explain:
+            "A's 33 is lower than the 34 storage has already seen, so storage knows A's grant is the older one and refuses its late write.",
+        },
         blocks: [
           ...workers(['A', 'B']),
           lock(1, 'tokB'),
