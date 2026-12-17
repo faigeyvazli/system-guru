@@ -102,6 +102,14 @@ kubectl get $POD -o jsonpath='{.metadata.deletionGracePeriodSeconds}'
       },
       {
         title: 'Two watchers react at once',
+        ask: {
+          kind: 'pick',
+          prompt:
+            'Pod a now has a deletion time. Which block on stage holds the flag the Service reads to stop picking pod a for new requests?',
+          answer: 'ea',
+          explain:
+            'The EndpointSlice controller marks a’s endpoint <code>ready: false</code> as soon as the pod is terminating, while the kubelet starts shutting the pod down.',
+        },
         body: `<p>Two parts of the cluster watch the pod and act on the change on their own. The kubelet on a's node starts shutting it down. The <em>EndpointSlice controller</em>, which keeps each Service's list of pod addresses, marks a's endpoint <code>ready: false</code> and <code>terminating: true</code>, so the Service stops picking it for new requests.</p>
 <p>Nothing orders these two. The docs say they happen at the same time, and the shutdown does not wait for the endpoint change to reach anyone.</p>`,
         code: `kubectl get endpointslices -l kubernetes.io/service-name=web \\
@@ -188,6 +196,19 @@ kubectl logs -f load   # delete a web pod meanwhile; "failed" can appear`,
       },
       {
         title: 'Thirty seconds, then SIGKILL',
+        ask: {
+          kind: 'choose',
+          prompt:
+            'Pod a sleeps 5 seconds in its preStop hook, then the app needs 40 seconds to finish its requests. The grace period is 30 seconds. When does <code>SIGKILL</code> come?',
+          options: [
+            '30 seconds after the shutdown began',
+            'Never: the app exits on its own',
+            '35 seconds: 30 more after the hook',
+          ],
+          answer: 0,
+          explain:
+            'The grace period counts from the start of the shutdown and includes the hook, so the app gets 25 seconds before <code>SIGKILL</code> at 30.',
+        },
         body: `<p>The grace period covers the hook and the app's shutdown together. When it runs out, the runtime sends <code>SIGKILL</code> to every process still running, which none can catch, and the container ends with exit code 137. A hook still running at that point gets one extra 2 seconds.</p>
 <p>Set <code>terminationGracePeriodSeconds</code> in the pod spec when shutdown needs longer. Once the containers are gone, the kubelet removes the pod from the API server, and its endpoint disappears.</p>`,
         code: `kubectl get deployment web -o jsonpath='{.spec.template.spec.terminationGracePeriodSeconds}'

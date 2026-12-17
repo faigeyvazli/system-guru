@@ -80,7 +80,7 @@ export const lesson: Lesson = {
       {
         title: 'Running is not ready',
         body: `<p>Create a Deployment of three nginx pods and a Service in front of them. A pod is <em>ready</em> when the Service may send it requests. The Service keeps its list of pod addresses in an EndpointSlice, and each address carries a <code>ready</code> flag.</p>
-<p>These containers have no health checks, so the kubelet calls each one ready the moment it starts. An app that needs 20 seconds to load its cache would get requests during those 20 seconds and fail them.</p>`,
+<p>These containers have no health checks, so each one counts as ready the moment it starts. An app that needs 20 seconds to load its cache would get requests during those 20 seconds and fail them.</p>`,
         code: `kubectl create deployment web --image=nginx --replicas=3
 kubectl expose deployment web --port=80
 kubectl get endpointslices -l kubernetes.io/service-name=web \\
@@ -99,6 +99,13 @@ kubectl get endpointslices -l kubernetes.io/service-name=web \\
       },
       {
         title: 'The kubelet runs the checks',
+        ask: {
+          kind: 'pick',
+          prompt: 'You add health checks to these pods. Which block on stage will send the checks to them?',
+          answer: 'kubelet',
+          explain:
+            'The kubelet on each pod’s node runs the probes; the Service sends none and only follows the <code>ready</code> flag of each endpoint.',
+        },
         body: `<p>A <em>probe</em> is a small check that the kubelet on the pod's node runs against one container, again and again. It can send an HTTP GET (any status from 200 to 399 passes), open a TCP connection, run a command inside the container (exit code 0 passes), or call the gRPC health service.</p>
 <p>Nothing outside the node takes part. The kubelet turns the results into the container's status, and the rest of the cluster reacts to that status through the API server.</p>`,
         code: `kubectl explain pod.spec.containers.readinessProbe
@@ -177,6 +184,19 @@ kubectl get pods -l app=web
       },
       {
         title: 'Not alive: restarted',
+        ask: {
+          kind: 'choose',
+          prompt:
+            'Delete <code>50x.html</code> in pod e, so its liveness probe fails 3 times in a row. What happens to pod e?',
+          options: [
+            'It leaves the Service but keeps running',
+            'Its container restarts inside the same pod',
+            'The pod is deleted and replaced by a new one',
+          ],
+          answer: 1,
+          explain:
+            'A failed liveness probe makes the kubelet kill the container and start it again in the same pod, which keeps its name and IP.',
+        },
         body: `<p>Now break the liveness probe: delete <code>50x.html</code> in pod e. The <em>liveness probe</em> gets 404 three times in a row, and the kubelet kills the container and starts it again, as the pod's restart policy says.</p>
 <p>The kill is graceful: the container gets a stop signal and up to 30 seconds by default to exit. The pod and its IP stay; only the container is replaced. The pod's events record both the failures and the kill.</p>`,
         code: `POD=$(kubectl get pods -l app=web -o name | sed -n 2p)
