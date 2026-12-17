@@ -90,6 +90,15 @@ export const lesson: Lesson = {
       },
       {
         title: 'Stretched to the range edges',
+        ask: {
+          kind: 'choose',
+          prompt:
+            'The samples show 90 requests in 45 s, and the range is 60 s long. What does <code>increase(http_requests_total[1m])</code> return?',
+          options: ['90', '120', '105'],
+          answer: 1,
+          explain:
+            'Both edge gaps are under 16.5 s, so Prometheus stretches the 90 over the whole range: 90 × 60 / 45 = 120.',
+        },
         body: `<p>The first sample sits 5 s after the range starts and the last 10 s before it ends. Both gaps are under 1.1 times the average spacing, 16.5 s, so Prometheus assumes the counter kept its pace and <em>extrapolates</em> to both edges: 90 × 60 / 45 = 120 requests in 60 s, 2 per second.</p>
 <p>A wider gap means the series probably started or stopped inside the range, and Prometheus stretches by only half a spacing. This is why <code>increase()</code>, rate times the range, returns 120 here, not 90.</p>`,
         code: `${Q} 'query=increase(prometheus_http_requests_total{handler="/metrics"}[1m])'
@@ -115,6 +124,14 @@ export const lesson: Lesson = {
       },
       {
         title: 'rate() repairs the drop',
+        ask: {
+          kind: 'pick',
+          prompt:
+            'Evaluate <code>rate()</code> at 100 s, over the minute from 40 s. Last minus first comes out negative, so it adds one stored value back. Which sample?',
+          answer: 's4',
+          explain:
+            'At the drop from 190 to 30, <code>rate()</code> adds the value before the drop: −100 + 190 = 90, what the new process counted.',
+        },
         body: `<p>Evaluate at 100 s. The range runs from 40 s to 100 s and holds 190, 30, 60 and 90. Last minus first is 90 − 190 = −100, which would mean requests un-happened.</p>
 <p>So <code>rate()</code> walks the samples in order, and at every drop it adds the value before the drop, 190: −100 + 190 = 90. That is what the new process counted from 0. The same stretch as before gives 120 in a minute, 2 per second.</p>`,
         code: `${Q} 'query=rate(prometheus_http_requests_total{handler="/metrics"}[5m])'

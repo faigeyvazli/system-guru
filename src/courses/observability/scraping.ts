@@ -118,6 +118,19 @@ curl -s localhost:9090/metrics | head -5
       },
       {
         title: 'Each scrape stores samples',
+        ask: {
+          kind: 'choose',
+          prompt:
+            'The next scrape stores the counter. Which two labels does Prometheus add to every series it stores from this target?',
+          options: [
+            '<code>job</code> and <code>instance</code>',
+            '<code>host</code> and <code>port</code>',
+            '<code>target</code> and <code>interval</code>',
+          ],
+          answer: 0,
+          explain:
+            'Prometheus adds <code>job</code>, the name of the job, and <code>instance</code>, the <code>host:port</code> address of the target, so every series says where it came from.',
+        },
         body: `<p>Every 15 seconds Prometheus fetches the page, parses each line and stores one <em>sample</em> per line: the value and the time of the scrape. It adds two labels to every series it stores: <code>job</code>, the job's name, and <code>instance</code>, the target's address.</p>
 <p>Three scrapes in, the counter's row holds 41, 44 and 46. The page only ever shows the current value; the history exists only in Prometheus. The comment lines are not stored as samples.</p>`,
         code: `curl -s localhost:9090/api/v1/query \\
@@ -163,6 +176,14 @@ curl -s localhost:9090/api/v1/query --data-urlencode 'query=up{job="node"}'
       },
       {
         title: 'Stale markers end a series',
+        ask: {
+          kind: 'pick',
+          prompt:
+            'The shop app stays down, and no new counter sample arrives. If Prometheus did nothing more, which stored sample would a query for the counter keep returning?',
+          answer: 'r4',
+          explain:
+            'A query looks back up to 5 minutes for the newest sample, so it would keep returning 49; the stale marker written next stops that.',
+        },
         body: `<p>A failed scrape counts as an empty one. Every series the target had on its last page gets a <em>stale marker</em>, a special NaN value meaning "this series stopped here". Queries return nothing for it from then on, and graphs end at the last real sample.</p>
 <p>Without the marker, a query would keep returning 49 for up to 5 minutes, the default lookback. When a target is removed from the configuration, Prometheus waits just over two scrape intervals, then writes the markers.</p>`,
         code: `curl -s localhost:9090/api/v1/query --data-urlencode 'query=scrape_samples_scraped{job="node"}'
