@@ -101,6 +101,19 @@ ss -Htn state established '( sport = :443 )' | wc -l
         ],
       },
       {
+        ask: {
+          kind: 'choose',
+          prompt:
+            'Both gateways join one consumer group, <code>gateways</code>, and <code>room-42</code> has one partition. What does each gateway read?',
+          options: [
+            'One reads every event, the other nothing',
+            'Both read every event, one copy each',
+            'They split the events, about half each',
+          ],
+          answer: 0,
+          explain:
+            'Kafka assigns each partition to exactly one member of a group, so with one partition only one gateway reads and the other sits idle.',
+        },
         title: 'One shared group reaches half',
         body: `<p>Suppose both gateways join one consumer group, <code>gateways</code>. Kafka then hands each partition to exactly one member of the group. <code>room-42</code> has one partition, so gw-1 gets it and gw-2 gets nothing.</p>
 <p>Event 1043 reaches gw-1 and its browsers. Dee, eli and fay are in the same room but sit on gw-2, and they never see it. Sharing work is the wrong goal here: every gateway needs every event.</p>`,
@@ -132,7 +145,7 @@ kafka-console-consumer.sh --bootstrap-server localhost:9092 \\
       {
         title: 'The same with RabbitMQ',
         body: `<p>With RabbitMQ the shape is the same. Events go to a <em>fanout exchange</em>, which copies each message to every queue bound to it and ignores the routing key. Each gateway declares its own queue and binds it there.</p>
-<p>A gateway can make that queue exclusive: it belongs to their connection and is deleted when that connection closes, so a gateway that dies leaves no queue filling up. Event 1044 reaches both, either way.</p>`,
+<p>A gateway can make that queue exclusive: it belongs to its connection and is deleted when that connection closes, so a gateway that dies leaves no queue filling up. Event 1044 reaches both, either way.</p>`,
         code: `rabbitmqadmin exchanges declare --name room-42 \\
   --type fanout --durable true
 rabbitmqadmin bindings list
@@ -176,6 +189,14 @@ redis-cli TTL presence:ana
         ],
       },
       {
+        ask: {
+          kind: 'pick',
+          prompt:
+            'gw-2 crashes next. The gateways use each Kafka offset as the event id. Which event is the last one dee received, the bookmark her browser keeps?',
+          answer: 'e1045',
+          explain:
+            'Event 1045 was the last one gw-2 wrote to dee before it crashed, so her browser keeps 1045 and sends it as <code>Last-Event-ID</code> when it reconnects.',
+        },
         title: 'A gateway goes down',
         body: `<p>gw-2 crashes. Its 2,500 connections break at once, and its exclusive queue, if it had one, disappears with it. Event 1046 reaches gw-1 only.</p>
 <p>The browsers on gw-2 start reconnecting: an <code>EventSource</code> does it by itself, a WebSocket page has to do it in its own code. Nobody updates presence for dee, eli and fay any more, so their keys count down and expire.</p>`,

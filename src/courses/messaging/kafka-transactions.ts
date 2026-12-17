@@ -35,6 +35,26 @@ const makes = (id: string, from: string, to: string): Link => ({ id, from, to, k
 const r = (where: string, offset: string, value: string, state: Parameters<typeof row>[1], label?: string) =>
   row([where, offset, value], state, label);
 
+/** Steps 8 to 10 after the abort: every input, offsets and ledger record up to the ABORT marker; `focus` by id. */
+const afterAbort = (...focus: string[]) => {
+  const f = (id: string) => ({ focus: focus.includes(id) });
+  return [
+    ...input,
+    off(0, '@1'),
+    off(1, '@3'),
+    off(2, 'CMT', { kind: M.record }),
+    off(3, '@4', { kind: M.gone }),
+    off(4, 'ABT', { kind: M.record }),
+    out(0, 'L1', f('o0')),
+    out(1, 'L2', f('o1')),
+    out(2, 'L2', f('o2')),
+    out(3, 'L3', f('o3')),
+    out(4, 'CMT', { kind: M.record }),
+    out(5, 'L4', { kind: M.gone, ...f('o5') }),
+    out(6, 'ABT', { kind: M.record }),
+  ];
+};
+
 export const lesson: Lesson = {
   slug: 'kafka-transactions',
   module: 'delivery',
@@ -93,6 +113,14 @@ export const lesson: Lesson = {
         ],
       },
       {
+        ask: {
+          kind: 'pick',
+          prompt:
+            'The app writes <code>L2</code> for <code>p2</code>, then dies before it commits offset 2. Which payment does the new instance read first?',
+          answer: 'i1',
+          explain:
+            'A new instance starts from the last committed offset, 1, which holds <code>p2</code>, so it reads <code>p2</code> again and writes a second <code>L2</code>.',
+        },
         title: 'A crash between the writes',
         body: `<p>The app processes <code>p2</code> and writes <code>L2</code> to the ledger. Before it commits offset 2, the process dies. A new instance takes over the partition and starts from the last committed offset, 1.</p>
 <p>It reads <code>p2</code> again and writes a second <code>L2</code>. The idempotent producer cannot help: the new instance is a new producer session, and the record is a new send. The ledger now books one payment twice.</p>`,
@@ -245,6 +273,19 @@ kafka-consumer-groups.sh --bootstrap-server localhost:9092 \\
         ],
       },
       {
+        ask: {
+          kind: 'choose',
+          prompt:
+            'A consumer reads <code>ledger</code> from the start with the default <code>isolation.level</code>. Does it get the aborted <code>L4</code>?',
+          options: [
+            'Yes, the default returns aborted records too',
+            'No, the ABORT marker hides it from every reader',
+            'No, the broker deletes it at the next segment roll',
+          ],
+          answer: 0,
+          explain:
+            'The default is <code>read_uncommitted</code>, which returns every record in the log, aborted ones included; only <code>read_committed</code> skips them.',
+        },
         title: 'read_committed skips aborted records',
         body: `<p>Aborted records are still in the log, so readers must choose. The consumer setting <code>isolation.level</code> defaults to <code>read_uncommitted</code>, which returns every record, aborted ones included. With <em>read_committed</em>, the consumer returns only records from committed transactions, plus any record written outside a transaction.</p>
 <p>Markers are never handed to your code; they only tell the consumer what to keep. A downstream reader with read_committed sees <code>L1</code>, <code>L2</code>, <code>L2</code> and <code>L3</code>, but not <code>L4</code>.</p>`,
@@ -338,6 +379,62 @@ processing.guarantee=exactly_once_v2`,
         ],
       },
     ],
+    whatIf: {
+      label: 'reader isolation.level',
+      options: ['read_committed', 'read_uncommitted'],
+      steps: {
+        8: {
+          title: 'read_uncommitted returns aborted records',
+          body: `<p>Aborted records are still in the log, so readers must choose. The consumer setting <code>isolation.level</code> decides. Its default, <em>read_uncommitted</em>, returns every record in the log: committed, aborted or still in an open transaction. The other value, read_committed, returns only records from committed transactions and records written outside one.</p>
+<p>Markers are never handed to your code, in either mode. So a downstream reader with read_uncommitted sees <code>L1</code>, <code>L2</code>, <code>L2</code>, <code>L3</code> and also <code>L4</code>. It books payment <code>p4</code> although the transaction that wrote <code>L4</code> aborted.</p>`,
+          code: `kafka-console-consumer.sh --bootstrap-server localhost:9092 \\
+  --topic ledger --from-beginning \\
+  --isolation-level read_uncommitted
+# L1
+# L2
+# L2
+# L3
+# L4`,
+          blocks: afterAbort('o0', 'o1', 'o2', 'o3', 'o5'),
+          rows: [
+            r('ledger-0', '0–3', 'L1, L2, L2, L3', 'live', 'returned'),
+            r('ledger-0', '4', 'COMMIT marker', 'chunk', 'hidden'),
+            r('ledger-0', '5', 'L4, aborted', 'warning', 'returned'),
+            r('ledger-0', '6', 'ABORT marker', 'chunk', 'hidden'),
+          ],
+        },
+        9: {
+          title: 'No wait at the last stable offset',
+          body: `<p>Records come back in offset order. A read_committed consumer stops at the <em>last stable offset</em>, just before the first record of the oldest open transaction, and waits there. A read_uncommitted consumer does not wait: it reads on to the high watermark, the first offset not yet on every in-sync replica.</p>
+<p>Here the app's retry writes <code>L4</code> again at offset 7, in a transaction that is still open. This reader gets it at once, before anyone knows whether it will commit. It now holds <code>L4</code> twice: the aborted one at offset 5 and the open one at 7.</p>`,
+          code: `kafka-console-consumer.sh --bootstrap-server localhost:9092 \\
+  --topic ledger --partition 0 --offset 5 \\
+  --isolation-level read_uncommitted --property print.offset=true
+# Offset:5  L4
+# Offset:7  L4`,
+          blocks: [...afterAbort('o5'), out(7, 'L4', { kind: M.inflight, focus: true }), app(), coord()],
+          links: [reads('r4', 'i3'), makes('m4', 'i3', 'o7')],
+          rows: [
+            r('ledger-0', '5', 'L4, aborted', 'warning', 'returned'),
+            r('ledger-0', '6', 'ABORT marker', 'chunk', 'hidden'),
+            r('ledger-0', '7', 'L4, open transaction', 'new', 'returned'),
+          ],
+        },
+        10: {
+          title: 'Exactly once stops at the log',
+          body: `<p>Exactly once covers reading from Kafka, processing and writing back to Kafka, with the offset in the same transaction. The writer's half still holds: each entry and its offset commit or abort together. The other half is the reader. The Kafka docs say a reader without <code>read_committed</code> sees records from aborted and open transactions.</p>
+<p>This reader got <code>L4</code> from the aborted transaction, and keeps the second <code>L4</code> if the retry commits: one payment booked twice. Side effects outside Kafka, such as an email, can also run twice. The next lesson covers both.</p>`,
+          code: `# every downstream consumer of ledger
+isolation.level=read_committed`,
+          blocks: [...afterAbort('o5'), out(7, 'L4', { kind: M.inflight, focus: true }), app(), coord()],
+          rows: [
+            r('Kafka to Kafka', '—', 'records and offsets', 'live', 'atomic'),
+            r('read_uncommitted reader', '—', 'L4 aborted, L4 retried', 'warning', 'twice'),
+            r('email, HTTP, database', '—', 'side effects', 'warning', 'not covered'),
+          ],
+        },
+      },
+    },
   },
   takeaways: [
     'Read-process-write is three writes: the output, the offset commit, and nothing ties them together by default.',

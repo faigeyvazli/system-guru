@@ -110,6 +110,19 @@ curl -s 'http://localhost:8080/messages?after=41'
         rows: [q1, q2, q3, row(['#4', '15 s', '304 Not Modified', 'no body'], 'neutral', 'empty')],
       },
       {
+        ask: {
+          kind: 'choose',
+          prompt:
+            'The browser polls every 5 seconds. What is the longest a new message can wait on the server before the page gets it?',
+          options: [
+            'Almost 5 seconds, one interval',
+            'About 2.5 seconds, half an interval',
+            'Almost 10 seconds, two intervals',
+          ],
+          answer: 0,
+          explain:
+            'A message written just after a poll is answered waits for the next poll, so the delay can be anything up to the interval, here 5 seconds.',
+        },
         title: 'The message waits its turn',
         body: `<p>At 16 s someone writes <code>m42</code>. The server has it, but it cannot hand it over: the last request was answered at 15 s. The message sits on the server until the browser asks again at 20 s, 4 seconds late.</p>
 <p>That is the cost of polling: the <em>latency</em>, the delay between a message existing and the reader seeing it, can be anything up to the polling interval. A shorter interval means less delay and more empty requests.</p>`,
@@ -176,6 +189,18 @@ curl -s --max-time 40 \\
         ],
       },
       {
+        ask: {
+          kind: 'choose',
+          prompt: 'Nobody writes anything for the next 30 seconds while the second long poll is held. What happens?',
+          options: [
+            'The server keeps holding it until a message arrives',
+            'The browser cancels it and polls every 5 seconds',
+            'The server answers empty and the browser asks again',
+          ],
+          answer: 2,
+          explain:
+            'Proxies and servers on the way time out long requests, so the server ends a held request after its own timeout, here 30 seconds, and the browser sends a new long poll at once.',
+        },
         title: 'A quiet room: the timeout',
         body: `<p>Nothing happens for 30 seconds. The server gives up waiting and answers the second request with no data, here <code>204 No Content</code>, and the browser asks again.</p>
 <p>Why not wait forever? Proxies and load balancers between the two close connections that stay idle too long. RFC 6202 (2011) gives 300 seconds as a browser's default timeout, reports tests that worked with up to 120, and calls 30 seconds a safer value.</p>`,

@@ -141,6 +141,19 @@ COMMIT;`,
         ],
       },
       {
+        ask: {
+          kind: 'choose',
+          prompt:
+            'The transaction for <code>e18</code> commits, the process dies before the Kafka offset commit, and <code>e18</code> arrives again. What is the balance after the handler runs?',
+          options: [
+            '170, because <code>e18</code> is already stored',
+            '220, because <code>e18</code> is paid again',
+            '120, because the conflict undoes a payment',
+          ],
+          answer: 0,
+          explain:
+            'The insert hits the primary key and reports <code>INSERT 0 0</code>, so the handler skips the payment and the balance stays at 170.',
+        },
         title: 'The repeat changes nothing',
         body: `<p>The same crash happens again: the database transaction for <code>e18</code> committed, the Kafka offset did not. The next owner reads <code>e18</code> again.</p>
 <p>This time the insert finds <code>e18</code> already in the table and reports <code>INSERT 0 0</code>. The handler skips the payment, ends the transaction and commits offset 2. The balance stays at 170. Handling the message twice had the same effect as handling it once; this is <em>deduplication</em> done by the consumer.</p>`,
@@ -159,6 +172,19 @@ COMMIT;`,
         ],
       },
       {
+        ask: {
+          kind: 'choose',
+          prompt:
+            'Suppose the handler pays in one transaction and stores the id in a second. It crashes between the two, and <code>e19</code> is delivered again. What happens?',
+          options: [
+            'It is skipped, since its id was found',
+            'It is paid twice, since no id was stored',
+            'It is lost, since the offset moved past it',
+          ],
+          answer: 1,
+          explain:
+            'The payment committed but the id did not, so the redelivery finds no row and pays again; one transaction for both writes prevents this.',
+        },
         title: 'Why one transaction, not two',
         body: `<p>Split the two writes and each crash point breaks something. Store the id first and crash before the payment: the redelivery is skipped and the payment is lost. Pay first and crash before storing the id: the payment happens twice.</p>
 <p>Checking with a <code>SELECT</code> before acting has a gap too. A consumer that was too slow and lost its partition may still be working on a message while the new owner reads it again: both find no row and both pay. One transaction plus the primary key closes every one of these gaps.</p>`,

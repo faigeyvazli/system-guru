@@ -128,6 +128,15 @@ export const lesson: Lesson = {
         rows: [lag('orders · p0', 5, 7, 2), lag('orders · p1', 3, 3, 0)],
       },
       {
+        ask: {
+          kind: 'choose',
+          prompt:
+            'The consumer fetches and handles offsets 5 and 6 of partition 0 but has not committed yet. What does <code>LAG</code> show for partition 0?',
+          options: ['0', '2', '7'],
+          answer: 1,
+          explain:
+            'Lag is the log end offset minus the committed offset, and the committed offset stays at 5 until the next commit.',
+        },
         title: 'Read is not yet committed',
         body: `<p>The consumer fetches offsets 5 and 6 and handles them, but <code>LAG</code> still says 2. It measures from the committed offset, not from what the consumer has read.</p>
 <p>With the default <code>enable.auto.commit=true</code>, the consumer commits its position every <code>auto.commit.interval.ms</code>, 5 seconds by default. Until the next commit the reported lag runs a little high. A lag that goes up and down by a few messages between commits is normal.</p>`,
@@ -139,6 +148,13 @@ export const lesson: Lesson = {
         rows: [lag('orders · p0', 5, 7, 2), lag('orders · p1', 3, 3, 0)],
       },
       {
+        ask: {
+          kind: 'pick',
+          prompt: "The consumer's next automatic commit lands. Which block does the commit move?",
+          answer: 'cur0',
+          explain:
+            'A commit saves the consumer position, so <code>CUR</code> on partition 0 moves from 5 to 7 and that partition is caught up.',
+        },
         title: 'Each partition has its own lag',
         body: `<p>The commit lands and partition 0 is caught up. Meanwhile the shop writes four orders to partition 1, and its lag is 4.</p>
 <p>Lag exists per partition. Dashboards often add the numbers up per topic or per group, and a total of 4 looks harmless. But here all of it sits on one partition, and only one member of the group reads each partition. One stuck consumer, or one message that keeps failing, shows up as one line that keeps growing.</p>`,

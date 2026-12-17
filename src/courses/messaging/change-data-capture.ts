@@ -123,6 +123,15 @@ SELECT data FROM pg_logical_slot_peek_changes('demo', NULL, NULL);
         ],
       },
       {
+        ask: {
+          kind: 'choose',
+          prompt:
+            'A second session inserts order 44 and rolls back. Its rows are in the WAL. What does peeking at slot <code>demo</code> show for it?',
+          options: ['Nothing at all', 'Its INSERT, then an abort line', 'Its INSERT, marked as rolled back'],
+          answer: 0,
+          explain:
+            'Logical decoding hands a transaction to the plugin only when it decodes the commit, and a transaction that rolled back is never decoded.',
+        },
         title: 'Only committed changes come out',
         body: `<p>Decoding works per transaction. PostgreSQL passes a transaction's changes to the plugin when it decodes the commit, and concurrent transactions come out in commit order. A transaction that rolls back is never decoded at all.</p>
 <p>A second session inserts order 44 and rolls back. Its rows are in the WAL, but the slot emits nothing for them. With default settings a reader never sees an undone change or half a transaction.</p>`,
@@ -254,6 +263,13 @@ FROM pg_replication_slots;
         ],
       },
       {
+        ask: {
+          kind: 'pick',
+          prompt: 'The connector comes back online. Which WAL transaction becomes its first new event?',
+          answer: 'w5',
+          explain:
+            'The slot has confirmed everything up to transaction 4, so streaming resumes at transaction 5, the update that ships order 43, which becomes event <code>u 43</code> at offset 3.',
+        },
         title: 'Back online, it catches up',
         body: `<p>The connector restarts and resumes from its slot. It decodes the two transactions it missed, order 43 shipped and order 45 placed, writes their events, and confirms. Its slot moves to the end of the WAL, and the held files can go.</p>
 <p>A clean stop loses nothing. A crash can repeat a little: Kafka Connect records the connector's offsets only every so often, so after a crash it may write some events again. Consumers of CDC topics still deduplicate.</p>`,

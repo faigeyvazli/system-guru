@@ -110,6 +110,18 @@ kafka-console-consumer.sh --bootstrap-server localhost:9092 \\
         rows: [E1, E2, row(E3.cells, 'new', 'just sent')],
       },
       {
+        ask: {
+          kind: 'choose',
+          prompt: 'Shipping publishes <code>OrderShipped</code>. How does that event reach the order service?',
+          options: [
+            'The order service subscribes to it',
+            'Shipping sends it to the order service',
+            'Kafka forwards it to the order service',
+          ],
+          answer: 0,
+          explain:
+            "Shipping only writes <code>OrderShipped</code> to its own topic; the order service's consumer group reads that topic, so shipping need not know who listens.",
+        },
         title: 'Shipping ends the flow',
         body: `<p>The shipping service reads <code>PaymentCharged</code>, books a courier and publishes <code>OrderShipped</code>. The order service listens for that event and marks order 42 as shipped. Four services, four events, and the order is done.</p>
 <p>Each arrow on the stage is a subscription that some team wrote into its own code. Taken together, those subscriptions are the business process: reserve, then charge, then ship.</p>`,
@@ -127,6 +139,14 @@ kafka-console-consumer.sh --bootstrap-server localhost:9092 \\
         rows: [E1, E2, E3, row(E4.cells, 'new', 'just sent')],
       },
       {
+        ask: {
+          kind: 'pick',
+          prompt:
+            'A fraud check must now run between stock and payment. Besides the new fraud service, which service has to change its code?',
+          answer: 'pay',
+          explain:
+            'Payment must stop reading <code>StockReserved</code> and read the fraud event instead; stock keeps publishing as before and never learns that a new reader exists.',
+        },
         title: 'Where is the flow written down',
         body: `<p>Nowhere in one place. To answer "why is order 42 stuck?" someone reads the logs of four services. To add a fraud check between stock and payment, two teams change code: the fraud service reads <code>StockReserved</code>, and payment must now wait for the fraud event instead.</p>
 <p>The closest thing to a map is the list of consumer groups and the topics they read. It shows who listens to what, but not the order of the steps or what should happen when one fails.</p>`,

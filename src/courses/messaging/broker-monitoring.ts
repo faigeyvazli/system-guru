@@ -125,6 +125,19 @@ export const lesson: Lesson = {
         ],
       },
       {
+        ask: {
+          kind: 'choose',
+          prompt:
+            'Broker 3 stops. It leads partition 2, whose follower on broker 1 is in sync. What happens to partition 2?',
+          options: [
+            'It stays offline until broker 3 returns',
+            'The controller first copies it to broker 2',
+            'The follower on broker 1 becomes leader',
+          ],
+          answer: 2,
+          explain:
+            'Any replica in the ISR can be elected leader, so the controller moves leadership to broker 1 and clients keep working on partition 2.',
+        },
         title: 'A broker goes down',
         body: `<p>Broker 3 stops. It led partition 2, so the controller makes the in-sync follower on broker 1 the new leader. That is a <em>leader election</em>, counted by <code>LeaderElectionRateAndTimeMs</code>, which the docs expect to be non-zero when brokers fail.</p>
 <p>Partition 1 lost its follower and partition 2 its second copy. Both are under-replicated now, reported by their leaders on brokers 2 and 1. Clients keep working; the cluster is one failure away from trouble.</p>`,
@@ -145,6 +158,13 @@ export const lesson: Lesson = {
         ],
       },
       {
+        ask: {
+          kind: 'pick',
+          prompt: 'Broker 2 fails too. Which of its replicas can the cluster lose without a partition going offline?',
+          answer: 'r0b2',
+          explain:
+            'Partition 0 keeps its leader on broker 1, so losing its follower on broker 2 only leaves it under-replicated, while partition 1 loses its only live copy and goes offline.',
+        },
         title: 'A partition with no leader',
         body: `<p>Broker 2 fails too. Partition 0 still has its leader on broker 1. Partition 1 has no live replica left, so it has no leader: it is an <em>offline partition</em>. Producers cannot write to it and consumers cannot read it.</p>
 <p>The active controller counts these in its <code>OfflinePartitionsCount</code> metric. Its normal value is 0, and anything else deserves an alert that wakes someone up.</p>`,

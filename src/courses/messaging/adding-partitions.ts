@@ -113,6 +113,19 @@ export const lesson: Lesson = {
         rows: [fact('C1', 'p0', '—'), fact('C2', 'p1', '—'), fact('C3', 'nothing', '—', 'warning', 'idle')],
       },
       {
+        ask: {
+          kind: 'choose',
+          prompt:
+            'The team runs <code>kafka-topics.sh --alter --partitions 3</code>. What happens to the orders of <code>c1</code> already in partition 1?',
+          options: [
+            'Kafka rehashes them into partition 2',
+            'Kafka copies them to partition 2 as well',
+            'They stay in partition 1',
+          ],
+          answer: 2,
+          explain:
+            'Adding partitions creates an empty partition and moves no existing message, so the older orders of <code>c1</code> keep their offsets in partition 1.',
+        },
         title: 'The alter adds an empty partition',
         body: `<p><em>Repartitioning</em> means changing a topic's partition count. <code>kafka-topics.sh --alter --partitions 3</code> creates partition 2. It starts empty, at offset 0.</p>
 <p>Nothing else moves. Kafka does not copy or rehash a single existing message: the older orders of <code>c1</code> stay in partition 1, at offsets 1 and 3. Only messages written from now on can use the new partition, and only once producers and consumers learn that it exists.</p>`,
@@ -144,6 +157,19 @@ kafka-topics.sh --bootstrap-server localhost:9092 \\
         rows: [key('c9', 'p0', 'p0'), key('c2', 'p1', 'p1'), key('c1', 'p1', 'p2')],
       },
       {
+        ask: {
+          kind: 'choose',
+          prompt:
+            '<code>C3</code> gets partition 2 after the refund was written, and the group has no committed offset there. With the default <code>auto.offset.reset</code>, does <code>C3</code> read the refund?',
+          options: [
+            'No, it starts at the end and skips it',
+            'Yes, a new partition is read from offset 0',
+            'Only after the producer sends it again',
+          ],
+          answer: 0,
+          explain:
+            'The default is <code>latest</code>, which starts at the log end, so a message written before the group noticed the new partition is skipped.',
+        },
         title: 'Who reads partition 2, from where',
         body: `<p>The group learns about partition 2 at the next heartbeat with the consumer protocol, or at its next metadata refresh, up to 5 minutes, with the classic protocol. <code>C3</code> gets it. The group has no committed offset there, so <code>auto.offset.reset</code> decides where to start.</p>
 <p>The default, <code>latest</code>, starts at the end and skips the refund written before <code>C3</code> arrived. <code>by_duration:PT6M</code>, available since Kafka 4.0, starts 6 minutes back and reads it.</p>`,

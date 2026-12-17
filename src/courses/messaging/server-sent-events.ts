@@ -143,6 +143,18 @@ curl -N -H 'Accept: text/event-stream' \\
         rows: [head, r41, r42, rc, ev('43', '{"sku":"A1","price":43}', 'live', 'last id')],
       },
       {
+        ask: {
+          kind: 'choose',
+          prompt: 'The phone switches networks and the response breaks. What does <code>EventSource</code> do?',
+          options: [
+            'It waits a few seconds, then reconnects by itself',
+            'It closes for good until the page reopens it',
+            'It switches to polling the URL every second',
+          ],
+          answer: 0,
+          explain:
+            'After a network error the browser fires <code>error</code>, waits the reconnection time, a few seconds unless a <code>retry:</code> line set it, and sends a new GET by itself.',
+        },
         title: 'The connection drops',
         body: `<p>The phone switches networks and the response breaks. The server writes events 44 and 45, but they have nowhere to go. The browser notices the network error and waits before trying again; the <em>reconnection time</em> is a few seconds by default, and a <code>retry:</code> line from the server sets it in milliseconds.</p>
 <p>A broken connection, or a response that simply ends, brings a retry. A status other than 200, or a wrong <code>Content-Type</code>, makes the browser give up for good.</p>`,
@@ -169,6 +181,13 @@ curl -N http://localhost:8080/events | grep '^retry:'
         ],
       },
       {
+        ask: {
+          kind: 'pick',
+          prompt: 'The browser reconnects and sends its bookmark, 43. Which event should the new response start with?',
+          answer: 'e44',
+          explain:
+            'The browser sends <code>Last-Event-ID: 43</code>, so a server that kept its recent events replays from the one after it, 44.',
+        },
         title: 'Picking up where it stopped',
         body: `<p>Five seconds later the browser sends a new GET to the same URL and adds a <em>Last-Event-ID</em> header with its bookmark, <code>43</code>. The server reads it and starts the new response with event 44.</p>
 <p>The standard only carries the bookmark. Finding event 44 is the server's work: it must keep recent events somewhere, such as a log or a buffer, long enough to replay them. A server that ignores the header silently loses 44 and 45.</p>`,

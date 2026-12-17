@@ -129,6 +129,14 @@ done`,
         rows: rows(['done', 'done', 'planned', 'planned']),
       },
       {
+        ask: {
+          kind: 'pick',
+          prompt:
+            'Another customer opens the page of the item order 42 reserved. Which committed step already changed what they see?',
+          answer: 't1',
+          explain:
+            'T1 committed in the stock database, so every other reader already sees two fewer free items, though the saga has not finished.',
+        },
         title: 'Others see the half-done order',
         body: `<p>T1 and T2 are committed, so the rest of the world sees them now. Another customer sees two fewer items in stock; the card statement shows the charge. A saga gives up <em>isolation</em>, the promise that others never see unfinished work.</p>
 <p>The paper says so plainly: other transactions may see a partial saga, and when a compensation runs, nobody tells them. Design for it, for example by showing items as reserved rather than sold.</p>`,
@@ -161,6 +169,15 @@ kafka-console-consumer.sh --bootstrap-server localhost:9092 \\
         rows: rows(['done', 'done', 'failed', 'planned']),
       },
       {
+        ask: {
+          kind: 'choose',
+          prompt:
+            "T3 has failed, and T1 and T2 are committed. In the paper's definition, which compensation runs first?",
+          options: ['C1, the stock release', 'C3, the courier cancel', 'C2, the refund'],
+          answer: 2,
+          explain:
+            "In the paper's definition a failed saga ends as T1 … Tj, Cj … C1; T3 aborted on its own, so j is 2 and the refund C2 comes first.",
+        },
         title: 'Undo the last commit first',
         body: `<p>Compensations run in the reverse order of the steps, C2 before C1. That is how the paper defines a saga's outcome: either T1 … Tn runs, or T1 … Tj runs followed by Cj … C1.</p>
 <p>C2 is a refund, a new local transaction in the payment database. The original charge stays in the history and a refund of 59.90 EUR is added next to it. The customer may see both lines on the card statement.</p>`,

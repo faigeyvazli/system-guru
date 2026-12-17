@@ -182,6 +182,18 @@ rabbitmqctl list_channels name confirm messages_unconfirmed
         ),
       },
       {
+        ask: {
+          kind: 'choose',
+          prompt: '<code>rabbit-1</code>, the node with the leader, stops. What do the two followers do?',
+          options: [
+            'Elect one of the two as leader',
+            'Wait for <code>rabbit-1</code> to come back',
+            'Each accept publishes on its own',
+          ],
+          answer: 0,
+          explain:
+            'The followers stop hearing from the leader and hold an election, and the member that wins becomes the new leader.',
+        },
         title: "The leader's node fails",
         body: `<p><code>rabbit-1</code> stops. The followers stop hearing from their leader and hold an election, and <code>rabbit-2</code> wins the vote of <code>rabbit-3</code>. Each election starts a new <em>term</em>, a number Raft raises by one, so every member can tell the old leader from the new one.</p>
 <p>Raft only lets a member win if its log holds every committed entry. That is why message 3, already confirmed, is on the new leader. <code>rabbit-3</code> has caught up with it too.</p>`,
@@ -228,6 +240,19 @@ rabbitmq-queues rebalance quorum`,
         ),
       },
       {
+        ask: {
+          kind: 'choose',
+          prompt:
+            '<code>rabbit-1</code> and <code>rabbit-3</code> both go down, so <code>rabbit-2</code> is alone. The producer publishes message 5. What happens?',
+          options: [
+            '<code>rabbit-2</code> writes and confirms it alone',
+            'No confirm comes back for message 5',
+            '<code>rabbit-2</code> confirms it and copies it later',
+          ],
+          answer: 1,
+          explain:
+            'A confirm needs a majority of members, and one of three is not a majority, so the queue stops instead of accepting the message.',
+        },
         title: 'Without a majority, it stops',
         body: `<p>Now <code>rabbit-1</code> and <code>rabbit-3</code> both go down. <code>rabbit-2</code> is alone, and one of three is not a majority. The producer publishes message 5 and no confirm comes back. The queue cannot serve consumers either.</p>
 <p>The same happens on the small side of a network split. Quorum queues choose consistency over availability: they stop rather than let two sides accept different messages. Before stopping a node on purpose, check that no queue would lose its majority.</p>`,

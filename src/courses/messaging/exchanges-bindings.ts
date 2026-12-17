@@ -171,6 +171,14 @@ rabbitmqadmin publish message --exchange events --routing-key order.paid \\
         rows: queueRows('events', 2, 2),
       },
       {
+        ask: {
+          kind: 'pick',
+          prompt:
+            'Message 3 goes to <code>events</code> with the routing key <code>order.refund.eu</code>. Which binding matches it?',
+          answer: 'bind-events-audit',
+          explain:
+            'The key has three words, so <code>order.*</code> and <code>*.paid</code> fail, each <code>*</code> taking exactly one word, while <code>#</code> matches any number of words.',
+        },
         title: '# stands for any number',
         body: `<p>Message 3 has the routing key <code>order.refund.eu</code>, three words. <code>order.*</code> fails: its <code>*</code> takes exactly one word, and two are left. <code>*.paid</code> fails too. Only <code>#</code> matches, so only <code>audit</code> gets a copy.</p>
 <p>A binding of <code>order.#</code> would match it, and would also match a bare <code>order</code>, because <code>#</code> can stand for no words at all. A binding of <code>#</code> alone receives every message the exchange sees.</p>`,
@@ -213,6 +221,19 @@ rabbitmqctl list_queues name messages_ready
         rows: queueRows('default', 5, 5),
       },
       {
+        ask: {
+          kind: 'choose',
+          prompt:
+            'Message 6 goes to <code>orders</code> with the key <code>order.shipped</code>, and no binding matches. What does RabbitMQ do by default?',
+          options: [
+            'It keeps the message in the exchange until a binding matches',
+            'It returns an error to the producer',
+            'It drops the message without an error',
+          ],
+          answer: 2,
+          explain:
+            'An exchange stores nothing, so by default RabbitMQ discards a message that no binding matches and reports no error.',
+        },
         title: 'No match: the message is dropped',
         body: `<p>Message 6 goes to <code>orders</code> with the key <code>order.shipped</code>, and no binding matches. By default RabbitMQ drops it without an error. A producer using publisher confirms still gets a confirm, because the broker is done with the message.</p>
 <p>Two settings catch it instead. The <em>mandatory</em> flag on a publish asks RabbitMQ to return an unroutable message to the producer. An alternate exchange, set by policy, receives every message its exchange could not route.</p>`,

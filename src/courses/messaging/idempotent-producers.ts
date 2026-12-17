@@ -140,6 +140,19 @@ kafka-console-consumer.sh --bootstrap-server localhost:9092 \\
         ],
       },
       {
+        ask: {
+          kind: 'choose',
+          prompt:
+            'The resend carries producer id 7 and sequence 1, a batch the leader has already appended. What does the leader do with it?',
+          options: [
+            'Appends it again at offset 6',
+            'Writes nothing and reports success',
+            'Refuses it, so the producer fails',
+          ],
+          answer: 1,
+          explain:
+            'The leader keeps the last 5 batches of each producer id, finds sequence 1 among them, appends nothing and replies with the first copy’s offset, 5.',
+        },
         title: 'The broker drops the copy',
         body: `<p>The leader compares the resend with what it remembers. Producer 7 at sequence 1 is a batch it already appended, so it writes nothing. It replies with the offset of the first copy, 5, as if this were the original reply.</p>
 <p>The producer now gets its success, and the log holds <code>pay5</code> once. A sequence number that skips ahead would be refused instead, so batches also stay in order with up to 5 requests in flight per connection.</p>`,
@@ -189,6 +202,15 @@ enable.idempotence=true   # a conflict now fails loudly`,
         ],
       },
       {
+        ask: {
+          kind: 'choose',
+          prompt:
+            'The application restarts and calls <code>send()</code> for <code>pay5</code> again, with idempotence still on. What does the leader do?',
+          options: ['Drops it as a copy of offset 5', 'Rejects it as out of sequence', 'Appends it as a new record'],
+          answer: 2,
+          explain:
+            'The restarted producer gets a new producer id and starts again at sequence 0, so the leader cannot tell this send from a new payment.',
+        },
         title: 'What it cannot catch',
         body: `<p>The broker only drops copies the client library itself resends. If the application restarts, the new producer gets a new id, 8, and starts again at sequence 0. If your code calls <code>send()</code> a second time for the same payment, that is a new batch with a new number.</p>
 <p>Either way the leader sees a new batch and appends it. Kafka promises no duplicates within one producer session only. A copy from your own retry logic still reaches the log.</p>`,
