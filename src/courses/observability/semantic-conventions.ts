@@ -128,6 +128,19 @@ docker logs otel-debug 2>&1 | grep -m1 -- '-> deployment.environment.name'
       },
       {
         title: 'Names change until stable',
+        ask: {
+          kind: 'choose',
+          prompt:
+            '<code>payments</code> writes the old name <code>deployment.environment</code>. Why could OpenTelemetry rename it in version 1.27.0?',
+          options: [
+            'It was not yet marked stable',
+            'Any name may be renamed in a new version',
+            'Resource attributes have no stability level',
+          ],
+          answer: 0,
+          explain:
+            'Names not yet marked stable may still change and stable names will not be renamed; <code>deployment.environment.name</code> became stable later, in 1.41.0.',
+        },
         body: `<p>Each convention carries a <em>stability level</em>. Names marked development may still change; names marked stable will not be renamed. <code>deployment.environment</code> was renamed <code>deployment.environment.name</code> in version 1.27.0 while it was still in development, and became stable in 1.41.0, with the values <code>production</code>, <code>staging</code>, <code>test</code> and <code>development</code>.</p>
 <p>So check the level before you build an alert on a name. Here <code>payments</code> moves to the new environment name, and its environment now matches.</p>`,
         code: `curl -sL ${SCHEMA} | grep 'deployment.environment:'
@@ -159,8 +172,16 @@ docker logs otel-debug 2>&1 | grep -m1 -- '-> deployment.environment.name'
       },
       {
         title: 'Span names use the route',
+        ask: {
+          kind: 'pick',
+          prompt:
+            'On <code>checkout</code>’s span, which attribute should make instrumentation set the span’s own status to Error?',
+          answer: 'c-status',
+          explain:
+            'For a 5xx response an HTTP server span’s status should be set to Error, so the status code 500 decides it; for a 4xx a server span’s status must stay unset.',
+        },
         body: `<p>Conventions also fix the span's name. An HTTP server span is named after the method and the <em>route</em>, the path template the framework matched, as in <code>GET /users/:id</code>; the route goes in <code>http.route</code>. Instrumentation must not name it after the raw path, <code>GET /users/42</code>.</p>
-<p>One name per route keeps the number of span names small, so a backend can group and graph them. The real path still goes in <code>url.path</code>. Server spans of 5xx responses get status Error; a 4xx is the client's fault, so its status stays unset.</p>`,
+<p>One name per route keeps the number of span names small, so a backend can group and graph them. The real path still goes in <code>url.path</code>. Server spans of 5xx responses should get status Error; for a 4xx, the client's mistake, a server span's status must stay unset.</p>`,
         code: `docker logs otel-debug 2>&1 | grep -m2 -E '^ +Name +:'
 # telemetrygen picks its own fixed span names; an HTTP server
 # instrumentation would write a name such as GET /users/:id`,

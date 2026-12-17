@@ -142,8 +142,21 @@ for i in range(20):
       },
       {
         title: 'Ended spans wait in a queue',
+        ask: {
+          kind: 'choose',
+          prompt:
+            'The SDK will hold ended spans in a queue in memory, at most 2,048 of them. One more span ends while the queue is full. What happens?',
+          options: [
+            'A span is dropped',
+            'The request waits until there is room',
+            'The new span is sent on its own at once',
+          ],
+          answer: 0,
+          explain:
+            "When its queue is full, the batch span processor drops a span instead of waiting, so a slow backend does not slow the application; Python's SDK drops the oldest one queued.",
+        },
         body: `<p>A recorded span goes to a <em>span processor</em> when it ends. The usual one, the batch span processor, puts ended spans in a queue in memory instead of sending each one at once. By default the queue holds at most 2,048 spans (<code>OTEL_BSP_MAX_QUEUE_SIZE</code>).</p>
-<p>The queue lets a request finish without waiting for the network. The price is a limit: when the queue is full, the processor drops new spans rather than slow the application down. Here the four kept spans wait.</p>`,
+<p>The queue lets a request finish without waiting for the network. The price is a limit: when the queue is full, the processor drops spans rather than slow the application down; the Python SDK drops the oldest one waiting. Here the four kept spans wait.</p>`,
         code: `unset OTEL_TRACES_SAMPLER OTEL_TRACES_SAMPLER_ARG
 env | grep OTEL_BSP || echo 'no OTEL_BSP_* set, so the defaults apply:'
 # OTEL_BSP_MAX_QUEUE_SIZE=2048          OTEL_BSP_SCHEDULE_DELAY=5000 (ms)
@@ -187,6 +200,14 @@ docker logs otelcol 2>&1 | grep -m1 'Name *: checkout'   # on the host
       },
       {
         title: 'Instrumentation without code changes',
+        ask: {
+          kind: 'pick',
+          prompt:
+            'Most spans come from packages that wrap a library such as Flask and call the API for you. Which block are those packages installed into?',
+          answer: 'app',
+          explain:
+            'Instrumentation libraries run inside the application, so <code>opentelemetry-bootstrap</code> installs them into checkout, where they call the API for each request and query.',
+        },
         body: `<p>So far the code started its own span. Most spans come from <em>instrumentation libraries</em>: packages that wrap a web framework or a database driver and call the API for you, one span per HTTP request or SQL query. <code>opentelemetry-bootstrap</code> finds the libraries a Python application uses and installs the matching packages; the Java agent does the same job inside the JVM.</p>
 <p>Not every signal is equally finished. Traces and metrics are stable in the Python and JavaScript SDKs; their logs support is still in development.</p>`,
         code: `pip install -q flask && opentelemetry-bootstrap -a install
