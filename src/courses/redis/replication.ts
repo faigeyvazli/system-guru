@@ -123,6 +123,19 @@ redis-cli -h 10.0.0.2 INFO replication | grep -E '^(role|master_host)'
         code: `grep -i resync /var/log/redis/redis-server.log   # on 10.0.0.2; the path is its logfile setting
 # Partial resynchronization not possible (no cached master)
 # Full resync from master: 8c1f…:1048576`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'The empty replica at <code>10.0.0.2</code> connects to the primary. It has no replication ID or offset of its own. What must the primary send it?',
+          options: [
+            'Only the writes made from now on',
+            'A full copy of all its data',
+            'Its writes since it last started',
+          ],
+          answer: 1,
+          explain:
+            'Without an ID and offset, the primary cannot tell what the replica already holds, so it answers <code>+FULLRESYNC</code> and sends a snapshot of all its data.',
+        },
         blocks: [app(), pri(true), rep(true), ...primary(['off', 'off'])],
         links: [psync],
         rows: [
@@ -177,6 +190,14 @@ redis-cli -h 10.0.0.2 SET x 1
 # 2) "1048576"
 redis-cli -h 10.0.0.2 INFO replication | grep master_link_status
 # master_link_status:down`,
+        ask: {
+          kind: 'pick',
+          prompt:
+            "The link is about to break while the primary writes block 4. The primary keeps only the newest 1 MB of its stream in memory. Click the oldest block on the primary's row it will still keep.",
+          answer: 'p3',
+          explain:
+            'Each block is about 512 KB, so the newest 1 MB after block 4 is blocks 3 and 4, and block 3 is the oldest the primary can still resend.',
+        },
         blocks: [
           app(true),
           pri(),

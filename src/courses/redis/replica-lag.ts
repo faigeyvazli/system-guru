@@ -168,6 +168,15 @@ printf 'SET order:5 paid\\nWAIT 1 100\\n' | redis-cli -h redis-a
         code: `printf 'SET order:5 paid\\nWAIT 2 100\\n' | redis-cli -h redis-a
 # OK
 # (integer) 1      after 100 ms: only redis-b has it`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'The app now sends <code>WAIT 2 100</code>, and redis-c does not get order 5 within 100 milliseconds. What does <code>WAIT</code> return?',
+          options: ['Keeps waiting until redis-c has it', 'Fails with an error', 'Returns 1, the count it got'],
+          answer: 2,
+          explain:
+            '<code>WAIT</code> always returns how many replicas acknowledged, also when the timeout passes first, so the app must compare that number with the 2 it asked for.',
+        },
         blocks: [
           app(true),
           ...roles('primary', 'replica', 'replica', ['c']),
@@ -233,6 +242,14 @@ redis-cli -h redis-b GET order:6
 # for example:
 # slave0:ip=10.0.0.3,port=6379,state=online,offset=5320,lag=0,...
 # master_repl_offset:5320`,
+        ask: {
+          kind: 'pick',
+          prompt:
+            'Order 5 survives on redis-b and redis-c. Click the copy of order 5 that no <code>WAIT</code> ever counted.',
+          answer: 'c5',
+          explain:
+            'Both <code>WAIT</code> calls returned 1, and the replica that acknowledged was redis-b; redis-c got order 5 later on its own, so its copy survived by timing, not by any promise.',
+        },
         blocks: [
           app(),
           ...roles('down', 'primary', 'replica'),
