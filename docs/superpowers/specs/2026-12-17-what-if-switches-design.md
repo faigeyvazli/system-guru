@@ -59,11 +59,11 @@ Pure helpers in a new `src/lib/iso/whatif.ts` (no DOM, usable at build time and 
   pressed when the page opens. Each button is at least 44px in both directions, answers hover and press, and has the
   site's focus ring. Colours and spacing from the tokens.
 - **Where it matters:** one line under the switch, "Changes steps 3 and 5" (`changedWords`), in the muted text
-  colour. In the step bar, a replaced step's segment carries a small notch (drawn with CSS, `aria-hidden`), so the
-  reader sees which steps to look at. Step bar names ("Step 4: <title>") and step list titles follow the version
+  colour. In the step bar, a replaced step's segment carries a small notch (drawn with CSS, `aria-hidden`, in the
+  warn colour, amber), so the reader sees which steps to look at. Step bar names ("Step 4: <title>") and step list titles follow the version
   on stage.
 - **Off the lesson's path:** while the other value is on, a kicker above the step title reads
-  "What if fillfactor = 100" (mono, accent colour). It is part of the narrative, so the step text's live region does
+  "What if fillfactor = 100" (mono, warn colour: amber, not the accent, which the pressed button uses). It is part of the narrative, so the step text's live region does
   not announce it twice: the switch's pressed state already says which value is on.
 - **Server-rendered:** the switch, the line and the notches are in the HTML, so the page does not move when the script
   loads. Hidden without JavaScript, like the other player controls (`<noscript><style>` in `LessonPlayer.astro`).
@@ -74,8 +74,11 @@ Pure helpers in a new `src/lib/iso/whatif.ts` (no DOM, usable at build time and 
 - **Flip:** the player swaps its step list (`stepsFor`) and redraws the current step with `IsoStage.go()`, the same
   in-place swap the progress map uses. The stage diffs by block id, so a replaced step morphs; under
   `prefers-reduced-motion` it swaps at once, as between steps today. The step title, body, code (and its copy
-  button), inspector rows, step bar tips and step list titles change with it. Focus stays on the pressed button.
-- **Shared step:** a flip on a step that is not replaced changes nothing on stage; the text stays too. The
+  button), inspector rows, step bar tips and step list titles change with it. Focus stays on the pressed button,
+  whether or not the browser focuses a clicked button. The pressed button does nothing on click and does not answer
+  hover or press (default cursor); the other one does. An answer's feedback line goes with the replaced step text.
+- **Shared step:** a flip on a step that is not replaced changes nothing on stage; the text stays too, and so does
+  an answer's feedback line. The
   "Changes steps …" line says where to look.
 - **Frame:** `sceneViewBox(scene)` measures the replacement steps as well, so the stage frame is the same for both
   values and nothing jumps on a flip.
@@ -84,9 +87,11 @@ Pure helpers in a new `src/lib/iso/whatif.ts` (no DOM, usable at build time and 
   step does now) and then flips; focus stays on the switch.
 - **Progress:** steps reached count in either version; the step numbers are the same. Finishing the lesson on either
   value marks it done.
-- **Links:** `#step-N` opens step N on the lesson's own value. The switch is not saved; every visit starts on the
+- **Links:** `#step-N` opens step N on the lesson's own value, also as a hash change on an open page (the finish
+  panel's "Try again" sets `#step-1`, so its questions ask again). The switch is not saved; every visit starts on the
   lesson's own value.
-- **Autoplay:** works on either value; flipping does not stop or start it.
+- **Autoplay:** works on either value; flipping does not stop or start it. A flip on a replaced step restarts the
+  step timer, since the reader has new text to read; a flip on a shared step leaves the timer running.
 - **Keys:** the switch's buttons take Enter and Space as buttons do; the player's ← → keep stepping.
 - **No JavaScript:** the printed steps are the lesson's own version, followed by one line: "With fillfactor 100,
   steps 3 and 5 differ. Turn on JavaScript to see them." (`changedWords`).

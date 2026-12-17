@@ -212,18 +212,24 @@ export function mountPlayer(root: HTMLElement) {
 
   /**
    * Flip the what-if switch: swap the step list and redraw the current step in place, so the stage morphs. A step
-   * both values share is left alone. An open question closes unanswered; focus stays on the switch.
+   * both values share is left alone. An open question closes unanswered. A flip from the switch keeps focus on the
+   * pressed button; `redraw: false` leaves the redraw to the caller. Returns whether it flipped.
    */
-  function flip(to: 0 | 1) {
-    if (to === which || !scene.whatIf) return;
-    closeQuestion();
+  function flip(to: 0 | 1, opts: { redraw?: boolean; fromSwitch?: boolean } = {}): boolean {
+    if (to === which || !scene.whatIf) return false;
+    const moved = closeQuestion();
     which = to;
     const was = scene.steps[current];
     scene.steps = stepsFor({ ...scene, steps: own }, to);
     ui.whatif.forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.whatifOption) === to)));
     if (ui.whatifKicker) ui.whatifKicker.hidden = to === 0;
     nameSteps();
-    if (scene.steps[current] !== was) show(current, { redraw: true });
+    if (opts.redraw !== false && scene.steps[current] !== was) show(current, { redraw: true });
+    // Browsers differ on whether a click focuses a button (Safari does not), and closing a question moves focus to Next.
+    if (opts.fromSwitch && (moved || !ui.whatif.includes(document.activeElement as HTMLButtonElement))) {
+      ui.whatif.find((b) => Number(b.dataset.whatifOption) === to)?.focus();
+    }
+    return true;
   }
 
   function answer(value: number | string) {
@@ -355,7 +361,9 @@ export function mountPlayer(root: HTMLElement) {
       show(Number(b.dataset.goto));
     }),
   );
-  ui.whatif.forEach((b) => b.addEventListener('click', () => flip(Number(b.dataset.whatifOption) === 1 ? 1 : 0)));
+  ui.whatif.forEach((b) =>
+    b.addEventListener('click', () => flip(Number(b.dataset.whatifOption) === 1 ? 1 : 0, { fromSwitch: true })),
+  );
 
   if (useHash) {
     document.addEventListener('keydown', (e) => {
@@ -375,7 +383,10 @@ export function mountPlayer(root: HTMLElement) {
     });
     window.addEventListener('hashchange', () => {
       const m = location.hash.match(/^#step-(\d+)$/);
-      if (m) show(Number(m[1]) - 1, { fromHash: true });
+      if (!m) return;
+      // #step-N opens step N on the lesson's own value ("Try again" relies on it to ask again).
+      const flipped = which === 1 && flip(0, { redraw: false });
+      show(Number(m[1]) - 1, { fromHash: true, redraw: flipped });
     });
   }
 

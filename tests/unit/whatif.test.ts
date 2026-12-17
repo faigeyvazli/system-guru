@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { legendFor } from '@/lib/iso/labels';
 import { sceneViewBox } from '@/lib/iso/stage';
 import { changedSteps, changedWords, stepsFor, whatIfProblems } from '@/lib/iso/whatif';
 import type { Scene, Step, WhatIf } from '@/lib/iso/types';
@@ -82,5 +83,13 @@ describe('sceneViewBox', () => {
   it('makes room for blocks that only the other value draws', () => {
     const s = withSwitch({ 2: step('two, far', 12.14), 3: step('three, far', 12.14) });
     expect(sceneViewBox(s)).not.toBe(sceneViewBox(base()));
+  });
+});
+
+describe('legendFor', () => {
+  it('counts kinds that only the replacement steps use, after the own steps', () => {
+    const dead = step('two, gone', 0.14, { blocks: [{ id: 'a', x: 0.14, y: 0.14, kind: 'dead' }] });
+    expect(legendFor(withSwitch({ 2: dead })).map((e) => e.kind)).toEqual(['live', 'dead']);
+    expect(legendFor(base()).map((e) => e.kind)).toEqual(['live']);
   });
 });

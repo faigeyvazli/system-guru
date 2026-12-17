@@ -87,12 +87,13 @@ const w = scene.whatIf;
   .whatif__btn:active {
     background: color-mix(in srgb, var(--accent) 22%, transparent);
   }
-  .whatif__btn[aria-pressed='true'] {
+  /* The pressed value is the one on stage: a click does nothing, so it does not answer hover or press. */
+  .whatif__btn[aria-pressed='true'],
+  .whatif__btn[aria-pressed='true']:hover,
+  .whatif__btn[aria-pressed='true']:active {
     background: var(--accent);
     color: var(--accent-ink);
-  }
-  .whatif__btn[aria-pressed='true']:hover {
-    background: var(--accent-hover);
+    cursor: default;
   }
   .whatif__note {
     font-size: var(--step--1);

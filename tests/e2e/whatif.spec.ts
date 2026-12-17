@@ -86,6 +86,37 @@ test('a question open at the flip closes, and focus stays on the switch', async 
   await expect(other(page)).toBeFocused();
 });
 
+test("#step-N goes back to the lesson's own value, so the questions ask again", async ({ page }) => {
+  await open(page, 4);
+  await other(page).click();
+  await expect(kicker(page)).toBeVisible();
+  // "Try again" on the finish panel sets #step-1 and dispatches hashchange; a plain hash change does the same.
+  await page.evaluate(() => {
+    location.hash = '#step-1';
+  });
+  await expect(index(page)).toHaveText('Step 1 of 6');
+  await expect(own(page)).toHaveAttribute('aria-pressed', 'true');
+  await expect(kicker(page)).toBeHidden();
+  await next(page).click();
+  await expect(index(page)).toHaveText('Step 2 of 6');
+  await expect(title(page)).toHaveText('Updates stay on the page when they can');
+  await next(page).click();
+  await expect(panel(page)).toBeVisible();
+});
+
+test.describe('with motion', () => {
+  test.use({ reducedMotion: 'no-preference' });
+
+  test('a flip morphs the stage and flipping back restores it', async ({ page }) => {
+    await open(page, 4);
+    await expect(block(page, 't1')).toHaveCount(1);
+    await other(page).click();
+    await expect(block(page, 't1')).toHaveCount(0);
+    await own(page).click();
+    await expect(block(page, 't1')).toHaveCount(1);
+  });
+});
+
 test('the keyboard reaches and presses both buttons', async ({ page }) => {
   await open(page, 1);
   await own(page).focus();

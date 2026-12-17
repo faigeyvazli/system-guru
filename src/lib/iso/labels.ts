@@ -38,10 +38,14 @@ export const STATE_LABEL: Record<RowState, string> = {
   warning: 'at risk',
 };
 
-/** Legend entries for a scene: explicit, or every kind that appears, in first-seen order. */
+/**
+ * Legend entries for a scene: explicit, or every kind that appears, in first-seen order (the lesson's own steps,
+ * then the what-if switch's replacement steps).
+ */
 export function legendFor(scene: Scene) {
   if (scene.legend) return scene.legend;
   const seen = new Set<BlockKind>();
-  for (const step of scene.steps) for (const b of step.blocks) seen.add(b.kind);
+  const steps = [...scene.steps, ...Object.values(scene.whatIf?.steps ?? {})];
+  for (const step of steps) for (const b of step.blocks) seen.add(b.kind);
   return [...seen].map((kind) => ({ kind, label: KIND_LABEL[kind] }));
 }
