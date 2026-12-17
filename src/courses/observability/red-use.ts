@@ -151,6 +151,15 @@ export const lesson: Lesson = {
       },
       {
         title: 'Errors are a share of traffic',
+        ask: {
+          kind: 'choose',
+          prompt:
+            'In the lab, Prometheus has answered no 5xx request yet. What does the error ratio, 5xx requests per second divided by all requests per second, return?',
+          options: ['<code>0</code>', 'An empty result', '<code>NaN</code>'],
+          answer: 1,
+          explain:
+            'No series with a 5xx code exists yet, so the top of the division selects nothing, and dividing nothing by something gives an empty result, not 0.',
+        },
         body: `<p>Errors count the requests that fail. Divide the failures by all requests and the number reads the same at any traffic: 1% is 1% at night and at noon. The same counter carries the status <code>code</code>, so a regular expression picks the 5xx answers.</p>
 <p>In the lab the answer is an empty list, not 0. Prometheus has answered no 5xx yet, so no series with such a code exists, and dividing nothing by something gives nothing. The last lesson of this course comes back to empty answers.</p>`,
         code: `curl -s localhost:9090/api/v1/query --data-urlencode 'query=
@@ -183,6 +192,14 @@ export const lesson: Lesson = {
       },
       {
         title: 'RED: the same three everywhere',
+        ask: {
+          kind: 'choose',
+          prompt: 'The RED method gives every service three of the four golden signals. Which one does it leave out?',
+          options: ['Traffic', 'Latency', 'Saturation'],
+          answer: 2,
+          explain:
+            'RED is Rate, Errors and Duration: rate is traffic and duration is latency, so saturation is the golden signal it leaves out.',
+        },
         body: `<p>Tom Wilkie's <em>RED method</em> picks three of the four for every request-driven service: Rate, Errors and Duration. Rate is traffic, Duration is latency. The golden signals are RED plus saturation.</p>
 <p>The point is sameness. Give every service the same three charts, split by the same labels, and people can be on call for code they did not write. Grouped by <code>handler</code>, Prometheus shows which of its pages takes the traffic.</p>`,
         code: `curl -s localhost:9090/api/v1/query --data-urlencode \\
