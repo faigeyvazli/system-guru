@@ -122,6 +122,13 @@ EOF
 kubectl apply -f db.yaml
 docker exec kind-control-plane ls /var/local-path-provisioner
 # pvc-3f1c…_default_data   (the name is an example)`,
+        ask: {
+          kind: 'pick',
+          prompt: 'Pod db, which uses the claim, has just been created. Which block will now create the volume?',
+          answer: 'prov',
+          explain:
+            'The StorageClass only names the local-path provisioner, which watches for claims and creates a directory on the chosen node once a pod needs one; kubectl only sends objects to the API server.',
+        },
         blocks: [kubectl(), prov(true), sc(), pvc(false), pod('db', 'starting', true), dir(true)],
         links: [to('prov', 'dir')],
         rows: [pvcRow('Pending', 'node chosen', 'new'), podRow('ContainerCreating', 'new'), dirRow('just created')],
@@ -163,6 +170,19 @@ kubectl delete pod db
 kubectl apply -f db.yaml
 kubectl exec db -- cat /data/note
 # hello`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'Pod db writes a file to <code>/data</code>, then the pod is deleted. What happens to the claim and its directory?',
+          options: [
+            'Both are deleted with the pod',
+            'The claim stays, the directory is emptied',
+            'Both stay, and the file is still there',
+          ],
+          answer: 2,
+          explain:
+            'A claim and its volume live apart from any pod, so deleting the pod changes neither, and the next pod that names the claim finds the same file.',
+        },
         blocks: [kubectl(true), prov(), sc(), pvc(true), pv(), pod('db2', 'running', true), dir(true)],
         links: [to('db2', 'dir'), to('pv', 'dir')],
         rows: [
