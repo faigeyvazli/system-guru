@@ -133,12 +133,7 @@ test('no serious axe violations with the switch flipped', async ({ page }) => {
   await open(page, 4);
   await other(page).click();
   await expect(title(page)).toHaveText('VACUUM frees every dead pointer');
-  // At 375px this lesson's SQL overflows the code panel on every step, flipped or not, and CodeBlock's <pre> is not
-  // focusable: a code panel matter, not the switch's, so that one rule is left out here.
-  const result = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-    .disableRules(['scrollable-region-focusable'])
-    .analyze();
+  const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   const serious = result.violations
     .filter((v) => v.impact === 'serious' || v.impact === 'critical')
     .map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`);
