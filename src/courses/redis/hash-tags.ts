@@ -107,6 +107,14 @@ redis-cli -p 7000 CLUSTER KEYSLOT user:1000:email   # (integer) 5044`,
 <p>The rule is one slot, not one node. A slot is the unit that moves between nodes, so these two slots could sit on different nodes tomorrow. A command that worked today would then start to fail, so Redis refuses it from the start.</p>`,
         code: `redis-cli -c -p 7001 MGET user:1000:profile user:1000:cart
 # (error) CROSSSLOT Keys in request don't hash to the same slot`,
+        ask: {
+          kind: 'pick',
+          prompt:
+            '<code>user:1000:profile</code> hashes to slot 8918. Click the slot range of the node that stores it.',
+          answer: 'rB',
+          explain:
+            'Slot 8918 falls between 5461 and 10922, so B owns it, and B also owns slot 7185 of <code>user:1000:cart</code>.',
+        },
         blocks: [...ranges(['B']), app(true), name(), email(), profile(true), cart(true)],
         links: sends('profile', 'cart'),
         rows: [
@@ -133,6 +141,15 @@ redis-cli -p 7000 CLUSTER KEYSLOT '{user:1000}:name'   # (integer) 1649`,
 redis-cli -p 7000 CLUSTER KEYSLOT bar               # (integer) 5061
 redis-cli -p 7000 CLUSTER KEYSLOT 'foo{{bar}}zap'   # (integer) 4015
 redis-cli -p 7000 CLUSTER KEYSLOT 'foo{}{bar}'      # (integer) 8363`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'Redis takes the first <code>{</code> in a key name and the first <code>}</code> after it. Which part of <code>foo{}{bar}</code> does it hash?',
+          options: ['<code>bar</code>', '<code>{bar}</code>', 'The whole name'],
+          answer: 2,
+          explain:
+            'Redis looks only at the first <code>{</code> and the next <code>}</code>; here they hold nothing, and an empty pair is no tag, so the whole name is hashed.',
+        },
         blocks: [...ranges(), app(), ...tagged()],
         rows: [
           row(['foo{bar}{zap}', 'bar', '5061', 'A :7000'], 'live', 'tag'),

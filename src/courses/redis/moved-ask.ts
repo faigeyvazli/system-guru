@@ -127,6 +127,19 @@ export const lesson: Lesson = {
 <p>A Redis node never forwards a command to another node. Finding the right node is the client's job, and the reply tells it where to go.</p>`,
         code: `redis-cli -p 7000 GET foo
 # (error) MOVED 12182 127.0.0.1:7002`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'The app sends <code>GET foo</code> to A. <code>foo</code> is in slot 12182, which C owns. What does A do?',
+          options: [
+            'Replies with an error that names C',
+            'Fetches foo from C and returns it',
+            'Replies nil, as A has no foo',
+          ],
+          answer: 0,
+          explain:
+            'Nodes never pass commands on: A replies <code>MOVED 12182 127.0.0.1:7002</code>, and the client must send the command to C itself.',
+        },
         blocks: [...ranges(START, ['C']), app(), hello(), foo(true), reply('A', 7, 'MOVED')],
         links: [asks('rA'), redirect('replyA', 'rC')],
         rows: mapRows(MAP_EMPTY),
@@ -208,6 +221,14 @@ export const lesson: Lesson = {
 OK
 127.0.0.1:7001> GET user:16130
 "Mia"`,
+        ask: {
+          kind: 'pick',
+          prompt:
+            'B holds <code>user:16130</code> but does not own slot 10923 yet. The app sends B a plain <code>GET user:16130</code>. Which node does B send it to? Click that node’s 10923 block.',
+          answer: 'mC',
+          explain:
+            'B only marks slot 10923 as importing and C still owns it, so B replies <code>MOVED 10923 127.0.0.1:7002</code> unless the command comes right after <code>ASKING</code>.',
+        },
         blocks: [...ranges(MOVING), moving('B', true), moving('C'), app(), hello(), foo(), u16130(true), u13642('C')],
         links: [asks('u16130')],
         rows: DURING,

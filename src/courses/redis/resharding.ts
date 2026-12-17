@@ -166,6 +166,14 @@ redis-cli -p 7002 MIGRATE 127.0.0.1 7003 "" 0 60000 \\
 # "Noa"
 redis-cli -p 7002 GET user:16130
 # (error) ASK 10923 127.0.0.1:7003`,
+        ask: {
+          kind: 'pick',
+          prompt:
+            'The app’s map still sends slot 10923 to C. Click the key whose <code>GET</code> C still answers itself.',
+          answer: 'k20681',
+          explain:
+            '<code>MIGRATE</code> has moved <code>user:13642</code> and <code>user:16130</code> to D, so C still has only <code>user:20681</code>; for the other two it replies ASK.',
+        },
         blocks: [
           range('C', '10924–16383'),
           moving('C'),
@@ -187,6 +195,15 @@ redis-cli -p 7002 GET user:16130
 <p>C replies with a <em>TRYAGAIN error</em>: the slot is moving, try later. The command must wait until the slot is whole again. Multi-key commands on keys that sit together on one node keep working.</p>`,
         code: `redis-cli -p 7002 MGET user:16130 user:20681
 # (error) TRYAGAIN Multiple keys request during rehashing of slot`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'The app sends <code>MGET user:16130 user:20681</code> to C. One key is on D, the other still on C. What does C reply?',
+          options: ['An ASK redirect to D', 'A TRYAGAIN error', 'A CROSSSLOT error'],
+          answer: 1,
+          explain:
+            'Both keys are in slot 10923, so there is no CROSSSLOT, but C holds only one of them and cannot split the command, so it replies TRYAGAIN until the slot is whole.',
+        },
         blocks: [
           range('C', '10924–16383'),
           moving('C', true),
