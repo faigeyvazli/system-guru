@@ -59,6 +59,7 @@ src/
   lib/iso/labels.ts     Default legend words per block kind (KIND_LABEL)
   lib/iso/question.ts   Lesson-question helpers: questionSteps, placeOf / blockName (how a block is named),
                         answerHtml, feedbackHtml, and questionProblems (every rule `npm test` enforces)
+  lib/iso/whatif.ts     What-if switches: stepsFor, changedSteps, changedWords, whatIfProblems
   lib/quiz.ts           Answers in localStorage ("<course>/<slug>" → step → right), scoreOf, scoreWords, quizOf,
                         clearAnswers, watchQuiz
   lib/sql.ts            Tiny SQL highlighter (build time and browser)
@@ -98,7 +99,7 @@ src/
                         ContinueCard, CourseStrip (the short course list), LessonAnatomy (a real lesson step, its four parts numbered)
   components/lesson/    LessonPlayer (stage + step text), Inspector, CodeBlock (code panel; its own script copies), StepList,
                         LessonHeader (crumbs, Course button, meta, prerequisites), CourseDrawer, LessonEnd (finish panel, score),
-                        StaticQuestion (a question printed for the no-JS step list)
+                        StaticQuestion (a question printed for the no-JS step list), WhatIfSwitch (the what-if switch row)
   components/course/    CourseMap (the progress map card on /courses/), CoursePanels (one wide panel per course, on /courses/), LessonRow, JumpBar (module outline / sticky number row), StatusFilter (chips + empty state),
                         CourseOutline (compact modules and lessons; used by the course drawer only)
   styles/               tokens.css, base.css, iso.css
@@ -114,10 +115,10 @@ src/
 tests/
   unit/                 Vitest: SQL and shell highlighters, progress, continue, theme, flat label size, lesson-data
                         checker (per course, against docs/curricula), palette rules (palette.test.ts, maths in color.ts), the progress
-                        map's scene builder (map.test.ts)
+                        map's scene builder (map.test.ts), the what-if checker (whatif.test.ts)
   e2e/                  Playwright: visual (screenshots), styles (computed-style JSON), stage states,
                         a11y (axe + keys), theme, header (14 widths), search, home, course-page, drawer,
-                        lesson-page, progress, questions, map (map.spec.ts); helpers.ts; fixtures.ts (seedProgress, seedLegacyProgress);
+                        lesson-page, progress, questions, map (map.spec.ts), what-if (whatif.spec.ts); helpers.ts; fixtures.ts (seedProgress, seedLegacyProgress);
                         baselines in __screenshots__/<project>/
 ```
 
@@ -186,6 +187,14 @@ tests/
   answer to the feedback line. Every question UI is built by script only when asked (a `<template data-question-tpl>`
   in `LessonPlayer.astro` plus JS), so a page with no saved answers renders as before and no baseline moves; keep it
   so. No questions without a slug (home page).
+- **What-if switches:** a lesson with `scene.whatIf` shows a switch row above the stage (`WhatIfSwitch`: the label, two
+  `aria-pressed` buttons for the values, "Changes steps …"). A flip stays on the step and redraws it in place
+  (`IsoStage.go`); the pressed button is inert and focus stays on the button pressed. Step bar segments of replaced
+  steps get a notch, and the kicker reads "What if <label> = <value>"; the kicker and notches use `--warn` (amber).
+  Step names follow the version on stage (`nameSteps`). A question is never asked on the other value (an open one
+  closes); a flip on a replaced step removes an answer's feedback line, on a shared step it stays. Not saved;
+  `#step-N` and a hashchange return to the lesson's own value, and progress is unchanged. Hidden without JavaScript,
+  where one printed line names the other value's steps. `tests/e2e/whatif.spec.ts` covers it.
 - **Lesson on mobile, visual vs DOM order:** below 1024px the screen reads stage, step text, inspector, step list,
   controls. The DOM keeps the desktop grouping (`.player__visual`: stage, inspector; `.player__text`: step text
   and SQL, controls, step list), because the desktop layout is two columns of exactly those groups. Below 1024px
@@ -251,7 +260,10 @@ tests/
   `src/lib/iso/labels.ts`. A new kind needs the `BlockKind` union, four `--kind-<kind>-top|left|right|on`
   variables (each a `light-dark()` pair; the five `course-*` kinds of the progress map copy the `--brand-<id>-top|left|right`
   colours, and a palette test keeps them equal) and one `:is(.iso-block, .swatch)[data-kind=…]` rule in `iso.css`, and a word in `KIND_LABEL`.
-  A lesson can override the legend with `scene.legend`.
+  A lesson can override the legend with `scene.legend`; `legendFor` also counts kinds from what-if replacement steps.
+- `Scene.whatIf` (`label`, `options`: two values, the lesson's own first, `steps` keyed by 1-based number) holds whole
+  replacement steps for the other value. They keep the block ids of the step they replace and have no `ask`.
+  `sceneViewBox` measures both values, so the stage never resizes on a flip.
 - A scene can have several floors (`scene.floors`, e.g. a heap page and its TOAST table). Keep floors apart
   in y by at least 2 so blocks on the front floor do not cover the back one, and by 3 where a front floor's
   blocks stand in the columns of a numbered floor behind it.
@@ -317,6 +329,20 @@ checker:
 - Check every answer against the docs for the lesson's version range; wrong options must be wrong across it.
 - Keep `update-writes-new-row` step 2 free of a question (`a11y.spec` presses → from step 1).
 
+**What-if switches.** Six lessons let the reader flip one setting and watch the steps that depend on it redraw:
+`vacuum-cleans-up` (index on balance: no / yes; steps 2, 4, 5, 6), `uuid-page-splits` (fillfactor 90 / 100; all 7
+steps), `work-mem` (work_mem 4MB / 2000MB; steps 1, 3, 4, 5, 6), `isolation-levels` (isolation: RR, then RC / RC, then
+RR; steps 4, 5, which swap the levels), `ctes` (CTE: no keyword / MATERIALIZED; steps 1, 2, 3) and `lock-queue`
+(lock_timeout: off / 2s; steps 3 to 7). `whatIfProblems` in `src/lib/iso/whatif.ts` fails `npm test` on: no label; not
+two different values; fewer than two replaced steps, a step the lesson lacks or one equal to what it replaces; an
+`ask`; text outside 60 to 110 words; exclamation marks or hype words. Every step check also runs on replacement steps,
+and `lessons.test.ts` requires their blocks to stay inside the lesson's own frame. Beyond the checker:
+
+- Replace every step the other value makes untrue, not only the obvious one.
+- A replacement step must stand alone for a reader who flips at step 1: define any term whose defining step it
+  replaces.
+- Check claims for the whole version range, on both values.
+
 ## Design rules
 
 The two design skills in `.claude/skills/` are the reference:
@@ -373,6 +399,7 @@ Project-specific:
   every Observability lesson title and summary, `home` the course list and lesson counts, `courses` (`/courses/`) the progress map card and the course panels, `map` the map card alone with progress seeded, `lesson` and
   the first stage hold `update-writes-new-row`, and the stage snapshots also read `gist-exclusion`,
   `checkpoints`, `table-pages` and `vacuum-cleans-up`.
+- `whatif` is a player screenshot of `vacuum-cleans-up` step 4 with the other value ("yes") on.
 - `question-choose` and `question-pick` are player screenshots of an open question (controls masked). Questions
   appear only after Next, so a baseline that moves with no saved answers is a bug, not a re-record.
 - For an intended change, review the diff first, then re-record only the affected snapshots by test title,

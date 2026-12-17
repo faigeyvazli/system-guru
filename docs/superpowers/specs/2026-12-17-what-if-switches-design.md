@@ -98,14 +98,18 @@ Pure helpers in a new `src/lib/iso/whatif.ts` (no DOM, usable at build time and 
 
 ## The six lessons
 
-| Lesson             | The switch                                                                    |
-| ------------------ | ----------------------------------------------------------------------------- |
-| `vacuum-cleans-up` | an index on `balance`: none (HOT updates, a redirect) vs one (no HOT, every pointer freed) |
-| `uuid-page-splits` | random UUIDs vs time-ordered UUIDs                                            |
-| `work-mem`         | a small vs a large `work_mem`                                                 |
-| `isolation-levels` | READ COMMITTED vs REPEATABLE READ                                             |
-| `ctes`             | folded in vs `MATERIALIZED`                                                   |
-| `lock-queue`       | no `lock_timeout` vs `lock_timeout` set                                       |
+| Lesson             | Label             | Values                       | Replaced steps |
+| ------------------ | ----------------- | ---------------------------- | -------------- |
+| `vacuum-cleans-up` | index on balance  | no / yes                     | 2, 4, 5, 6     |
+| `uuid-page-splits` | fillfactor        | 90 / 100                     | 1 to 7         |
+| `work-mem`         | work_mem          | 4MB / 2000MB                 | 1, 3, 4, 5, 6  |
+| `isolation-levels` | isolation         | RR, then RC / RC, then RR    | 4, 5           |
+| `ctes`             | CTE               | no keyword / MATERIALIZED    | 1, 2, 3        |
+| `lock-queue`       | lock_timeout      | off / 2s                     | 3 to 7         |
+
+`uuid-page-splits` and `isolation-levels` got different settings than planned, agreed with the user: fillfactor
+instead of random vs time-ordered UUIDs (which the lesson already walks through), and a swap of the two steps' levels
+(the lesson has no single level).
 
 - `vacuum-cleans-up` was first planned as fillfactor 100 vs 90, but its stage is one page: a full page would send
   the new versions to a page the stage does not draw. An index on `balance` shows the same lesson (HOT or not) on
