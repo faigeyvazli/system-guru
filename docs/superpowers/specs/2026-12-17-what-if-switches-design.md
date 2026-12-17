@@ -1,0 +1,153 @@
+# What-if switches — design
+
+Agreed 2026-12-17. Part C of four that make the site more active (A lesson questions, shipped; B progress map,
+shipped; C what-if switches; D playground). A lesson can carry a switch between two values of one setting. Flipping it
+keeps the reader on the same step and morphs the stage, text, code and table into the other value's version of that
+step.
+
+Decisions taken with the user:
+
+- Content: six PostgreSQL lessons first (below). Other courses later, as their own content changes. The engine works
+  for every course from day one.
+- Flip: the player stays on the step it is on. Both versions have the same steps; a replaced step morphs on stage.
+- Questions: paused on the other value. Steps play without asking and the score does not change.
+- Data: the scene lists only the steps that change; each listed step replaces that step number whole.
+
+## Out of scope
+
+Saving the switch, putting it in the URL, more than two values, more than one switch per lesson, questions about the
+other value, indexing the other value's text in search, side-by-side comparison, switches outside the lesson player
+(home page anatomy).
+
+---
+
+## Data
+
+In `src/lib/iso/types.ts`:
+
+```ts
+export interface WhatIf {
+  /** The setting's name, shown in mono: 'fillfactor', 'work_mem', 'lock_timeout'. */
+  label: string;
+  /** [the lesson's own value, the other value], shown on the two buttons: ['90', '100']. */
+  options: [string, string];
+  /** Step number (1-based) → the whole step under the other value. */
+  steps: Record<number, Step>;
+}
+// Scene.whatIf?: WhatIf
+```
+
+- A replacement step is a complete `Step`: title, body, code, blocks, links, rows. It never has an `ask`.
+- It keeps the block ids of the step it replaces wherever the block is the same physical thing, so the stage morphs
+  (glide, drop, sink, hop) instead of rebuilding.
+- Lesson files stay data only. A lesson builds its replacement steps with the same helpers (`slot`, `tup`, `pillar`,
+  `row`) and may share constants between both versions.
+
+Pure helpers in a new `src/lib/iso/whatif.ts` (no DOM, usable at build time and in the browser):
+
+- `stepsFor(scene, which: 0 | 1): Step[]` — `scene.steps` for 0; for 1, the same list with each listed step replaced.
+- `changedSteps(scene): number[]` — the replaced step numbers, ascending (1-based).
+- `changedWords(scene): string` — "step 3", "steps 3 and 5", "steps 2, 3 and 5".
+- `whatIfProblems(scene): string[]` — the switch rules below; empty when the lesson has no `whatIf`.
+
+## Look
+
+- **Switch:** in the stage card's top row, beside the legend, wrapping above it below 640px. A mono label
+  "What if" and the setting's name (`fillfactor`), then two buttons with the two values, the lesson's own first.
+  The buttons sit in a `role="group"` named "What if: fillfactor" and use `aria-pressed`; the lesson's own value is
+  pressed when the page opens. Each button is at least 44px in both directions, answers hover and press, and has the
+  site's focus ring. Colours and spacing from the tokens.
+- **Where it matters:** one line under the switch, "Changes steps 3 and 5" (`changedWords`), in the muted text
+  colour. In the step bar, a replaced step's segment carries a small notch (drawn with CSS, `aria-hidden`), so the
+  reader sees which steps to look at. The step bar's segment names stay "Step N".
+- **Off the lesson's path:** while the other value is on, a kicker above the step title reads
+  "What if fillfactor = 100" (mono, accent colour). It is part of the narrative, so the step text's live region does
+  not announce it twice: the switch's pressed state already says which value is on.
+- **Server-rendered:** the switch, the line and the notches are in the HTML, so the page does not move when the script
+  loads. Hidden without JavaScript, like the other player controls (`<noscript><style>` in `LessonPlayer.astro`).
+- Lessons without `whatIf` render exactly as now: no switch markup, no notches, no new classes on existing elements.
+
+## Behaviour
+
+- **Flip:** the player swaps its step list (`stepsFor`) and redraws the current step with `IsoStage.go()`, the same
+  in-place swap the progress map uses. The stage diffs by block id, so a replaced step morphs; under
+  `prefers-reduced-motion` it swaps at once, as between steps today. The step title, body, code (and its copy
+  button), inspector rows, step bar tips and step list titles change with it. Focus stays on the pressed button.
+- **Shared step:** a flip on a step that is not replaced changes nothing on stage; the text stays too. The
+  "Changes steps …" line says where to look.
+- **Frame:** `sceneViewBox(scene)` measures the replacement steps as well, so the stage frame is the same for both
+  values and nothing jumps on a flip.
+- **Questions:** while the other value is on, the player never asks (`ask` is skipped on Next, →, autoplay). Answers
+  already saved stay, and the score is unchanged. Flipping while a question is open closes it unanswered (as leaving a
+  step does now) and then flips; focus stays on the switch.
+- **Progress:** steps reached count in either version; the step numbers are the same. Finishing the lesson on either
+  value marks it done.
+- **Links:** `#step-N` opens step N on the lesson's own value. The switch is not saved; every visit starts on the
+  lesson's own value.
+- **Autoplay:** works on either value; flipping does not stop or start it.
+- **Keys:** the switch's buttons take Enter and Space as buttons do; the player's ← → keep stepping.
+- **No JavaScript:** the printed steps are the lesson's own version, followed by one line: "With fillfactor 100,
+  steps 3 and 5 differ. Turn on JavaScript to see them." (`changedWords`).
+
+## The six lessons
+
+| Lesson             | The switch                                                                    |
+| ------------------ | ----------------------------------------------------------------------------- |
+| `vacuum-cleans-up` | fillfactor: room left on the page (a HOT update) vs a full page (a new index entry) |
+| `uuid-page-splits` | random UUIDs vs time-ordered UUIDs                                            |
+| `work-mem`         | a small vs a large `work_mem`                                                 |
+| `isolation-levels` | READ COMMITTED vs REPEATABLE READ                                             |
+| `ctes`             | folded in vs `MATERIALIZED`                                                   |
+| `lock-queue`       | no `lock_timeout` vs `lock_timeout` set                                       |
+
+- The exact values, and which steps change, are settled while writing each lesson, against the docs for the
+  lesson's version range. Every replaced step follows the lesson rules in CLAUDE.md (60–110 words, one new term,
+  one runnable statement, plain words).
+- Where a lesson already walks through both values in turn (`uuid-page-splits`, `isolation-levels`), the other
+  version replaces only steps where it adds something the lesson does not show. If no such steps exist, the lesson
+  gets a different setting, agreed with the user before it is written.
+
+## Checks
+
+`npm test` (in `lessons.test.ts` and the stage tests) runs every replacement step through the same checks as a
+normal step: unique block ids, links that join blocks on stage, inspector cells that match the columns, flat labels
+and floor labels that fit, arrows clear of labels, face numbers uncovered, 60–110 words, no hype words or
+exclamation marks. The palette ΔE rule counts kinds that only appear in replacement steps.
+
+`whatIfProblems` adds:
+
+- `label` not empty; two options, both not empty, different from each other.
+- At least two replaced steps; every step number an integer from 1 to the lesson's step count.
+- A replacement differs from the step it replaces (title, body, code, blocks or rows).
+- A replacement has no `ask`.
+
+End-to-end, a new `tests/e2e/whatif.spec.ts` on `vacuum-cleans-up`:
+
+- The switch starts on the lesson's own value; the line names the replaced steps; the notched segments are the
+  replaced ones.
+- A flip on a replaced step keeps the step number, changes the stage blocks, the title and the code, and shows the
+  kicker; flipping back restores them.
+- On the other value, Next into a step with `ask` plays it without a question.
+- A question open at the flip closes; focus is on the switch.
+- axe passes with the switch flipped; keyboard reaches and presses both buttons.
+- A lesson without `whatIf` has no switch.
+
+`nojs.spec.ts` checks the switch is hidden and the note is printed.
+
+## Baselines
+
+- The `lesson` screenshot is `update-writes-new-row`, which gets no switch: unchanged.
+- `vacuum-cleans-up` is one of the stage snapshots. They cover the svg on the lesson's own value, so they should not
+  move, provided its replacement blocks stay inside the frame its own steps already need (`sceneViewBox` would
+  otherwise grow). Keep them inside; if a snapshot moves anyway, that is a bug, not a re-record.
+- New: a `whatif` player screenshot of `vacuum-cleans-up` on a replaced step with the other value on (controls masked,
+  like `question-choose`), on all four projects.
+
+## Order of work
+
+1. Types, `whatif.ts` with unit tests, checker wiring, `sceneViewBox`.
+2. Player and switch markup, styles, no-JS note, with `vacuum-cleans-up` as the first lesson; `whatif.spec.ts`; the
+   `whatif` baseline.
+3. One task per remaining lesson: `uuid-page-splits`, `work-mem`, `isolation-levels`, `ctes`, `lock-queue`. Each
+   checked against the PostgreSQL docs for its version range and reviewed for accuracy.
+4. CLAUDE.md (data model, player, checks, the six lessons); `docs/curricula/postgres.md` unchanged.
