@@ -38,6 +38,19 @@ const vacuumedRows = [
   r6,
 ];
 
+const unused = (ctid: string) => row(cols(ctid, '', '', ''), 'unused');
+
+/** Step 6 says the same under both values; only the page differs. */
+const autovacuum = {
+  title: 'Autovacuum runs this for you',
+  body: `<p>You rarely type VACUUM. Background workers called <em>autovacuum</em> vacuum a table once its dead versions pass a threshold: 50 rows plus 20% of the table, by default (PostgreSQL 18 also caps it at 100 million).</p>
+<p>On a 100-million-row table that is 20 million dead rows before anyone cleans up. Big, busy tables usually get a lower setting of their own, so cleanup runs earlier and in smaller pieces.</p>`,
+  code: `SELECT relname, n_dead_tup, last_autovacuum
+FROM pg_stat_user_tables ORDER BY n_dead_tup DESC LIMIT 5;
+
+ALTER TABLE accounts SET (autovacuum_vacuum_scale_factor = 0.01);`,
+};
+
 export const lesson: Lesson = {
   slug: 'vacuum-cleans-up',
   module: 'disk',
@@ -62,6 +75,82 @@ export const lesson: Lesson = {
       title: 'Row versions',
       hint: 'what <code>SELECT ctid, xmin, xmax, *</code> and pageinspect show',
       columns: ['ctid', 'xmin', 'xmax', 'data'],
+    },
+    whatIf: {
+      label: 'index on balance',
+      options: ['no', 'yes'],
+      steps: {
+        2: {
+          title: 'An index on balance rules out HOT',
+          body: `<p>Now give <code>balance</code> an index. Each update changed an indexed column, so none of them could be a <em>HOT update</em> (heap-only tuple). The page still had room, so the new versions landed on page 0 as before.</p>
+<p>The difference is in the indexes. Every version gets its own entry in each index, so the three updates added six entries. The primary-key index now holds four entries for id 1, one per version, and a lookup must check them against the heap to find the live one.</p>`,
+          code: `CREATE INDEX ON accounts (balance);  -- before the three updates
+
+SELECT n_tup_upd, n_tup_hot_upd
+FROM pg_stat_user_tables WHERE relname = 'accounts';
+--  n_tup_upd | n_tup_hot_upd
+--          3 |             0`,
+          blocks: [
+            tup('t1', 1, 'dead', '100'),
+            t2,
+            t3,
+            tup('t4', 4, 'dead', '180', { focus: true }),
+            tup('t5', 5, 'dead', '190', { focus: true }),
+            t6(true),
+          ],
+          links: chain,
+          rows: deadRows,
+        },
+        4: {
+          title: 'VACUUM frees every dead pointer',
+          body: `<p>Session D finishes, and VACUUM runs again. It removes the three dead versions, then deletes the index entries that point to them, and only then frees pointers 1, 4 and 5.</p>
+<p>No redirect is needed this time. The live version at <code>(0,6)</code> has index entries of its own, so no entry names <code>(0,1)</code> any more. The work moved to the indexes: VACUUM reads each index through to find the entries to delete.</p>`,
+          code: `-- session D
+COMMIT;
+
+VACUUM accounts;
+-- lp_flags: 0 unused, 1 normal, 2 redirect, 3 dead
+SELECT lp, lp_flags
+FROM heap_page_items(get_raw_page('accounts', 0));
+--  lp 1, 4, 5 → 0;  lp 2, 3, 6 → 1`,
+          blocks: [t2, t3, t6(true)],
+          rows: [unused('(0,1)'), r2, r3, unused('(0,4)'), unused('(0,5)'), r6],
+        },
+        5: {
+          title: 'The insert takes pointer 1',
+          body: `<p>VACUUM rarely shrinks the file: it can only cut off completely empty pages at the very end. It records the freed bytes in the free space map instead, and the next insert reuses them.</p>
+<p>This time pointer 1 is free as well, and PostgreSQL takes the lowest free pointer on the page, so the new row lands at <code>(0,1)</code>. Like every insert, it also adds an entry to each index: one in the primary key, one in the balance index.</p>`,
+          code: `INSERT INTO accounts VALUES (4, 500);  -- xid 744
+SELECT ctid FROM accounts WHERE id = 4;  -- (0,1)`,
+          blocks: [tup('t1b', 1, 'live', '500', { focus: true }), t2, t3, t6()],
+          rows: [
+            row(cols('(0,1)', '744', '0', 'id=4 balance=500'), 'live'),
+            r2,
+            r3,
+            unused('(0,4)'),
+            unused('(0,5)'),
+            r6,
+          ],
+        },
+        6: {
+          ...autovacuum,
+          blocks: [
+            tup('t1b', 1, 'live', '500'),
+            t2,
+            t3,
+            t6(),
+            pillar('auto', 3.4, -1.7, 'autovacuum', { focus: true }),
+          ],
+          rows: [
+            row(cols('(0,1)', '744', '0', 'id=4 balance=500'), 'live'),
+            r2,
+            r3,
+            unused('(0,4)'),
+            unused('(0,5)'),
+            r6,
+          ],
+        },
+      },
     },
     steps: [
       {
@@ -174,13 +263,7 @@ SELECT ctid FROM accounts WHERE id = 4;  -- (0,4)`,
         ],
       },
       {
-        title: 'Autovacuum runs this for you',
-        body: `<p>You rarely type VACUUM. Background workers called <em>autovacuum</em> vacuum a table once its dead versions pass a threshold: 50 rows plus 20% of the table, by default (PostgreSQL 18 also caps it at 100 million).</p>
-<p>On a 100-million-row table that is 20 million dead rows before anyone cleans up. Big, busy tables usually get a lower setting of their own, so cleanup runs earlier and in smaller pieces.</p>`,
-        code: `SELECT relname, n_dead_tup, last_autovacuum
-FROM pg_stat_user_tables ORDER BY n_dead_tup DESC LIMIT 5;
-
-ALTER TABLE accounts SET (autovacuum_vacuum_scale_factor = 0.01);`,
+        ...autovacuum,
         blocks: [
           tup('t1', 1, 'redirect', '→ 6'),
           t2,
@@ -215,6 +298,7 @@ ALTER TABLE accounts SET (autovacuum_vacuum_scale_factor = 0.01);`,
       label: 'README.HOT in the source tree',
       href: 'https://github.com/postgres/postgres/blob/master/src/backend/access/heap/README.HOT',
     },
+    { label: 'pageinspect (heap_page_items)', href: 'https://www.postgresql.org/docs/current/pageinspect.html' },
     { label: 'Autovacuum settings', href: 'https://www.postgresql.org/docs/current/runtime-config-vacuum.html' },
   ],
 };
