@@ -90,6 +90,19 @@ kubectl get services
         title: 'A LoadBalancer Service waits',
         body: `<p>Service type <em>LoadBalancer</em> asks for a load balancer outside the cluster that sends traffic to the Service's node ports. Kubernetes itself does not build one. A cloud controller, part of the cloud-controller-manager your provider runs, watches for these Services, creates the provider's load balancer and writes its address into the Service.</p>
 <p>A kind cluster has no cloud, so nothing answers. The Service works inside the cluster, but its external IP stays <code>&lt;pending&gt;</code> for good.</p>`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'In this kind cluster, with no cloud, you create a Service of type <code>LoadBalancer</code>. What does its <code>EXTERNAL-IP</code> show?',
+          options: [
+            'A node’s IP, picked by kube-proxy',
+            '<code>&lt;pending&gt;</code>, with nothing to fill it in',
+            'The Service’s own cluster IP',
+          ],
+          answer: 1,
+          explain:
+            'Kubernetes does not build load balancers itself; a cloud controller creates one and writes its address into the Service’s status, and plain kind runs no such controller.',
+        },
         code: `kubectl expose deployment web --name=web-lb --type=LoadBalancer --port=80
 kubectl get service web-lb
 # NAME     TYPE           CLUSTER-IP    EXTERNAL-IP   PORT(S)        AGE
@@ -180,6 +193,19 @@ kubectl get gateway shop
         title: 'An HTTPRoute picks the Service',
         body: `<p>An <code>HTTPRoute</code> attaches to a Gateway through <code>parentRefs</code> and holds the rules: <code>/api</code> goes to <code>api</code>, everything else to <code>web</code>. Matching on headers and splitting traffic by weight, say 90 to <code>web</code> and 10 to a new version, are standard fields, not annotations.</p>
 <p>The Service, the EndpointSlices and kube-proxy from the earlier lessons still pick the pod. The Gateway API only decides how a request from outside reaches the right Service.</p>`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'You want 90% of requests to go to <code>web</code> and 10% to a new version. Where does that split go in the Gateway API?',
+          options: [
+            'An annotation on the Gateway',
+            'A field of the GatewayClass',
+            'A weight on each Service in a route',
+          ],
+          answer: 2,
+          explain:
+            'An HTTPRoute rule lists its Services in <code>backendRefs</code>, and each entry’s <code>weight</code> sets its share of requests, so the split needs no controller annotations.',
+        },
         code: `kubectl apply -f - <<EOF
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute

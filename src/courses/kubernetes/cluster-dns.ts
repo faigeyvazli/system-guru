@@ -107,6 +107,14 @@ kubectl apply -f https://k8s.io/examples/admin/dns/dnsutils.yaml`,
         title: 'A name for every Service',
         body: `<p>CoreDNS watches the API server for Services and EndpointSlices and answers from what it has seen; there is no zone file to edit. Every Service gets a name of the form <code>&lt;service&gt;.&lt;namespace&gt;.svc.cluster.local</code>, where <code>cluster.local</code> is the cluster's domain, a setting.</p>
 <p>So the Service <code>web</code> from the last lesson now has a name that resolves to its cluster IP. That answer is an <em>A record</em>, DNS's entry for a name and one IPv4 address.</p>`,
+        ask: {
+          kind: 'pick',
+          prompt:
+            'CoreDNS has no file of names to edit. Which block on stage does it learn the cluster’s Services from?',
+          answer: 'api',
+          explain:
+            'CoreDNS’s <code>kubernetes</code> plugin watches the API server for Services and EndpointSlices and builds its answers from what it has seen.',
+        },
         code: `kubectl exec dnsutils -- nslookup web.default.svc.cluster.local
 # Server:    10.96.0.10
 # Address:   10.96.0.10#53
@@ -150,6 +158,19 @@ kubectl apply -f https://k8s.io/examples/admin/dns/dnsutils.yaml`,
         title: 'ndots:5 costs extra queries',
         body: `<p><em><code>ndots:5</code></em> means: a name with fewer than five dots is tried with every search domain before it is tried as typed. <code>www.example.com</code> has two dots, so the pod first asks for three names that cannot exist, gets three NXDOMAIN answers, and only then asks for the real one.</p>
 <p>Four queries instead of one; eight when the program asks for both IPv4 and IPv6 addresses. A busy app calling outside APIs can multiply the load on CoreDNS this way.</p>`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'With three search domains and <code>ndots:5</code>, the pod looks up <code>www.example.com</code> for an IPv4 address. How many queries go out?',
+          options: [
+            'Four: each search domain, then as typed',
+            'One: the name as typed',
+            'Two: the first search domain, then as typed',
+          ],
+          answer: 0,
+          explain:
+            '<code>www.example.com</code> has two dots, fewer than five, so the resolver tries all three search domains first, gets NXDOMAIN for each, and then asks for the name as typed.',
+        },
         code: `kubectl exec dnsutils -- dig +search +showsearch www.example.com
 # prints four results in turn: NXDOMAIN for
 #   www.example.com.default.svc.cluster.local
