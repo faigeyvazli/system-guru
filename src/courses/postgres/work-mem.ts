@@ -50,8 +50,80 @@ export const lesson: Lesson = {
     ],
     inspector: {
       title: 'The Sort node',
-      hint: 'work_mem 4 MB (the default)',
+      hint: 'example numbers from <code>EXPLAIN (ANALYZE)</code>',
       columns: ['what', 'detail'],
+    },
+    whatIf: {
+      label: 'work_mem',
+      options: ['4MB', '2000MB'],
+      steps: {
+        1: {
+          title: 'A budget of 2000 MB per operation',
+          body: `<p>Sorting for <code>ORDER BY</code>, <code>DISTINCT</code> or a merge join, and building hash tables for hash joins and hash aggregates, needs memory. Each such operation may use up to <code>work_mem</code> before it starts writing to disk. The default is 4 MB; this session sets 2000 MB.</p>
+<p>The limit is still per operation, not per query. A query with three sorts may hold up to 6000 MB in one process, and each parallel worker gets its own. Three such queries at once could ask for more than a 16 GB server has.</p>`,
+          code: `SET work_mem = '2000MB';   -- this session only
+SHOW hash_mem_multiplier;  -- 2 (hash tables may use 4000MB, since 15)`,
+          blocks: [parent('Sort → Merge Join')],
+          rows: [
+            r('work_mem', '2000 MB per sort or hash operation', 'warning', 'limit'),
+            r('hash operations', 'work_mem × hash_mem_multiplier', 'neutral', 'limit'),
+          ],
+        },
+        3: {
+          title: 'Memory does not fill up',
+          body: `<p>Now sort 10 million rows, about 600 MB. With 2000 MB to spend, the Sort node reads every row into memory and never reaches the limit. It writes no run, and nothing goes to <code>base/pgsql_tmp</code>.</p>
+<p>Rows take more room in memory than in a temp file: each one also needs an entry in the sort's list of rows and some bookkeeping from the memory allocator. So these rows need well over 600 MB of <code>work_mem</code>, but they still fit.</p>`,
+          code: `EXPLAIN (ANALYZE) SELECT * FROM orders ORDER BY total;
+-- reading: all 10 M rows, still under 2000 MB → nothing written`,
+          blocks: [...mem(4, 'new', true), parent('next node')],
+          rows: [
+            r('input', '10 M rows, about 600 MB', 'live', 'fits'),
+            r('temp files', 'none written', 'live', 'none'),
+          ],
+        },
+        4: {
+          title: 'No runs, no merge: quicksort',
+          body: `<p>With every row in memory, there are no runs to merge. After the last row arrives, the Sort node sorts the whole set in memory and passes rows straight to the next node.</p>
+<p>The plan says <code>quicksort</code> and <code>Memory</code> where a sort that spills says <code>external merge</code> and <code>Disk</code>. No temp file is written or read back, so the sort costs only CPU time. The memory stays in use while the sorted rows are passed on, and any other query sorting at the same time may take as much.</p>`,
+          code: `-- Sort
+--   Sort Key: total
+--   Sort Method: quicksort  Memory: 1500000kB
+--   (example numbers)`,
+          blocks: [...mem(4, 'live', true), parent('next node', true)],
+          links: flow(['m4']),
+          rows: [
+            r('runs', 'none: every row in memory', 'live', 'memory'),
+            r('method', 'quicksort, in memory', 'live', 'fast'),
+          ],
+        },
+        5: {
+          title: 'Hashes fit too',
+          body: `<p>Hash operations may use <code>work_mem</code> × <code>hash_mem_multiplier</code>: 4000 MB from PostgreSQL 15, where the multiplier defaults to 2, and 2000 MB in 14, where it defaults to 1. Either is plenty for this <code>GROUP BY</code>.</p>
+<p>The HashAggregate keeps every group in one hash table and writes nothing. <code>EXPLAIN ANALYZE</code> shows <code>Batches: 1</code> and no <code>Disk Usage</code> at all. A hash join that fits works the same way: one batch, built in memory.</p>`,
+          code: `EXPLAIN (ANALYZE) SELECT customer_id, count(*) FROM orders GROUP BY customer_id;
+-- HashAggregate
+--   Batches: 1  Memory Usage: 57000kB   (example)`,
+          blocks: [...mem(4, 'new', true), parent('HashAggregate', true)],
+          rows: [
+            r('Hash join', 'Batches: 1, built in memory', 'live', 'fits'),
+            r('HashAggregate', 'Batches: 1, no Disk Usage', 'live', 'fits'),
+          ],
+        },
+        6: {
+          title: 'Nothing spills; watch memory instead',
+          body: `<p>With <code>log_temp_files = 0</code>, which logs every temporary file, these queries log nothing, and the <code>temp_files</code> count in <code>pg_stat_database</code> does not move: nothing spilled. The cost moved to memory, which neither of them shows.</p>
+<p>To see what one running backend holds, call <code>pg_log_backend_memory_contexts</code> (PostgreSQL 14 and later; superusers only in 14, grantable from 15). It writes the backend's <em>memory contexts</em>, the named pools its memory comes from, to the server log. A big sort shows up as <code>TupleSort main</code>, its list of rows, and <code>Caller tuples</code>, the rows.</p>`,
+          code: `SELECT pg_log_backend_memory_contexts(pid)
+FROM pg_stat_activity
+WHERE query LIKE '%ORDER BY total%' AND pid <> pg_backend_pid();
+-- server log: one line per context, e.g. level: N; Caller tuples: … total in … blocks`,
+          blocks: [...mem(4, 'live', true), parent('next node')],
+          rows: [
+            r('log_temp_files = 0', 'no lines: nothing spilled', 'neutral', 'quiet'),
+            r('pg_log_backend_memory_contexts', "one backend's memory, in the log", 'live', 'see'),
+          ],
+        },
+      },
     },
     steps: [
       {
@@ -162,10 +234,10 @@ FROM pg_stat_database ORDER BY temp_bytes DESC;`,
       {
         title: 'Raise it where it is needed',
         body: `<p>Raising <code>work_mem</code> globally is risky: 200 connections, each running a query with a few sorts, could ask for hundreds of times the setting at once and run the server out of memory.</p>
-<p>Raise it for the session or transaction that needs it, such as a nightly report, with <code>SET LOCAL</code>. <code>temp_file_limit</code> caps the temp file space one process may use; the default, -1, means no limit.</p>`,
+<p>Raise it for the session or transaction that needs it, such as a nightly report, with <code>SET LOCAL</code>. Size it from the plan: a sort needs more memory than its <code>Disk</code> figure. <code>temp_file_limit</code> caps the temp file space one process may use; the default, -1, means no limit.</p>`,
         code: `BEGIN;
 SET LOCAL work_mem = '256MB';
-SELECT ... ORDER BY ... ;   -- quicksort in memory this time
+SELECT ... ORDER BY ... ;   -- fewer, longer runs; in memory only if it fits
 COMMIT;
 
 ALTER ROLE reporting SET work_mem = '128MB';`,
@@ -207,5 +279,13 @@ EXPLAIN SELECT * FROM orders ORDER BY customer_id, total;  -- no Sort node`,
     },
     { label: 'log_temp_files', href: 'https://www.postgresql.org/docs/current/runtime-config-logging.html' },
     { label: 'Using EXPLAIN', href: 'https://www.postgresql.org/docs/current/using-explain.html' },
+    {
+      label: 'pg_log_backend_memory_contexts',
+      href: 'https://www.postgresql.org/docs/current/functions-admin.html',
+    },
+    {
+      label: 'tuplesort.c (memory and disk accounting) in the source tree',
+      href: 'https://github.com/postgres/postgres/blob/master/src/backend/utils/sort/tuplesort.c',
+    },
   ],
 };
