@@ -97,7 +97,7 @@ export const lesson: Lesson = {
         rows: 1,
         colLabels: ['DBG', 'INFO', 'WARN', 'ERR'],
       },
-      { x: 0, y: DISK_Y, cols: 6, rows: 1, numbers: false, label: 'on disk' },
+      { x: 0, y: DISK_Y, cols: 6, rows: 1, numbers: false, label: 'disk' },
     ],
     legend: legend(
       ['app', 'service'],
@@ -154,6 +154,14 @@ export const lesson: Lesson = {
       },
       {
         title: 'Sampling keeps 1 in 10',
+        ask: {
+          kind: 'pick',
+          prompt:
+            "Sampling now keeps 1 in 10 routine lines and every line that may signal trouble. Which level's bar shrinks?",
+          answer: 'b-info',
+          explain:
+            'INFO lines are the routine ones, so they fall from 350 to 35 a second while every WARN and ERROR line is kept.',
+        },
         body: `<p><em>Sampling</em> keeps only a share of the lines: here 1 in 10 <code>INFO</code> lines, and every <code>WARN</code> and <code>ERROR</code>. Routine lines repeat the same story thousands of times, so a tenth still shows what normal looks like; the rare bad lines are all kept.</p>
 <p>INFO falls from 350 to 35 lines a second, and the service now writes 85 lines a second, about 2.2 GB a day. Remember the share when you count: each kept INFO line stands for 10.</p>`,
         code: `docker logs prom 2>&1 | awk '/level=(WARN|ERROR)/ || NR % 10 == 0'
@@ -200,7 +208,16 @@ export const lesson: Lesson = {
         ],
       },
       {
-        title: 'Docker keeps every line',
+        title: "Docker's own log file",
+        ask: {
+          kind: 'choose',
+          prompt:
+            "A container uses Docker's default <code>json-file</code> log driver with no log options set. How large can its log file grow?",
+          options: ['Until the disk is full', 'To 10 MB, then it rotates', 'To 100 MB, then old lines go'],
+          answer: 0,
+          explain:
+            "The <code>json-file</code> driver's <code>max-size</code> defaults to unlimited, so nothing rotates or deletes the file until you set it.",
+        },
         body: `<p>Docker's default log driver, <code>json-file</code>, has no size limit: <code>max-size</code> defaults to unlimited, so a busy container's log file grows until the disk is full. Set <code>max-size</code> and <code>max-file</code> to rotate it: with 10 MB and 3 files, Docker keeps at most about 30 MB and deletes the oldest file.</p>
 <p>The <code>local</code> driver rotates by default: 5 files of 20 MB each, compressed. Either way, ship the logs elsewhere if you need them longer.</p>`,
         code: `docker inspect -f '{{.HostConfig.LogConfig}}' prom
