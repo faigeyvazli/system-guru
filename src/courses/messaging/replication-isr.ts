@@ -12,7 +12,7 @@ import { legend, M } from './kinds';
 
 const Y = { 1: 0, 2: 3, 3: 6 } as const;
 type Broker = keyof typeof Y;
-const VALUES = ['o1', 'o2', 'o3', 'o4', 'o5', 'o6'];
+const VALUES = ['o1', 'o2', 'o3', 'o4', 'o5', 'o6', 'o7'];
 
 const ids = (b: Broker, count: number) => VALUES.slice(0, count).map((v, i) => ({ id: `b${b}m${i}`, v, i }));
 
@@ -67,6 +67,99 @@ export const lesson: Lesson = {
       title: 'Partition orders-0',
       hint: 'roles and ISR as <code>kafka-topics.sh --describe</code> shows them; order values are examples',
       columns: ['who', 'role', 'offsets', 'note'],
+    },
+    whatIf: {
+      label: 'acks',
+      options: ['all', '1'],
+      steps: {
+        2: {
+          title: 'The leader takes every write',
+          body: `<p>One copy is the <em>leader</em>: producers send writes to it, and by default consumers read from it too. Here broker 1 leads. The other two copies never take writes from clients.</p>
+<p>The shop sends order 4 with <code>acks=1</code>, a producer setting that asks the leader to reply as soon as the write is in its own log. Broker 1 appends it at offset 3 and replies "written". Yet order 4 is on one broker only: if broker 1's disk died right now, order 4 would be gone.</p>`,
+          code: `kafka-console-producer.sh --bootstrap-server localhost:9092 \\
+  --topic orders --command-property acks=1
+> o4`,
+          blocks: [...leader(1, 4, 3, [3]), ...follower(2, 3), ...follower(3, 3), shop(true)],
+          links: [write('b1m3')],
+          rows: [
+            who('broker 1', 'leader', '0–3', 'offset 3 here only, reply sent', 'new', 'leader'),
+            who('broker 2', 'follower', '0–2', '', 'frozen', 'replica'),
+            who('broker 3', 'follower', '0–2', '', 'frozen', 'replica'),
+          ],
+        },
+        6: {
+          title: 'What acks waits for',
+          body: `<p>The producer's <em><code>acks</code></em> setting says when the leader replies. With <code>acks=0</code> the producer does not wait at all. With <code>acks=all</code> the leader replies only when every in-sync replica has the message. This shop uses <code>acks=1</code>: the leader replies once the message is in its own log.</p>
+<p>So the shop heard "written" for order 4 before any follower had fetched it. The high watermark did not move any sooner: it passed order 4 only when every in-sync replica had it. Since Kafka 3.0 the producer default is <code>acks=all</code>.</p>`,
+          code: `kafka-console-producer.sh --bootstrap-server localhost:9092 \\
+  --topic orders --command-property acks=1
+> o4`,
+          blocks: [...leader(1, 4, 4, [3]), ...follower(2, 4), ...follower(3, 4), shop(true)],
+          links: [write('b1m3')],
+          rows: [
+            who('acks=0', 'no reply', '—', 'lost if anything fails', 'warning', 'fastest'),
+            who('acks=1', 'leader only', '—', 'this shop; lost if the leader dies now', 'warning', 'leader'),
+            who('acks=all', 'every ISR copy', '—', 'default since Kafka 3.0', 'live', 'safest'),
+          ],
+        },
+        7: {
+          title: 'A follower falls behind',
+          body: `<p>Broker 3 has a network problem and stops fetching. Orders 5 and 6 reach the leader and broker 2 only. After 30 seconds without catching up, the leader removes broker 3 from the ISR, which is now 1, 2.</p>
+<p>With <code>acks=1</code> the shop waits for none of this: broker 1 replies to each order once it is in its own log. The shop has just sent order 7, and broker 1 replied, but broker 2 has not fetched it yet. The high watermark still follows the ISR: it stays at 6, so order 7, at offset 6, is not committed.</p>`,
+          code: `kafka-topics.sh --bootstrap-server localhost:9092 \\
+  --describe --topic orders
+# Topic: orders  Partition: 0  Leader: 1  Replicas: 1,2,3  Isr: 1,2 ...`,
+          blocks: [...leader(1, 7, 6, [6]), ...follower(2, 6, [4, 5]), ...follower(3, 4), shop(true)],
+          links: [write('b1m6'), copy('b1m5', 'b2m5')],
+          rows: [
+            who('broker 1', 'leader', '0–6', 'high watermark 6; offset 6 acked', 'live', 'leader'),
+            who('broker 2', 'follower', '0–5', 'in ISR, lacks offset 6', 'frozen', 'in sync'),
+            who('broker 3', 'follower', '0–3', 'out of ISR', 'warning', 'behind'),
+          ],
+        },
+        8: {
+          title: 'The leader dies: an acknowledged write is lost',
+          body: `<p>Broker 1 crashes. The controller, the part of the cluster that tracks brokers, picks a new leader from the ISR: broker 2. It has every committed message, offsets 0 to 5, so consumers lose nothing they could read.</p>
+<p>The shop loses order 7. Broker 1 replied "written" for it, but only broker 1 had it. Broker 2 will give offset 6 to the next order, and when broker 1 returns it deletes its own offset 6 to match. This is the risk <code>acks=1</code> takes: with <code>acks=all</code> the shop would have had no reply for order 7, so it would have known to send it again.</p>`,
+          code: `kafka-topics.sh --bootstrap-server localhost:9092 \\
+  --describe --topic orders
+# Topic: orders  Partition: 0  Leader: 2  Replicas: 1,2,3  Isr: 2 ...`,
+          blocks: [
+            ...down(1, 6),
+            tup('b1m6', 7, M.gone, 'o7', { y0: Y[1], focus: true }),
+            ...leader(2, 6, 6, [4, 5]),
+            ...follower(3, 4),
+            shop(),
+          ],
+          rows: [
+            who('broker 1', 'down', '0–6', 'order 7 was only here', 'dead', 'down'),
+            who('broker 2', 'leader', '0–5', 'new leader, no order 7', 'live', 'leader'),
+            who('broker 3', 'follower', '0–3', 'not eligible to lead', 'warning', 'behind'),
+          ],
+        },
+        9: {
+          title: 'Too few copies: writes go on',
+          body: `<p>The ISR is now only broker 2, fewer than <code>min.insync.replicas=2</code>. That setting refuses only <code>acks=all</code> writes, so broker 2 accepts order 8 at offset 6 and replies "written". It exists on one disk only: if broker 2's disk died now, it would be lost too.</p>
+<p>Consumers still cannot read it. Kafka shows a message to consumers only once every in-sync replica has it and the ISR has at least <code>min.insync.replicas</code> members. The high watermark stays at 6 until broker 3 catches up and rejoins, or broker 1 returns.</p>`,
+          code: `kafka-console-producer.sh --bootstrap-server localhost:9092 \\
+  --topic orders --command-property acks=1
+> o8`,
+          blocks: [
+            ...down(1, 7),
+            ...leader(2, 6, 6),
+            tup('b2m6', 7, M.inflight, 'o8', { y0: Y[2], focus: true }),
+            ...follower(3, 4),
+            shop(true),
+            bill(),
+          ],
+          links: [write('b2m6'), read('b2m5')],
+          rows: [
+            who('ISR', '2', '1 of 3', 'min.insync.replicas = 2', 'warning', 'too few'),
+            who('acks=1 write', 'accepted', '6', 'on broker 2 only', 'new', 'not committed'),
+            who('reads', 'allowed', '0–5', 'below the high watermark', 'live', 'ok'),
+          ],
+        },
+      },
     },
     steps: [
       {
