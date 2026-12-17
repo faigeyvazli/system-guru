@@ -4,10 +4,14 @@ import type { Lesson } from '../types';
 import { legend, O } from './kinds';
 
 /*
- * Stage: one hour of an API with a 99.9% SLO, 14:00 to 15:00, one tile per 5 minutes. At the back, the error ratio
+ * Stage: one hour of an API with a 99.9% SLO (or 99% under the what-if switch), 14:00 to 15:00, one tile per 5 minutes. At the back, the error ratio
  * in each 5 minutes: 0% until a bad release at 14:20 fails 5% of requests, 0% again after the rollback at 14:50. In
  * front, the windows the alert looks at, as flat bars: the 1-hour window on the first row and the 5-minute window on
  * the second, both ending at "now". Prometheus and the pager stand behind.
+ *
+ * What if the SLO is 99%: the budget is 1%, so the same 5% is a burn rate of 5. The 1-hour page needs a 14.4% error
+ * ratio and never fires; neither do the 6-hour page (6%) or the 3-day ticket (1%). The incident costs 0.35% of the
+ * budget instead of 3.5%.
  */
 
 const RATIO_Y = 0;
@@ -47,6 +51,39 @@ const shortWin = (now: number, focus = false) => bar('w-short', 1, now, now, '5 
 
 const page: Link = { id: 'prom-pager', from: 'prom', to: 'pager', kind: 'points' };
 
+/** Step 8 says the same on both values; only its inspector numbers change. */
+const recordingRules = {
+  title: 'Recording rules hold the ratios',
+  body: `<p>The alerts read five windows: 5 minutes, 30 minutes, 1 hour, 6 hours and 3 days. A 3-day <code>rate()</code> reads every sample of every series in 3 days, at every evaluation.</p>
+<p>So each ratio is a recording rule, computed once per evaluation and stored as its own series. The names follow the workbook and the Prometheus naming convention <code>level:metric:operations</code>. In the lab, Prometheus's query API stands in for the service: any answer other than 200 is an error.</p>`,
+  code: `cat > slo-rules.yml <<'EOF'
+groups:
+  - name: slo-ratios
+    rules:
+      - record: job:slo_errors_per_request:ratio_rate1h
+        expr: |
+          sum by (job) (rate(prometheus_http_requests_total{handler="/api/v1/query",code!="200"}[1h]))
+          / sum by (job) (rate(prometheus_http_requests_total{handler="/api/v1/query"}[1h]))
+      # the same for [5m], [30m], [6h] and [3d], named ratio_rate5m … ratio_rate3d
+EOF`,
+};
+
+/** The page and ticket rules; `budget` is 1 − SLO as PromQL text ('0.001' for 99.9%, '0.01' for 99%). */
+const pageRule = (budget: string) => `cat >> slo-rules.yml <<'EOF'
+  - name: slo-alerts
+    rules:
+      - alert: ErrorBudgetBurn
+        expr: |
+          (job:slo_errors_per_request:ratio_rate1h > (14.4 * ${budget})
+            and job:slo_errors_per_request:ratio_rate5m > (14.4 * ${budget}))
+          or
+          (job:slo_errors_per_request:ratio_rate6h > (6 * ${budget})
+            and job:slo_errors_per_request:ratio_rate30m > (6 * ${budget}))
+        labels:
+          severity: page
+EOF
+docker run --rm -v "$PWD":/lab --entrypoint promtool prom/prometheus check rules /lab/slo-rules.yml`;
+
 const w = (window: string, ratio: string, burn: string, above: boolean, pill?: string): InspectorRow =>
   row([window, ratio, burn], above ? 'dead' : 'neutral', pill ?? (above ? 'above 14.4' : 'below 14.4'));
 
@@ -72,9 +109,106 @@ export const lesson: Lesson = {
       ['position', 'window'],
     ),
     inspector: {
-      title: 'Burn rate · SLO 99.9%',
-      hint: 'error ratio ÷ 0.1%; the release and its numbers are an example',
+      title: 'Burn rate',
+      hint: 'error ratio ÷ (1 − SLO); the release and its numbers are an example',
       columns: ['window', 'error ratio', 'burn rate'],
+    },
+    whatIf: {
+      label: 'SLO',
+      options: ['99.9%', '99%'],
+      steps: {
+        1: {
+          title: 'Burn rate is spending speed',
+          body: `<p>An API has a 99% SLO over 30 days, so its error budget is 1% of requests. The <em>burn rate</em> says how fast the errors right now would spend that budget: the error ratio divided by 1%.</p>
+<p>A burn rate of 1 spends the budget in exactly 30 days. At 10, 10% of requests failing, it lasts 3 days. At 100, every request failing, it is gone in 7.2 hours. At 14:20 a release starts failing 5% of requests: a burn rate of 5.</p>`,
+          code: `awk 'BEGIN { for (b = 1; b <= 100; b *= 10)
+  printf "burn rate %3d  error ratio %5.1f%%  budget lasts %5.1f hours\\n", b, b * 1, 720 / b }'
+# burn rate   1  error ratio   1.0%  budget lasts 720.0 hours
+# burn rate  10  error ratio  10.0%  budget lasts  72.0 hours
+# burn rate 100  error ratio 100.0%  budget lasts   7.2 hours`,
+          blocks: [prom(), pager(false), ...ratios(5, [5])],
+          rows: [w('5 m', '5%', '5', false, 'now')],
+        },
+        2: {
+          title: 'What one alert window costs',
+          body: `<p>The share of the budget an alert lets go before it fires is burn rate × window ÷ 30 days. That number says whether the alert is worth a page.</p>
+<p>Alert when the 5-minute error ratio is above 1%, and a blip of 2% errors for 5 minutes pages someone, though it cost 2 × 5 ÷ 43,200 minutes, about 0.02% of the budget. Alert on the 30-day ratio instead, and it fires only once the budget is gone. A page should mean a real share of the budget is at stake.</p>`,
+          code: `awk 'BEGIN { burn = 2; window = 5; period = 30 * 24 * 60
+  printf "%.3f%% of the budget\\n", burn * window / period * 100 }'
+# 0.023% of the budget`,
+          blocks: [prom(), pager(false), ...ratios(7)],
+          rows: [w('5 m', '5%', '5', false, 'blip?')],
+        },
+        3: {
+          title: '14.4 times over one hour',
+          body: `<p>Google's SRE workbook suggests paging when the burn rate over the last hour reaches 14.4. An hour at that speed spends 14.4 × 1 ÷ 720 hours = 2% of the 30-day budget, and the whole budget would last about 2 days.</p>
+<p>With a 1% budget, a burn rate of 14.4 is an error ratio of 14.4%. At 14:35 the release has failed 5% of requests for 15 minutes, so the 1-hour ratio is 5% × 15 ÷ 60 = 1.25%. That is a burn rate of 1.25: far below.</p>`,
+          code: `curl -s localhost:9090/api/v1/query --data-urlencode 'query=
+  job:slo_errors_per_request:ratio_rate1h > (14.4 * 0.01)'
+# empty: below the threshold (recorded by the rules in step 8)`,
+          blocks: [prom(true), pager(false), ...ratios(7), longWin(7, true)],
+          rows: [w('1 h', '1.25%', '1.25', false)],
+        },
+        4: {
+          title: 'No page at all',
+          body: `<p>The release fails 5% of requests, a burn rate of 5. Even a full hour of it puts the 1-hour ratio at 5%, never at 14.4%, so this alert cannot fire. At 14:40 the ratio reads 5% × 20 ÷ 60 = 1.67%, a burn rate of 1.67, and the pager stays quiet.</p>
+<p>That is the intent: at a burn rate of 5 the budget lasts 6 days, time to fix it in working hours. To page within the hour, more than 14.4% of requests must fail. With every request failing, the 1-hour ratio passes 14.4% after 8.6 minutes.</p>`,
+          code: `awk 'BEGIN { printf "burn rate %.0f, %.1f minutes at 100%%\\n", 0.05 / 0.01, 0.144 / 1 * 60 }'
+# burn rate 5, 8.6 minutes at 100%`,
+          blocks: [prom(), pager(false, true), ...ratios(8, [8]), longWin(8)],
+          rows: [w('1 h', '1.67%', '1.67', false)],
+        },
+        5: {
+          title: 'Slower burns need longer windows',
+          body: `<p>One rule cannot see everything, so the workbook uses three. Page at a burn rate of 14.4 over 1 hour, 2% of the budget. Page at 6 over 6 hours, 5%. Open a ticket at 1 over 3 days, 10%. Its table is for 99.9%, but a share of the budget does not depend on the SLO. With a 1% budget the error ratios are 14.4%, 6% and 1%.</p>
+<p>The release stays under all three. Its burn rate of 5 is below 6 and 14.4, and its 20 minutes add 5% × 20 ÷ 4,320 minutes = 0.023% to the 3-day ratio. No rule pages and no ticket opens.</p>`,
+          code: `awk 'BEGIN { b = 1 - 0.99; printf "%.1f%% %.1f%% %.1f%%\\n", 14.4 * b * 100, 6 * b * 100, 1 * b * 100 }'
+# 14.4% 6.0% 1.0%   the error ratio each rule fires at`,
+          blocks: [prom(), pager(false), ...ratios(8), longWin(8)],
+          rows: [
+            w('1 h', '14.4%', '14.4', false, 'page · 2%'),
+            w('6 h', '6%', '6', false, 'page · 5%'),
+            w('3 d', '1%', '1', false, 'ticket · 10%'),
+          ],
+        },
+        6: {
+          title: 'The incident costs 0.35%',
+          body: `<p>At 14:50 the release is rolled back and errors stop. At 15:00 the 1-hour window holds 30 minutes of 5% errors: a ratio of 2.5%, a burn rate of 2.5. The pager never went off.</p>
+<p>Those 30 minutes at a burn rate of 5 spent 5 × 30 ÷ 43,200 minutes = 0.35% of the 30-day budget. With a 99.9% SLO the same failure is a burn rate of 50 and costs 3.5%. The errors are the same; the SLO decides whether they are an emergency.</p>`,
+          code: `awk 'BEGIN { printf "%.2f%% of the budget\\n", 5 * 30 / 43200 * 100 }'
+# 0.35% of the budget`,
+          blocks: [prom(), pager(false), ...ratios(12, [11, 12]), longWin(12, true)],
+          rows: [w('1 h', '2.5%', '2.5', false)],
+        },
+        7: {
+          title: 'A short window ends a page',
+          body: `<p>When this alert does fire, a second, short window ends it soon after the fix: 1/12 of the long one, as the workbook suggests, so 5 minutes for the 1-hour rule. The alert fires only while both ratios are above 14.4%. This is a <em>multiwindow</em> alert.</p>
+<p>Had every request failed from 14:20 to 14:50, the 1-hour ratio would stay above 14.4% until about 15:41, 51 minutes after the fix. The 5-minute ratio drops to 0 by 14:55 and ends the page there.</p>`,
+          code: `curl -s localhost:9090/api/v1/query --data-urlencode 'query=
+  job:slo_errors_per_request:ratio_rate1h > (14.4 * 0.01)
+  and job:slo_errors_per_request:ratio_rate5m > (14.4 * 0.01)'
+# empty: both ratios are below 14.4%`,
+          blocks: [prom(), pager(false), ...ratios(12), longWin(12), shortWin(12, true)],
+          rows: [w('1 h', '2.5%', '2.5', false), w('5 m', '0%', '0', false)],
+        },
+        8: {
+          ...recordingRules,
+          blocks: [prom(true), pager(false), ...ratios(12), longWin(12), shortWin(12)],
+          rows: [w('1 h', '2.5%', '2.5', false, 'recorded'), w('5 m', '0%', '0', false, 'recorded')],
+        },
+        9: {
+          title: 'The whole page rule',
+          body: `<p>The page rule joins the two page conditions with <code>or</code>: 1 hour and 5 minutes above 14.4, or 6 hours and 30 minutes above 6. The ticket rule pairs 3 days with 6 hours at a burn rate of 1. Each threshold is the burn rate × 0.01, the 1% budget.</p>
+<p>The result pages within minutes for a fast burn, within hours for a slow one, stays quiet for blips that cost little, and stops soon after the fix. Check the file with <code>promtool</code> before loading it.</p>`,
+          code: pageRule('0.01'),
+          blocks: [prom(), pager(false), ...ratios(12), longWin(12), shortWin(12)],
+          rows: [
+            w('1 h + 5 m', '14.4%', '14.4', false, 'page · 2%'),
+            w('6 h + 30 m', '6%', '6', false, 'page · 5%'),
+            w('3 d + 6 h', '1%', '1', false, 'ticket · 10%'),
+          ],
+        },
+      },
     },
     steps: [
       {
@@ -173,19 +307,7 @@ export const lesson: Lesson = {
         rows: [w('1 h', '2.5%', '25', true), w('5 m', '0%', '0', false)],
       },
       {
-        title: 'Recording rules hold the ratios',
-        body: `<p>The alerts read five windows: 5 minutes, 30 minutes, 1 hour, 6 hours and 3 days. A 3-day <code>rate()</code> reads every sample of every series in 3 days, at every evaluation.</p>
-<p>So each ratio is a recording rule, computed once per evaluation and stored as its own series. The names follow the workbook and the Prometheus naming convention <code>level:metric:operations</code>. In the lab, Prometheus's query API stands in for the service: any answer other than 200 is an error.</p>`,
-        code: `cat > slo-rules.yml <<'EOF'
-groups:
-  - name: slo-ratios
-    rules:
-      - record: job:slo_errors_per_request:ratio_rate1h
-        expr: |
-          sum by (job) (rate(prometheus_http_requests_total{handler="/api/v1/query",code!="200"}[1h]))
-          / sum by (job) (rate(prometheus_http_requests_total{handler="/api/v1/query"}[1h]))
-      # the same for [5m], [30m], [6h] and [3d], named ratio_rate5m … ratio_rate3d
-EOF`,
+        ...recordingRules,
         blocks: [prom(true), pager(false), ...ratios(12), longWin(12), shortWin(12)],
         rows: [w('1 h', '2.5%', '25', true, 'recorded'), w('5 m', '0%', '0', false, 'recorded')],
       },
@@ -193,20 +315,7 @@ EOF`,
         title: 'The whole page rule',
         body: `<p>The page rule joins the two page conditions with <code>or</code>: 1 hour and 5 minutes above 14.4, or 6 hours and 30 minutes above 6. The ticket rule pairs 3 days with 6 hours at a burn rate of 1.</p>
 <p>The result pages within minutes for a fast burn, within hours for a slow one, stays quiet for blips that cost little, and stops soon after the fix. Check the file with <code>promtool</code> before loading it.</p>`,
-        code: `cat >> slo-rules.yml <<'EOF'
-  - name: slo-alerts
-    rules:
-      - alert: ErrorBudgetBurn
-        expr: |
-          (job:slo_errors_per_request:ratio_rate1h > (14.4 * 0.001)
-            and job:slo_errors_per_request:ratio_rate5m > (14.4 * 0.001))
-          or
-          (job:slo_errors_per_request:ratio_rate6h > (6 * 0.001)
-            and job:slo_errors_per_request:ratio_rate30m > (6 * 0.001))
-        labels:
-          severity: page
-EOF
-docker run --rm -v "$PWD":/lab --entrypoint promtool prom/prometheus check rules /lab/slo-rules.yml`,
+        code: pageRule('0.001'),
         blocks: [prom(), pager(false), ...ratios(12), longWin(12), shortWin(12)],
         rows: [
           w('1 h + 5 m', '1.44%', '14.4', false, 'page · 2%'),
