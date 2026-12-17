@@ -203,6 +203,13 @@ export const lesson: Lesson = {
         ],
       },
       {
+        ask: {
+          kind: 'pick',
+          prompt: 'B2 crashes before its next commit, and B4 takes over p1. Which message does B4 read first?',
+          answer: 'p1m1',
+          explain:
+            "A new owner starts from the group's committed offset for p1, which is 1, so B4 reads orders 5 and 8 again although B2 had read them.",
+        },
         title: 'A member dies, its partition moves',
         body: `<p>B2 had read offsets 1 and 2 of p1 but crashed before the next commit. It stops sending heartbeats. After the session timeout, 45 seconds by default, the coordinator removes it and gives p1 to the spare, B4.</p>
 <p>B4 starts from the committed offset, 1, so orders 5 and 8 are read a second time. This is why a group delivers at least once: anything read after the last commit can come again.</p>`,
@@ -257,9 +264,22 @@ kafka-consumer-groups.sh --bootstrap-server localhost:9092 \\
         rows: [part('p0', 'B1', '2', '4'), part('p1', 'B4', '3', '3'), part('p2', 'B3', '2', '4')],
       },
       {
+        ask: {
+          kind: 'choose',
+          prompt:
+            'A stats service starts one consumer, S1, with <code>group.id=stats</code>, while billing holds all three partitions. What can S1 read?',
+          options: [
+            'Nothing until a billing member leaves',
+            'Every partition, from its own offsets',
+            'Only offsets billing has committed',
+          ],
+          answer: 1,
+          explain:
+            "A different group shares nothing with billing, so its only member gets every partition and keeps its own committed offsets next to billing's in <code>__consumer_offsets</code>.",
+        },
         title: 'Another group reads on its own',
         body: `<p>A stats service starts with <code>group.id=stats</code>. It is a different group, so it gets every partition again and keeps its own committed offsets, next to billing's in <code>__consumer_offsets</code>.</p>
-<p>S1 has read p0 up to offset 4 and p1 up to 3. Billing is not slowed down and nothing is copied: both groups read the same stored messages. Each group reads every message; each member reads only its own partitions.</p>`,
+<p>S1 has read p0 up to offset 4 and p1 up to 3, and starts p2 at offset 0. Billing is not slowed down and nothing is copied: both groups read the same stored messages. Each group reads every message; each member reads only its own partitions.</p>`,
         code: `kafka-consumer-groups.sh --bootstrap-server localhost:9092 --list
 # billing
 # stats`,
@@ -275,13 +295,21 @@ kafka-consumer-groups.sh --bootstrap-server localhost:9092 \\
           member('S1', true),
           ...commits(6, [4, 5]),
         ],
-        links: [next('B1', 0, 4), next('B4', 1, 3), next('B3', 2, 4), next('S1', 0, 4), next('S1', 1, 3)],
+        links: [
+          next('B1', 0, 4),
+          next('B4', 1, 3),
+          next('B3', 2, 4),
+          next('S1', 0, 4),
+          next('S1', 1, 3),
+          next('S1', 2, 0),
+        ],
         rows: [
           part('p0', 'B1', '4', '4'),
           part('p1', 'B4', '3', '3'),
           part('p2', 'B3', '4', '4'),
           part('p0 (stats)', 'S1', '4', '4', 'key', 'other group'),
           part('p1 (stats)', 'S1', '3', '3', 'key', 'other group'),
+          part('p2 (stats)', 'S1', '—', '0', 'key', 'other group'),
         ],
       },
     ],

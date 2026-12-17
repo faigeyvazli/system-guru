@@ -174,6 +174,14 @@ export const lesson: Lesson = {
         ],
       },
       {
+        ask: {
+          kind: 'pick',
+          prompt:
+            'Broker 1 crashes. With default settings, which copy of order 4 does the billing consumer read after that?',
+          answer: 'b2m3',
+          explain:
+            'The controller picks the new leader from the ISR, so broker 2 leads and serves reads; broker 3 also has order 4 but is out of the ISR.',
+        },
         title: 'The leader dies',
         body: `<p>Broker 1 crashes. The controller, the part of the cluster that tracks brokers, picks a new leader from the ISR: broker 2. It has every committed message, offsets 0 to 5, so nothing the producer was told about is lost.</p>
 <p>Broker 3 is not eligible: it lacks orders 5 and 6. Electing it anyway is an <em>unclean leader election</em>, which loses data. It is off by default (<code>unclean.leader.election.enable=false</code>).</p>`,
@@ -188,6 +196,19 @@ export const lesson: Lesson = {
         ],
       },
       {
+        ask: {
+          kind: 'choose',
+          prompt:
+            'Broker 1 is down, the ISR is only broker 2, and <code>min.insync.replicas</code> is 2. The shop sends an <code>acks=all</code> write. What happens?',
+          options: [
+            'Broker 2 stores it alone and replies',
+            'Broker 2 stores it, then waits for broker 3',
+            'Broker 2 refuses it: too few in-sync copies',
+          ],
+          answer: 2,
+          explain:
+            'An <code>acks=all</code> write needs at least <code>min.insync.replicas</code> in-sync copies, so with one the leader rejects it with <code>NOT_ENOUGH_REPLICAS</code> and the producer retries.',
+        },
         title: 'Too few copies: writes refused',
         body: `<p>The ISR is now only broker 2, fewer than <code>min.insync.replicas=2</code>. A write with <code>acks=all</code> would exist on one disk only, so the leader refuses it with <code>NOT_ENOUGH_REPLICAS</code>.</p>
 <p>The producer retries until <code>delivery.timeout.ms</code>, 2 minutes by default, runs out, then reports the error. Reads still work. Writes resume when broker 3 catches up and rejoins the ISR, or broker 1 returns: Kafka chose refusing writes over losing them.</p>`,

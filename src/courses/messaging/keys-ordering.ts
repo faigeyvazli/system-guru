@@ -145,6 +145,19 @@ export const lesson: Lesson = {
         ],
       },
       {
+        ask: {
+          kind: 'choose',
+          prompt:
+            'The producer sent <code>c5.2</code> before <code>c2.3</code>. A consumer reads the whole topic. Which does it get first?',
+          options: [
+            '<code>c5.2</code>, because it was sent first',
+            '<code>c2.3</code>, because its offset is higher',
+            'Either one: the order is not fixed',
+          ],
+          answer: 2,
+          explain:
+            'The two messages sit in different partitions, and Kafka keeps order only inside a partition, so a consumer of the whole topic may get either one first.',
+        },
         title: 'No order across partitions',
         body: `<p>The producer sent <code>c5.2</code> before <code>c2.3</code>. A consumer that reads the whole topic may still get <code>c2.3</code> first. Kafka records order only inside a partition. Between partitions there is no order to keep, so the consumer may hand them over in any mix.</p>
 <p>This is fine when events about different customers are independent. When two events must stay in order, give them the same key, or put them in a topic with one partition and accept one reader.</p>`,
@@ -195,6 +208,18 @@ export const lesson: Lesson = {
         ],
       },
       {
+        ask: {
+          kind: 'choose',
+          prompt: 'The topic grows from 3 to 4 partitions. What happens to the keys and their stored messages?',
+          options: [
+            'Old messages move so each key stays in one partition',
+            'Some keys go to other partitions; old messages stay put',
+            'Nothing: every key keeps its partition for good',
+          ],
+          answer: 1,
+          explain:
+            'The partitioner divides the same hash by 4 instead of 3, so some keys land elsewhere, and Kafka does not move messages already written.',
+        },
         title: 'More partitions move keys',
         body: `<p>The topic grows from 3 to 4 partitions. The hash of each key stays the same, but the remainder after dividing by 4 is different: <code>c3</code> now goes to partition 1, <code>c5</code> to the new partition 3. Kafka does not move old messages.</p>
 <p>So <code>c3.3</code> lands in partition 1 while <code>c3.1</code> and <code>c3.2</code> stay in partition 2, and a consumer can read <code>c3.3</code> before them. Plan the partition count before relying on key order.</p>`,

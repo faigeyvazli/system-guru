@@ -111,6 +111,14 @@ export const lesson: Lesson = {
         ],
       },
       {
+        ask: {
+          kind: 'pick',
+          prompt:
+            'The shipping service reads partition 0 from offset 0 and stops after three messages. Which message will it read next?',
+          answer: 'a3',
+          explain:
+            'It has read offsets 0, 1 and 2, so its position is 3: the next message it reads is order 6 at offset 3 of partition 0.',
+        },
         title: 'Reading leaves the log alone',
         body: `<p>A consumer reads a partition by asking for messages from an offset onwards. The shipping service reads partition 0 from offset 0 and gets orders 1, 3 and 4. It then remembers offset 3: its <em>position</em>, the offset of the next message it will read.</p>
 <p>The broker removes nothing. The three messages stay in the log, exactly as before. Reading a log is like reading a book with a bookmark: the pages stay where they are.</p>`,
@@ -159,6 +167,18 @@ export const lesson: Lesson = {
         ],
       },
       {
+        ask: {
+          kind: 'choose',
+          prompt: "Partition 0's first segment reaches its size limit after offset 4. Where do orders 9 and 10 go?",
+          options: [
+            'Into the first segment, past its limit',
+            'Into a new segment, after deleting the first',
+            'Into a new segment that starts at offset 5',
+          ],
+          answer: 2,
+          explain:
+            'Kafka closes the full segment and starts a new active one, named after the next offset, 5; the closed segment stays until retention deletes it.',
+        },
         title: 'The active segment rolls',
         body: `<p>Kafka writes only to the newest segment, the <em>active segment</em>. When it reaches <code>segment.bytes</code>, 1 GiB by default, or is older than <code>segment.ms</code>, 7 days by default, Kafka closes it and starts a new one, named after the next offset.</p>
 <p>In this small example the first segment closed after offset 4, so orders 9 and 10 went into <code>00000000000000000005.log</code>. Closed segments are never written again; later, retention deletes them whole.</p>`,

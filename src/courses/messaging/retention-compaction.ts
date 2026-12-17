@@ -81,15 +81,22 @@ export const lesson: Lesson = {
 #   retention.ms=604800000 sensitive=false synonyms={...}`,
         blocks: clicks(0, 10),
         rows: [
-          seg('segment s0', '0–3', 'newest message 6 days old', 'live', 'kept'),
-          seg('segment s4', '4–7', 'newest message 3 days old', 'live', 'kept'),
+          seg('segment s0', '0–3', 'messages 9 to 6 days old', 'live', 'kept'),
+          seg('segment s4', '4–7', 'messages 6 to 3 days old', 'live', 'kept'),
           seg('segment s8', '8–10', 'active, being written', 'new', 'active'),
         ],
       },
       {
+        ask: {
+          kind: 'pick',
+          prompt: "A day passes. Which message's age decides whether segment s0 expires?",
+          answer: 'c3',
+          explain:
+            'Kafka judges a segment by the largest timestamp in it, here the message at offset 3, so s0 expires only when even that message is past <code>retention.ms</code>.',
+        },
         title: 'Retention judges whole segments',
         body: `<p>Kafka does not expire messages one by one. Every 5 minutes (<code>log.retention.check.interval.ms</code>) it checks the partition's segments. A segment's age is the newest timestamp in it, so a segment expires only when even its newest message is past <code>retention.ms</code>.</p>
-<p>A day later, segment s0's newest message is 7 days old: the whole segment is due. Segment s4 is not, even though its first message is older than its last.</p>`,
+<p>A day later, segment s0's newest message is just over 7 days old: the whole segment is due. Segment s4 is not, even though its first message is older than its last.</p>`,
         code: `kafka-configs.sh --bootstrap-server localhost:9092 --describe \\
   --all --entity-type brokers --entity-name 1 \\
   | grep log.retention.check
@@ -161,6 +168,18 @@ export const lesson: Lesson = {
         ],
       },
       {
+        ask: {
+          kind: 'choose',
+          prompt: 'After cleaning, a consumer asks <code>prices</code> for offset 0. What does it get?',
+          options: [
+            'An out-of-range error for offset 0',
+            '<code>C=2</code>, still at offset 3',
+            '<code>C=2</code>, renumbered to offset 0',
+          ],
+          answer: 1,
+          explain:
+            'Compaction never renumbers, and a removed offset is still a valid position, so the read starts at the next message that exists, <code>C=2</code> at offset 3.',
+        },
         title: 'Offsets stay, gaps appear',
         body: `<p>After cleaning, offsets 3, 4 and 5 remain. Compaction never renumbers or reorders: each message keeps the offset it was written at, and the survivors stay in their original order.</p>
 <p>The removed offsets are still valid positions. A consumer that asks for offset 0 gets the next message that exists, <code>C=2</code> at offset 3. A new consumer that reads from the start rebuilds the latest price of every product.</p>`,
