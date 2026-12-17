@@ -60,6 +60,8 @@ const m1 = dead(1, 1, 'rejected');
 const m2 = dead(2, 2, 'expired');
 const m3 = dead(3, 3, 'maxlen');
 const m4 = dead(4, 4, 'delivery_limit');
+/** What-if (classic queue): message 4 is never dead-lettered; it goes round between orders and the worker. */
+const m4loop = (focus = false): Msg => ({ n: 4, at: 'delivered', focus });
 
 export const lesson: Lesson = {
   slug: 'dead-letters',
@@ -85,6 +87,54 @@ export const lesson: Lesson = {
       title: 'Where each message is',
       hint: 'the reason is the <code>reason</code> field of the <code>x-death</code> header',
       columns: ['message', 'queue', 'x-death reason'],
+    },
+    whatIf: {
+      label: 'x-queue-type',
+      options: ['quorum', 'classic'],
+      steps: {
+        4: {
+          title: 'Too old: the TTL runs out',
+          body: `<p>The worker is stopped for a deploy. Messages can have a <em>TTL</em>, a time to live in milliseconds: the <code>message-ttl</code> policy key sets one for every message in a queue, the <code>expiration</code> property sets one per message, and the lower of the two wins. Message 2 waited longer than its 60 seconds.</p>
+<p>It is dead-lettered with reason <code>expired</code>. A classic queue checks for expired messages when one reaches the head of the queue, and also when a policy that affects the queue changes, like the one below.</p>`,
+          code: `# a queue has one policy at a time, so the keys go together
+rabbitmqctl set_policy orders-dlx "^orders$" \\
+  '{"dead-letter-exchange":"orders.dlx","message-ttl":60000}' --apply-to queues
+# or per message, 5 seconds:
+rabbitmqadmin publish message --routing-key orders --payload '{"order":1008}' \\
+  --properties '{"expiration":"5000"}'`,
+          ...step([m1, { ...m2, focus: true }, q(3), q(4)], { fresh: [2] }),
+        },
+        6: {
+          title: 'No limit on tries',
+          body: `<p>The worker is back, but message 4 makes it crash. Each time, its connection drops and the message returns to <code>orders</code>, which delivers it again, marked only as redelivered. A quorum queue would count these failures against a <em>delivery limit</em>, a cap on tries. A classic queue keeps no such count.</p>
+<p>So nothing dead-letters message 4 for failing, and the worker crashes on it again and again. Here the 60-second TTL is the way out: a requeued message keeps its original expiry, so once it is older than that it is dead-lettered as <code>expired</code>. With no TTL, the loop lasts until the worker's code is fixed.</p>`,
+          code: `rabbitmqctl list_queues name messages_ready messages_unacknowledged
+# orders      3  1
+# orders.dlq  3  0`,
+          ...step([m1, m2, m3, m4loop(true), q(5), q(6), q(7)], { worker: true, focusWorker: true }),
+        },
+        7: {
+          title: 'At most once, and no way to ask',
+          body: `<p>By default RabbitMQ republishes a dead letter without publisher confirms and removes it from <code>orders</code> straight away. If the DLX does not exist, the message is silently dropped; if the target queue cannot accept it, it can be lost.</p>
+<p>Quorum queues offer an <em>at-least-once dead-letter strategy</em> that waits for the target queue to confirm. A classic queue ignores the <code>dead-letter-strategy</code> policy key. A queue's type is fixed when it is declared, so getting that strategy means a new quorum queue in place of <code>orders</code>.</p>`,
+          code: `rabbitmqctl list_queues name type messages
+# orders      classic  4
+# orders.dlq  quorum   3`,
+          ...step([m1, m2, m3, m4loop(), q(5), q(6), q(7)], { worker: true, focusDlx: true }),
+        },
+        8: {
+          title: 'Someone has to read the DLQ',
+          body: `<p><code>orders.dlq</code> is a normal queue: it keeps its three messages until something consumes them, and nothing retries them on its own. Watch its depth, read each message's <code>x-first-death-reason</code>, fix the cause, then publish the ones worth another try back to <code>orders</code>.</p>
+<p>Message 4 is not there. A classic queue never dead-letters a message for being redelivered too often, so it stays in <code>orders</code>, crashing the worker, until its TTL runs out or a fix in the worker ends the loop. Watch the redelivery rate of <code>orders</code> too.</p>`,
+          code: `rabbitmqctl list_queues name messages
+# orders      4
+# orders.dlq  3`,
+          ...step(
+            [{ ...m1, focus: true }, { ...m2, focus: true }, { ...m3, focus: true }, m4loop(), q(5), q(6), q(7)],
+            { worker: true },
+          ),
+        },
+      },
     },
     steps: [
       {
