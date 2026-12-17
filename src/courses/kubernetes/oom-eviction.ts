@@ -1,4 +1,4 @@
-import type { Block, InspectorRow, Link } from '@/lib/iso/types';
+import type { Block, InspectorRow, Link, Step } from '@/lib/iso/types';
 import { pillar, row, tup } from '../helpers';
 import type { Lesson } from '../types';
 import { K, legend } from './kinds';
@@ -28,6 +28,8 @@ const pod = (p: Pod, n: number, look: Look = 'run', focus = false): Block => ({
   label: p,
   focus,
 });
+/** cron under the what-if once it grows to 1Gi: tiles 4 and 5 (cart stays on tile 3 there). */
+const cron2 = (look: Look = 'run', focus = false): Block => ({ ...pod('cron', 2, look, focus), x: 3 + 0.14 });
 const free = (tiles: number[], focus = false): Block[] =>
   tiles.map((t) => tup(`free${t}`, t, K.marker, 'free', { focus }));
 
@@ -46,6 +48,16 @@ const CART = (use = '512Mi', pill = 'running', state: InspectorRow['state'] = 'l
 const CRON = (pill = 'running') => r('cron', 'BestEffort', 'none · none', '512Mi', 'live', pill);
 const WEB = (use = '512Mi', pill = 'running', state: InspectorRow['state'] = 'live') =>
   r('web', 'Burstable', '256Mi · none', use, state, pill);
+/** web under the what-if: memory request and limit 1.5Gi, CPU request equal to its limit, so Guaranteed. */
+const WEB_G = (use = '512Mi', pill = 'running', state: InspectorRow['state'] = 'live') =>
+  r('web', 'Guaranteed', '1.5Gi · 1.5Gi', use, state, pill);
+
+/** One of the lesson's own steps with web as Guaranteed: same text and stage, web's row changed, no question. */
+const withGuaranteedWeb = (own: Step): Step => {
+  const s: Step = { ...own, rows: own.rows?.map((x) => (x.cells[0] === 'web' ? WEB_G() : x)) };
+  delete s.ask;
+  return s;
+};
 
 export const lesson: Lesson = {
   slug: 'oom-eviction',
@@ -72,6 +84,102 @@ export const lesson: Lesson = {
       title: 'Pods on the node',
       hint: 'an example node with 4 GiB; usage from <code>memory.current</code> of each pod, rounded',
       columns: ['pod', 'QoS class', 'request · limit', 'in use'],
+    },
+    // Steps 1 to 4 read the same when web is Guaranteed; they are added below the lesson with web's row changed.
+    whatIf: {
+      label: 'web QoS class',
+      options: ['Burstable', 'Guaranteed'],
+      steps: {
+        5: {
+          title: 'Usage within the request',
+          body: `<p>Pod <code>web</code> sets its memory request and limit both to 1.5 GiB, and its CPU request equal to its CPU limit. When every container's requests equal its limits for memory and CPU, the pod's <em>QoS class</em>, the group Kubernetes files it under, is <code>Guaranteed</code>. Its traffic grows and it now uses 1 GiB.</p>
+<p>That is still under its request. The scheduler counted the full 1.5 GiB for <code>web</code> when it placed the pod, so <code>web</code> borrows nothing from other pods. Its cgroup's <code>memory.max</code> is 1.5 GiB, and the node still has room.</p>`,
+          code: `kubectl get pod web -o jsonpath='{.status.qosClass}'
+# Guaranteed
+kubectl exec web -- cat /sys/fs/cgroup/memory.max
+# 1610612736    (1.5 GiB)`,
+          blocks: [
+            kubelet(),
+            kernel(),
+            pod('db', 2),
+            pod('cart', 1),
+            pod('cron', 1),
+            pod('web', 2, 'run', true),
+            ...free([4, 8]),
+          ],
+          rows: [
+            DB(),
+            CART(),
+            CRON(),
+            WEB_G('1Gi', 'within request'),
+            r('memory.available', 'node', 'threshold 100Mi', '1Gi', 'key', 'free'),
+          ],
+        },
+        6: {
+          title: 'The node is under pressure',
+          body: `<p>Now <code>cron</code> grows to 1 GiB and <code>web</code> to 1.5 GiB, all of its request. No tile is free and <code>memory.available</code> drops under 100 MiB. The kubelet sets the node condition <em><code>MemoryPressure</code></em> to <code>True</code>.</p>
+<p><code>web</code> uses the most memory, but only what it asked for, and its limit stops it there. <code>cart</code> stays within its 512 MiB request. Only <code>cron</code>, which requested nothing, uses memory beyond a request. A taint on the node now keeps new pods that do not tolerate it from being scheduled here, but the pods already running stay, and the kubelet has to free memory itself.</p>`,
+          code: `kubectl describe node | grep MemoryPressure
+#   MemoryPressure  True  ...  KubeletHasInsufficientMemory  kubelet has insufficient memory available`,
+          blocks: [kubelet(true), kernel(), pod('db', 2), pod('cart', 1), cron2(), pod('web', 3)],
+          rows: [
+            DB(),
+            CART('512Mi', 'at request'),
+            r('cron', 'BestEffort', 'none · none', '1Gi', 'new', 'over request'),
+            WEB_G('1.5Gi', 'at request'),
+            r('memory.available', 'node', 'threshold 100Mi', '< 100Mi', 'warning', 'pressure'),
+          ],
+        },
+        7: {
+          title: 'Who goes first',
+          body: `<p>The kubelet ranks pods by three things in order: whether a pod uses more than it requested, its <em>priority</em> (a number from its PriorityClass, the same here), and how far its use is above its request. A <code>Guaranteed</code> pod can never pass its request, since its limit is the same number.</p>
+<p>Only <code>cron</code> uses more than it requested, so the first test alone puts it first. <code>web</code> uses the most memory, but it waits at the back with <code>db</code> and <code>cart</code>.</p>`,
+          code: `kubectl get pods -o custom-columns=NAME:.metadata.name,PRIORITY:.spec.priority,QOS:.status.qosClass
+# NAME   PRIORITY   QOS
+# cart   0          Burstable
+# cron   0          BestEffort
+# db     0          Guaranteed
+# web    0          Guaranteed`,
+          blocks: [kubelet(true), kernel(), pod('db', 2), pod('cart', 1), cron2('ending', true), pod('web', 3)],
+          links: hits('cron', 'kubelet'),
+          rows: [
+            r('cron', 'BestEffort', 'none · none', '1Gi (+1Gi)', 'expiring', '1st'),
+            CART('512Mi (= request)', 'within request'),
+            WEB_G('1.5Gi (= request)', 'within request'),
+            DB('within request'),
+          ],
+        },
+        8: {
+          title: 'Evicted, phase Failed',
+          body: `<p>The kubelet <em>evicts</em> <code>cron</code>: it stops the pod and marks it with phase <code>Failed</code>, reason <code>Evicted</code> and a message naming memory. On a hard threshold there is no grace period, and the kubelet ignores the pod's <code>terminationGracePeriodSeconds</code> and any PodDisruptionBudget.</p>
+<p>Two tiles are free again, so <code>memory.available</code> is back near 1 GiB, above the 100 MiB threshold, and the kubelet evicts nothing more. <code>web</code>, the largest pod, keeps running. If a controller such as a Job owns <code>cron</code>, it creates a new pod, which the scheduler places wherever there is room.</p>`,
+          code: `kubectl get pod cron -o jsonpath='{.status.phase} {.status.reason}: {.status.message}'
+# Failed Evicted: The node was low on resource: memory. ...`,
+          blocks: [kubelet(true), kernel(), pod('db', 2), pod('cart', 1), cron2('gone', true), pod('web', 3)],
+          rows: [
+            r('cron', 'BestEffort', 'none · none', '0', 'dead', 'Evicted'),
+            CART(),
+            WEB_G('1.5Gi'),
+            DB(),
+            r('memory.available', 'node', 'threshold 100Mi', '1Gi', 'key', 'free'),
+          ],
+        },
+        9: {
+          title: 'When the kernel is faster',
+          body: `<p>Memory can fill up between two kubelet checks. Then the kernel's OOM killer acts for the whole node and kills the process with the highest score: its share of memory, plus an <em><code>oom_score_adj</code></em> the kubelet set from the QoS class.</p>
+<p><code>Guaranteed</code> containers get -997, so <code>db</code> and <code>web</code> score lowest here, though <code>web</code> uses the most. A <code>Burstable</code> one gets 1000 minus its memory request as thousandths of the node's memory, between 2 and 999: 875 for <code>cart</code>. With <code>cron</code> gone, <code>cart</code> would die first.</p>`,
+          code: `kubectl exec web -- cat /proc/1/oom_score_adj
+# -997
+kubectl exec cart -- cat /proc/1/oom_score_adj
+# 875   (on this 4 GiB example node)`,
+          blocks: [kubelet(), kernel(true), pod('db', 2), pod('cart', 1), ...free([4, 5]), pod('web', 3)],
+          rows: [
+            r('db', 'Guaranteed', 'oom_score_adj', '-997', 'live', 'lowest'),
+            r('web', 'Guaranteed', 'oom_score_adj', '-997', 'live', 'lowest'),
+            r('cart', 'Burstable', 'oom_score_adj', '875', 'expiring', 'highest'),
+          ],
+        },
+      },
     },
     steps: [
       {
@@ -104,6 +212,19 @@ kubectl apply -f https://k8s.io/examples/pods/resource/memory-request-limit-2.ya
         rows: [DB(), CART('1Gi', 'killed', 'dead'), CRON(), WEB()],
       },
       {
+        ask: {
+          kind: 'choose',
+          prompt:
+            'The kernel has killed <code>cart</code>’s container, and the pod keeps the default restart policy. What happens next?',
+          options: [
+            'The kubelet evicts the pod and a new pod is made',
+            'The kubelet restarts the container in the same pod',
+            'The pod stays stopped, with phase <code>Failed</code>',
+          ],
+          answer: 1,
+          explain:
+            'An OOM kill ends one container, not the pod; with <code>restartPolicy: Always</code> the kubelet starts it again in place and records <code>OOMKilled</code> with exit code 137.',
+        },
         title: 'OOMKilled, exit code 137',
         body: `<p>The kubelet sees the container end and records why: reason <code>OOMKilled</code> and <em>exit code</em> 137, the number a process returns when it stops. Codes above 128 mean a signal ended it, and 137 is 128 + 9, signal 9 being <code>SIGKILL</code>.</p>
 <p>The pod is not removed. Its restart policy, <code>Always</code> by default, restarts the container in place, so <code>cart</code> is back on one tile with a restart count of 1. If it keeps hitting the limit, the restarts back off, as in <code>CrashLoopBackOff</code>.</p>`,
@@ -156,7 +277,7 @@ kubectl apply -f https://k8s.io/examples/pods/resource/memory-request-limit-2.ya
       {
         title: 'The node is under pressure',
         body: `<p>Now <code>cart</code> grows to its 1 GiB limit and <code>web</code> to 1.5 GiB. No tile is free and <code>memory.available</code> drops under 100 MiB. The kubelet sets the node condition <em><code>MemoryPressure</code></em> to <code>True</code>.</p>
-<p>The control plane turns that condition into the taint <code>node.kubernetes.io/memory-pressure</code> with effect <code>NoSchedule</code>. Kubernetes gives every <code>Guaranteed</code> and <code>Burstable</code> pod a toleration for it, so only new <code>BestEffort</code> pods are kept away. The pods already running stay, and the kubelet has to free memory itself.</p>`,
+<p>The control plane turns that condition into the taint <code>node.kubernetes.io/memory-pressure</code> with effect <code>NoSchedule</code>. The scheduler sends no new pod here unless it tolerates the taint, as DaemonSet pods do, and the kubelet rejects a new <code>BestEffort</code> pod that does not tolerate it. The pods already running stay, and the kubelet has to free memory itself.</p>`,
         code: `kubectl describe node | grep MemoryPressure
 #   MemoryPressure  True  ...  KubeletHasInsufficientMemory  kubelet has insufficient memory available`,
         blocks: [kubelet(true), kernel(), pod('db', 2), pod('cart', 2), pod('cron', 1), pod('web', 3)],
@@ -164,11 +285,18 @@ kubectl apply -f https://k8s.io/examples/pods/resource/memory-request-limit-2.ya
           DB(),
           CART('1Gi'),
           CRON(),
-          WEB('1.5Gi', 'over request', 'new'),
+          WEB('1.5Gi'),
           r('memory.available', 'node', 'threshold 100Mi', '< 100Mi', 'warning', 'pressure'),
         ],
       },
       {
+        ask: {
+          kind: 'pick',
+          prompt: 'The node is under memory pressure. Which pod will the kubelet evict first?',
+          answer: 'web',
+          explain:
+            'The kubelet ranks pods that use more than they request first, then by priority, then by how far over: <code>web</code> is 1.25 GiB over its 256 MiB request.',
+        },
         title: 'Who goes first',
         body: `<p>The kubelet ranks pods by three things in order: whether a pod uses more than it requested, its <em>priority</em> (a number from its PriorityClass, the same here), and how far its use is above its request. Pod <code>db</code> stays under its request, so it comes last.</p>
 <p><code>web</code> is 1.25 GiB over its request, <code>cart</code> and <code>cron</code> 512 MiB each, so <code>web</code> goes first. The QoS class is not an input, but it predicts the order: <code>BestEffort</code> requests nothing, so any use is over.</p>`,
@@ -217,19 +345,6 @@ kubectl exec cart -- cat /proc/1/oom_score_adj
       label: 'Node-pressure eviction',
       href: 'https://kubernetes.io/docs/concepts/scheduling-eviction/node-pressure-eviction/',
     },
-        ask: {
-          kind: 'choose',
-          prompt:
-            'The kernel has killed <code>cart</code>’s container, and the pod keeps the default restart policy. What happens next?',
-          options: [
-            'The kubelet evicts the pod and a new pod is made',
-            'The kubelet restarts the container in the same pod',
-            'The pod stays stopped, with phase <code>Failed</code>',
-          ],
-          answer: 1,
-          explain:
-            'An OOM kill ends one container, not the pod; with <code>restartPolicy: Always</code> the kubelet starts it again in place and records <code>OOMKilled</code> with exit code 137.',
-        },
     {
       label: 'Assign memory resources to containers and pods',
       href: 'https://kubernetes.io/docs/tasks/configure-pod-container/assign-memory-resource/',
@@ -242,12 +357,16 @@ kubectl exec cart -- cat /proc/1/oom_score_adj
       label: 'kind: kubelet configuration it generates',
       href: 'https://github.com/kubernetes-sigs/kind/blob/main/pkg/cluster/internal/kubeadm/config.go',
     },
+    {
+      label: 'Pod quality of service classes',
+      href: 'https://kubernetes.io/docs/concepts/workloads/pods/pod-qos/',
+    },
+    {
+      label: 'kubelet source: how pods are ranked for eviction (pkg/kubelet/eviction/helpers.go)',
+      href: 'https://github.com/kubernetes/kubernetes/blob/master/pkg/kubelet/eviction/helpers.go',
+    },
   ],
 };
-        ask: {
-          kind: 'pick',
-          prompt: 'The node is under memory pressure. Which pod will the kubelet evict first?',
-          answer: 'web',
-          explain:
-            'The kubelet ranks pods that use more than they request first, then by priority, then by how far over: <code>web</code> is 1.25 GiB over its 256 MiB request.',
-        },
+
+// What-if steps 1 to 4: the lesson's own steps, with web's inspector row as Guaranteed (see withGuaranteedWeb).
+for (const n of [1, 2, 3, 4]) lesson.scene.whatIf!.steps[n] = withGuaranteedWeb(lesson.scene.steps[n - 1]!);
