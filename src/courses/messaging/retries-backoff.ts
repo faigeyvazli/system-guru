@@ -176,6 +176,19 @@ done`,
         ],
       },
       {
+        ask: {
+          kind: 'choose',
+          prompt:
+            'Each consumer now sleeps a random time between zero and its current backoff. What happens to the three calls at 1 s?',
+          options: [
+            'They still arrive together, only earlier',
+            'They spread out to different moments',
+            'They all move to the 8 s cap',
+          ],
+          answer: 1,
+          explain:
+            'Each consumer draws its own random wait, so calls that failed together no longer retry together, and the clusters break up.',
+        },
         title: 'Add randomness to the wait',
         body: `<p><em>Jitter</em> is randomness in the wait. With "full jitter", each consumer sleeps a random time between zero and its current backoff: up to 1 s, then up to 2 s, then up to 4 s.</p>
 <p>The calls no longer line up. In Brooker's simulation with 100 contending clients, full jitter cut the number of calls by more than half compared with plain backoff, and the work finished sooner. Here B is unlucky and needs a fifth call.</p>`,
@@ -259,6 +272,14 @@ rabbitmqctl set_policy orders-wait '^orders\\.wait$' \\
         ],
       },
       {
+        ask: {
+          kind: 'pick',
+          prompt:
+            'After 5 seconds <code>o1</code> expires in <code>orders.wait</code> and is dead-lettered back to <code>orders</code>. Which message will it be right behind?',
+          answer: 'o4',
+          explain:
+            'A dead-lettered message is published to <code>orders</code> like a new one, so it joins the tail behind <code>o4</code>, not its old place at the head.',
+        },
         title: 'Back in line after the delay',
         body: `<p>After 5 seconds <code>o1</code> expires in the wait queue and is dead-lettered back to <code>orders</code>, at the tail. Its <code>x-death</code> header counts how often it was rejected from <code>orders</code>, so the handler knows which attempt this is.</p>
 <p>For a longer wait the next time, use one wait queue per delay, such as 5 s, 30 s and 5 min. Expired messages leave a queue only from its head, so mixed delays in one queue would hold each other up.</p>`,

@@ -93,6 +93,14 @@ export const lesson: Lesson = {
         ],
       },
       {
+        ask: {
+          kind: 'pick',
+          prompt:
+            'The app writes <code>L2</code> for <code>p2</code>, then dies before it commits offset 2. Which payment does the new instance read first?',
+          answer: 'i1',
+          explain:
+            'A new instance starts from the last committed offset, 1, which holds <code>p2</code>, so it reads <code>p2</code> again and writes a second <code>L2</code>.',
+        },
         title: 'A crash between the writes',
         body: `<p>The app processes <code>p2</code> and writes <code>L2</code> to the ledger. Before it commits offset 2, the process dies. A new instance takes over the partition and starts from the last committed offset, 1.</p>
 <p>It reads <code>p2</code> again and writes a second <code>L2</code>. The idempotent producer cannot help: the new instance is a new producer session, and the record is a new send. The ledger now books one payment twice.</p>`,
@@ -245,6 +253,19 @@ kafka-consumer-groups.sh --bootstrap-server localhost:9092 \\
         ],
       },
       {
+        ask: {
+          kind: 'choose',
+          prompt:
+            'A consumer reads <code>ledger</code> from the start with the default <code>isolation.level</code>. Does it get the aborted <code>L4</code>?',
+          options: [
+            'Yes, the default returns aborted records too',
+            'No, the ABORT marker hides it from every reader',
+            'No, the broker deletes it at the next segment roll',
+          ],
+          answer: 0,
+          explain:
+            'The default is <code>read_uncommitted</code>, which returns every record in the log, aborted ones included; only <code>read_committed</code> skips them.',
+        },
         title: 'read_committed skips aborted records',
         body: `<p>Aborted records are still in the log, so readers must choose. The consumer setting <code>isolation.level</code> defaults to <code>read_uncommitted</code>, which returns every record, aborted ones included. With <em>read_committed</em>, the consumer returns only records from committed transactions, plus any record written outside a transaction.</p>
 <p>Markers are never handed to your code; they only tell the consumer what to keep. A downstream reader with read_committed sees <code>L1</code>, <code>L2</code>, <code>L2</code> and <code>L3</code>, but not <code>L4</code>.</p>`,

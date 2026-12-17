@@ -113,6 +113,14 @@ export const lesson: Lesson = {
         ],
       },
       {
+        ask: {
+          kind: 'pick',
+          prompt:
+            '<code>o5</code> has the same key as <code>o3</code>. Once <code>o3</code> is parked, which of the two takes effect first?',
+          answer: 'k4',
+          explain:
+            '<code>o5</code> is handled as soon as <code>ship</code> reaches offset 4, while <code>o3</code> waits parked until someone fixes and replays it, so their key’s order is reversed.',
+        },
         title: 'What skipping costs',
         body: `<p>Two shortcuts look similar and lose the message. Catching the error and carrying on lets the next commit move past <code>o3</code> with only a log line. Moving the group's offset by hand, which works only while the group has no active members, does the same.</p>
 <p>Parking keeps <code>o3</code> and its error. It still has a cost: <code>o4</code>, <code>o5</code> and <code>o6</code> are handled before <code>o3</code>, so per-key order is broken for any of them that share its key.</p>`,
@@ -158,6 +166,19 @@ kafka-consumer-groups.sh --bootstrap-server localhost:9092 \\
         ],
       },
       {
+        ask: {
+          kind: 'choose',
+          prompt:
+            '<code>pack</code> keeps rejecting <code>o7</code> with requeue on this quorum queue, which has no dead-letter exchange. What happens once <code>o7</code> passes the delivery limit?',
+          options: [
+            'It goes to the back of the queue',
+            'It stays at the head, still counted',
+            'RabbitMQ removes it from the queue',
+          ],
+          answer: 2,
+          explain:
+            'Past the delivery limit a quorum queue stops redelivering and drops the message, unless a dead-letter exchange is set, in which case it dead-letters it instead.',
+        },
         title: 'Quorum queues count failures',
         body: `<p>A quorum queue counts each failed delivery of a message and shows the number in the <code>x-delivery-count</code> header. Past a <em>delivery limit</em> it stops redelivering: the message is dropped, or dead-lettered if the queue has a dead-letter exchange. Since RabbitMQ 4.0 the limit defaults to 20.</p>
 <p>A <code>basic.reject</code> with requeue counts. Since 4.3, a <code>basic.nack</code> with requeue does not, so a consumer relying on the limit should reject.</p>`,
