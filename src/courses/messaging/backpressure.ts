@@ -135,6 +135,19 @@ export const lesson: Lesson = {
         ],
       },
       {
+        ask: {
+          kind: 'choose',
+          prompt:
+            'The producer keeps writing and the restarted consumer falls further behind than <code>retention.ms</code>, 7 days by default. What happens to the oldest messages it never read?',
+          options: [
+            'Kafka deletes them by age anyway',
+            'Kafka keeps them until the group reads them',
+            'Kafka slows the producer until the group catches up',
+          ],
+          answer: 0,
+          explain:
+            'Retention removes old log segments by age whether or not any consumer has read them, so a group that falls that far behind loses those messages.',
+        },
         title: 'Retention sets how far behind',
         body: `<p>A slow Kafka consumer never slows the producer: the log takes every write and the backlog is only lag. The limit is <em>retention</em>, how long a topic keeps messages: <code>retention.ms</code>, 7 days by default. Kafka deletes old segments by age whether or not anyone has read them.</p>
 <p>A consumer that falls more than 7 days behind loses the oldest messages it never read. Here offsets 0 and 1 are deleted while the restarted consumer is still behind them.</p>`,
@@ -165,6 +178,14 @@ export const lesson: Lesson = {
         ],
       },
       {
+        ask: {
+          kind: 'pick',
+          prompt:
+            'The consumer acknowledges one delivery, so the prefetch of 3 lets one more through. New messages join the queue on the right. Which waiting message does the broker deliver next?',
+          answer: 'q3',
+          explain:
+            'A queue delivers in the order messages were enqueued, so the message at its head, <code>q3</code>, goes to the consumer next.',
+        },
         title: 'Flow control slows a fast publisher',
         body: `<p>Inside the node, a queue has to store each message, and a quorum queue also copies it to other nodes. A publisher can send faster than that work gets done. RabbitMQ then applies <em>flow control</em>: it pauses reading from that connection and resumes it, several times a second.</p>
 <p>No configuration is needed. The connection shows the state <code>flow</code>, and to the client it looks like a slower network. Here the queue still grows, but more slowly.</p>`,
