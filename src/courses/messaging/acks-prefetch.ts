@@ -72,6 +72,114 @@ export const lesson: Lesson = {
       hint: 'delivery tags as the worker sees them; counts from <code>rabbitmqctl list_queues</code>',
       columns: ['message', 'delivery tag', 'redelivered'],
     },
+    whatIf: {
+      label: 'prefetch',
+      options: ['3', '0'],
+      steps: {
+        2: {
+          title: 'All six delivered, none done',
+          body: `<p>The worker subscribes without setting a limit, so RabbitMQ pushes all six messages to it at once. The worker uses manual <em>acknowledgements</em>: for each delivery it will send back an ack, a short reply that means "done, delete it". Until the ack arrives, RabbitMQ keeps the message and counts it as unacked.</p>
+<p>The other mode, automatic acknowledgement, treats a message as done the moment it is sent. If the worker then crashes, the message is gone. The RabbitMQ docs call that mode unsafe for many workloads.</p>`,
+          code: `rabbitmqctl list_queues name messages_ready messages_unacknowledged
+# orders  0  6
+rabbitmqctl list_consumers
+# one row per consumer: ack required (true here) and its prefetch (0: none)`,
+          ...step(
+            [1, 2, 3, 4, 5, 6].map((n) => unacked(n, n, { focus: true })),
+            worker(),
+          ),
+        },
+        3: {
+          title: 'Each delivery gets a tag, 1 to 6',
+          body: `<p>Every delivery carries a <em>delivery tag</em>, a positive integer that grows by one with each delivery on the channel: 1, 2, 3 and on to 6. The worker acks by tag, not by message id. Tags belong to one channel, so an ack must go back on the channel that received the delivery.</p>
+<p><code>list_channels</code> shows the worker's channel with one consumer and six unacknowledged deliveries. The queue has nothing ready: every message is now waiting in the worker's memory.</p>`,
+          code: `rabbitmqctl list_channels name consumer_count messages_unacknowledged prefetch_count
+# the worker's channel: 1 consumer, 6 unacknowledged, prefetch 0`,
+          ...step(
+            [1, 2, 3, 4, 5, 6].map((n) => unacked(n, n)),
+            worker(true),
+          ),
+        },
+        4: {
+          title: 'Ack: now RabbitMQ deletes it',
+          body: `<p>The worker finishes messages 1 and 2 and sends <code>basic.ack</code> with tag 2 and the <em>multiple</em> flag set. Multiple means "every tag up to and including this one", so one ack confirms both deliveries.</p>
+<p>Only now does RabbitMQ delete messages 1 and 2. Messages 3 to 6 are still unacked: the worker holds four deliveries and has not finished any of them. Had it crashed a moment before the ack, all six would still be in the queue.</p>`,
+          code: `# the worker sends: basic.ack delivery-tag=2 multiple=true
+rabbitmqctl list_queues name messages_ready messages_unacknowledged
+# orders  0  4`,
+          ...step(
+            [
+              { n: 1, state: 'acked', tag: 1, focus: true },
+              { n: 2, state: 'acked', tag: 2, focus: true },
+              unacked(3, 3),
+              unacked(4, 4),
+              unacked(5, 5),
+              unacked(6, 6),
+            ],
+            worker(),
+          ),
+        },
+        5: {
+          title: 'Prefetch 0: nothing caps what is in flight',
+          body: `<p>Why did the worker get all six at once? A <em>prefetch</em> count, set with <code>basic.qos</code>, caps how many unacknowledged deliveries a consumer may hold. This worker's prefetch is 0, which means no limit. It is also what a consumer gets on a default server when it never calls <code>basic.qos</code>.</p>
+<p>So the ack frees nothing: no message is left to send. A second worker joining now would get no work. On a quorum queue such as <code>orders</code>, RabbitMQ turns "no limit" into 2,000. The docs report that values from 100 to 300 usually give the best throughput.</p>`,
+          code: `# the worker, before subscribing: basic.qos prefetch-count=0, or no basic.qos at all
+rabbitmqctl list_queues name messages_ready messages_unacknowledged
+# orders  0  4`,
+          ...step([unacked(3, 3), unacked(4, 4), unacked(5, 5), unacked(6, 6)], worker(true)),
+        },
+        6: {
+          title: 'Nack: back to the same worker',
+          body: `<p>Message 4 cannot be processed now: the database it needs is down. The worker sends a <em>negative acknowledgement</em>, <code>basic.nack</code>, with requeue set to true. RabbitMQ puts the message back in the queue, at its old place if it can.</p>
+<p>The worker has room, so RabbitMQ delivers it straight back to the same worker, with the redelivered flag set and a new tag, 7. If the database is still down, the two pass message 4 back and forth in a loop. With requeue set to false, RabbitMQ drops or dead-letters it instead.</p>`,
+          code: `# the worker sends: basic.nack delivery-tag=4 requeue=true
+# and receives m4 again at once: delivery-tag=7 redelivered=true
+rabbitmqctl list_queues name messages_ready messages_unacknowledged
+# orders  0  4`,
+          ...step(
+            [unacked(3, 3), unacked(4, 7, { redelivered: true, focus: true }), unacked(5, 5), unacked(6, 6)],
+            worker(),
+          ),
+        },
+        7: {
+          title: 'A crash returns all four',
+          body: `<p>The worker crashes while it holds messages 3, 4, 5 and 6. Its connection closes, and RabbitMQ requeues every delivery on it that was never acked. No message is lost, but all four come back marked as redelivered, message 6 too, though the worker may never have started it.</p>
+<p>The worker may also have finished message 3 and died just before the ack. The next worker receives it again, so processing must be safe to repeat. Delivery tags start again from 1 on the new channel.</p>`,
+          code: `rabbitmqctl close_all_connections "simulated crash"
+rabbitmqctl list_queues name messages_ready messages_unacknowledged
+# orders  4  0`,
+          ...step(
+            [
+              ready(3, { redelivered: true, focus: true }),
+              ready(4, { redelivered: true, focus: true }),
+              ready(5, { redelivered: true, focus: true }),
+              ready(6, { redelivered: true, focus: true }),
+            ],
+            null,
+          ),
+        },
+        8: {
+          title: 'A worker that never answers',
+          body: `<p>A second worker runs the same code, so it has no limit either. It takes all four messages, tags 1 to 4, and hangs without an ack. RabbitMQ waits for the <em>delivery acknowledgement timeout</em>, 30 minutes by default (<code>consumer_timeout</code>). The four arrived together, so they time out together and return to the queue: up to 4.2 by closing the worker's channel, since 4.3 by cancelling the consumer, or closing the channel if the client cannot take a cancel notification.</p>
+<p>One queue can have its own value with the <code>consumer-timeout</code> policy key. Since RabbitMQ 4.3, only quorum queues enforce this timeout.</p>`,
+          code: `# rabbitmq.conf: the default, in milliseconds
+consumer_timeout = 1800000
+
+# one hour for the orders queue only
+rabbitmqctl set_policy orders-timeout "^orders$" \\
+  '{"consumer-timeout":3600000}' --apply-to quorum_queues`,
+          ...step(
+            [
+              unacked(3, 1, { redelivered: true, focus: true }),
+              unacked(4, 2, { redelivered: true, focus: true }),
+              unacked(5, 3, { redelivered: true, focus: true }),
+              unacked(6, 4, { redelivered: true, focus: true }),
+            ],
+            worker2(true),
+          ),
+        },
+      },
+    },
     steps: [
       {
         title: 'Six messages, one worker',
@@ -151,19 +259,20 @@ rabbitmqctl list_queues name messages_ready messages_unacknowledged
       },
       {
         title: 'Nack: put it back, or not',
-        body: `<p>Message 4 cannot be processed now: the database it needs is down. The worker sends a <em>negative acknowledgement</em>, <code>basic.nack</code> or <code>basic.reject</code>, with requeue set to true. RabbitMQ puts the message back near the front of the queue and will deliver it again with the redelivered flag set.</p>
+        body: `<p>Message 4 cannot be processed now: the database it needs is down. The worker sends a <em>negative acknowledgement</em>, <code>basic.nack</code> or <code>basic.reject</code>, with requeue set to true. RabbitMQ puts the message back near the front of the queue. The worker now holds two of its three, so RabbitMQ delivers message 4 straight back to it, with the redelivered flag set and a new tag, 6.</p>
 <p>With requeue set to false, RabbitMQ drops the message instead, or dead-letters it if the queue has a dead-letter exchange. The next lesson follows those messages.</p>`,
         code: `# the worker sends: basic.nack delivery-tag=4 requeue=true
-# by hand: take the first ready message and reject it back
-rabbitmqadmin get messages --queue orders --count 1 --ack-mode reject_requeue_true`,
-        ...step([unacked(3, 3), ready(4, { redelivered: true, focus: true }), unacked(5, 5), ready(6)], worker()),
+# and receives m4 again at once: delivery-tag=6 redelivered=true
+rabbitmqctl list_queues name messages_ready messages_unacknowledged
+# orders  1  3`,
+        ...step([unacked(3, 3), unacked(4, 6, { redelivered: true, focus: true }), unacked(5, 5), ready(6)], worker()),
       },
       {
         ask: {
           kind: 'choose',
-          prompt: 'The worker crashes while it holds messages 3 and 5, both unacked. What happens to them?',
+          prompt: 'The worker crashes while it holds messages 3, 4 and 5, all unacked. What happens to them?',
           options: [
-            'RabbitMQ puts both back in the queue at once',
+            'RabbitMQ puts all three back in the queue at once',
             'They are lost, since RabbitMQ already delivered them',
             'They stay unacked until a 30-minute timeout',
           ],
@@ -172,7 +281,7 @@ rabbitmqadmin get messages --queue orders --count 1 --ack-mode reject_requeue_tr
             'When the connection closes, RabbitMQ requeues every delivery on it that was never acked and marks them as redelivered.',
         },
         title: 'A crash returns every unacked message',
-        body: `<p>The worker crashes while it holds messages 3 and 5. Its connection closes, and RabbitMQ requeues every delivery on it that was never acked. No message is lost.</p>
+        body: `<p>The worker crashes while it holds messages 3, 4 and 5. Its connection closes, and RabbitMQ requeues every delivery on it that was never acked. No message is lost.</p>
 <p>But the worker may have finished message 3 and died just before the ack. The next worker receives it again, marked as redelivered, so processing must be safe to repeat. Delivery tags start again from 1 on the new channel.</p>`,
         code: `rabbitmqctl close_all_connections "simulated crash"
 rabbitmqctl list_queues name messages_ready messages_unacknowledged
@@ -180,7 +289,7 @@ rabbitmqctl list_queues name messages_ready messages_unacknowledged
         ...step(
           [
             ready(3, { redelivered: true, focus: true }),
-            ready(4, { redelivered: true }),
+            ready(4, { redelivered: true, focus: true }),
             ready(5, { redelivered: true, focus: true }),
             ready(6),
           ],
@@ -189,7 +298,7 @@ rabbitmqctl list_queues name messages_ready messages_unacknowledged
       },
       {
         title: 'A worker that never answers',
-        body: `<p>A second worker takes message 3 and hangs without an ack. RabbitMQ waits for the <em>delivery acknowledgement timeout</em>, 30 minutes by default (<code>consumer_timeout</code>). Then it returns the message to the queue: up to 4.2 by closing the worker's channel, since 4.3 by cancelling the consumer, or closing the channel if the client cannot take a cancel notification.</p>
+        body: `<p>A second worker with the same prefetch of 3 takes messages 3, 4 and 5 and hangs without an ack. RabbitMQ waits for the <em>delivery acknowledgement timeout</em>, 30 minutes by default (<code>consumer_timeout</code>). Then it returns the three messages to the queue: up to 4.2 by closing the worker's channel, since 4.3 by cancelling the consumer, or closing the channel if the client cannot take a cancel notification.</p>
 <p>One queue can have its own value with the <code>consumer-timeout</code> policy key. Since RabbitMQ 4.3, only quorum queues enforce this timeout.</p>`,
         code: `# rabbitmq.conf: the default, in milliseconds
 consumer_timeout = 1800000
@@ -200,8 +309,8 @@ rabbitmqctl set_policy orders-timeout "^orders$" \\
         ...step(
           [
             unacked(3, 1, { redelivered: true, focus: true }),
-            ready(4, { redelivered: true }),
-            ready(5, { redelivered: true }),
+            unacked(4, 2, { redelivered: true, focus: true }),
+            unacked(5, 3, { redelivered: true, focus: true }),
             ready(6),
           ],
           worker2(true),
