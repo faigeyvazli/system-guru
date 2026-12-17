@@ -55,6 +55,24 @@ for (const q of [
   });
 }
 
+test('looks the same: whatif', async ({ page }) => {
+  await page.goto('/postgres/vacuum-cleans-up/#step-4');
+  await expect(page.locator('.player')).toHaveClass(/\bis-ready\b/);
+  await page
+    .getByRole('group', { name: 'What if: index on balance' })
+    .getByRole('button', { name: 'yes', exact: true })
+    .click();
+  await expect(page.locator('[data-step-title]')).toHaveText('VACUUM frees every dead pointer');
+  await page.mouse.move(0, 0);
+  await settle(page);
+  // Let the stage finish its morph before the picture.
+  await page.waitForTimeout(1200);
+  // The pinned controls (mobile) sit wherever the page scrolled to.
+  await expect(page.locator('.player')).toHaveScreenshot('whatif.png', {
+    mask: [page.locator('.player .controls')],
+  });
+});
+
 test('looks the same: map', async ({ page }) => {
   await seedProgress(page, {
     'update-writes-new-row': { step: 7, total: 8, done: true },
