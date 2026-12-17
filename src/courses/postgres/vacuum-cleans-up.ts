@@ -82,7 +82,7 @@ export const lesson: Lesson = {
       steps: {
         2: {
           title: 'An index on balance rules out HOT',
-          body: `<p>Now give <code>balance</code> an index. Each update changed an indexed column, so none of them could be a <em>HOT update</em> (heap-only tuple). The page still had room, so the new versions landed on page 0 as before.</p>
+          body: `<p>Suppose <code>balance</code> had an index before the three updates. Each update changed an indexed column, so none of them could be a <em>HOT update</em> (heap-only tuple). The page still had room, so the new versions still landed on page 0.</p>
 <p>The difference is in the indexes. Every version gets its own entry in each index, so the three updates added six entries. The primary-key index now holds four entries for id 1, one per version, and a lookup must check them against the heap to find the live one.</p>`,
           code: `CREATE INDEX ON accounts (balance);  -- before the three updates
 
@@ -104,7 +104,7 @@ FROM pg_stat_user_tables WHERE relname = 'accounts';
         4: {
           title: 'VACUUM frees every dead pointer',
           body: `<p>Session D finishes, and VACUUM runs again. It removes the three dead versions, then deletes the index entries that point to them, and only then frees pointers 1, 4 and 5.</p>
-<p>No redirect is needed this time. The live version at <code>(0,6)</code> has index entries of its own, so no entry names <code>(0,1)</code> any more. The work moved to the indexes: VACUUM reads each index through to find the entries to delete.</p>`,
+<p>No redirect is needed this time. The live version at <code>(0,6)</code> has index entries of its own, so the entries that named <code>(0,1)</code> can simply go. The work moved to the indexes: VACUUM reads each index through to find the entries to delete.</p>`,
           code: `-- session D
 COMMIT;
 
