@@ -110,6 +110,19 @@ export const lesson: Lesson = {
       },
       {
         title: 'A restart replays the WAL',
+        ask: {
+          kind: 'choose',
+          prompt:
+            'Prometheus stops while a chunk is still open in memory. On the next start, where do its samples come from?',
+          options: [
+            'Nowhere: they are lost',
+            'The WAL, replayed on start',
+            '<code>chunks_head/</code>, mapped back in',
+          ],
+          answer: 1,
+          explain:
+            'Every sample reaches the WAL before the head, so on start Prometheus replays the WAL and rebuilds the open chunk; <code>chunks_head/</code> holds only closed chunks.',
+        },
         body: `<p>Prometheus stops after two hours, with three full chunks on disk and a fourth one open in memory. The open chunk is gone. On start, Prometheus first reads the memory-mapped chunks back, then replays the WAL: it reads every record again and rebuilds the open chunks.</p>
 <p>No sample that was written to the WAL is lost. A large WAL makes the start slow, and the log says how long each part took.</p>`,
         code: `docker restart prom && docker logs prom 2>&1 | grep -E 'Replaying|replay completed'
@@ -233,6 +246,18 @@ export const lesson: Lesson = {
       },
       {
         title: 'Retention deletes whole blocks',
+        ask: {
+          kind: 'choose',
+          prompt: 'Retention is 15 days. When does Prometheus delete the 6-hour block that covers 0:00 to 6:00?',
+          options: [
+            'Once all 6 hours are older than 15 days',
+            'Once its first hour is older than 15 days',
+            'Hour by hour, as each passes 15 days',
+          ],
+          answer: 0,
+          explain:
+            'Prometheus deletes whole blocks, and only once every sample in the block is past retention, so the newest hour decides.',
+        },
         body: `<p>Data is kept for the <em>retention</em> time, 15 days by default, set with <code>--storage.tsdb.retention.time</code>. A size limit, <code>--storage.tsdb.retention.size</code>, can be set as well; whichever is reached first wins.</p>
 <p>Prometheus deletes whole blocks, and only once all of a block's data is past the limit, so old data can linger up to one block's length. The cleanup runs in the background and may take up to two hours.</p>`,
         code: `curl -s localhost:9090/api/v1/status/runtimeinfo | grep -o '"storageRetention":"[^"]*"'

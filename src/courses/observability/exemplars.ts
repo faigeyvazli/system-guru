@@ -31,11 +31,11 @@ const buckets = (focus: number[] = []): Block[] =>
 
 type Ex = { id: string; trace: string; value: string };
 const FIRST: Ex[] = [
-  { id: 'e1', trace: 'a1c3', value: '0.07' },
+  { id: 'e1', trace: 'a1c3', value: '0.09' },
   { id: 'e2', trace: '7e20', value: '0.19' },
   { id: 'e3', trace: '5d9b', value: '0.41' },
   { id: 'e4', trace: '9f3a', value: '0.84' },
-  { id: 'e5', trace: 'c08e', value: '1.7' },
+  { id: 'e5', trace: 'c08e', value: '12' },
 ];
 /** After a newer request lands in the 0.5 bucket, its exemplar replaces the old one. */
 const LATER: Ex[] = FIRST.map((e) => (e.id === 'e3' ? { id: 'e3b', trace: '2b6e', value: '0.33' } : e));
@@ -170,6 +170,14 @@ while True:
 <p>So an exemplar is a sample of one, not a record of every request. The Python client keeps the most recent: when a new request lands in the 0.5-second bucket, trace <code>2b6e…</code> replaces <code>5d9b…</code>. Run the command twice and the trace ID changes.</p>`,
         code: `for i in 1 2; do ${OM} | grep 'le="0.5"'; sleep 1; done
 # two lines with the same bucket and different trace_id values`,
+        ask: {
+          kind: 'pick',
+          prompt:
+            'The Python client records a new request that took 0.33 s, with trace <code>2b6e…</code>. Which exemplar on stage does it replace?',
+          answer: 'e3',
+          explain:
+            '0.33 s falls between 0.25 and 0.5, so the client keeps its exemplar on the 0.5 bucket, where the newest one replaces <code>5d9b…</code>.',
+        },
         blocks: [...actors(), ...buckets([3]), ...exemplars(LATER, ['e3b'])],
         rows: rows(LATER, ['e3b']),
       },
@@ -201,6 +209,15 @@ docker rm -f prom; docker run -d --name prom --network lab -p 9090:9090 \\
 <p>Tail sampling breaks the guarantee: the SDK saw a sampled span, but the Collector may drop the trace later, and the exemplar then names a trace nobody stored.</p>`,
         code: `export OTEL_METRICS_EXEMPLAR_FILTER=trace_based
 # the default; always_on and always_off are the other choices`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            "An OpenTelemetry SDK records an exemplar inside a sampled span. Later the Collector's tail sampling drops that trace. What does the exemplar name then?",
+          options: ['A trace that nobody stored', 'The nearest trace that was kept', 'Nothing: Prometheus deletes it'],
+          answer: 0,
+          explain:
+            'The SDK only knew the span was sampled; nothing tells Prometheus the Collector dropped the trace later, so the exemplar names a trace nobody stored.',
+        },
         blocks: [...actors({ prom: true, focus: ['app'] }), ...buckets(), ...exemplars(LATER, ['e4'])],
         rows: rows(LATER, ['e4']),
       },

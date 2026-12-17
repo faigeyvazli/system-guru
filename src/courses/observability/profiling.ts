@@ -131,6 +131,15 @@ curl -s 'localhost:9090/debug/pprof/goroutine?debug=1' | head -1
       },
       {
         title: 'A sample is one call stack',
+        ask: {
+          kind: 'choose',
+          prompt:
+            "Go's profiler writes down the call stack 100 times for each second of CPU time. How much CPU time does one sample stand for?",
+          options: ['1 ms', '10 ms', '100 ms'],
+          answer: 1,
+          explain:
+            'One second of CPU time split into 100 samples gives 10 ms each, so a function seen in 30 samples used about 300 ms.',
+        },
         body: `<p>The CPU profiler does not time every function. It interrupts the program at a fixed rate and writes down the <em>call stack</em>: the function running now, the function that called it, and so on down to the first. Go's profiler does this 100 times for each second of CPU time, so one sample stands for 10 ms.</p>
 <p>This sample caught <code>runtime.mallocgc</code>, allocating memory, called from <code>json.Marshal</code>, called from the checkout handler.</p>`,
         code: `curl -s -o cpu.pprof 'localhost:9090/debug/pprof/profile?seconds=30'
@@ -170,6 +179,14 @@ curl -s 'localhost:9090/debug/pprof/goroutine?debug=1' | head -1
       },
       {
         title: 'Width is samples, not time',
+        ask: {
+          kind: 'pick',
+          prompt:
+            '<code>checkout</code> calls three functions. Which one cost the most CPU time, counting the functions it called?',
+          answer: 'f-json',
+          explain:
+            '<code>json</code> is the widest of the three boxes on top of <code>checkout</code>: it was on 45 of 100 stacks, against 30 for <code>regexp</code> and 15 for <code>gzip</code>.',
+        },
         body: `<p>The widest box is the one to look at: <code>json</code> was on 45 of 100 stacks, so encoding JSON cost 45% of the CPU, with what it called. The left-to-right axis is not a timeline. Gregg's flame graphs sort boxes by name; pprof's view sorts them by size and draws the root at the top.</p>
 <p>A CPU profile counts time on the CPU only. Time spent waiting for a database or a lock does not appear in it.</p>`,
         code: `go tool pprof -top -cum cpu.pprof | head -12

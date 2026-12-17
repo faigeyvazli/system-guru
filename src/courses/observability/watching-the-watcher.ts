@@ -146,6 +146,15 @@ export const lesson: Lesson = {
       },
       {
         title: 'A target that disappears',
+        ask: {
+          kind: 'choose',
+          prompt:
+            'A deploy changes a label, and service discovery finds no <code>api</code> target any more. What does <code>up{job="api"} == 0</code> return?',
+          options: ['Two series, one per target', 'Nothing at all', 'One series with the value 0'],
+          answer: 1,
+          explain:
+            'Once discovery drops the targets, Prometheus stops writing <code>up</code> for them, so the filter has no series to keep and returns nothing, which looks the same as healthy.',
+        },
         body: `<p>Now a different failure. A deploy changes a label, and service discovery no longer finds any <code>api</code> target. Prometheus stops scraping them, writes a stale marker into each old series, and from then on writes nothing.</p>
 <p>No sample means no <code>up</code> series, not an <code>up</code> of 0. So <code>up{job="api"} == 0</code> returns nothing, and the alert stays inactive while both targets are gone. The same thing happens when Prometheus itself stops.</p>`,
         code: `curl -s localhost:9090/api/v1/query --data-urlencode 'query=up{job="api"}'
@@ -245,6 +254,14 @@ curl -s localhost:9091/api/v1/query --data-urlencode 'query=up{job="prom-main"}'
       },
       {
         title: 'An alert that always fires',
+        ask: {
+          kind: 'pick',
+          prompt:
+            'A rule that always fires should reach a heartbeat service outside. Which block on the stage hands it to that service?',
+          answer: 'am',
+          explain:
+            'Prometheus evaluates the rule and passes the firing alert to Alertmanager, which sends notifications to receivers such as an outside heartbeat service.',
+        },
         body: `<p>The last check covers the whole path. A rule with the expression <code>vector(1)</code> always returns one series, so its alert, often called <code>Watchdog</code>, fires all the time. Alertmanager sends it, with a short <code>repeat_interval</code>, to an outside heartbeat service.</p>
 <p>That service pages you when the heartbeat stops. This is a <em>dead man's switch</em>: it catches a dead Prometheus, a broken Alertmanager or a cut network, because any of them stops the heartbeat.</p>`,
         code: `printf 'groups:\\n  - name: meta\\n    rules:\\n      - alert: Watchdog\\n        expr: vector(1)\\n' > meta.yml

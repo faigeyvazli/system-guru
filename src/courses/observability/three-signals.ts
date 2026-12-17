@@ -129,11 +129,20 @@ export const lesson: Lesson = {
       },
       {
         title: 'Metrics count cheaply, lose detail',
-        body: `<p>A metric costs one sample per scrape whether the service handled 10 requests or 10,000. So "how many errors per second over the last week?" is a quick query over a few thousand numbers.</p>
+        body: `<p>A metric costs one sample per scrape whether the service handled 10 requests or 10,000. So "how many errors per second over the last week?" is a quick query over about 40,000 numbers.</p>
 <p>The counter cannot say which request failed, who sent it or why. It only knows that the count went from 3 to 4. Metrics tell you that something is wrong and when it started; they rarely tell you why.</p>`,
         code: `curl -s localhost:9090/api/v1/query \\
   --data-urlencode 'query=rate(prometheus_http_requests_total[5m])'
 # one number per series: requests per second over 5 minutes`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'Over the next 15 seconds <code>checkout</code> handles 10,000 requests instead of 10. How many samples does the next scrape add to the error counter?',
+          options: ['One, as before', 'One per request', 'One per failed request'],
+          answer: 0,
+          explain:
+            'A metric costs one sample per scrape whatever the traffic, so a week of the error counter is about 40,000 numbers, a quick query.',
+        },
         blocks: [...services(), ...logs(), ...metrics()],
         rows: signals(['logs', 'metrics'], 'metrics'),
       },
@@ -167,6 +176,19 @@ export const lesson: Lesson = {
   --config.file=/etc/prometheus/prometheus.yml --enable-feature=exemplar-storage
 curl -s localhost:9090/api/v1/query_exemplars --data-urlencode 'query=up'
 # empty here: Prometheus's own metrics carry no exemplars`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'The error log line and the trace belong to the same request. What lets the line lead straight to its trace?',
+          options: [
+            'The trace ID written into the line',
+            'The time the line was written',
+            'The <code>ERROR</code> level on the line',
+          ],
+          answer: 0,
+          explain:
+            'Write the trace ID from the <code>traceparent</code> header into every log line, and each line leads to the trace of the request that wrote it.',
+        },
         blocks: [...services(), ...logs(['l3']), ...metrics(true), ...trace(['root'])],
         rows: signals(['logs', 'metrics', 'traces']),
       },

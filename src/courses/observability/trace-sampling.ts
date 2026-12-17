@@ -112,6 +112,15 @@ docker run --rm --network otel ${TG} \\
         code: `export OTEL_TRACES_SAMPLER=parentbased_traceidratio
 export OTEL_TRACES_SAMPLER_ARG=0.25
 # read by OpenTelemetry SDKs at start: keep 1 trace in 4`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            '<code>checkout</code> switches to a sampler that keeps 1 trace in 4 and decides when the root span starts. What can it base that choice on?',
+          options: ['A hash of the trace ID', 'Whether the request failed', 'How long the request took'],
+          answer: 0,
+          explain:
+            'When the root span starts nothing has happened yet, so a ratio sampler decides from the trace ID alone, and the same ID always gets the same answer.',
+        },
         blocks: [...actors({ focus: ['checkout'] }), ...batch('h', HEAD, [2, 7])],
         rows: headRows,
       },
@@ -167,6 +176,14 @@ EOF`,
         code: `docker run -d --name otelcol --network otel \\
   -v "$PWD/tail.yaml:/etc/otelcol-contrib/config.yaml" \\
   otel/opentelemetry-collector-contrib`,
+        ask: {
+          kind: 'pick',
+          prompt:
+            'The Collector applies the latency policy, <code>threshold_ms: 500</code>. Which waiting trace does that policy keep?',
+          answer: 't6',
+          explain:
+            'Trace 6 lasted 2.4 s, well over 500 ms; the failed trace took 110 ms and is kept by the error policy instead.',
+        },
         blocks: [...actors({ payments: true, collector: true, focus: ['collector'] }), ...batch('t', TAIL, [3, 5, 6])],
         rows: tailRows,
       },

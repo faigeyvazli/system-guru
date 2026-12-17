@@ -142,6 +142,14 @@ EOF
       },
       {
         title: 'Exporters send it onward',
+        ask: {
+          kind: 'pick',
+          prompt:
+            'The receiver takes OTLP on port 4317, and the traces exporter will send OTLP to port 4317 too. Which block listens at the address that exporter sends to?',
+          answer: 'jaeger',
+          explain:
+            'The <code>otlp_grpc</code> exporter sends to <code>jaeger:4317</code>, Jaeger’s OTLP gRPC port; the Collector’s own 4317 is where its receiver takes data in.',
+        },
         body: `<p>An <em>exporter</em> sends data out of the Collector. <code>otlp_grpc</code> sends OTLP to another OTLP endpoint, here Jaeger on port 4317. Before Collector 0.144 it was called <code>otlp</code>, a name that still works. <code>debug</code> prints what passes through to the Collector's own log, which helps while you build a configuration.</p>
 <p>A pipeline may list several exporters, and each gets its own copy of the data. Swapping Jaeger for a vendor means editing this section, not the services.</p>`,
         code: `cat >> otel.yaml <<'EOF'
@@ -164,6 +172,15 @@ EOF`,
       },
       {
         title: 'Nothing runs outside a pipeline',
+        ask: {
+          kind: 'choose',
+          prompt:
+            'Suppose the <code>service</code> section lists only a <code>traces</code> pipeline that ends at <code>otlp_grpc</code>. What does the <code>debug</code> exporter do?',
+          options: ['Nothing: it is never started', 'It prints the traces too', 'It prints what no pipeline takes'],
+          answer: 0,
+          explain:
+            'A component that no pipeline in the <code>service</code> section names is configured but not enabled, so <code>debug</code> never starts.',
+        },
         body: `<p>Defining a component does not switch it on. The <code>service</code> section lists <em>pipelines</em>, one per signal, and each names its receivers, processors and exporters in order. A component that no pipeline names is not started.</p>
 <p>Here the <code>traces</code> pipeline ends at Jaeger and the <code>logs</code> pipeline at <code>debug</code>. Both start at the same <code>otlp</code> receiver: one receiver can feed several pipelines. Start the Collector with the file, then send 5 test traces with <code>telemetrygen</code>, a generator from the Collector project.</p>`,
         code: `cat >> otel.yaml <<'EOF'

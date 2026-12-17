@@ -61,6 +61,19 @@ const errRows = (services: string[], pill?: string, state?: InspectorRow['state'
 const THREE = ['checkout', 'cart', 'search'];
 const FOUR = [...THREE, 'payments'];
 
+/* What if group_by: ['...']: every label groups, so each alert is a group and a notification of its own. */
+const ownNote = (a: A, state: N, focus = false) => note(`n-${a}`, TILE[a], TILE[a], LABEL[a], state, focus);
+const ownNotes = (shown: A[], state: N, focus: A[] = []) => shown.map((a) => ownNote(a, state, focus.includes(a)));
+const OWN = 'its own';
+const dbOwn = (pill = 'firing', state: InspectorRow['state'] = 'dead') =>
+  r('DatabaseDown', 'cluster=eu', OWN, state, pill);
+const errOwn = (services: string[], pill = 'firing', state: InspectorRow['state'] = 'dead') =>
+  services.map((s) => r('HighErrorRate', `service=${s}`, OWN, state, pill));
+const ALL_BY = `cat > alertmanager.yml <<'EOF'
+route:
+  receiver: pager
+  group_by: ['...']`;
+
 export const lesson: Lesson = {
   slug: 'alertmanager',
   module: 'alerts',
@@ -87,6 +100,161 @@ export const lesson: Lesson = {
       title: 'Alerts and groups',
       hint: 'from <code>/api/v2/alerts</code> and <code>/api/v2/alerts/groups</code>',
       columns: ['alert', 'labels', 'group'],
+    },
+    whatIf: {
+      label: 'group_by',
+      options: ['[alertname, cluster]', "['...']"],
+      steps: {
+        1: {
+          title: 'Prometheus fires, Alertmanager notifies',
+          body: `<p>Prometheus decides when an alert fires. <em>Alertmanager</em>, a separate program, decides who hears about it, how and how often. Prometheus finds it through <code>alerting.alertmanagers</code> in its configuration and sends it every firing alert.</p>
+<p>Alertmanager reads one file. Its <code>route</code> says which receiver gets an alert; a receiver lists the ways to reach people, such as email, Slack or a pager service. This route also sets <code>group_by: ['...']</code>, which step 3 explains. The lab receiver lists none, so notifications go nowhere, but everything before sending still happens.</p>`,
+          code: `mkdir am-lab && cd am-lab
+${ALL_BY}
+receivers:
+  - name: pager
+EOF
+docker run -d --name am -p 9093:9093 -v "$PWD":/etc/alertmanager prom/alertmanager`,
+          blocks: [promA(), am(true), pager()],
+          rows: [],
+        },
+        2: {
+          title: 'One outage, many alerts',
+          body: `<p>The database in cluster <code>eu</code> stops answering. One rule fires <code>DatabaseDown</code>. Three services that use the database start failing requests, so a second rule fires <code>HighErrorRate</code> three times, once per service, each with its own <code>service</code> label.</p>
+<p>That is four alerts for one problem. This route sends each one on its own, so they will be four separate pages, and the person on call has to work out that they share a cause. Add the same alerts by hand with <code>amtool</code>, which ships in the Alertmanager image.</p>`,
+          code: `amt() { docker exec am amtool --alertmanager.url=http://localhost:9093 "$@"; }
+amt alert add alertname=DatabaseDown cluster=eu severity=page
+for s in checkout cart search; do
+  amt alert add alertname=HighErrorRate cluster=eu service=$s severity=page
+done
+# alerts added without an end resolve after resolve_timeout, 5m; run again to refresh`,
+          blocks: [promA(), am(), pager(), ...alerts(['db', 'chk', 'cart', 'srch'], { focus: ['db'] })],
+          links: [to('prom-a', 'db')],
+          rows: [dbOwn(), ...errOwn(THREE)],
+        },
+        3: {
+          title: "group_by ['...'] makes four notifications",
+          body: `<p>The route says <code>group_by: ['...']</code>. Alerts with equal values for the <code>group_by</code> labels join one <em>group</em>, and a group becomes one notification that lists all its alerts. The special value <code>...</code> means every label, which the docs say effectively disables grouping.</p>
+<p>So two alerts share a group only if all their labels are equal. The three <code>HighErrorRate</code> alerts differ in <code>service</code> and stay apart, and <code>DatabaseDown</code> is alone too. Four alerts become four messages, each listing one alert.</p>`,
+          code: `curl -s localhost:9093/api/v2/alerts/groups | grep -o '"receiver":' | wc -l
+# 4   (one group per alert)`,
+          blocks: [
+            promA(),
+            am(true),
+            pager(),
+            ...alerts(['db', 'chk', 'cart', 'srch']),
+            ...ownNotes(['db', 'chk', 'cart', 'srch'], 'wait', ['chk', 'cart', 'srch']),
+          ],
+          rows: [dbOwn('waiting', 'new'), ...errOwn(THREE, 'waiting', 'new')],
+        },
+        4: {
+          title: 'group_wait delays each page',
+          body: `<p>A new group does not notify at once. Alertmanager waits <em>group_wait</em>, 30 seconds by default, so alerts that arrive a few seconds apart can go into the first message together. Here each group holds one alert and nothing joins it, so the wait only delays the page. An alert that resolves within the wait still sends nothing.</p>
+<p>After 30 seconds four notifications go to the pager receiver: four pages for one database. The file below writes the three timing defaults out; Alertmanager rereads its file on a <code>POST</code> to <code>/-/reload</code>.</p>`,
+          code: `${ALL_BY}
+  group_wait: 30s       # the defaults, written out
+  group_interval: 5m
+  repeat_interval: 4h
+receivers:
+  - name: pager
+EOF
+curl -X POST localhost:9093/-/reload`,
+          blocks: [
+            promA(),
+            am(),
+            pager(true),
+            ...alerts(['db', 'chk', 'cart', 'srch']),
+            ...ownNotes(['db', 'chk', 'cart', 'srch'], 'sent'),
+          ],
+          rows: [dbOwn('sent', 'live'), ...errOwn(THREE, 'sent', 'live')],
+        },
+        5: {
+          title: 'A new alert starts a new group',
+          body: `<p>A minute later <code>payments</code> starts failing too. No other alert has its labels, so it starts a fifth group, waits <code>group_wait</code>, 30 seconds, and becomes a fifth page. <em>group_interval</em>, 5 minutes by default, is how often Alertmanager rechecks an existing group and sends an update if alerts were added or resolved. With one alert per group, the only change left is that alert resolving.</p>
+<p>If nothing changes, each group is sent again after <code>repeat_interval</code>, 4 hours by default: five reminders where two groups would send two.</p>`,
+          code: `amt alert add alertname=HighErrorRate cluster=eu service=payments severity=page
+# amt is the function from step 2`,
+          blocks: [
+            promA(),
+            am(),
+            pager(),
+            ...alerts(['db', 'chk', 'cart', 'srch', 'pay'], { focus: ['pay'] }),
+            ...ownNotes(['db', 'chk', 'cart', 'srch'], 'sent'),
+            ownNote('pay', 'wait', true),
+          ],
+          rows: [dbOwn('sent', 'live'), ...errOwn(THREE, 'sent', 'live'), ...errOwn(['payments'], 'waiting', 'new')],
+        },
+        6: {
+          title: 'Inhibition stops the reminders',
+          body: `<p>The error alerts are real, but they are the database outage seen from four services. An <em>inhibition rule</em> mutes some alerts while another alert fires: here, any <code>HighErrorRate</code> while a <code>DatabaseDown</code> fires with the same <code>cluster</code> value.</p>
+<p>It mutes alerts, not groups, so it works the same with <code>...</code>. It cannot recall the error pages already sent, but no reminder goes out for them, and a new error alert in <code>eu</code> is muted before it pages. Muted alerts stay listed and come back once the database alert resolves.</p>`,
+          code: `cat >> alertmanager.yml <<'EOF'
+inhibit_rules:
+  - source_matchers: [alertname="DatabaseDown"]
+    target_matchers: [alertname="HighErrorRate"]
+    equal: [cluster]
+EOF
+curl -X POST localhost:9093/-/reload
+curl -s localhost:9093/api/v2/alerts | grep -o '"inhibitedBy":\\[[^]]*\\]'
+# "inhibitedBy":["…"]   (once per error alert: the DatabaseDown alert's fingerprint)`,
+          blocks: [
+            promA(),
+            am(true),
+            pager(),
+            ...alerts(['db', 'chk', 'cart', 'srch', 'pay'], { muted: true }),
+            ownNote('db', 'sent'),
+            ...ownNotes(ERRORS, 'muted', ERRORS),
+          ],
+          rows: [dbOwn('sent', 'live'), ...errOwn(FOUR, 'muted', 'expiring')],
+        },
+        7: {
+          title: 'A silence mutes on purpose',
+          body: `<p>Meanwhile the team rebuilds host <code>db-2</code>, and its disk alerts are expected. A <em>silence</em> mutes every alert that matches its matchers for a fixed time, here 2 hours, with a comment saying why. <code>amtool</code> asks for the comment by default.</p>
+<p>The <code>DiskFull</code> alert for <code>db-2</code> still arrives and forms a group of its own, but it is marked as silenced and the group sends nothing. Like inhibition, a silence matches alerts, so grouping does not change it. When the silence ends, matching alerts that still fire notify as usual.</p>`,
+          code: `amt silence add host=db-2 --duration=2h --comment='rebuilding db-2'
+# prints the new silence's ID
+amt alert add alertname=DiskFull cluster=eu host=db-2 severity=page
+amt silence query`,
+          blocks: [
+            promA(),
+            am(),
+            pager(),
+            ...alerts(['db', 'chk', 'cart', 'srch', 'pay', 'disk'], { muted: true, focus: ['disk'] }),
+            ownNote('db', 'sent'),
+            ...ownNotes(ERRORS, 'muted'),
+          ],
+          rows: [
+            dbOwn('sent', 'live'),
+            ...errOwn(['payments'], 'muted', 'expiring'),
+            r('DiskFull', 'host=db-2', OWN, 'neutral', 'silenced'),
+          ],
+        },
+        8: {
+          title: 'Two Prometheus servers, one page',
+          body: `<p>Teams often run two identical Prometheus servers, so alerts survive one failing. Both evaluate the same rules and both send <code>DatabaseDown</code>. The Alertmanager docs say to point every Prometheus at every Alertmanager, without a load balancer between them.</p>
+<p>Alertmanager stores alerts by their label set, so two alerts with identical labels become one: <em>deduplication</em>. If each server adds its own external label, such as <code>replica</code>, the copies differ, and with <code>...</code> they even form two groups: two pages. <code>alert_relabel_configs</code> drops that label before sending.</p>`,
+          code: `cat > prometheus-alerting.yml <<'EOF'
+alerting:
+  alert_relabel_configs:
+    - action: labeldrop
+      regex: replica
+  alertmanagers:
+    - static_configs:
+        - targets: ['am-1:9093', 'am-2:9093']
+EOF`,
+          blocks: [
+            promA(),
+            promB(true),
+            am(),
+            pager(),
+            ...alerts(['db', 'chk', 'cart', 'srch', 'pay', 'disk'], { muted: true, focus: ['db'] }),
+            ownNote('db', 'sent'),
+            ...ownNotes(ERRORS, 'muted'),
+          ],
+          links: [to('prom-a', 'db'), to('prom-b', 'db')],
+          rows: [dbOwn('one alert', 'live'), r('DatabaseDown', 'from prom-b', OWN, 'live', 'merged')],
+        },
+      },
     },
     steps: [
       {
@@ -140,6 +308,15 @@ done
         title: 'group_wait collects the first batch',
         body: `<p>A new group does not notify at once. Alertmanager waits <em>group_wait</em>, 30 seconds by default, so alerts from the same outage that arrive a few seconds apart go into the first message together. An alert that resolves within that wait sends nothing.</p>
 <p>After 30 seconds both groups are sent to the pager receiver. The file below writes the three timing settings out with their default values; Alertmanager rereads its file on a <code>POST</code> to <code>/-/reload</code>.</p>`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'Both groups exist, and the file sets no timing. When does Alertmanager send their first notifications?',
+          options: ['At once', 'After 30 seconds', 'After 5 minutes'],
+          answer: 1,
+          explain:
+            'A new group waits <code>group_wait</code>, 30 seconds by default, so alerts from one outage that arrive a few seconds apart share the first message.',
+        },
         code: `cat > alertmanager.yml <<'EOF'
 route:
   receiver: pager
@@ -165,6 +342,14 @@ curl -X POST localhost:9093/-/reload`,
         title: 'Later changes wait for group_interval',
         body: `<p>A minute later <code>payments</code> starts failing too, and its alert joins the existing <code>HighErrorRate</code> group. Alertmanager does not send at once. It checks each group every <em>group_interval</em>, 5 minutes by default, and sends an update only if alerts were added or resolved since the last one.</p>
 <p>If nothing changes, the group is sent again only after <code>repeat_interval</code>, 4 hours by default, as a reminder that the problem is still there.</p>`,
+        ask: {
+          kind: 'pick',
+          prompt:
+            "A fourth <code>HighErrorRate</code> alert arrives, for <code>service=payments</code> in cluster <code>eu</code>. Which notification's group will it join?",
+          answer: 'n-err',
+          explain:
+            'It differs from the other error alerts only in <code>service</code>, which is not in <code>group_by</code>, so it joins the existing <code>HighErrorRate</code> group.',
+        },
         code: `amt alert add alertname=HighErrorRate cluster=eu service=payments severity=page
 # amt is the function from step 2`,
         blocks: [

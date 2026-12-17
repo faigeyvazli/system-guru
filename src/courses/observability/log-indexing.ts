@@ -134,6 +134,18 @@ export const lesson: Lesson = {
       },
       {
         title: 'Every word costs space and time',
+        ask: {
+          kind: 'choose',
+          prompt: 'Indexing every word makes any search fast. Where does a full-text store pay for that?',
+          options: [
+            'Work and space for every line written',
+            'Slower searches for rare words',
+            'A scan of every line per search',
+          ],
+          answer: 0,
+          explain:
+            "Each new line is split into words and every word's list is updated and stored, so the cost lands on every write, not on the search.",
+        },
         body: `<p>The index has a price. Each new line is split into words, and each word's list updated, before the line can be found. The index is stored beside the logs and keeps an entry for every distinct word: every order number, every user ID, every odd token in a message.</p>
 <p>So a full-text store spends more CPU, memory and disk per line than the logs alone. Count the lines and the distinct words in the lab's logs to see how fast the vocabulary grows.</p>`,
         code: `docker logs prom 2>&1 | wc -l
@@ -166,6 +178,14 @@ curl -s -H 'Content-Type: application/json' -X POST localhost:3100/loki/api/v1/p
       },
       {
         title: 'Labels first, then a scan',
+        ask: {
+          kind: 'choose',
+          prompt: 'Loki runs <code>{app="pay"} |= "fail"</code> over the six lines. How many lines does it read?',
+          options: ['1: the fail line', '3: every pay line', '6: every line'],
+          answer: 1,
+          explain:
+            'The label index only names streams, so Loki reads every line of the <code>app="pay"</code> stream and scans each one for the text.',
+        },
         body: `<p>A query names the streams first, then what to look for in them: <code>{app="pay"} |= "fail"</code>. Loki requires the label part. It finds the matching streams in its small index, reads only their chunks, and scans those lines for the text.</p>
 <p>The scan is brute force, but over a fraction of the data. Here it reads 3 of 6 lines; in a real store, a good label narrows billions of lines to the millions worth scanning.</p>`,
         code: `curl -sG localhost:3100/loki/api/v1/query_range \\

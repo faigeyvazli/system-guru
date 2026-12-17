@@ -124,12 +124,20 @@ export const lesson: Lesson = {
         rows: labelRows(['code'], 'code'),
       },
       {
-        title: 'Labels multiply, they do not add',
+        title: 'A second label splits again',
         body: `<p>Add <code>method</code> with two values, GET and POST. Every status code now splits by method: 3 × 2 = 6 series, not 3 + 2.</p>
 <p>The number of series a metric has is its <em>cardinality</em>; the word is also used for the number of values one label takes. A metric's cardinality is at most the product of the value counts of its labels. Prometheus's instrumentation guide suggests keeping most metrics below 10.</p>`,
         code: `curl -s localhost:9090/api/v1/query \\
   --data-urlencode 'query=count(count by (handler) (prometheus_http_requests_total))'
 # how many values the handler label takes`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            'Add a <code>method</code> label with two values, GET and POST, to the three status codes. How many series can the counter have now?',
+          options: ['3', '5', '6'],
+          answer: 2,
+          explain: 'Every status code splits by method, so the counter can have 3 × 2 = 6 series, not 3 + 2.',
+        },
         blocks: [...actors(), ...byMethod(true)],
         rows: labelRows(['code', 'method'], 'method'),
       },
@@ -170,6 +178,15 @@ export const lesson: Lesson = {
 curl -s localhost:9090/api/v1/query \\
   --data-urlencode 'query=prometheus_target_scrapes_exceeded_sample_limit_total'
 # 0 in the lab: no limit is set`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            "The app's page now holds 24,000 samples of this counter, and its scrape config sets <code>sample_limit: 10000</code>. What does Prometheus store from that page?",
+          options: ['None of its samples', 'The first 10,000 samples', 'Every sample, with a warning'],
+          answer: 0,
+          explain:
+            "Above <code>sample_limit</code> Prometheus treats the entire scrape as failed: it stores none of the page's samples and sets <code>up</code> to 0.",
+        },
         blocks: [...actors(false, true), ...tiles('stale')],
         rows: [
           ...labelRows([...BOUNDED, 'user']),

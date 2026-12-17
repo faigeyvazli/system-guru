@@ -129,6 +129,14 @@ curl -s localhost:9090/metrics | wc -l`,
 <p>Six scrapes later each series holds six samples. The <code>/metrics</code> counter climbs by one per scrape, because each scrape is itself a request to <code>/metrics</code>.</p>`,
         code: `docker exec prom grep scrape_interval /etc/prometheus/prometheus.yml
 #   scrape_interval: 15s # Set the scrape interval to every 15 seconds. Default is every 1 minute.`,
+        ask: {
+          kind: 'pick',
+          prompt:
+            "Prometheus scrapes itself every 15 seconds. Which series' counter climbs by exactly one at every scrape?",
+          answer: 'id-met',
+          explain:
+            'Each scrape is itself an HTTP request to <code>/metrics</code>, so that series counts one more at every scrape.',
+        },
         blocks: [prom(), ident('met'), ident('qry'), ...samples('met', 6, [6]), ...samples('qry', 6, [6])],
         links: [scrape],
         rows: [seriesRow('met', 6, 'live', 'stored'), seriesRow('qry', 6, 'live', 'stored')],
@@ -183,6 +191,15 @@ curl -s localhost:9090/metrics | wc -l`,
 <p>With a sample every 15 seconds that is usually four samples. Since Prometheus 3 the window leaves out a sample that falls exactly on its start. The API calls this result type <code>matrix</code>. Functions such as <code>rate()</code> take a range vector and turn each window into one number.</p>`,
         code: `curl -s localhost:9090/api/v1/query --data-urlencode 'query=up[1m]'
 # "resultType":"matrix" … "values":[[…,"1"],[…,"1"],[…,"1"],[…,"1"]]`,
+        ask: {
+          kind: 'choose',
+          prompt:
+            '<code>up[1m]</code> adds a duration in square brackets. What does it return for the <code>up</code> series?',
+          options: ['Every sample of the last minute', 'Only the latest sample', 'The average of the last minute'],
+          answer: 0,
+          explain:
+            'A duration in square brackets makes a range vector: every sample of the series inside the window, usually four at one scrape per 15 seconds.',
+        },
         blocks: [
           prom(),
           ident('met'),

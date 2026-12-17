@@ -118,6 +118,13 @@ export const lesson: Lesson = {
       },
       {
         title: 'The same fields as JSON',
+        ask: {
+          kind: 'pick',
+          prompt: 'The same line is written as JSON. Which field keeps its value as a number, written without quotes?',
+          answer: 'f-ord',
+          explain:
+            'Only <code>order_id</code> holds a number, <code>1042</code>; the time, the level and the message are text, so JSON puts them in quotes.',
+        },
         body: `<p>JSON puts the same fields in braces: <code>{"level":"ERROR","msg":"payment timed out","order_id":1042}</code>. Quotes and braces cost a few bytes per line. In return a number stays a number, values can nest, and every language has a parser.</p>
 <p>Prometheus switches with one flag, <code>--log.format=json</code>; the other allowed value is <code>logfmt</code>, the default. Restart the lab with it and pipe the output through <code>jq</code>, a command-line JSON tool that prints each line as a readable object.</p>`,
         code: `docker rm -f prom && docker run -d --name prom -p 9090:9090 prom/prometheus \\
@@ -162,6 +169,15 @@ docker logs prom 2>&1 | head -1 | jq .
       },
       {
         title: 'One name per field',
+        ask: {
+          kind: 'choose',
+          prompt:
+            'The payments service writes the order as <code>orderId</code>, checkout as <code>order_id</code>. A search for <code>order_id</code> 1042 runs over both. What comes back?',
+          options: ['Only the checkout lines', 'Lines from both services', 'No lines at all'],
+          answer: 0,
+          explain:
+            'The filter tests a field named <code>order_id</code>, and the payments line has no field by that name, so it is missed without any error.',
+        },
         body: `<p>Fields help only if every service spells them the same way. Here <code>checkout</code> writes <code>order_id</code> and <code>payments</code> writes <code>orderId</code>. A search for <code>order_id</code> 1042 finds the checkout lines and silently misses the payments line.</p>
 <p>Agree on names once and write them down: <code>order_id</code> everywhere, durations in one unit, levels in one case. OpenTelemetry publishes shared names for common fields, called semantic conventions; a later lesson covers them.</p>`,
         code: `printf '%s\\n' '{"service":"checkout","order_id":1042}' '{"service":"payments","orderId":1042}' \\
@@ -176,7 +192,7 @@ docker logs prom 2>&1 | head -1 | jq .
       },
       {
         title: 'Trace IDs in every line',
-        body: `<p>Add the request's trace ID and span ID to every line, and a log line leads straight to its trace. OpenTelemetry's guidance for JSON logs names the fields <code>trace_id</code> and <code>span_id</code>, in lowercase hex: 32 characters for a trace ID, 16 for a span ID.</p>
+        body: `<p>Add the request's trace ID and span ID to every line, and a log line leads straight to its trace. OpenTelemetry's guidance for JSON logs names the fields <code>trace_id</code> and <code>span_id</code>, in lowercase hex; a trace ID is 32 hex characters, a span ID 16.</p>
 <p>Now "every line of the failed request" is one filter across both services, even though they wrote on different machines. A logging library set up with OpenTelemetry can fill both fields from the active span, so nobody types them.</p>`,
         code: `echo '{"msg":"payment timed out","trace_id":"4bf92f3577b34da6a3ce929d0e0e4736","span_id":"00f067aa0ba902b7"}' \\
   | jq -r 'select(.trace_id == "4bf92f3577b34da6a3ce929d0e0e4736") | .msg'

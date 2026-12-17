@@ -115,6 +115,15 @@ docker rm -f prom; docker run -d --name prom -p 9090:9090 -v "$PWD":/etc/prometh
       },
       {
         title: 'Every evaluation writes a sample',
+        ask: {
+          kind: 'choose',
+          prompt:
+            'The rule <code>sum by (job) (rate(…))</code> runs over the six raw series, all of one job. How many series does each evaluation write?',
+          options: ['One, for the one job', 'Six, one per raw series', 'Three, one per instance'],
+          answer: 0,
+          explain:
+            'The query keeps only the <code>job</code> label, so it returns one series per job, and the rule writes one sample per output series.',
+        },
         body: `<p>Every 15 seconds the rule engine runs the query at that moment and writes the result: one sample per output series, stamped with the evaluation time. With one job, that is one series.</p>
 <p>The samples go into the head and the WAL like scraped ones; the storage does not care where they came from. The new series carries only the labels the query kept, here <code>job</code>, plus any <code>labels</code> the rule adds.</p>`,
         code: `${Q} 'query=job:prometheus_http_requests:rate5m'
@@ -147,7 +156,16 @@ docker rm -f prom; docker run -d --name prom -p 9090:9090 -v "$PWD":/etc/prometh
       },
       {
         title: 'A slow group skips a turn',
-        body: `<p>If a group's evaluation is still running when the next one is due, Prometheus skips the next one instead of queueing it. The recorded series then has a gap, here at 60 s, and a counter of missed evaluations for that group goes up.</p>
+        ask: {
+          kind: 'choose',
+          prompt:
+            'The evaluation that started at 45 s runs until 80 s, past both the 60 s and the 75 s turns. What happens to the 60 s turn?',
+          options: ['Skipped, leaving a gap', 'Run late, at 80 s', 'Run at 60 s, beside the slow one'],
+          answer: 0,
+          explain:
+            'A group runs one evaluation at a time; when the slow one ends, Prometheus runs only the latest turn due, 75 s, and skips the 60 s one as missed.',
+        },
+        body: `<p>A group runs one evaluation at a time. When a slow one ends, Prometheus runs only the latest turn that came due meanwhile, late but stamped with its own time, and skips any earlier ones instead of queueing them. Here the 45 s run lasted past 75 s: the 60 s turn is skipped, the series has a gap, and a counter of missed evaluations for that group goes up.</p>
 <p>A rule over too many series can cause this. Check how long each group takes, and split a slow group, or give it a longer <code>interval</code>.</p>`,
         code: `${Q} 'query=prometheus_rule_group_iterations_missed_total'
 # missed evaluations per group; prometheus_rule_group_last_duration_seconds says how long each took`,
@@ -160,7 +178,7 @@ docker rm -f prom; docker run -d --name prom -p 9090:9090 -v "$PWD":/etc/prometh
         ],
         rows: [
           row(['60 s', 'still running', 'skipped'], 'dead', 'missed'),
-          row(['75 s', 'on time', 'written'], 'live', 'recorded'),
+          row(['75 s', 'late, at 80 s', 'written'], 'live', 'recorded'),
         ],
       },
       {
@@ -181,7 +199,7 @@ docker rm -f prom; docker run -d --name prom -p 9090:9090 -v "$PWD":/etc/prometh
     'A recording rule runs a query on a timer and stores the answer as a new series; dashboards and alerts read that series instead of the raw ones.',
     'Rules live in groups in YAML files listed under rule_files; evaluation_interval defaults to 1 minute, and the image’s file sets 15 seconds.',
     'Name rules level:metric:operations, for example job:prometheus_http_requests:rate5m; check files with promtool check rules.',
-    'Rules in a group run in order at the same timestamp; a group that runs too long skips its next turn and leaves a gap.',
+    'Rules in a group run in order at the same timestamp; when a slow evaluation ends, only the latest turn that came due runs, late, and earlier ones are skipped, leaving gaps.',
     'Recorded data starts when the rule is loaded; promtool tsdb create-blocks-from rules can backfill it.',
   ],
   further: [
