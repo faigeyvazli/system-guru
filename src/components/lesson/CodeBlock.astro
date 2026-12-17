@@ -19,10 +19,29 @@ const { code, lang } = Astro.props;
     >
     <span class="sr-only" role="status" data-sql-status></span>
   </div>
-  <pre><code data-step-sql set:html={code ? highlightCode(code, lang) : ''} /></pre>
+  <!-- A long line scrolls sideways, so the pre takes focus for arrow keys (axe scrollable-region-focusable).
+       Focusable here for readers without JavaScript; the script below keeps it a tab stop only while it overflows. -->
+  <pre
+    tabindex="0"
+    role="group"
+    aria-label={`${CODE_LABEL[lang]} code`}
+    data-step-sql-pre><code data-step-sql set:html={code ? highlightCode(code, lang) : ''} /></pre>
 </div>
 
 <script>
+  // A tab stop only while the code is wider than the panel: the width changes on resize, the code on every step.
+  document.querySelectorAll<HTMLElement>('[data-step-sql-pre]').forEach((pre) => {
+    const sync = () => {
+      if (pre.scrollWidth > pre.clientWidth) pre.tabIndex = 0;
+      else pre.removeAttribute('tabindex');
+    };
+    sync();
+    // The web font is wider or narrower than its fallback, and swapping it does not resize the pre.
+    void document.fonts.ready.then(sync);
+    new ResizeObserver(sync).observe(pre);
+    new MutationObserver(sync).observe(pre, { childList: true, subtree: true, characterData: true });
+  });
+
   document.querySelectorAll<HTMLButtonElement>('[data-sql-copy]').forEach((button) => {
     const wrap = button.closest('[data-step-sql-wrap]');
     const status = wrap?.querySelector<HTMLElement>('[data-sql-status]');
@@ -115,6 +134,11 @@ const { code, lang } = Astro.props;
     margin: 0;
     padding: var(--space-4);
     overflow-x: auto;
+  }
+  /* Inside the line: the panel's overflow: hidden would clip the usual outline offset. */
+  .sql pre:focus-visible {
+    outline-offset: -2px;
+    border-radius: 0 0 var(--r-2) var(--r-2);
   }
   .sql code {
     padding: 0;

@@ -79,3 +79,39 @@ test('no serious accessibility problems with the course drawer open', async ({ p
       .map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`),
   ).toEqual([]);
 });
+
+// On phones a long statement scrolls sideways inside the code panel; keyboard users need to reach it to scroll it.
+test('the code panel can be scrolled from the keyboard when the code is wider than it', async ({ page }) => {
+  await page.goto('/postgres/vacuum-cleans-up/');
+  await expect(page.locator('.player')).toHaveClass(/\bis-ready\b/);
+  const pre = page.locator('.player [data-step-sql-pre]');
+  const total = Number((await page.locator('[data-step-index]').first().textContent())?.match(/of (\d+)/)?.[1]);
+  for (let step = 1; step <= total; step++) {
+    // A #step-N address opens the step without asking its question.
+    if (step > 1) await page.evaluate((n) => (location.hash = `#step-${n}`), step);
+    await expect(page.locator('[data-step-index]').first()).toHaveText(`Step ${step} of ${total}`);
+    const result = await new AxeBuilder({ page })
+      .include('.player')
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+      .analyze();
+    expect(result.violations.map((v) => v.id)).not.toContain('scrollable-region-focusable');
+    const wide = await pre.evaluate((el) => el.scrollWidth > el.clientWidth);
+    // A tab stop exactly when there is something to scroll.
+    if (wide) await expect(pre).toHaveAttribute('tabindex', '0');
+    else await expect(pre).not.toHaveAttribute('tabindex');
+  }
+  await expect(pre).toHaveAttribute('aria-label', 'psql code');
+
+  // Step 1 is wider than the panel at 375px: focus it and scroll it with the arrow keys.
+  if (test.info().project.name.startsWith('mobile')) {
+    await page.evaluate(() => (location.hash = '#step-1'));
+    await expect(page.locator('[data-step-index]').first()).toHaveText(`Step 1 of ${total}`);
+    await expect(pre).toHaveAttribute('tabindex', '0');
+    await pre.focus();
+    await expect(pre).toBeFocused();
+    await page.keyboard.press('ArrowRight');
+    await expect.poll(() => pre.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+    // The arrow scrolled the code; it did not step the lesson.
+    await expect(page.locator('[data-step-index]').first()).toHaveText(`Step 1 of ${total}`);
+  }
+});

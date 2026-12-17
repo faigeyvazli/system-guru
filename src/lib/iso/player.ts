@@ -15,7 +15,7 @@ import type { InspectorRow, Question, Scene } from './types';
  *   data-step-index       "Step 3 of 8"
  *   data-step-title       step heading
  *   data-step-body        step HTML
- *   data-step-sql         <code> for the step's statement or command
+ *   data-step-sql         <code> for the step's statement or command; its <pre> parent gets the aria-label "psql code"
  *   data-step-sql-label   the code panel's language word ("psql", "shell")
  *   data-step-sql-wrap    hidden when a step has no code
  *   data-sql-copy         the copy button: its name says what it copies
@@ -120,6 +120,8 @@ export function mountPlayer(root: HTMLElement) {
     if (ui.sql) ui.sql.innerHTML = step.code ? highlightCode(step.code, lang) : '';
     if (ui.sqlWrap) ui.sqlWrap.hidden = !step.code;
     if (ui.sqlLabel) ui.sqlLabel.textContent = CODE_LABEL[lang];
+    // The scrolling <pre> around the code is named for its language too ("psql code"); see CodeBlock.astro.
+    ui.sql?.parentElement?.setAttribute('aria-label', `${CODE_LABEL[lang]} code`);
     ui.sqlCopy?.setAttribute('aria-label', `Copy ${CODE_NOUN[lang]}`);
     if (ui.prev) ui.prev.disabled = i === 0 && !loop;
     if (ui.next) ui.next.disabled = i === total - 1 && !loop;
@@ -317,6 +319,8 @@ export function mountPlayer(root: HTMLElement) {
       const t = e.target as HTMLElement | null;
       if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
       if (document.querySelector('dialog[open]')) return;
+      // In the focused code panel the arrow keys scroll a long line, as they would in any scrolling box.
+      if (t?.closest('[data-step-sql-pre]')) return;
       if (e.altKey || e.ctrlKey || e.metaKey) return;
       if (e.key === 'ArrowRight') {
         setPlaying(false);

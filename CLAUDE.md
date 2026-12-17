@@ -55,7 +55,7 @@ src/
   lib/iso/stage.ts      IsoStage: SVG isometric renderer, diffs steps by block id, WAAPI tweens; flat label sizing
   site.ts               SITE: name, wordmark, localStorage prefix (and the legacy one migrated from)
   lib/iso/player.ts     Wires a [data-player] element: step text, code, inspector, prev/next/play, hash, keys
-                        (ignores arrow keys while a <dialog> is open; marks every [data-goto]: step list, step bar)
+                        (ignores arrow keys while a <dialog> is open or the code panel has focus; marks every [data-goto]: step list, step bar)
   lib/iso/labels.ts     Default legend words per block kind (KIND_LABEL)
   lib/iso/question.ts   Lesson-question helpers: questionSteps, placeOf / blockName (how a block is named),
                         answerHtml, feedbackHtml, and questionProblems (every rule `npm test` enforces)
