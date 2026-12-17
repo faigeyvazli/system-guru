@@ -119,6 +119,13 @@ rabbitmqctl list_queues name messages_ready
         ],
       },
       {
+        ask: {
+          kind: 'pick',
+          prompt: 'Billing acknowledges order 41; shipping has not taken it yet. Which copy does RabbitMQ delete?',
+          answer: 'b41',
+          explain:
+            "Each bound queue holds its own copy, so billing's ack removes only the copy in <code>q.billing</code>, and shipping's copy keeps waiting.",
+        },
         title: 'Each copy lives its own life',
         body: `<p>Order 42 follows. Billing is quick: it has acknowledged 41, and RabbitMQ deleted that copy from <code>q.billing</code>; 42 is delivered and waiting for its ack. Shipping is slow and has not taken either message yet.</p>
 <p>Neither affects the other. A slow or stopped subscriber only lets its own queue grow, so it cannot hold up billing. That queue does take memory and disk on the broker until shipping catches up.</p>`,
@@ -207,6 +214,19 @@ rabbitmqctl list_queues name messages_ready
         ],
       },
       {
+        ask: {
+          kind: 'choose',
+          prompt:
+            'Email joins Kafka late, as a new consumer group with no committed offset and the default <code>auto.offset.reset</code>. What does it read?',
+          options: [
+            'Everything the topic keeps, from 41',
+            'Only events written after it joins',
+            'From offset 1, where shipping is',
+          ],
+          answer: 1,
+          explain:
+            'The default, <code>latest</code>, starts a group without an offset at the end of the log, so email would miss 41 to 43 unless it sets <code>earliest</code>.',
+        },
         title: 'A new group reads the past',
         body: `<p>Email starts late here too, as a new group with no committed offset. Where it begins is set by the consumer setting <code>auto.offset.reset</code>. The default, <code>latest</code>, starts at the end of the log: email would see only events from now on, as in RabbitMQ.</p>
 <p>With <code>earliest</code> it starts at the oldest offset still kept, so email reads 41, 42 and 43 and can send receipts it missed. The console consumer's <code>--from-beginning</code> sets exactly that for a group without an offset.</p>`,

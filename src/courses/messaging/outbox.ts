@@ -82,6 +82,15 @@ COMMIT;
         ],
       },
       {
+        ask: {
+          kind: 'choose',
+          prompt:
+            'Order 41 commits. Then a deploy kills checkout before its Kafka send runs. What happens to <code>OrderPlaced 41</code>?',
+          options: ['The restarted checkout sends it', 'PostgreSQL rolls order 41 back', 'It is never sent'],
+          answer: 2,
+          explain:
+            'The committed order is durable, but nothing on disk records that its event was still due, so no process will ever send it.',
+        },
         title: 'Crash after COMMIT: event lost',
         body: `<p>The order commits. Then a deploy kills the checkout process before its send to Kafka runs. Order 41 is in the database, the customer has paid, and no event exists. Billing never hears of it.</p>
 <p>A retry loop in the same process does not help, because the process that knew it still had to publish is the one that died. Nothing on disk records that an event is missing, so nothing will ever send it.</p>`,
@@ -183,7 +192,7 @@ FOR UPDATE SKIP LOCKED;
       {
         title: 'Delete only after the confirm',
         body: `<p>Once Kafka confirms, the relay deletes the row and commits. The outbox stays small, and any row left in it means one thing: not yet confirmed as published.</p>
-<p>The order of these two steps matters as much as before. If the relay deleted first and then crashed before sending, the event would be lost, exactly as in step 2. Deleting after the confirm means a crash can only cause a repeat. Billing reads event 43 at offset 1.</p>`,
+<p>The order of these two steps matters as much as before. If the relay committed the delete before sending and then crashed, the event would be lost, exactly as in step 2. Committing the delete only after the confirm means a crash can only cause a repeat. Billing reads event 43 at offset 1.</p>`,
         code: `-- the relay, after Kafka confirmed event 43:
 DELETE FROM outbox WHERE aggregateid = '43' AND type = 'OrderPlaced';
 COMMIT;`,
@@ -226,6 +235,18 @@ COMMIT;`,
         ],
       },
       {
+        ask: {
+          kind: 'choose',
+          prompt: 'Billing receives the second copy of event 44. What stops it from charging the card twice?',
+          options: [
+            'Billing has already stored its event id',
+            'Kafka drops a second message with the same key',
+            'The relay deletes offset 3 from the topic',
+          ],
+          answer: 0,
+          explain:
+            'Kafka keeps both copies; billing records each event id in the same transaction as the charge and skips an id it has already processed.',
+        },
         title: 'The consumer drops the repeat',
         body: `<p>So billing must be safe to repeat. In the same transaction as the charge, it inserts the event id into a table of processed events. The second copy of 44 hits that table's primary key, inserts nothing, and billing skips the charge.</p>
 <p>That is the whole pattern: one local transaction writes the fact and its event, a relay publishes at least once, and each consumer removes duplicates. The next lesson replaces the polling relay with a reader of the database log.</p>`,

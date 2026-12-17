@@ -127,6 +127,19 @@ curl -X POST ${CT} \\
         ],
       },
       {
+        ask: {
+          kind: 'choose',
+          prompt:
+            'Billing still reads with version 1. It meets offset 2, written with id 2, which has a <code>currency</code> field. What happens?',
+          options: [
+            'Billing fails on the unknown field',
+            'The registry rewrites it to version 1',
+            'Avro skips <code>currency</code>, billing carries on',
+          ],
+          answer: 2,
+          explain:
+            "Avro resolves the writer's schema against the reader's and ignores a field the reader does not have, so billing reads <code>orderId</code> and <code>totalCents</code> as before.",
+        },
         title: 'Old readers keep working',
         body: `<p>Billing has not upgraded and still reads with version 1. It now meets offsets 2 and 3, written with id 2. Avro ignores a field the reader's schema does not have, so billing skips <code>currency</code> and carries on.</p>
 <p>That is <em>forward compatibility</em>: data written with the new schema can be read by consumers using the previous one. Adding or removing a field that has a default is both, which the registry calls fully compatible.</p>`,
@@ -150,6 +163,19 @@ curl -X POST ${CT} \\
         ],
       },
       {
+        ask: {
+          kind: 'choose',
+          prompt:
+            'Version 3 drops <code>totalCents</code>, which has no default. The subject is still in the default mode, <code>BACKWARD</code>. Does the compatibility test pass?',
+          options: [
+            'No: billing would lose a required field',
+            'Yes: new readers just ignore it in old data',
+            'No: removing any field is refused',
+          ],
+          answer: 1,
+          explain:
+            '<code>BACKWARD</code> only checks that a reader on version 3 can read data from version 2, and a reader ignores fields it lacks, so the test passes even though billing would break.',
+        },
         title: 'Removing a field breaks old readers',
         body: `<p>Version 3 drops <code>totalCents</code>, which has no default. New readers are fine: they ignore it in old data. But billing, still on version 1, would get messages without a field it requires and no default to fill in, and fail.</p>
 <p>The registry's default mode only checks the first direction, so this test passes. A rename is the same trap: Avro matches fields by name, so renaming is removing one field and adding another.</p>`,
