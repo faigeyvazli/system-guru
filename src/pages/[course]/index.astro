@@ -5,9 +5,10 @@ import LessonRow from '@/components/course/LessonRow.astro';
 import StatusFilter from '@/components/course/StatusFilter.astro';
 import Icon from '@/components/ui/Icon.astro';
 import MarkToggle from '@/components/ui/MarkToggle.astro';
-import { courses, lessonHref, progressKey } from '@/courses';
+import { courses, lessonHref, practiceHref, progressKey } from '@/courses';
 import type { Course } from '@/courses/types';
 import { courseGroups } from '@/lib/course';
+import { practiceByCourse } from '@/practice';
 
 export function getStaticPaths() {
   return courses.map((course) => ({ params: { course: course.id }, props: { course } }));
@@ -26,6 +27,7 @@ const minutes = lessons.reduce((sum, l) => sum + l.minutes, 0);
 const hours = Math.round(minutes / 30) / 2;
 const keys = lessons.map((l) => progressKey(course.id, l.slug));
 const first = lessons[0];
+const practice = practiceByCourse.get(course.id);
 // A planned course lists its planned lessons, numbered across the course like published ones.
 let plannedN = 0;
 const plan = course.modules.map((m) => ({ ...m, titles: (m.planned ?? []).map((t) => ({ t, n: ++plannedN })) }));
@@ -70,6 +72,13 @@ const plan = course.modules.map((m) => ({ ...m, titles: (m.planned ?? []).map((t
               Each module builds on the one before it, but every lesson lists what it assumes, so you can start wherever
               your question is.
             </p>
+          )
+        }
+        {
+          practice && (
+            <a class="course-head__practice" href={practiceHref(course.id)}>
+              Practice {practice.situations.length} interview situations <Icon name="arrow-right" />
+            </a>
           )
         }
       </div>
@@ -299,6 +308,27 @@ const plan = course.modules.map((m) => ({ ...m, titles: (m.planned ?? []).map((t
   }
   .course-head__note {
     max-width: 62ch;
+  }
+  .course-head__practice {
+    display: inline-flex;
+    align-items: center;
+    justify-self: start;
+    gap: var(--space-2);
+    min-height: 44px;
+    color: var(--accent);
+    font-weight: 500;
+    text-decoration: none;
+  }
+  .course-head__practice:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .course-head__practice:active {
+    transform: translateY(1px);
+  }
+  .course-head__practice :global(svg) {
+    width: 16px;
+    height: 16px;
   }
   .course-head__docs .link {
     display: inline-flex;

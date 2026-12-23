@@ -4,7 +4,7 @@
  * are checked against, and a line on where progress is kept.
  */
 import Icon from '@/components/ui/Icon.astro';
-import { courseHref, courses, withBase } from '@/courses';
+import { courseHref, courses, practiceHref, withBase } from '@/courses';
 import { SITE } from '@/site';
 
 // Every course's documentation, once each, in course order.
@@ -45,6 +45,7 @@ const sources = [...new Map(courses.flatMap((c) => c.docs).map((d) => [d.href, d
       <ul>
         <li><a class="link" href={withBase('/#how')}>How a lesson works</a></li>
         <li><a class="link" href={withBase('/courses/')}>All courses</a></li>
+        <li><a class="link" href={practiceHref()}>Interview practice</a></li>
         <li>
           <button class="site-footer__search" type="button" data-search-open aria-label="Search lessons">
             Search lessons

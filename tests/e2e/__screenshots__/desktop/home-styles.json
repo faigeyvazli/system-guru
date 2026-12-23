@@ -368,9 +368,9 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   595,
+   628,
    8,
-   805,
+   772,
    44
   ]
  },
@@ -399,7 +399,7 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   595,
+   628,
    8,
    81,
    44
@@ -430,7 +430,7 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   595,
+   628,
    8,
    81,
    44
@@ -462,7 +462,7 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   658,
+   690,
    23,
    14,
    14
@@ -493,7 +493,7 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   661,
+   694,
    28,
    7,
    4
@@ -1470,12 +1470,12 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   700,
+   732,
    8,
-   87,
+   55,
    44
   ],
-  "text": "How it works"
+  "text": "Practice"
  },
  {
   "path": "body>header>div>nav>button",
@@ -13396,7 +13396,7 @@
    864,
    2794,
    248,
-   132
+   176
   ]
  },
  {
@@ -13557,6 +13557,69 @@
   ]
  },
  {
+  "path": "body>footer>div>nav>ul>li>a",
+  "color": "rgb(186, 195, 206)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "linear-gradient(rgb(186, 195, 206), rgb(186, 195, 206))",
+  "border-top-color": "rgb(186, 195, 206)",
+  "border-right-color": "rgb(186, 195, 206)",
+  "border-bottom-color": "rgb(186, 195, 206)",
+  "border-left-color": "rgb(186, 195, 206)",
+  "border-top-width": "0px",
+  "border-radius": "0px",
+  "outline-color": "rgb(186, 195, 206)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "rgb(0, 0, 0)",
+  "stroke": "none",
+  "font-family": "\"IBM Plex Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+  "font-size": "14px",
+  "font-weight": "400",
+  "line-height": "22.4px",
+  "letter-spacing": "normal",
+  "text-transform": "none",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   864,
+   2882,
+   114,
+   44
+  ],
+  "text": "Interview practice"
+ },
+ {
+  "path": "body>footer>div>nav>ul>li",
+  "color": "rgb(141, 152, 166)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "none",
+  "border-top-color": "rgb(141, 152, 166)",
+  "border-right-color": "rgb(141, 152, 166)",
+  "border-bottom-color": "rgb(141, 152, 166)",
+  "border-left-color": "rgb(141, 152, 166)",
+  "border-top-width": "0px",
+  "border-radius": "0px",
+  "outline-color": "rgb(141, 152, 166)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "rgb(0, 0, 0)",
+  "stroke": "none",
+  "font-family": "\"IBM Plex Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+  "font-size": "14px",
+  "font-weight": "400",
+  "line-height": "22.4px",
+  "letter-spacing": "normal",
+  "text-transform": "none",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   864,
+   2926,
+   248,
+   44
+  ]
+ },
+ {
   "path": "body>footer>div>nav>ul>li>button",
   "color": "rgb(186, 195, 206)",
   "background-color": "rgba(0, 0, 0, 0)",
@@ -13582,7 +13645,7 @@
   "visibility": "visible",
   "rect": [
    864,
-   2882,
+   2926,
    94,
    44
   ],

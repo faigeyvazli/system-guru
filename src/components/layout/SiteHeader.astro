@@ -2,7 +2,16 @@
 import Icon from '@/components/ui/Icon.astro';
 import ContinueWords from '@/components/ui/ContinueWords.astro';
 import ThemeToggle from '@/components/ui/ThemeToggle.astro';
-import { courseById, courseHref, courses, lessonHref, liveCourses, progressKey, withBase } from '@/courses';
+import {
+  courseById,
+  courseHref,
+  courses,
+  lessonHref,
+  liveCourses,
+  practiceHref,
+  progressKey,
+  withBase,
+} from '@/courses';
 import type { CourseId } from '@/courses/types';
 import { SITE } from '@/site';
 
@@ -14,6 +23,7 @@ const { course } = Astro.props;
 const page = course ? courseById.get(course) : undefined;
 // On /courses/ the Courses button is marked like on a course's pages.
 const onAllCourses = Astro.url.pathname.endsWith(withBase('/courses/'));
+const inPractice = Astro.url.pathname.startsWith(practiceHref());
 // A planned course has nothing to start yet: the button then starts the first live course.
 const start = page?.lessons.length ? page : liveCourses[0];
 // On a course's pages the wordmark names it ("postgresguru") and the cube takes its colours.
@@ -82,7 +92,9 @@ const menu = courses.map((c) => ({
         </div>
       </div>
       <noscript><a class="link" href={withBase('/courses/')}>Courses</a></noscript>
-      <a class="link site-nav__how" href={withBase('/#how')}>How it works</a>
+      <a class="link site-nav__practice" href={practiceHref()} aria-current={inPractice ? 'true' : undefined}
+        >Practice</a
+      >
       <button
         class="search-btn"
         type="button"
@@ -214,7 +226,7 @@ const menu = courses.map((c) => ({
     align-items: center;
     min-height: 44px;
   }
-  .site-nav .link[aria-current='page'] {
+  .site-nav .link[aria-current] {
     color: var(--accent);
   }
   /* Looks like a field: icon, placeholder words, the shortcut at the far end. Icon-only at 900px and below. */
@@ -392,12 +404,12 @@ const menu = courses.map((c) => ({
   /* The header steps down as space runs out, so it always stays on one line, even with the longest course name in
      the wordmark ("observabilityguru") and in the CTA ("Continue Observability").
      ≤ 1100px: the CTA drops its lesson (ContinueWords).
-     ≤ 1024px: "How it works" goes (it is in the footer) and search becomes a 44px icon.
+     ≤ 1024px: search becomes a 44px icon.
+     ≤ 860px: Practice goes (it is in the footer and on course pages).
      ≤ 700px: the wordmark hides; the cube stays and the link keeps its name through aria-label.
      ≤ 640px: the Courses link goes too (footer and the home page have it), and the CTA stacks its verb above the
      course. */
   @media (max-width: 1024px) {
-    .site-nav > .site-nav__how,
     .search-btn__label,
     .search-btn__kbd {
       display: none;
@@ -406,6 +418,11 @@ const menu = courses.map((c) => ({
       justify-content: center;
       width: 44px;
       padding: 0;
+    }
+  }
+  @media (max-width: 860px) {
+    .site-nav > .site-nav__practice {
+      display: none;
     }
   }
   @media (max-width: 700px) {

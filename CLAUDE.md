@@ -75,10 +75,13 @@ src/
   lib/map-ui.ts         mountCourseMap(): draws the map with IsoStage, links, live updates
   lib/theme.ts          Saved theme choice (localStorage), data-theme, theme-color; the boot script in <head> uses it
   lib/continue.ts       Which lesson a "Continue lesson N" button opens
+  lib/practice.ts       The reader's marks on interview situations ("<course>/<slug>" → got | again), counts, words
+  practice/             types.ts (Situation, PracticeSet), check.ts (situationProblems), index.ts (practiceSets),
+                        postgres/ (index.ts: list order; one file per situation, data only)
   courses/types.ts      Course (with `brand`, the header wordmark's word), Lesson, Module (with `planned` lesson
                         titles), CourseId, CodeLang
   courses/index.ts      courses (home order), courseById, liveCourses, allLessons()
-  courses/paths.ts      courseHref, lessonHref, progressKey (no data imports, safe for browser scripts)
+  courses/paths.ts      courseHref, lessonHref, practiceHref, progressKey (no data imports, safe for browser scripts)
   courses/helpers.ts    slot / tup / pillar / row helpers for lesson files
   courses/postgres/     index.ts (the Course), modules.ts (nine modules), lessons.ts (registry, reading order),
                         <slug>.ts (one file per lesson, data only)
@@ -100,6 +103,7 @@ src/
   components/lesson/    LessonPlayer (stage + step text), Inspector, CodeBlock (code panel; its own script copies), StepList,
                         LessonHeader (crumbs, Course button, meta, prerequisites), CourseDrawer, LessonEnd (finish panel, score),
                         StaticQuestion (a question printed for the no-JS step list), WhatIfSwitch (the what-if switch row)
+  components/practice/  Evidence (what the interviewer shows: a labelled, scrolling pre)
   components/course/    CourseMap (the progress map card on /courses/), CoursePanels (one wide panel per course, on /courses/), LessonRow, JumpBar (module outline / sticky number row), StatusFilter (chips + empty state),
                         CourseOutline (compact modules and lessons; used by the course drawer only)
   styles/               tokens.css, base.css, iso.css
@@ -108,6 +112,8 @@ src/
   pages/[course]/index.astro  Course page: live = jump bar, status filter, every module and lesson with saved
                               progress; planned = every module and its planned lessons
   pages/[course]/[slug].astro Lesson page, generated from every live course
+  pages/practice/       index.astro (how to use it, courses), [course]/index.astro (list, filter),
+                        [course]/[slug].astro (one situation)
   pages/search.json.ts  Static search index, fetched the first time the dialog opens
   pages/404.astro       Not-found page: a still stage (a reader pointing at a dead row labelled 404), a guess at the
                         lesson the address meant (its last segment against search.json, so old /lessons/<slug>/
@@ -201,18 +207,26 @@ tests/
   both groups become `display: contents` and CSS `order` interleaves them, with the controls last so
   `position: sticky; bottom: 0` keeps them on screen while the player is. Tab order follows the DOM, not the
   screen; keep each group's own order sensible when adding to it.
+- **Practice (`/practice/`, `/practice/<course>/`, `/practice/<course>/<slug>/`):** interview situations. The reader
+  reads a story and its evidence, answers aloud, then "Show the answer" reveals what a strong answer covers (points to
+  tick, not saved), the model answer, the code that proves it, a weak answer, follow-ups, lessons and sources, and
+  marks it "Got it" or "Review again" (pressing the same button again clears it). Marks are separate from reading
+  progress: "Reset progress" leaves them. Focus moves to the answer's first heading when it opens. A course gets pages
+  once it has a set in `practiceSets`; until then `/practice/` lists it as "In preparation". Linked from the header,
+  the footer and the course page. Search does not cover situations. Without JavaScript the answer is printed and
+  `[data-practice-js]` controls are hidden (Base.astro). `tests/e2e/practice.spec.ts` covers it.
 - **Header:** wordmark from `SITE` ("systemguru"); on a course's own pages (course page and lessons) it names the
   course from `Course.brand` ("postgresguru", "redisguru") and the cube takes the technology's colours
   (`--brand-<id>-top|left|right` in `tokens.css`), still linking home. A Courses menu (a disclosure button: each course with "N of M done" and a link to
   all courses; the page's course is `aria-current`, and the button is underlined on course and lesson pages; Esc,
-  an outside click or focus leaving close it; without JavaScript a plain Courses link in `<noscript>`), How it
-  works, search, theme, and the Start / Continue button (`ContinueWords`): it names the course and the lesson it
+  an outside click or focus leaving close it; without JavaScript a plain Courses link in `<noscript>`), Practice
+  (marked on its pages), search, theme, and the Start / Continue button (`ContinueWords`): it names the course and the lesson it
   opens, "Start PostgreSQL | Lesson 1" or "Continue Messaging | Lesson 19". Steps down to stay on one line with the
-  longest course name: at ≤ 1100px the button drops the lesson; at ≤ 1024px no "How it works" and search becomes an
-  icon; at ≤ 700px no wordmark (the cube stays); at ≤ 640px no Courses menu, and the button stacks a small
+  longest course name: at ≤ 1100px the button drops the lesson; at ≤ 1024px search becomes an
+  icon; at ≤ 860px no Practice; at ≤ 700px no wordmark (the cube stays); at ≤ 640px no Courses menu, and the button stacks a small
   "CONTINUE" above the course.
 - **Footer:** a site map: wordmark and one line on the site; Courses (each course), Learn (How a lesson works, All
-  courses, Search lessons), Sources (every course's docs, once each); a base line on how lessons are checked and
+  courses, Interview practice, Search lessons), Sources (every course's docs, once each); a base line on how lessons are checked and
   that progress stays in this browser. Its "Search lessons" button repeats the header's, so tests find the header
   one through `getByRole('banner')`.
 - **Mark as completed:** `MarkToggle` (text or icon) on the lesson header, the finish panel, every lesson row and
@@ -354,6 +368,20 @@ and `lessons.test.ts` requires their blocks to stay inside the lesson's own fram
   replaces.
 - Check claims for the whole version range, on both values.
 
+## Writing interview situations
+
+One data file per situation in `src/practice/<course>/`, listed in that folder's `index.ts`. The plain-language and
+fact-checking rules for lessons apply. `situationProblems` fails `npm test` on: markup other than `<p>`, `<code>`,
+`<em>` (only `<code>` outside prompt and answer), exclamation marks, hype words, fewer than 3 or more than 6 points, an
+answer outside 80 to 220 words, not 2 or 3 follow-ups, a lesson that is not published, or sources without https.
+Beyond the checker:
+
+- The evidence must be enough to work out the cause, and its numbers must agree with each other and with the answer.
+- The title, summary, prompt and hint must not give the cause away.
+- The answer is in the first person, as said to an interviewer: cause, evidence, fix now, fix for good, trade-off.
+- The weak answer is one people really give; say why it falls short, not that it is wrong.
+- Adding or renaming a situation moves the `practice` baseline; `situation` holds `alter-table-outage`.
+
 ## Design rules
 
 The two design skills in `.claude/skills/` are the reference:
@@ -387,7 +415,8 @@ Project-specific:
   arrow keys while one is open. Dialogs slide or fade only when the reader has not asked for reduced motion.
 - Row and module progress marks go through `mountProgressMarks` (`data-progress-item`, `data-progress-label`,
   `data-module-done`, all holding `progressKey(course, slug)`); pages may summarise progress (counts, bars, the
-  continue card) from `watchProgress`. localStorage keys: `system-guru:theme`, `system-guru:progress:v2`, `system-guru:quiz:v1`.
+  continue card) from `watchProgress`. localStorage keys: `system-guru:theme`, `system-guru:progress:v2`, `system-guru:quiz:v1`,
+  `system-guru:practice:v1`.
 - Controls are at least 44px in both directions (the Copy SQL button has a 44px hit area).
 - Without JavaScript the site still reads: controls that need it are hidden (`<noscript><style>` in Base.astro and
   LessonPlayer), and a lesson prints every step (text, SQL, state table) in a `<noscript>` block with ids
@@ -407,7 +436,7 @@ Project-specific:
   a new lesson, a new module. The `course` baseline (`/postgres/`) holds every PostgreSQL lesson title and
   summary, `messaging` (`/messaging/`) every messaging lesson title and summary, `redis` (`/redis/`) every Redis lesson title
   and summary, `kubernetes` (`/kubernetes/`) every Kubernetes lesson title and summary, `observability` (`/observability/`)
-  every Observability lesson title and summary, `home` the course list and lesson counts, `courses` (`/courses/`) the progress map card and the course panels, `map` the map card alone with progress seeded, `lesson` and
+  every Observability lesson title and summary, `home` the course list and lesson counts, `courses` (`/courses/`) the progress map card and the course panels, `map` the map card alone with progress seeded, `practice` the PostgreSQL situations list, `situation` one situation, `lesson` and
   the first stage hold `update-writes-new-row`, and the stage snapshots also read `gist-exclusion`,
   `checkpoints`, `table-pages` and `vacuum-cleans-up`.
 - `whatif` is a player screenshot of `vacuum-cleans-up` step 4 with the other value ("yes") on.

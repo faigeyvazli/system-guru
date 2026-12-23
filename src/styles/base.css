@@ -216,6 +216,80 @@ code {
   display: block;
 }
 
+/* Filter chips with counts, and the line shown when nothing matches (lesson status, practice marks). */
+.filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.chip {
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--line-strong);
+  border-radius: 99px;
+  background: var(--bg-raise);
+  color: var(--text-2);
+  font: 500 0.875rem var(--font-sans);
+  cursor: pointer;
+  transition:
+    color var(--t-fast),
+    border-color var(--t-fast),
+    background-color var(--t-fast);
+}
+.chip span {
+  font-family: var(--font-mono);
+  color: var(--text-muted);
+}
+.chip:hover {
+  border-color: var(--text-muted);
+  color: var(--text);
+}
+.chip:active {
+  transform: translateY(1px);
+}
+.chip[aria-pressed='true'] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+.chip[aria-pressed='true'] span {
+  color: currentColor;
+}
+
+.filter__empty {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-4);
+  margin-top: var(--space-7);
+  color: var(--text-muted);
+}
+.filter__empty[hidden] {
+  display: none;
+}
+.filter__all {
+  min-height: 44px;
+  padding: 0 var(--space-1);
+  border: 0;
+  background: none;
+  color: var(--text-2);
+  font: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 4px;
+  cursor: pointer;
+  transition:
+    color var(--t-med),
+    text-decoration-color var(--t-med);
+}
+.filter__all:hover {
+  color: var(--accent);
+  text-decoration-color: var(--accent);
+}
+.filter__all:active {
+  transform: translateY(1px);
+}
+
 /* Text link with a drawn underline. */
 .link {
   color: var(--text);

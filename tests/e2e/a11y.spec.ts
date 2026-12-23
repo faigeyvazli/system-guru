@@ -11,6 +11,9 @@ const pages = [
   '/redis/',
   '/kubernetes/',
   '/observability/',
+  '/practice/',
+  '/practice/postgres/',
+  '/practice/postgres/bloated-table/',
   '/no-such-page/',
 ];
 

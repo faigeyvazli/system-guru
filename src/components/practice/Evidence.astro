@@ -1,0 +1,45 @@
+---
+/** What the interviewer puts on the table: plain text with its columns kept, scrolling sideways when it is wide. */
+interface Props {
+  label: string;
+  text: string;
+}
+const { label, text } = Astro.props;
+---
+
+<figure class="evidence">
+  <figcaption>{label}</figcaption>
+  <pre tabindex="0" role="group" aria-label={label}><code>{text}</code></pre>
+</figure>
+
+<style>
+  .evidence {
+    min-width: 0;
+    margin: 0;
+    border: 1px solid var(--line);
+    border-radius: var(--r-2);
+    background: var(--code-bg);
+  }
+  figcaption {
+    padding: var(--space-3) var(--space-4);
+    border-bottom: 1px solid var(--line);
+    font: 500 0.75rem/1.4 var(--font-mono);
+    color: var(--text-muted);
+  }
+  pre {
+    margin: 0;
+    padding: var(--space-4);
+    overflow-x: auto;
+  }
+  pre:focus-visible {
+    outline-offset: -2px;
+  }
+  code {
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: 0.8125rem;
+    line-height: 1.7;
+    white-space: pre;
+  }
+</style>

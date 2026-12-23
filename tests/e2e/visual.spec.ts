@@ -16,6 +16,8 @@ const pages = [
   { name: 'redis', path: '/redis/' },
   { name: 'kubernetes', path: '/kubernetes/' },
   { name: 'observability', path: '/observability/' },
+  { name: 'practice', path: '/practice/postgres/' },
+  { name: 'situation', path: '/practice/postgres/alter-table-outage/' },
 ];
 
 for (const p of pages) {

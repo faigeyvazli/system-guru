@@ -1,0 +1,231 @@
+---
+/** One course's interview situations, with the reader's marks and a filter over them. */
+import Base from '@/layouts/Base.astro';
+import { courseById, courseHref, practiceHref, progressKey } from '@/courses';
+import type { Course } from '@/courses/types';
+import { MARK_WORDS } from '@/lib/practice';
+import { practiceSets } from '@/practice';
+import type { PracticeSet } from '@/practice/types';
+
+export function getStaticPaths() {
+  return practiceSets.map((set) => ({ params: { course: set.course }, props: { set } }));
+}
+interface Props {
+  set: PracticeSet;
+}
+const { set } = Astro.props;
+const course = courseById.get(set.course) as Course;
+const minutes = set.situations.reduce((n, s) => n + s.minutes, 0);
+const filters = [
+  { value: 'all', label: 'All' },
+  { value: 'new', label: MARK_WORDS.new },
+  { value: 'again', label: MARK_WORDS.again },
+  { value: 'got', label: MARK_WORDS.got },
+];
+---
+
+<Base
+  title={`${course.short} interview practice`}
+  description={`${set.situations.length} ${course.short} interview situations with evidence, a strong answer and follow-up questions.`}
+>
+  <header class="head">
+    <div class="wrap head__in">
+      <p class="kicker"><a class="link crumb" href={practiceHref()}>Practice</a> / {course.short}</p>
+      <h1>{course.short} interview situations</h1>
+      <p class="lede">Read the story and the evidence, answer aloud, then compare with a strong answer.</p>
+      <p class="facts">{set.situations.length} situations · about {minutes} minutes · checked against {set.versions}</p>
+      <p>
+        <a class="link course-link" href={courseHref(course.id)}>Read the course first: {course.title}</a>
+      </p>
+    </div>
+  </header>
+
+  <section class="wrap list" aria-label="Situations">
+    <div class="filter" role="group" aria-label="Show situations" data-practice-js data-practice-filter>
+      {
+        filters.map((f) => (
+          <button type="button" class="chip" data-value={f.value} aria-pressed={f.value === 'all'}>
+            {f.label} <span data-count />
+          </button>
+        ))
+      }
+    </div>
+    <p class="filter__empty" data-practice-empty hidden>
+      No situations here. <button type="button" class="filter__all" data-practice-all>Show all</button>
+    </p>
+    <ol class="rows">
+      {
+        set.situations.map((s, i) => (
+          <li class="row" data-key={progressKey(course.id, s.slug)}>
+            <span class="row__n">{String(i + 1).padStart(2, '0')}</span>
+            <div class="row__main">
+              <h2>
+                <a class="row__link" href={practiceHref(course.id, s.slug)}>
+                  {s.title}
+                </a>
+              </h2>
+              <p>{s.summary}</p>
+            </div>
+            <p class="row__meta">
+              {s.topic} · {s.level} · {s.minutes} min
+            </p>
+            <p class="row__mark" data-practice-js data-mark-word>
+              {MARK_WORDS.new}
+            </p>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+</Base>
+
+<script>
+  import { MARK_WORDS, markCounts, watchMarks, type PracticeStore } from '@/lib/practice';
+
+  type Value = 'all' | 'new' | 'again' | 'got';
+  const rows = [...document.querySelectorAll<HTMLElement>('.row')];
+  const chips = [...document.querySelectorAll<HTMLElement>('[data-practice-filter] .chip')];
+  const empty = document.querySelector<HTMLElement>('[data-practice-empty]');
+  const keys = rows.map((r) => r.dataset.key ?? '');
+  let value: Value = 'all';
+  let store: PracticeStore = {};
+
+  const draw = () => {
+    const counts = markCounts(keys, store);
+    for (const c of chips) {
+      const v = c.dataset.value as Value;
+      c.setAttribute('aria-pressed', String(v === value));
+      const n = c.querySelector('[data-count]');
+      if (n) n.textContent = String(counts[v]);
+    }
+    for (const r of rows) {
+      const mark = store[r.dataset.key ?? ''] ?? 'new';
+      r.dataset.state = mark;
+      r.hidden = value !== 'all' && mark !== value;
+      const word = r.querySelector('[data-mark-word]');
+      if (word) word.textContent = MARK_WORDS[mark];
+    }
+    if (empty) empty.hidden = counts[value] > 0;
+  };
+  for (const c of chips)
+    c.addEventListener('click', () => {
+      value = c.dataset.value as Value;
+      draw();
+    });
+  document.querySelector('[data-practice-all]')?.addEventListener('click', () => {
+    value = 'all';
+    draw();
+    // The button just hid itself; keep keyboard focus on the chips.
+    chips[0]?.focus();
+  });
+  watchMarks((s) => {
+    store = s;
+    draw();
+  });
+</script>
+
+<style>
+  .head {
+    padding-block: var(--space-9) var(--space-8);
+    border-bottom: 1px solid var(--line);
+  }
+  .head__in {
+    display: grid;
+    gap: var(--space-4);
+  }
+  .crumb,
+  .course-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--text-2);
+  }
+  .facts {
+    font: 500 var(--step--1) / 1.5 var(--font-mono);
+    color: var(--text-2);
+  }
+  .list {
+    padding-top: var(--space-7);
+  }
+  .rows {
+    margin: var(--space-6) 0 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--line);
+  }
+  .row {
+    position: relative;
+    display: grid;
+    grid-template-columns: 3ch minmax(0, 1fr) 27ch 13ch;
+    align-items: baseline;
+    gap: var(--space-2) var(--space-5);
+    padding-block: var(--space-5);
+    border-bottom: 1px solid var(--line);
+  }
+  .row[hidden] {
+    display: none;
+  }
+  .row__n,
+  .row__meta,
+  .row__mark {
+    font: 500 var(--step--1) / 1.5 var(--font-mono);
+    color: var(--text-muted);
+  }
+  .row__main {
+    display: grid;
+    gap: var(--space-1);
+  }
+  .row__main h2 {
+    font-size: var(--step-1);
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+  }
+  .row__main p {
+    color: var(--text-2);
+    max-width: 65ch;
+  }
+  .row__link {
+    text-decoration: none;
+  }
+  /* The whole row is the link's target. */
+  .row__link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .row:hover .row__link {
+    color: var(--accent);
+  }
+  .row__mark {
+    text-align: right;
+  }
+  .row[data-state='got'] .row__mark {
+    color: var(--accent);
+  }
+  .row[data-state='again'] .row__mark {
+    color: var(--warn);
+  }
+  @media (max-width: 1023px) {
+    .row {
+      grid-template-columns: 3ch minmax(0, 1fr) auto;
+      gap: var(--space-2) var(--space-4);
+    }
+    .row__main {
+      grid-column: 2 / -1;
+    }
+    .row__meta {
+      grid-column: 2;
+    }
+  }
+  @media (max-width: 640px) {
+    .head {
+      padding-block: var(--space-7);
+    }
+    .head h1 {
+      font-size: var(--step-3);
+    }
+    .row {
+      column-gap: var(--space-3);
+    }
+  }
+</style>

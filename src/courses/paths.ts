@@ -13,6 +13,9 @@ export const withBase = (path: string) => `${BASE}${path}`;
 export const courseHref = (course: CourseId) => withBase(`/${course}/`);
 export const lessonHref = (course: CourseId, slug: string) => withBase(`/${course}/${slug}/`);
 
+export const practiceHref = (course?: CourseId, slug?: string) =>
+  withBase(`/${['practice', course, slug].filter(Boolean).join('/')}/`);
+
 /**
  * The key a lesson's progress is saved under. Slugs are unique within a course only, so the course is part
  * of it: "postgres/wal".

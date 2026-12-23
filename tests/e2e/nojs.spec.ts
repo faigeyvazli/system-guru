@@ -15,6 +15,7 @@ const jsOnly = [
   '[data-courses-menu]',
   '[data-map]',
   '[data-whatif]',
+  '[data-practice-js]',
 ];
 const pages = [
   '/',
@@ -23,6 +24,9 @@ const pages = [
   '/postgres/vacuum-cleans-up/',
   '/messaging/',
   '/courses/',
+  '/practice/',
+  '/practice/postgres/',
+  '/practice/postgres/alter-table-outage/',
   '/no-such-page/',
 ];
 
@@ -107,4 +111,13 @@ test('without JavaScript a what-if lesson says which steps the other value chang
   await expect(page.locator('.static-steps__whatif')).toHaveText(
     'With index on balance = yes, steps 2, 4, 5 and 6 differ. Turn on JavaScript to see them.',
   );
+});
+
+test('without JavaScript a practice situation prints its whole answer', async ({ page }) => {
+  await page.goto('/practice/postgres/alter-table-outage/');
+  await expect(page.getByRole('heading', { name: 'A strong answer covers' })).toBeVisible();
+  await expect(page.locator('[data-practice-answer]')).toContainText("SET lock_timeout = '2s';");
+  // The hint and follow-ups fold and open without a script.
+  await page.getByText('Show a hint').click();
+  await expect(page.locator('.hint p')).toBeVisible();
 });

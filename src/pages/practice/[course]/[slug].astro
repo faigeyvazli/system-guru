@@ -1,0 +1,498 @@
+---
+/**
+ * One interview situation. The answer is in the page but hidden until asked for; without JavaScript it is printed
+ * (the noscript sheet in Base.astro).
+ */
+import Base from '@/layouts/Base.astro';
+import CodeBlock from '@/components/lesson/CodeBlock.astro';
+import Evidence from '@/components/practice/Evidence.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { courseById, lessonHref, practiceHref, progressKey } from '@/courses';
+import type { Course } from '@/courses/types';
+import { practiceSets } from '@/practice';
+import type { PracticeSet } from '@/practice/types';
+
+export function getStaticPaths() {
+  return practiceSets.flatMap((set) =>
+    set.situations.map((s, i) => ({ params: { course: set.course, slug: s.slug }, props: { set, i } })),
+  );
+}
+interface Props {
+  set: PracticeSet;
+  i: number;
+}
+const { set, i } = Astro.props;
+const s = set.situations[i];
+const next = set.situations[i + 1];
+const course = courseById.get(set.course) as Course;
+const lessons = s.lessons.flatMap((slug) => {
+  const n = course.lessons.findIndex((l) => l.slug === slug);
+  return n === -1 ? [] : [{ n: n + 1, slug, title: course.lessons[n].title }];
+});
+---
+
+<Base title={`${s.title}: ${course.short} interview practice`} description={s.summary}>
+  <article class="wrap situation" data-situation={progressKey(course.id, s.slug)}>
+    <header class="top">
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <a class="link" href={practiceHref()}>Practice</a>
+        <span aria-hidden="true">/</span>
+        <a class="link" href={practiceHref(course.id)}>{course.short}</a>
+        <span aria-hidden="true">/</span>
+        <span>{i + 1} of {set.situations.length}</span>
+      </nav>
+      <h1>{s.title}</h1>
+      <p class="meta">
+        {s.topic} · {s.level} · {s.minutes} min · {set.versions}
+        <span class="meta__mark" data-current-mark hidden></span>
+      </p>
+    </header>
+
+    <section class="case" aria-labelledby="case">
+      <div class="case__story">
+        <h2 id="case">The interviewer says</h2>
+        <div class="prose" set:html={s.prompt} />
+      </div>
+      <div class="case__evidence">
+        {s.evidence.map((e) => <Evidence label={e.label} text={e.text} />)}
+      </div>
+    </section>
+
+    <div class="ask">
+      <details class="hint">
+        <summary>Show a hint</summary>
+        <p set:html={s.hint} />
+      </details>
+      <button type="button" class="btn btn--primary" data-practice-js data-show-answer>Show the answer</button>
+    </div>
+
+    <div class="answer" data-practice-answer hidden>
+      <section aria-labelledby="covers">
+        <h2 id="covers" tabindex="-1">A strong answer covers</h2>
+        <ul class="covers">
+          {
+            s.covers.map((c) => (
+              <li>
+                <label>
+                  <input type="checkbox" data-practice-js data-point autocomplete="off" />
+                  <span set:html={c} />
+                </label>
+              </li>
+            ))
+          }
+        </ul>
+        <p class="tally" role="status" data-practice-js data-tally>Tick the points you made.</p>
+      </section>
+
+      <section aria-labelledby="model">
+        <h2 id="model">How you could say it</h2>
+        <div class="prose" set:html={s.answer} />
+      </section>
+
+      <section aria-labelledby="proof">
+        <h2 id="proof">Show it</h2>
+        <p class="prose" set:html={s.proof.intro} />
+        <CodeBlock code={s.proof.code} lang={s.proof.lang ?? course.codeLang} />
+      </section>
+
+      <section aria-labelledby="weak">
+        <h2 id="weak">An answer that falls short</h2>
+        <div class="prose">
+          <p class="weak__says" set:html={s.weak.says} />
+          <p set:html={s.weak.why} />
+        </div>
+      </section>
+
+      <section aria-labelledby="follow">
+        <h2 id="follow">What they ask next</h2>
+        <div class="follow">
+          {
+            s.followUps.map((f) => (
+              <details>
+                <summary set:html={f.q} />
+                <p set:html={f.a} />
+              </details>
+            ))
+          }
+        </div>
+      </section>
+
+      <section class="learn" aria-labelledby="learn">
+        <div>
+          <h2 id="learn">Lessons that explain it</h2>
+          <ul>
+            {
+              lessons.map((l) => (
+                <li>
+                  <a class="link" href={lessonHref(course.id, l.slug)}>
+                    <span class="learn__n">{String(l.n).padStart(2, '0')}</span> {l.title}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+        <div>
+          <h2>Sources</h2>
+          <ul>
+            {
+              s.sources.map((x) => (
+                <li>
+                  <a class="link" href={x.href} rel="noopener">
+                    {x.label} <Icon name="external" class="ext" />
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </section>
+
+      <section class="grade" data-practice-js aria-labelledby="grade">
+        <h2 id="grade">How did you do?</h2>
+        <div class="grade__btns">
+          <button type="button" class="btn btn--ghost" data-set-mark="got" aria-pressed="false">Got it</button>
+          <button type="button" class="btn btn--ghost" data-set-mark="again" aria-pressed="false">Review again</button>
+        </div>
+        <p class="grade__note">Saved in this browser only. Press again to clear.</p>
+      </section>
+    </div>
+
+    <nav class="next" aria-label="More situations">
+      <a class="link" href={practiceHref(course.id)}>All {course.short} situations</a>
+      {
+        next && (
+          <a class="next__link" href={practiceHref(course.id, next.slug)}>
+            <span>Next situation</span>
+            <strong>
+              {next.title} <Icon name="arrow-right" />
+            </strong>
+          </a>
+        )
+      }
+    </nav>
+  </article>
+</Base>
+
+<script>
+  import { MARK_WORDS, setMark, watchMarks, type Mark } from '@/lib/practice';
+
+  const root = document.querySelector<HTMLElement>('[data-situation]');
+  if (root) {
+    const key = root.dataset.situation ?? '';
+    const answer = root.querySelector<HTMLElement>('[data-practice-answer]');
+    const show = root.querySelector<HTMLButtonElement>('[data-show-answer]');
+    show?.addEventListener('click', () => {
+      if (!answer) return;
+      answer.hidden = false;
+      show.hidden = true;
+      // The button is gone: reading continues at the answer.
+      answer.querySelector<HTMLElement>('#covers')?.focus();
+    });
+
+    const points = [...root.querySelectorAll<HTMLInputElement>('[data-point]')];
+    const tally = root.querySelector('[data-tally]');
+    root.addEventListener('change', (e) => {
+      if (!points.includes(e.target as HTMLInputElement) || !tally) return;
+      tally.textContent = `You made ${points.filter((p) => p.checked).length} of ${points.length} points.`;
+    });
+
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-set-mark]')];
+    const current = root.querySelector<HTMLElement>('[data-current-mark]');
+    for (const b of buttons)
+      b.addEventListener('click', () =>
+        setMark(key, b.getAttribute('aria-pressed') === 'true' ? undefined : (b.dataset.setMark as Mark)),
+      );
+    watchMarks((store) => {
+      const mark = store[key];
+      for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.setMark === mark));
+      if (current) {
+        current.hidden = !mark;
+        current.textContent = mark ? `· ${MARK_WORDS[mark]}` : '';
+        current.dataset.state = mark ?? '';
+      }
+    });
+  }
+</script>
+
+<style>
+  .situation {
+    padding-top: var(--space-6);
+  }
+  .top {
+    display: grid;
+    gap: var(--space-3);
+  }
+  .top h1 {
+    font-size: var(--step-3);
+    max-width: 30ch;
+  }
+  .crumbs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    font: 500 var(--step--1) / 1.4 var(--font-mono);
+    color: var(--text-muted);
+  }
+  .crumbs .link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--text-2);
+  }
+  .meta {
+    font: 500 var(--step--1) / 1.5 var(--font-mono);
+    color: var(--text-muted);
+  }
+  .meta__mark {
+    margin-left: 1ch;
+    color: var(--accent);
+  }
+  .meta__mark[data-state='again'] {
+    color: var(--warn);
+  }
+
+  .situation h2 {
+    font-size: var(--step-1);
+    line-height: 1.35;
+    margin-bottom: var(--space-3);
+  }
+  .prose {
+    display: grid;
+    gap: var(--space-4);
+    max-width: 68ch;
+    color: var(--text-2);
+  }
+
+  /* The story beside its evidence, as in the room: both in view while you think. */
+  .case {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: var(--space-8);
+    margin-top: var(--space-7);
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--line);
+  }
+  .case .prose {
+    font-size: var(--step-1);
+    color: var(--text);
+  }
+  .case__evidence {
+    display: grid;
+    gap: var(--space-4);
+    align-content: start;
+    min-width: 0;
+  }
+
+  .ask {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin-top: var(--space-6);
+  }
+  .ask .btn[hidden] {
+    display: none;
+  }
+  summary {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    font-weight: 500;
+    cursor: pointer;
+    list-style: none;
+    transition: color var(--t-fast);
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary::before {
+    content: '+' / '';
+    width: 1.5ch;
+    font-family: var(--font-mono);
+    color: var(--accent);
+  }
+  details[open] > summary::before {
+    content: '−' / '';
+  }
+  summary:hover {
+    color: var(--accent);
+  }
+  .hint {
+    flex: 1 1 20rem;
+    max-width: 68ch;
+  }
+  details p {
+    max-width: 68ch;
+    padding: 0 0 var(--space-3) calc(1.5ch + var(--space-2));
+    color: var(--text-2);
+  }
+
+  .answer {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-8);
+    margin-top: var(--space-7);
+    padding-top: var(--space-7);
+    border-top: 1px solid var(--line-strong);
+  }
+  .answer[hidden] {
+    display: none;
+  }
+  .answer > section {
+    max-width: 860px;
+  }
+  #covers:focus {
+    outline: none;
+  }
+  .covers {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .covers li {
+    border-bottom: 1px solid var(--line);
+  }
+  .covers label {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    min-height: 44px;
+    padding-block: var(--space-3);
+    cursor: pointer;
+  }
+  .covers input {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin: 3px 0 0;
+    accent-color: var(--accent);
+  }
+  .covers span {
+    min-width: 0;
+  }
+  .tally {
+    margin-top: var(--space-3);
+    font: 500 var(--step--1) / 1.5 var(--font-mono);
+    color: var(--text-muted);
+  }
+  #proof + .prose {
+    margin-bottom: var(--space-4);
+  }
+  .weak__says {
+    color: var(--text);
+    font-weight: 500;
+  }
+  .follow details {
+    border-bottom: 1px solid var(--line);
+  }
+  .follow summary {
+    padding-block: var(--space-2);
+  }
+
+  .learn {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-7);
+  }
+  .learn ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .learn .link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    color: var(--text-2);
+  }
+  .learn__n {
+    font: 500 var(--step--1) var(--font-mono);
+    color: var(--accent);
+  }
+  .learn :global(.ext) {
+    flex: none;
+    width: 13px;
+    height: 13px;
+  }
+
+  .grade__btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+  .grade .btn[aria-pressed='true'] {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+  .grade__note {
+    margin-top: var(--space-3);
+    font-size: 0.875rem;
+    color: var(--text-muted);
+  }
+
+  .next {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4) var(--space-7);
+    margin-top: var(--space-9);
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--line);
+  }
+  .next > .link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--text-2);
+  }
+  .next__link {
+    display: grid;
+    gap: var(--space-1);
+    color: var(--text);
+    text-decoration: none;
+  }
+  .next__link span {
+    font: 500 var(--step--1) / 1.4 var(--font-mono);
+    color: var(--text-muted);
+  }
+  .next__link strong {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-weight: 600;
+  }
+  .next__link :global(svg) {
+    flex: none;
+    width: 16px;
+    height: 16px;
+  }
+  .next__link:hover strong {
+    color: var(--accent);
+  }
+
+  @media (max-width: 1023px) {
+    .case {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-6);
+    }
+  }
+  @media (max-width: 640px) {
+    .case .prose {
+      font-size: var(--step-0);
+    }
+    .ask > .btn {
+      width: 100%;
+    }
+    .learn {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

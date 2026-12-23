@@ -27,7 +27,7 @@
    0,
    0,
    375,
-   5255
+   5299
   ]
  },
  {
@@ -1475,7 +1475,7 @@
    0,
    0
   ],
-  "text": "How it works"
+  "text": "Practice"
  },
  {
   "path": "body>header>div>nav>button",
@@ -12580,7 +12580,7 @@
    0,
    4143,
    375,
-   1112
+   1156
   ]
  },
  {
@@ -12611,7 +12611,7 @@
    0,
    4144,
    375,
-   975
+   1019
   ]
  },
  {
@@ -13333,7 +13333,7 @@
    16,
    4576,
    343,
-   155
+   199
   ]
  },
  {
@@ -13396,7 +13396,7 @@
    16,
    4600,
    343,
-   132
+   176
   ]
  },
  {
@@ -13557,6 +13557,69 @@
   ]
  },
  {
+  "path": "body>footer>div>nav>ul>li>a",
+  "color": "rgb(186, 195, 206)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "linear-gradient(rgb(186, 195, 206), rgb(186, 195, 206))",
+  "border-top-color": "rgb(186, 195, 206)",
+  "border-right-color": "rgb(186, 195, 206)",
+  "border-bottom-color": "rgb(186, 195, 206)",
+  "border-left-color": "rgb(186, 195, 206)",
+  "border-top-width": "0px",
+  "border-radius": "0px",
+  "outline-color": "rgb(186, 195, 206)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "rgb(0, 0, 0)",
+  "stroke": "none",
+  "font-family": "\"IBM Plex Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+  "font-size": "14px",
+  "font-weight": "400",
+  "line-height": "22.4px",
+  "letter-spacing": "normal",
+  "text-transform": "none",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   16,
+   4688,
+   114,
+   44
+  ],
+  "text": "Interview practice"
+ },
+ {
+  "path": "body>footer>div>nav>ul>li",
+  "color": "rgb(141, 152, 166)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "none",
+  "border-top-color": "rgb(141, 152, 166)",
+  "border-right-color": "rgb(141, 152, 166)",
+  "border-bottom-color": "rgb(141, 152, 166)",
+  "border-left-color": "rgb(141, 152, 166)",
+  "border-top-width": "0px",
+  "border-radius": "0px",
+  "outline-color": "rgb(141, 152, 166)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "rgb(0, 0, 0)",
+  "stroke": "none",
+  "font-family": "\"IBM Plex Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+  "font-size": "14px",
+  "font-weight": "400",
+  "line-height": "22.4px",
+  "letter-spacing": "normal",
+  "text-transform": "none",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   16,
+   4732,
+   343,
+   44
+  ]
+ },
+ {
   "path": "body>footer>div>nav>ul>li>button",
   "color": "rgb(186, 195, 206)",
   "background-color": "rgba(0, 0, 0, 0)",
@@ -13582,7 +13645,7 @@
   "visibility": "visible",
   "rect": [
    16,
-   4688,
+   4732,
    94,
    44
   ],
@@ -13614,7 +13677,7 @@
   "visibility": "visible",
   "rect": [
    16,
-   4756,
+   4800,
    343,
    331
   ]
@@ -13645,7 +13708,7 @@
   "visibility": "visible",
   "rect": [
    16,
-   4756,
+   4800,
    343,
    15
   ],
@@ -13677,7 +13740,7 @@
   "visibility": "visible",
   "rect": [
    16,
-   4779,
+   4823,
    343,
    308
   ]
@@ -13708,7 +13771,7 @@
   "visibility": "visible",
   "rect": [
    16,
-   4779,
+   4823,
    343,
    44
   ]
@@ -13739,7 +13802,7 @@
   "visibility": "visible",
   "rect": [
    16,
-   4779,
+   4823,
    127,
    44
   ],
@@ -13771,131 +13834,6 @@
   "visibility": "visible",
   "rect": [
    130,
-   4795,
-   13,
-   13
-  ]
- },
- {
-  "path": "body>footer>div>nav>ul>li>a>svg>path",
-  "color": "rgb(186, 195, 206)",
-  "background-color": "rgba(0, 0, 0, 0)",
-  "background-image": "none",
-  "border-top-color": "rgb(186, 195, 206)",
-  "border-right-color": "rgb(186, 195, 206)",
-  "border-bottom-color": "rgb(186, 195, 206)",
-  "border-left-color": "rgb(186, 195, 206)",
-  "border-top-width": "0px",
-  "border-radius": "0px",
-  "outline-color": "rgb(186, 195, 206)",
-  "box-shadow": "none",
-  "opacity": "1",
-  "fill": "none",
-  "stroke": "rgb(186, 195, 206)",
-  "font-family": "\"IBM Plex Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
-  "font-size": "14px",
-  "font-weight": "400",
-  "line-height": "22.4px",
-  "letter-spacing": "normal",
-  "text-transform": "none",
-  "text-decoration-line": "none",
-  "visibility": "visible",
-  "rect": [
-   132,
-   4797,
-   9,
-   9
-  ]
- },
- {
-  "path": "body>footer>div>nav>ul>li",
-  "color": "rgb(141, 152, 166)",
-  "background-color": "rgba(0, 0, 0, 0)",
-  "background-image": "none",
-  "border-top-color": "rgb(141, 152, 166)",
-  "border-right-color": "rgb(141, 152, 166)",
-  "border-bottom-color": "rgb(141, 152, 166)",
-  "border-left-color": "rgb(141, 152, 166)",
-  "border-top-width": "0px",
-  "border-radius": "0px",
-  "outline-color": "rgb(141, 152, 166)",
-  "box-shadow": "none",
-  "opacity": "1",
-  "fill": "rgb(0, 0, 0)",
-  "stroke": "none",
-  "font-family": "\"IBM Plex Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
-  "font-size": "14px",
-  "font-weight": "400",
-  "line-height": "22.4px",
-  "letter-spacing": "normal",
-  "text-transform": "none",
-  "text-decoration-line": "none",
-  "visibility": "visible",
-  "rect": [
-   16,
-   4823,
-   343,
-   44
-  ]
- },
- {
-  "path": "body>footer>div>nav>ul>li>a",
-  "color": "rgb(186, 195, 206)",
-  "background-color": "rgba(0, 0, 0, 0)",
-  "background-image": "linear-gradient(rgb(186, 195, 206), rgb(186, 195, 206))",
-  "border-top-color": "rgb(186, 195, 206)",
-  "border-right-color": "rgb(186, 195, 206)",
-  "border-bottom-color": "rgb(186, 195, 206)",
-  "border-left-color": "rgb(186, 195, 206)",
-  "border-top-width": "0px",
-  "border-radius": "0px",
-  "outline-color": "rgb(186, 195, 206)",
-  "box-shadow": "none",
-  "opacity": "1",
-  "fill": "rgb(0, 0, 0)",
-  "stroke": "none",
-  "font-family": "\"IBM Plex Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
-  "font-size": "14px",
-  "font-weight": "400",
-  "line-height": "22.4px",
-  "letter-spacing": "normal",
-  "text-transform": "none",
-  "text-decoration-line": "none",
-  "visibility": "visible",
-  "rect": [
-   16,
-   4823,
-   140,
-   44
-  ],
-  "text": "Apache Kafka docs "
- },
- {
-  "path": "body>footer>div>nav>ul>li>a>svg",
-  "color": "rgb(186, 195, 206)",
-  "background-color": "rgba(0, 0, 0, 0)",
-  "background-image": "none",
-  "border-top-color": "rgb(186, 195, 206)",
-  "border-right-color": "rgb(186, 195, 206)",
-  "border-bottom-color": "rgb(186, 195, 206)",
-  "border-left-color": "rgb(186, 195, 206)",
-  "border-top-width": "0px",
-  "border-radius": "0px",
-  "outline-color": "rgb(186, 195, 206)",
-  "box-shadow": "none",
-  "opacity": "0.7",
-  "fill": "none",
-  "stroke": "rgb(186, 195, 206)",
-  "font-family": "\"IBM Plex Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
-  "font-size": "14px",
-  "font-weight": "400",
-  "line-height": "22.4px",
-  "letter-spacing": "normal",
-  "text-transform": "none",
-  "text-decoration-line": "none",
-  "visibility": "visible",
-  "rect": [
-   143,
    4839,
    13,
    13
@@ -13926,7 +13864,7 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   145,
+   132,
    4841,
    9,
    9
@@ -13990,10 +13928,10 @@
   "rect": [
    16,
    4867,
-   116,
+   140,
    44
   ],
-  "text": "RabbitMQ docs "
+  "text": "Apache Kafka docs "
  },
  {
   "path": "body>footer>div>nav>ul>li>a>svg",
@@ -14020,7 +13958,7 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   119,
+   143,
    4883,
    13,
    13
@@ -14051,7 +13989,7 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   122,
+   145,
    4885,
    9,
    9
@@ -14115,10 +14053,10 @@
   "rect": [
    16,
    4911,
-   89,
+   116,
    44
   ],
-  "text": "Redis docs "
+  "text": "RabbitMQ docs "
  },
  {
   "path": "body>footer>div>nav>ul>li>a>svg",
@@ -14145,7 +14083,7 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   92,
+   119,
    4927,
    13,
    13
@@ -14176,7 +14114,7 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   94,
+   122,
    4929,
    9,
    9
@@ -14240,10 +14178,10 @@
   "rect": [
    16,
    4955,
-   127,
+   89,
    44
   ],
-  "text": "Kubernetes docs "
+  "text": "Redis docs "
  },
  {
   "path": "body>footer>div>nav>ul>li>a>svg",
@@ -14270,7 +14208,7 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   130,
+   92,
    4971,
    13,
    13
@@ -14301,7 +14239,7 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   132,
+   94,
    4973,
    9,
    9
@@ -14365,10 +14303,10 @@
   "rect": [
    16,
    4999,
-   131,
+   127,
    44
   ],
-  "text": "Prometheus docs "
+  "text": "Kubernetes docs "
  },
  {
   "path": "body>footer>div>nav>ul>li>a>svg",
@@ -14395,7 +14333,7 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   134,
+   130,
    5015,
    13,
    13
@@ -14426,7 +14364,7 @@
   "text-decoration-line": "none",
   "visibility": "visible",
   "rect": [
-   136,
+   132,
    5017,
    9,
    9
@@ -14490,6 +14428,131 @@
   "rect": [
    16,
    5043,
+   131,
+   44
+  ],
+  "text": "Prometheus docs "
+ },
+ {
+  "path": "body>footer>div>nav>ul>li>a>svg",
+  "color": "rgb(186, 195, 206)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "none",
+  "border-top-color": "rgb(186, 195, 206)",
+  "border-right-color": "rgb(186, 195, 206)",
+  "border-bottom-color": "rgb(186, 195, 206)",
+  "border-left-color": "rgb(186, 195, 206)",
+  "border-top-width": "0px",
+  "border-radius": "0px",
+  "outline-color": "rgb(186, 195, 206)",
+  "box-shadow": "none",
+  "opacity": "0.7",
+  "fill": "none",
+  "stroke": "rgb(186, 195, 206)",
+  "font-family": "\"IBM Plex Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+  "font-size": "14px",
+  "font-weight": "400",
+  "line-height": "22.4px",
+  "letter-spacing": "normal",
+  "text-transform": "none",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   134,
+   5059,
+   13,
+   13
+  ]
+ },
+ {
+  "path": "body>footer>div>nav>ul>li>a>svg>path",
+  "color": "rgb(186, 195, 206)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "none",
+  "border-top-color": "rgb(186, 195, 206)",
+  "border-right-color": "rgb(186, 195, 206)",
+  "border-bottom-color": "rgb(186, 195, 206)",
+  "border-left-color": "rgb(186, 195, 206)",
+  "border-top-width": "0px",
+  "border-radius": "0px",
+  "outline-color": "rgb(186, 195, 206)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "none",
+  "stroke": "rgb(186, 195, 206)",
+  "font-family": "\"IBM Plex Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+  "font-size": "14px",
+  "font-weight": "400",
+  "line-height": "22.4px",
+  "letter-spacing": "normal",
+  "text-transform": "none",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   136,
+   5061,
+   9,
+   9
+  ]
+ },
+ {
+  "path": "body>footer>div>nav>ul>li",
+  "color": "rgb(141, 152, 166)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "none",
+  "border-top-color": "rgb(141, 152, 166)",
+  "border-right-color": "rgb(141, 152, 166)",
+  "border-bottom-color": "rgb(141, 152, 166)",
+  "border-left-color": "rgb(141, 152, 166)",
+  "border-top-width": "0px",
+  "border-radius": "0px",
+  "outline-color": "rgb(141, 152, 166)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "rgb(0, 0, 0)",
+  "stroke": "none",
+  "font-family": "\"IBM Plex Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+  "font-size": "14px",
+  "font-weight": "400",
+  "line-height": "22.4px",
+  "letter-spacing": "normal",
+  "text-transform": "none",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   16,
+   5087,
+   343,
+   44
+  ]
+ },
+ {
+  "path": "body>footer>div>nav>ul>li>a",
+  "color": "rgb(186, 195, 206)",
+  "background-color": "rgba(0, 0, 0, 0)",
+  "background-image": "linear-gradient(rgb(186, 195, 206), rgb(186, 195, 206))",
+  "border-top-color": "rgb(186, 195, 206)",
+  "border-right-color": "rgb(186, 195, 206)",
+  "border-bottom-color": "rgb(186, 195, 206)",
+  "border-left-color": "rgb(186, 195, 206)",
+  "border-top-width": "0px",
+  "border-radius": "0px",
+  "outline-color": "rgb(186, 195, 206)",
+  "box-shadow": "none",
+  "opacity": "1",
+  "fill": "rgb(0, 0, 0)",
+  "stroke": "none",
+  "font-family": "\"IBM Plex Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+  "font-size": "14px",
+  "font-weight": "400",
+  "line-height": "22.4px",
+  "letter-spacing": "normal",
+  "text-transform": "none",
+  "text-decoration-line": "none",
+  "visibility": "visible",
+  "rect": [
+   16,
+   5087,
    150,
    44
   ],
@@ -14521,7 +14584,7 @@
   "visibility": "visible",
   "rect": [
    153,
-   5059,
+   5103,
    13,
    13
   ]
@@ -14552,7 +14615,7 @@
   "visibility": "visible",
   "rect": [
    156,
-   5061,
+   5105,
    9,
    9
   ]
@@ -14583,7 +14646,7 @@
   "visibility": "visible",
   "rect": [
    0,
-   5119,
+   5163,
    375,
    136
   ]
@@ -14614,7 +14677,7 @@
   "visibility": "visible",
   "rect": [
    16,
-   5140,
+   5184,
    343,
    42
   ],
@@ -14646,7 +14709,7 @@
   "visibility": "visible",
   "rect": [
    16,
-   5190,
+   5234,
    343,
    42
   ],
