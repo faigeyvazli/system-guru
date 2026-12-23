@@ -77,7 +77,7 @@ src/
   lib/continue.ts       Which lesson a "Continue lesson N" button opens
   lib/practice.ts       The reader's marks on interview situations ("<course>/<slug>" → got | again), counts, words
   practice/             types.ts (Situation, PracticeSet), check.ts (situationProblems), index.ts (practiceSets),
-                        postgres/ (index.ts: list order; one file per situation, data only)
+                        postgres/, messaging/ (index.ts: list order; one file per situation, data only)
   courses/types.ts      Course (with `brand`, the header wordmark's word), Lesson, Module (with `planned` lesson
                         titles), CourseId, CodeLang
   courses/index.ts      courses (home order), courseById, liveCourses, allLessons()
@@ -380,7 +380,9 @@ Beyond the checker:
 - The title, summary, prompt and hint must not give the cause away.
 - The answer is in the first person, as said to an interviewer: cause, evidence, fix now, fix for good, trade-off.
 - The weak answer is one people really give; say why it falls short, not that it is wrong.
-- Adding or renaming a situation moves the `practice` baseline; `situation` holds `alter-table-outage`.
+- Where a course covers several products (Kafka and RabbitMQ), say which one a claim is about.
+- A course's first set adds the "Practice N interview situations" link to its page and moves that page's baseline.
+- Adding or renaming a PostgreSQL situation moves the `practice` baseline; `situation` holds `alter-table-outage`.
 
 ## Design rules
 

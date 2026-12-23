@@ -26,7 +26,7 @@ test('a mark is saved, shows in the list and filter, and clears when pressed aga
   await expect(page.getByRole('button', { name: 'Review again' })).toHaveAttribute('aria-pressed', 'true');
 
   await page.goto('/practice/');
-  await expect(page.locator('[data-practice-summary]')).toHaveText('0 of 12 got it · 1 to review');
+  await expect(page.locator('[data-practice-summary]')).toHaveText(['0 of 12 got it · 1 to review', 'Not started']);
 
   await page.goto('/practice/postgres/');
   const rows = page.locator('.row:visible');
@@ -56,6 +56,17 @@ test('no serious accessibility problems with the answer open, and nothing wider 
   expect(result.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
   const wide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(wide).toBe(0);
+});
+
+test('each course keeps its own list, and its situations use its own lessons', async ({ page }) => {
+  await page.goto('/practice/');
+  await page.getByRole('link', { name: 'Messages and events' }).first().click();
+  await expect(page).toHaveURL(/\/practice\/messaging\/$/);
+  await expect(page.locator('.row')).toHaveCount(12);
+  await page.getByRole('link', { name: 'Checkout hangs, although its queue is empty' }).click();
+  await page.getByRole('button', { name: 'Show the answer' }).click();
+  await expect(page.locator('[data-practice-answer] [data-step-sql-label]')).toHaveText('shell');
+  await expect(page.locator('.learn a').first()).toHaveAttribute('href', '/messaging/backpressure/');
 });
 
 test('practice is reachable from the header or footer and the course page', async ({ page }) => {

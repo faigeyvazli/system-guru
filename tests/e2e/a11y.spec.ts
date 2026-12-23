@@ -14,6 +14,8 @@ const pages = [
   '/practice/',
   '/practice/postgres/',
   '/practice/postgres/bloated-table/',
+  '/practice/messaging/',
+  '/practice/messaging/one-slow-partition/',
   '/no-such-page/',
 ];
 
