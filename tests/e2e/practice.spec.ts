@@ -26,7 +26,10 @@ test('a mark is saved, shows in the list and filter, and clears when pressed aga
   await expect(page.getByRole('button', { name: 'Review again' })).toHaveAttribute('aria-pressed', 'true');
 
   await page.goto('/practice/');
-  await expect(page.locator('[data-practice-summary]')).toHaveText(['0 of 12 got it · 1 to review', 'Not started']);
+  await expect(page.locator('[data-practice-summary]')).toHaveText([
+    '0 of 12 got it · 1 to review',
+    ...Array(4).fill('Not started'),
+  ]);
 
   await page.goto('/practice/postgres/');
   const rows = page.locator('.row:visible');
@@ -67,6 +70,15 @@ test('each course keeps its own list, and its situations use its own lessons', a
   await page.getByRole('button', { name: 'Show the answer' }).click();
   await expect(page.locator('[data-practice-answer] [data-step-sql-label]')).toHaveText('shell');
   await expect(page.locator('.learn a').first()).toHaveAttribute('href', '/messaging/backpressure/');
+});
+
+test('a follow-up question with code reads as one sentence and fits a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/practice/kubernetes/locked-down-namespace/');
+  await page.getByRole('button', { name: 'Show the answer' }).click();
+  const question = page.locator('.follow summary', { hasText: 'api-dns' });
+  await expect(question.locator('> *')).toHaveCount(1);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
 });
 
 test('practice is reachable from the header or footer and the course page', async ({ page }) => {

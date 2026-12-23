@@ -109,7 +109,10 @@ const lessons = s.lessons.flatMap((slug) => {
           {
             s.followUps.map((f) => (
               <details>
-                <summary set:html={f.q} />
+                {/* One flex item, so <code> stays inside the sentence. */}
+                <summary>
+                  <span set:html={f.q} />
+                </summary>
                 <p set:html={f.a} />
               </details>
             ))

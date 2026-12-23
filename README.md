@@ -22,7 +22,7 @@ npm run verify    # types, Prettier, unit and end-to-end tests (Playwright)
 - Navigation: search (⌘K or Ctrl K) opens from every page and covers every course, and the Course drawer on a
   lesson page lists every module and lesson of that course with your progress
 - Interview practice: `/practice/` holds interview situations to answer aloud and then compare with a strong answer.
-  PostgreSQL and messaging so far; one data file each in `src/practice/<course>/`
+  12 for each course; one data file each in `src/practice/<course>/`
 - Add a lesson: see `.claude/skills/new-lesson/SKILL.md` (or run `/new-lesson` in Claude Code)
 - Themes: follows the OS (light or dark); the header toggle saves a choice. Dark is the default design reference
 - Project conventions for Claude Code: `CLAUDE.md`

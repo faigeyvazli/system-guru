@@ -16,6 +16,9 @@ const pages = [
   '/practice/postgres/bloated-table/',
   '/practice/messaging/',
   '/practice/messaging/one-slow-partition/',
+  '/practice/redis/killed-at-two/',
+  '/practice/kubernetes/no-new-pods/',
+  '/practice/observability/pages-in-one-night/',
   '/no-such-page/',
 ];
 

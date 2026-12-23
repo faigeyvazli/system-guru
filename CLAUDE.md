@@ -77,7 +77,7 @@ src/
   lib/continue.ts       Which lesson a "Continue lesson N" button opens
   lib/practice.ts       The reader's marks on interview situations ("<course>/<slug>" → got | again), counts, words
   practice/             types.ts (Situation, PracticeSet), check.ts (situationProblems), index.ts (practiceSets),
-                        postgres/, messaging/ (index.ts: list order; one file per situation, data only)
+                        <course>/ (index.ts: list order; one file per situation, data only); every course has 12
   courses/types.ts      Course (with `brand`, the header wordmark's word), Lesson, Module (with `planned` lesson
                         titles), CourseId, CodeLang
   courses/index.ts      courses (home order), courseById, liveCourses, allLessons()
